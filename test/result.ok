@@ -1,0 +1,143 @@
+--------------------------------------------------------------------------
+Problems for provers
+
+(!x. P x <=> ~P (f x)) ==> ?x. P x /\ ~P (f x)
+
+~?x. !y. P y x <=> ~P y y
+
+(a = b \/ c = d) /\ (a = c \/ b = d) ==> a = d \/ b = c
+
+(!x. f (f (f (f (f x)))) = x) /\ (!x. f (f (f x)) = x) ==> !x. f x = x
+
+sq 0 should_be_zero_here /\ (!x. sq x x ==> sq 0 (s x)) /\
+(!x y. sq x y ==> sq (s x) y) ==>
+sq 0 (s (s (s (s (s (s (s (s (s (s (s (s 0))))))))))))
+
+--------------------------------------------------------------------------
+Problems for solvers
+
+(!x. x + 0 = x) /\ (!x y z. x + y = z ==> x + suc y = suc z) /\ fib 0 = 0 /\
+fib (suc 0) = suc 0 /\
+!x y z w. fib x = y /\ fib (suc x) = z /\ y + z = w ==> fib (suc (suc x)) = w
+
+[fib x = suc (suc y)]
+
+lives agatha /\ lives butler /\ lives charles /\
+(killed agatha agatha \/ killed butler agatha \/ killed charles agatha) /\
+(!x y. killed x y ==> hates x y /\ ~richer x y) /\
+(!x. hates agatha x ==> ~hates charles x) /\ hates agatha agatha /\
+hates agatha charles /\ (!x. lives x /\ ~richer x agatha ==> hates butler x) /\
+(!x. hates agatha x ==> hates butler x) /\
+!x. ~hates x agatha \/ ~hates x butler \/ ~hates x charles
+
+[killed x agatha]
+
+[~killed x agatha]
+
+[killed x agatha, lives x]
+
+subset nil nil /\ (!v x y. subset x y ==> subset (v :: x) (v :: y)) /\
+!v x y. subset x y ==> subset x (v :: y)
+
+[subset x (0 :: 1 :: 2 :: nil)]
+
+[subset (0 :: 1 :: 2 :: nil) x]
+
+p 0 3 /\ (!x. p x 4) /\ (!x. p x 3 ==> p (s (s (s x))) 3) /\
+!x. p (s x) 3 ==> p x 3
+
+[p (s 0) 3]
+
+(!x. ack 0 x = s x) /\ (!x y. ack x (s 0) = y ==> ack (s x) 0 = y) /\
+!x y z. ack (s x) y = w /\ ack x w = z ==> ack (s x) (s y) = z
+
+[ack (s (s (s 0))) 0 = x]
+
+--------------------------------------------------------------------------
+Meson prover
+
+User: 0.000  System: 0.000  GC: 0.000  Real: 0.003
+true
+
+User: 0.000  System: 0.000  GC: 0.000  Real: 0.001
+true
+
+User: 1.640  System: 0.000  GC: 0.100  Real: 1.637
+true
+
+User: 0.070  System: 0.000  GC: 0.010  Real: 0.074
+true
+
+User: 1.520  System: 0.000  GC: 0.130  Real: 1.513
+false
+
+--------------------------------------------------------------------------
+Meson solver
+
+User: 0.030  System: 0.000  GC: 0.010  Real: 0.033
+[[|- fib (suc (suc (suc 0))) = suc (suc 0)]]
+
+User: 0.090  System: 0.000  GC: 0.000  Real: 0.096
+[[|- killed agatha agatha]]
+
+User: 0.000  System: 0.000  GC: 0.000  Real: 0.002
+[[|- ~killed charles agatha]]
+
+User: 0.100  System: 0.000  GC: 0.000  Real: 0.098
+[[|- killed agatha agatha, |- lives agatha]]
+
+User: 0.010  System: 0.000  GC: 0.000  Real: 0.009
+[[|- subset (0 :: 1 :: 2 :: nil) (0 :: 1 :: 2 :: nil)]]
+
+User: 0.010  System: 0.000  GC: 0.000  Real: 0.009
+[[|- subset (0 :: 1 :: 2 :: nil) (0 :: 1 :: 2 :: nil)]]
+
+User: 0.000  System: 0.000  GC: 0.000  Real: 0.003
+[[|- p (s 0) 3]]
+
+User: 0.110  System: 0.000  GC: 0.010  Real: 0.117
+[[|- ack (s (s (s 0))) 0 = s (s (s (s (s 0))))]]
+
+--------------------------------------------------------------------------
+Prolog solver
+
+User: 0.010  System: 0.000  GC: 0.000  Real: 0.005
+[[|- subset (0 :: 1 :: 2 :: nil) (0 :: 1 :: 2 :: nil)]]
+
+User: 0.010  System: 0.000  GC: 0.000  Real: 0.004
+[[|- subset (0 :: 1 :: 2 :: nil) (0 :: 1 :: 2 :: nil)]]
+
+User: 0.010  System: 0.000  GC: 0.000  Real: 0.001
+[[|- p (s 0) 3]]
+
+--------------------------------------------------------------------------
+Resolution prover
+
+User: 0.010  System: 0.000  GC: 0.010  Real: 0.008
+true
+
+User: 0.010  System: 0.000  GC: 0.000  Real: 0.003
+true
+
+User: 0.030  System: 0.000  GC: 0.000  Real: 0.029
+true
+
+User: 0.010  System: 0.000  GC: 0.010  Real: 0.007
+true
+
+--------------------------------------------------------------------------
+Metis prover
+
+User: 0.010  System: 0.000  GC: 0.010  Real: 0.004
+true
+
+User: 0.000  System: 0.000  GC: 0.000  Real: 0.001
+true
+
+User: 0.360  System: 0.000  GC: 0.010  Real: 0.358
+true
+
+User: 0.070  System: 0.000  GC: 0.000  Real: 0.074
+true
+
+

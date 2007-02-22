@@ -1,0 +1,2 @@
+#!/bin/bash
+bin/metis -m -s ?N -r -d -r -rl -rm 3 -rm 4 -rm 5 -c 1 $*

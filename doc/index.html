@@ -1,0 +1,85 @@
+<html>
+
+<head>
+<title>Metis First-Order Prover</title>
+</head>
+
+<body bgcolor="white">
+
+<a href = "changelog.html">changelog</a>
+| <a href = "download.html">download</a>
+| home
+| <a href = "install.html">install</a>
+| <a href = "notes.html">notes</a>
+| <a href = "performance.html">performance</a>
+
+<hr>
+
+<h3>What is Metis?</h3>
+
+Metis is an <a href="http://www.cs.miami.edu/~tptp/OverviewOfATP.html">automatic
+theorem prover</a> for first-order logic with equality.
+
+<h3>Features of Metis</h3>
+
+<ul>
+<li>Coded in <a href="http://www.smlnj.org/sml.html">Standard ML</a>
+(SML), with an emphasis on keeping the code as simple as possible.</li>
+
+<li>Can be compiled using <a href="http://www.mlton.org/">MLton</a>
+into a native code executable:
+
+<ul>
+<li>This version has <a href="performance.html">respectable
+performance</a> on standard benchmarks.
+</li>
+
+<li>Reads in problems in the standard <tt>.tptp</tt> file format of
+the <a href="http://www.cs.miami.edu/~tptp/">TPTP problem
+set</a>.
+</li>
+</ul>
+</li>
+
+<li>Can be interpreted using
+<a href="http://www.dina.dk/~sestoft/mosml.html">Moscow ML</a>:
+
+<ul>
+<li>This version allows easy experimentation with an interactive loop.</li>
+
+<li>Integrated as a proof tactic in the <a
+href="http://hol.sourceforge.net/">HOL4</a> interactive theorem
+prover.</li>
+</ul>
+
+<li>Implements many different first-order calculi, and allows the user
+to combine them using time slicing.</li>
+</ul>
+
+<h3>Project status</h3>
+
+Metis is not currently undergoing active development, although there
+is still work to be done towards improving its performance both as a
+standalone program and in its role as a <a
+href="http://hol.sourceforge.net/">HOL4</a> proof tactic. Potential
+users are encouraged to try out or adapt Metis for their own
+applications: the <a href="download.html">latest version</a> is
+
+Metis 1.5 (release 20051026).
+
+Metis is free software, covered by version 2 of the <a
+href="licence.txt">GNU General Public Licence</a>.
+
+<h3>Contact</h3>
+
+To report bugs, request features, or obtain help using Metis, please email
+<a href="mailto:joe.hurd@comlab.ox.ac.uk">joe.hurd@comlab.ox.ac.uk</a>
+
+<p>
+
+<hr>
+
+<img src="metis.jpg" alt="Metis the moon of Jupiter">
+
+</body>
+</html>

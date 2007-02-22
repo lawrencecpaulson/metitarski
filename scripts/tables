@@ -1,0 +1,44 @@
+# Ranked roughly in order of importance for paper.
+# The full script takes obscenely long to run: around 10 hours.
+
+# Profiles
+
+profile.pl data/TPTP data/uHOL data/HOL | tee paper/profiles
+tabularize.pl <paper/profiles >paper/profiles.tex
+
+# TPTP
+
+#ttest-multiple.pl --type 3 results/tptp-* | tee paper/tptp-metis
+tabularize.pl <paper/tptp-metis >paper/tptp-metis.tex
+
+#ttest-multiple.pl --type 2 results/tptp-* | tee paper/tptp-meson
+tabularize.pl <paper/tptp-meson >paper/tptp-meson.tex
+
+#ttest-multiple.pl --type 1 results/tptp-* | tee paper/tptp-resolution
+tabularize.pl <paper/tptp-resolution >paper/tptp-resolution.tex
+
+# Untyped HOL
+
+#ttest-multiple.pl --type 3 results/uhol-* | tee paper/uhol-metis
+tabularize.pl <paper/uhol-metis >paper/uhol-metis.tex
+
+# Typed HOL
+
+#ttest-multiple.pl --type 3 results/hol-* | tee paper/hol-metis
+tabularize.pl <paper/hol-metis >paper/hol-metis.tex
+
+# More untyped HOL
+
+#ttest-multiple.pl --type 2 results/uhol-* | tee paper/uhol-meson
+tabularize.pl <paper/uhol-meson >paper/uhol-meson.tex
+
+#ttest-multiple.pl --type 1 results/uhol-* | tee paper/uhol-resolution
+tabularize.pl <paper/uhol-resolution >paper/uhol-resolution.tex
+
+# More typed HOL
+
+#ttest-multiple.pl --type 2 results/hol-* | tee paper/hol-meson
+tabularize.pl <paper/hol-meson >paper/hol-meson.tex
+
+#ttest-multiple.pl --type 1 results/hol-* | tee paper/hol-resolution
+tabularize.pl <paper/hol-resolution >paper/hol-resolution.tex

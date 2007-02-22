@@ -1,0 +1,109 @@
+#!/usr/bin/perl -w
+# Created by Judita Preiss and Joe Hurd, September 2001
+
+use IO::Handle;
+STDOUT->autoflush(1);
+
+sub output_result {
+    if ($prev_prob ne $prob_name) {
+        print STDOUT "$prob_name $clauses $res_infs $success $time\n";
+        $prev_prob = $prob_name;
+    }
+}
+
+(scalar @ARGV == 0) or die "Usage: $0 <prover-results-mosml >nice-table\n";
+
+$state = -2;
+$prev_prob = "beginning-of-file";
+$prob_name = "beginning-of-file";
+
+while ($line = <STDIN>) {
+    chomp $line;
+
+    if ($line =~ /^Problem: ((\w|[\'\-\.\+])+)$/) {
+        ($state == 0) or die;
+        output_result;
+        $state = 1;
+        $clauses = "unknown";
+        $time = "unknown";
+        $success = "no";
+        $res_infs = 0;
+        $prob_name = $1;
+        $prob_name =~ s/\.tptp$//;
+    }
+
+    if (($state == -2 or $state == -1) and $line =~ /^\w+: /) {
+        if ($state == -2) { $state = -1; }
+        print STDOUT "# $line\n";
+    }
+
+    if ($state == -1 and $line =~ /^$/) { $state = 0; }
+
+    if (($state != 2) &&
+        $line =~ /--initializing--\#thms=(\d+)--\#hyps=(\d+)\.$/)
+    {
+        ($state == 1) or die;
+        $state = 2;
+        $clauses = $1 + $2;
+    }
+
+    if ($line eq "SUCCESSFULLY PROVED") {
+        ($state == 1 or $state == 2) or die;
+        $state = 3;
+        $success = "yes";
+    }
+
+    if ($line eq "FAILED TO PROVE") {
+        ($state == 1 or $state == 2) or die;
+        $state = 3;
+        $success = "no";
+    }
+
+    if ($line =~ /^User: ([\.0-9]+)  System: ([\.0-9]+)  GC: [\.0-9]+  Real: [\.0-9]+$/)
+    {
+        ($state == 1 or $state == 3) or die;
+        $state = 0;
+        $time = $1 + $2;
+    }
+
+    if ($line =~ /^Killing [^ ]+ process: mem limit = [^%]*%, mem use = ([^%]*%)$/)
+    {
+        ($state == 0) or ($state == 1) or ($state == 2) or die;
+        $mem = $1;
+        $state = 0;
+        $success = "error---mem=$mem";
+    }
+
+    if ($line =~ /^Killing [^ ]+ process: CPU limit = [^s]*s, CPU use = ([^s]*s)$/)
+    {
+        ($state == 0) or ($state == 1) or ($state == 2) or die;
+        $cpu = $1;
+        $state = 0;
+        $success = "error---cpu=$cpu";
+    }
+
+    if ($line =~ /^unhandled exception: Overflow$/)
+    {
+        ($state == 1) or ($state == 2) or die;
+        $state = 0;
+        $success = "error---overflow";
+    }
+
+    if ($line =~ /^sfwrite/)
+    {
+        ($state == 0) or ($state == 1) or ($state == 2) or die;
+        $state = 0;
+        $success = "error---sfwrite";
+    }
+
+    if ($line =~ /[Oo]ut of memory\.$/)
+    {
+        ($state == 0) or ($state == 1) or ($state == 2) or die;
+        $state = 0;
+        $success = "error---outofmemory";
+    }
+
+    if ($state == 2) { while ($line =~ s/\+\d+//) { ++$res_infs; } }
+}
+
+if ($state == 0) { output_result; }

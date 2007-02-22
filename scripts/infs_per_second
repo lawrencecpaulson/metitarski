@@ -1,0 +1,4 @@
+PROVER=$1
+grep '#$' | perl -n -e '$a = $_; $a =~ s/^.*'$PROVER'\(([0-9.]+),([0-9]+)\).*$/\1 \2/; print "$a";' | sort -n >data.txt
+echo 'f(x) = a * x**2 + infs_per_second * x; fit f(x) "data.txt" via a,infs_per_second; plot "data.txt" with linespoints, f(x); pause 30' | gnuplot
+rm -f data.txt fit.log

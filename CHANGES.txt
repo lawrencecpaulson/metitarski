@@ -1,0 +1,11 @@
+CHANGES TO METIS SOURCES
+
+Array.extract and Array.copyVec now require use of ArraySlice/VectorSlice functions, especially in
+
+src/omega/Arbnum.sml
+src/omega/Arbint.sml
+
+For SML/NJ, several functions require eta-expension, and a few flexible records require type
+constraints.
+
+LCP, 28-11-2006

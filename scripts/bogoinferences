@@ -1,0 +1,48 @@
+#!/usr/bin/perl -w
+# Created by Joe Hurd, November 2002
+
+use IO::Handle;
+use File::Basename;
+STDOUT->autoflush(1);
+
+(scalar @ARGV == 1) or die "usage: bogoinferences {r|m|r'} < results";
+
+$PROVER = $ARGV[0];
+@times = ();
+
+while ($a = <STDIN>) {
+    if (defined ($b) and $a !~ /\#/) {
+        push @times, "$b";
+    }
+    $b = undef;
+    
+    if ($a =~ /--u=[0-9]+--$PROVER[^\'].*--t=(.*)$/) {
+        $b = "$1";
+    }
+}
+
+@times = sort { $a <=> $b } @times;
+$ITEMS = scalar @times;
+
+open POINTS, ">data.txt";
+for ($i = 0; $i < $ITEMS; ++$i) {
+    $x = $i / ($ITEMS - 1);
+    $y = $times[$i];
+    if ($x <= 0.9) { print POINTS "$x $y\n"; }
+}
+close POINTS;
+
+my $plotting = '
+set terminal postscript portrait color
+set size 1.5,0.75
+set key top left Right nobox
+set grid
+set xlabel "Slice proportion"
+set ylabel "Time of slice"
+plot "data.txt" with linespoints';
+
+my $command = "echo '$plotting' | gnuplot >graph.ps";
+
+(system ($command) == 0) or die;
+
+unlink "data.txt";
