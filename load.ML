@@ -122,6 +122,9 @@ use "src/fol/Model.sml";
 use "src/fol/Problem.sig";
 use "src/fol/Problem-PolyML.sml";  (*SML/NJ version not needed?*)
 
+use "src/fol/Poly.sig";
+use "src/fol/Poly.sml";
+
 use "src/metis/Meter.sig";
 use "src/metis/Meter.sml";
 
@@ -167,6 +170,6 @@ fun timeap f x =
 
 fun pr x = timeap Metis.prove (Tptp.read{filename="tptp/" ^ x ^ ".tptp"});
 
-pr "log-upper";
+PolyML.exception_trace (fn () => pr "log-upper");
 
 Useful.trace_level := 2;
