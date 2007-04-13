@@ -107,69 +107,6 @@ fun is_algebraic_clause cl =
     List.all is_algebraic_literal literals
   end; 
 
-fun mk_numeric n = Fn (IntInf.toString n, []);
-
-fun dest_numeric (Fn (fname,[])) = IntInf.fromString fname
-  | dest_numeric _               = NONE;
-
-fun truthOf true = True
-  | truthOf false = False;
-
-local open IntInf in
-fun simp_apply "*" [x,y] = mk_numeric (x*y)
-  | simp_apply "/" [x,y] = 
-      if y <> 0 andalso x mod y = 0 then mk_numeric (x div y)
-      else Fn("/", map mk_numeric [x,y])
-  | simp_apply "+" [x,y] = mk_numeric (x+y)
-  | simp_apply "-" [x,y] = mk_numeric (x-y)
-  | simp_apply "-" [x] = mk_numeric (~x);
-
-fun simp_apply_lit "=" [x,y] = truthOf (x=y)
-  | simp_apply_lit "<" [x,y] = truthOf (x<y)
-  | simp_apply_lit "<=" [x,y] = truthOf (x<=y)
-end;
-
-fun arith_simplify_term (Fn (fname,args)) =
-      let val args' = map arith_simplify_term args
-      in
-          if mem fname ["*","/","+","-" (*,"^"*)] 
-          then simp_apply fname (map (valOf o dest_numeric) args')
-               handle Option => Fn (fname, args')
-          else Fn (fname, args')
-      end
-  | arith_simplify_term t = t;
-
-fun arith_simplify_literal (Atom (Fn (fname,args))) = 
-      let val args' = map arith_simplify_term args
-      in
-          if mem fname ["=","<","<="] 
-          then simp_apply_lit fname (map (valOf o dest_numeric) args')
-               handle Option => Atom (Fn (fname, args'))
-          else Atom (Fn (fname, args'))
-      end
-  | arith_simplify_literal (Not f) =
-	let
-	   val f' = arith_simplify_literal f;
-           val f'' = if (f' = True) then False else
-                     if (f' = False) then True else
-                     (Not f'); 
-	in
-           f''
-	end 
-  | arith_simplify_literal l = l;
-
-
-fun arith_simplify_clause cl =
-  let
-    val literals = filter (fn l => l <> False) 
-                     (map arith_simplify_literal (Clause.literals cl));
-    val parm = #parm (Clause.dest_clause cl);
-  in
-    if exists (fn l => l = True) literals then NONE
-    else SOME (Clause.mk_clause parm (Thm.AXIOM literals))
-  end; 
-
-
 fun trans_term (Term.Var s) = (Fol.Var s) 
     | trans_term (Term.Fn (s,[])) = 
          (case (IntInf.fromString s) of NONE => (Fol.Var s)
@@ -184,7 +121,8 @@ fun trans_form fm =
   case fm of
     Term.False => Formulas.False
   | Term.True => Formulas.True
-  | Term.Atom (Term.Fn (s,t)) => Formulas.Atom (R (s,(map trans_term t)))
+  | Term.Atom (Term.Fn (s,t)) => Complex.polyatomtest (Formulas.Atom (R (s,(map trans_term t)))) 
+(*  | Term.Atom (Term.Fn (s,t)) => Formulas.Atom (R (s,(map trans_term t))) *)
   | Term.Not p => Formulas.Not (trans_form p) 
   | Term.And (p,q) => Formulas.And ((trans_form p),(trans_form q))
   | Term.Or (p,q) => Formulas.Or ((trans_form p),(trans_form q))
@@ -192,6 +130,40 @@ fun trans_form fm =
   | Term.Iff (p,q) => Formulas.Iff ((trans_form p),(trans_form q))
   | Term.Forall (x,p) => Formulas.Forall (x,(trans_form p))
   | Term.Exists (x,p) => Formulas.Exists (x,(trans_form p));
+
+fun to_term (Fol.Var s) = (Term.Var s)
+    | to_term (Fol.Rat n) = (Term.Fn (Rat.string_of_rat n,[]))
+    | to_term (Fol.Fn ("^",ts)) = (Term.Fn ("^",(map to_term ts))) 
+    | to_term (Fol.Fn (s,ts)) = (Term.Fn (s,(map to_term ts)));
+
+fun to_form fm =
+  case fm of
+    Formulas.False => Term.False
+  | Formulas.True => Term.True
+  | Formulas.Atom (R (s,t)) => Term.Atom (Term.Fn (s,(map to_term t)))
+  | Formulas.Not p => Term.Not (to_form p)
+  | Formulas.And (p,q) => Term.And ((to_form p),(to_form q)) 
+  | Formulas.Or (p,q) => Term.Or ((to_form p),(to_form q)) 
+  | Formulas.Imp (p,q) => Term.Imp ((to_form p),(to_form q)) 
+  | Formulas.Iff (p,q) => Term.Iff ((to_form p),(to_form q)) 
+  | Formulas.Forall (x,p) => Term.Forall (x,(to_form p))
+  | Formulas.Exists (x,p) => Term.Exists (x,(to_form p)); 
+
+fun arith_normalize_literal fm = 
+if is_algebraic_literal fm then 
+Poly.arith_simplify_literal (Poly.metis_polyformulatest fm)
+ else 
+fm;
+
+fun arith_simplify_clause cl =
+  let
+    val literals = filter (fn l => l <> False) 
+                     (map arith_normalize_literal (Clause.literals cl));
+    val parm = #parm (Clause.dest_clause cl);
+  in
+    if exists (fn l => l = True) literals then NONE
+    else SOME (Clause.mk_clause parm (Thm.AXIOM literals))
+  end; 
 
 fun clause_fol_formula_list cl = map trans_form (Clause.literals cl); 
 
@@ -252,17 +224,17 @@ fun qelim_printout cls =
              (*NOT CLEAR why the line above is needed: isn't simplification being done
                below in "select"? Ask Joe. 2007-02-15 LCP*)
           val _ = interesting_clauses := union_cl algebraic_cls (!interesting_clauses);
-          val rcf_out = (REAL.real_qelim (Formulas.Exists ("u", (conj_of_clauses (!interesting_clauses)))))
+          val rcf_out = (REAL.real_qelim (Formulas.Exists ("u",conj_of_clauses (!interesting_clauses))))
           val _ = chatting 2 andalso 
                   chat ("new clauses\n" ^ clauses_to_string cls ^ "\n") ; 
           val _ = chatting 1 andalso 
                   chat ("Calling RCF\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
           in 
             if (rcf_out = Formulas.False) then 
-               (chat "CONTRADICTION FOUND BY RCF!!!\n";
-                chat (clauses_to_string (!interesting_clauses) ^ "\n");
-                interesting_clauses := [];
-                Clause.mk_clause Clause.defaults (Thm.AXIOM []) :: cls)
+               (chat ("CONTRADICTION FOUND BY RCF!!!\n");
+               chat (clauses_to_string (!interesting_clauses) ^ "\n"); 
+               interesting_clauses := [];
+               Clause.mk_clause Clause.defaults (Thm.AXIOM []) :: cls)
             else cls
        end;
     

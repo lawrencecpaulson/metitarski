@@ -4,6 +4,9 @@
 (* Copyright (c) 2003, John Harrison. (See "LICENSE.txt" for details.)       *)
 (* ========================================================================= *)
 
+structure Complex = 
+struct
+
 (* ------------------------------------------------------------------------- *)
 (* Basic arithmetic operations on canonical polynomials.                     *)
 (* ------------------------------------------------------------------------- *)
@@ -65,6 +68,11 @@ fun polynate vars tm =
   | Fn("-",[t]) => poly_neg (polynate vars t)
   | Fn(s,_) => failwith ("Unexpected function symbol: "^s);
 
+(*printert (polynate ["x"] (parset "(1+x)^2"));
+printert (polynate ["w", "x", "y", "z"] (parset "6 * ((w^2 + x^2 + y^2 + z^2)^2)"));
+printert (polynate ["x", "y"] (parset "6 * ((x^2 + y^2)^2)"));
+printert (polynate ["x", "y"] (parset "6 * ((x + y^2)^2)"));*)
+
 (* ------------------------------------------------------------------------- *)
 (* Do likewise for atom so the RHS is zero.                                  *)
 (* ------------------------------------------------------------------------- *)
@@ -79,8 +87,7 @@ fun polyatom vars fm =
 (* Sanity check.                                                             *)
 (* ------------------------------------------------------------------------- *)
 
-val liouville = polyatom ["w", "x", "y", "z"]
-(parse"6 * (w^2 + x^2 + y^2 + z^2)^2 = (((w + x)^4 + (w + y)^4 + (w + z)^4 + (x + y)^4 + (x + z)^4 + (y + z)^4) + ((w - x)^4 + (w - y)^4 + (w - z)^4 + (x - y)^4 + (x - z)^4 + (y - z)^4))");
+val liouville = polyatom ["w", "x", "y", "z"] (parse"6 * (w^2 + x^2 + y^2 + z^2)^2 = (((w + x)^4 + (w + y)^4 + (w + z)^4 + (x + y)^4 + (x + z)^4 + (y + z)^4) + ((w - x)^4 + (w - y)^4 + (w - z)^4 + (x - y)^4 + (x - z)^4 + (y - z)^4))");
 
 (* ------------------------------------------------------------------------- *)
 (* Useful utility functions for polynomial terms.                            *)
@@ -297,6 +304,7 @@ val complex_qelim =
 (* ------------------------------------------------------------------------- *)
 (* Examples.                                                                 *)
 (* ------------------------------------------------------------------------- *)
+(*
 complex_qelim (parse"forall a x. a^2 = 2 /\\ x^2 + a*x + 1 = 0 ==> x^4 + 1 = 0");
 
 complex_qelim
@@ -310,20 +318,23 @@ complex_qelim
 
 complex_qelim
  (parse"forall x y. (forall a b c. (a * x^2 + b * x + c = 0) /\\ (a * y^2 + b * y + c = 0) ==> (a * x * y = c) /\\ (a * (x + y) + b = 0)) <=> ~(x = y)");
-
+*)
 (* ------------------------------------------------------------------------- *)
 (* More serious test for pure normalization code.                            *)
 (* ------------------------------------------------------------------------- *)
 fun polytest tm = time (polynate (fvt tm)) tm;
+fun polyatomtest fm = (polyatom (fv fm)) fm;
 
-val lagrange_4 = polytest
- (parset"(((x1^2) + (x2^2) + (x3^2) + (x4^2)) * ((y1^2) + (y2^2) + (y3^2) + (y4^2))) - ((((((x1*y1) - (x2*y2)) - (x3*y3)) - (x4*y4))^2) + (((((x1*y2) + (x2*y1)) + (x3*y4)) - (x4*y3))^2) + (((((x1*y3) - (x2*y4)) + (x3*y1)) + (x4*y2))^2) + (((((x1*y4) + (x2*y3)) - (x3*y2)) + (x4*y1))^2))");
+(*printert (polytest (parset "(1+x)^2"));
+printert (polytest (parset "6 * ((w^2 + x^2 + y^2 + z^2)^2)"));
+printert (polytest (parset "6 * ((x^2 + y^2)^2)"));
+printert (polytest (parset "6 * ((x + y^2)^2)"));*)
 
-val lagrange_8 = polytest
- (parset"((p1^2 + q1^2 + r1^2 + s1^2 + t1^2 + u1^2 + v1^2 + w1^2) * (p2^2 + q2^2 + r2^2 + s2^2 + t2^2 + u2^2 + v2^2 + w2^2)) - ((p1 * p2 - q1 * q2 - r1 * r2 - s1 * s2 - t1 * t2 - u1 * u2 - v1 * v2 - w1* w2)^2 + (p1 * q2 + q1 * p2 + r1 * s2 - s1 * r2 + t1 * u2 - u1 * t2 - v1 * w2 + w1* v2)^2 + (p1 * r2 - q1 * s2 + r1 * p2 + s1 * q2 + t1 * v2 + u1 * w2 - v1 * t2 - w1* u2)^2 + (p1 * s2 + q1 * r2 - r1 * q2 + s1 * p2 + t1 * w2 - u1 * v2 + v1 * u2 - w1* t2)^2 + (p1 * t2 - q1 * u2 - r1 * v2 - s1 * w2 + t1 * p2 + u1 * q2 + v1 * r2 + w1* s2)^2 + (p1 * u2 + q1 * t2 - r1 * w2 + s1 * v2 - t1 * q2 + u1 * p2 - v1 * s2 + w1* r2)^2 + (p1 * v2 + q1 * w2 + r1 * t2 - s1 * u2 - t1 * r2 + u1 * s2 + v1 * p2 - w1* q2)^2 + (p1 * w2 - q1 * v2 + r1 * u2 + s1 * t2 - t1 * s2 - u1 * r2 + v1 * q2 + w1* p2)^2)");
+val lagrange_4 = polytest (parset"(((x1^2) + (x2^2) + (x3^2) + (x4^2)) * ((y1^2) + (y2^2) + (y3^2) + (y4^2))) - ((((((x1*y1) - (x2*y2)) - (x3*y3)) - (x4*y4))^2) + (((((x1*y2) + (x2*y1)) + (x3*y4)) - (x4*y3))^2) + (((((x1*y3) - (x2*y4)) + (x3*y1)) + (x4*y2))^2) + (((((x1*y4) + (x2*y3)) - (x3*y2)) + (x4*y1))^2))");
 
-val liouville = polytest
- (parset"6 * (x1^2 + x2^2 + x3^2 + x4^2)^2 - (((x1 + x2)^4 + (x1 + x3)^4 + (x1 + x4)^4 + (x2 + x3)^4 + (x2 + x4)^4 + (x3 + x4)^4) + ((x1 - x2)^4 + (x1 - x3)^4 + (x1 - x4)^4 + (x2 - x3)^4 + (x2 - x4)^4 + (x3 - x4)^4))");
+val lagrange_8 = polytest (parset"((p1^2 + q1^2 + r1^2 + s1^2 + t1^2 + u1^2 + v1^2 + w1^2) * (p2^2 + q2^2 + r2^2 + s2^2 + t2^2 + u2^2 + v2^2 + w2^2)) - ((p1 * p2 - q1 * q2 - r1 * r2 - s1 * s2 - t1 * t2 - u1 * u2 - v1 * v2 - w1* w2)^2 + (p1 * q2 + q1 * p2 + r1 * s2 - s1 * r2 + t1 * u2 - u1 * t2 - v1 * w2 + w1* v2)^2 + (p1 * r2 - q1 * s2 + r1 * p2 + s1 * q2 + t1 * v2 + u1 * w2 - v1 * t2 - w1* u2)^2 + (p1 * s2 + q1 * r2 - r1 * q2 + s1 * p2 + t1 * w2 - u1 * v2 + v1 * u2 - w1* t2)^2 + (p1 * t2 - q1 * u2 - r1 * v2 - s1 * w2 + t1 * p2 + u1 * q2 + v1 * r2 + w1* s2)^2 + (p1 * u2 + q1 * t2 - r1 * w2 + s1 * v2 - t1 * q2 + u1 * p2 - v1 * s2 + w1* r2)^2 + (p1 * v2 + q1 * w2 + r1 * t2 - s1 * u2 - t1 * r2 + u1 * s2 + v1 * p2 - w1* q2)^2 + (p1 * w2 - q1 * v2 + r1 * u2 + s1 * t2 - t1 * s2 - u1 * r2 + v1 * q2 + w1* p2)^2)");
+
+val liouville = polytest (parset"6 * (x1^2 + x2^2 + x3^2 + x4^2)^2 - (((x1 + x2)^4 + (x1 + x3)^4 + (x1 + x4)^4 + (x2 + x3)^4 + (x2 + x4)^4 + (x3 + x4)^4) + ((x1 - x2)^4 + (x1 - x3)^4 + (x1 - x4)^4 + (x2 - x3)^4 + (x2 - x4)^4 + (x3 - x4)^4))");
 
 val fleck = polytest
  (parset"60 * (x1^2 + x2^2 + x3^2 + x4^2)^3 - (((x1 + x2 + x3)^6 + (x1 + x2 - x3)^6 + (x1 - x2 + x3)^6 + (x1 - x2 - x3)^6 + (x1 + x2 + x4)^6 + (x1 + x2 - x4)^6 + (x1 - x2 + x4)^6 + (x1 - x2 - x4)^6 + (x1 + x3 + x4)^6 + (x1 + x3 - x4)^6 + (x1 - x3 + x4)^6 + (x1 - x3 - x4)^6 + (x2 + x3 + x4)^6 + (x2 + x3 - x4)^6 + (x2 - x3 + x4)^6 + (x2 - x3 - x4)^6) + 2 * ((x1 + x2)^6 + (x1 - x2)^6 +(x1 + x3)^6 + (x1 - x3)^6 + (x1 + x4)^6 + (x1 - x4)^6 + (x2 + x3)^6 + (x2 - x3)^6 + (x2 + x4)^6 + (x2 - x4)^6 + (x3 + x4)^6 + (x3 - x4)^6) + 36 * (x1^6 + x2^6 + x3^6 + x4^6))");
@@ -607,3 +618,6 @@ time complex_qelim (parse"forall a b c d.
 
 END_INTERACTIVE;
 *)
+
+end;
+open Complex;
