@@ -155,54 +155,16 @@ Poly.arith_simplify_literal (Poly.metis_polyformulatest fm)
  else 
 fm;
 
-fun arith_simplify_clause cl =
-  let
-    val literals = filter (fn l => l <> False) 
-                     (map arith_normalize_literal (Clause.literals cl));
-    val parm = #parm (Clause.dest_clause cl);
-  in
-    if exists (fn l => l = True) literals then NONE
-    else SOME (Clause.mk_clause parm (Thm.AXIOM literals))
-  end; 
-
 fun clause_fol_formula_list cl = map trans_form (Clause.literals cl); 
+
+fun negated_conjunction l = 
+Fol.conjunction (map Formulas.Not (map trans_form l));
 
 fun disj_of_literals cl = 
 Fol.disjunction (clause_fol_formula_list cl);
 
 fun conj_of_clauses cls = 
 Fol.conjunction (map (disj_of_literals) cls);
-
-(*
-  Printout the new clauses in a format suitable for RCF.
-  Print out only ground and algebraic clauses
-*)
-
-(*
-fun qelim_clause_printout cl = 
-    if (is_algebraic_clause cl) then
-    chat ((clause_to_string cl) ^ "\n") 
-    else
-    true; 
-*)
-(*
-fun qelim_clause_printout cl = 
-let 
-  val () = 
-    if (is_algebraic_clause cl) then interesting_clauses := (cl :: !interesting_clauses) else ()
-    val _ = chat ((clauses_to_string (!interesting_clauses)) ^ "\n");
-  in
-    ()
-  end; 
-*)
-(*
-fun qelim_clause_printout cl = 
-let 
-  val () = 
-    if (is_algebraic_clause cl) then interesting_clauses := (cl :: !interesting_clauses) else ()
-  in
-    Fol.fol_formula_printer (REAL.real_qelim (Formulas.Exists ("u", (conj_of_clauses (!interesting_clauses)))))  end;
-*)
 
 fun equal_cl cl1 cl2 = Clause.literals cl1 = Clause.literals cl2;
 
@@ -212,32 +174,39 @@ fun insert_cl (x,s) = if mem_cl x s then s else x :: s;
 
 fun union_cl s t = foldl insert_cl t s;
 
-(* Removes duplicates *)
-fun setify_cl s = union_cl s [];
+fun extract x s = filter (fn y => not (equal_cl y x)) s;
 
-fun qelim_printout cls = 
-  case setify_cl (List.filter is_algebraic_clause cls) of
-      [] => cls
-    | algebraic_cls =>
-        let 
-          val algebraic_cls = List.mapPartial arith_simplify_clause algebraic_cls
-             (*NOT CLEAR why the line above is needed: isn't simplification being done
-               below in "select"? Ask Joe. 2007-02-15 LCP*)
-          val _ = interesting_clauses := union_cl algebraic_cls (!interesting_clauses);
-          val rcf_out = (REAL.real_qelim (Formulas.Exists ("u",conj_of_clauses (!interesting_clauses))))
-          val _ = chatting 2 andalso 
-                  chat ("new clauses\n" ^ clauses_to_string cls ^ "\n") ; 
-          val _ = chatting 1 andalso 
-                  chat ("Calling RCF\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
-          in 
-            if (rcf_out = Formulas.False) then 
-               (chat ("CONTRADICTION FOUND BY RCF!!!\n");
-               chat (clauses_to_string (!interesting_clauses) ^ "\n"); 
-               interesting_clauses := [];
-               Clause.mk_clause Clause.defaults (Thm.AXIOM []) :: cls)
-            else cls
-       end;
-    
+fun simp_lit l =  
+  let fun simp_lit_helper c [] = []
+        | simp_lit_helper c (e::l) = 
+  (let fun rcf_out c e l =  (REAL.real_qelim (Formulas.Exists ("u",(Formulas.And ((negated_conjunction c),
+                                             Formulas.And ((trans_form e),
+                                             Formulas.And ((negated_conjunction (filter is_algebraic_literal l)),(conj_of_clauses (!interesting_clauses)))))))))
+  in 
+       if (is_algebraic_literal e) then                        
+          (if (rcf_out c e l = Formulas.False) then 
+               (print ("\ndeleted literals  " ^ (Term.formula_to_string e) ^ "\n");
+               (simp_lit_helper c l)) 
+           else (e :: (simp_lit_helper (e :: c) l))) 
+       else (e :: (simp_lit_helper c l)) end)
+  in simp_lit_helper [] l end;
+
+fun arith_simplify_clause cl =
+(print ("\nsimplifying clause  " ^ clause_to_string cl ^ "\n");
+  (let  val literals = filter (fn l => l <> False) 
+                     (map arith_normalize_literal (Clause.literals cl));
+    val parm = #parm (Clause.dest_clause cl);
+  in
+    if exists (fn l => l = True) literals then NONE
+     else 
+      SOME (Clause.mk_clause parm (Thm.AXIOM (simp_lit literals))) 
+  end)); 
+
+(*map formula_to_string (simp_lit [(string_to_formula "(u <= 0)"),(string_to_formula "(u = 0)")]);*)
+
+(* Removes duplicates *)
+
+fun setify_cl s = union_cl s [];
 
 datatype resolution = RES of {set : Clauseset.clauseset, sos : Support.sos};
 
@@ -297,9 +266,7 @@ fun new (parm : parameters, units, thms, hyps) =
   end;
 
 local
-  fun beef_up set = Option.composePartial (Clauseset.strengthen set, arith_simplify_clause) o 
-                    Clauseset.simplify set;
-
+  fun beef_up set = Option.composePartial (Clauseset.strengthen set,arith_simplify_clause) o (Clauseset.simplify set); 
   fun get_clause set sos n =
     case Support.remove sos of NONE => (n,NONE)
     | SOME (dcl,sos) => check set sos n dcl
@@ -331,13 +298,22 @@ end;
 
 fun deduce cl (RES {set,...}) =
   let
-    val _ = chatting 4 andalso
+    val _ = chatting 1 andalso
           chat ("\ngiven clause:\n" ^ clause_to_string cl ^ "\n")
 (*  val _ = qelim_clause_printout cl; *)
     val cls = Clauseset.deduce set (Clause.FRESH_VARS cl)
+    val algebraic_cls = List.filter is_algebraic_clause cls
+    val _ = interesting_clauses := union_cl algebraic_cls (!interesting_clauses);
+          val _ = chatting 1 andalso 
+                  chat ("new clauses\n" ^ clauses_to_string cls ^ "\n") ; 
+          val _ = chatting 2 andalso 
+                  chat ("Calling RCF\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
+          val _ = chatting 2 andalso 
+                  chat ("Calling RCF\n" ^ clauses_to_string (algebraic_cls) ^ "\n"); 
 (*  val _ = map qelim_clause_printout cls; *)
   in
-    qelim_printout cls
+(*     qelim_printout cls *)
+  cls
   end;
 
 
@@ -346,7 +322,7 @@ fun factor cls res =
     val RES {set,...} = res
     val (cls,set) = Clauseset.factor cls set
     val res = update_set set res
-    val _ = chatting 4 andalso
+    val _ = chatting 2 andalso
             chat ("\nnew clauses:\n" ^ clauses_to_string cls ^ "\n")
   in
     (cls,res)
