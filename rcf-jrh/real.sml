@@ -6,6 +6,8 @@
 
 structure REAL =
 struct
+local open Fol 
+in
 
 (* ------------------------------------------------------------------------- *)
 (* Evaluate a quantifier-free formula given a sign matrix row for its polys. *)
@@ -667,5 +669,6 @@ time real_qelim
 
 *)
 
+end;
 end;
 open REAL;

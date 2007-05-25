@@ -8,6 +8,9 @@
 (* Routine simplification. Like "psimplify" but with quantifier clauses.     *)
 (* ------------------------------------------------------------------------- *)
 
+local open Fol
+in
+
 fun simplify1 fm =
   case fm of
     Forall(x,p) => if mem x (fv p) then fm else p
@@ -29,7 +32,9 @@ fun simplify fm =
 (* Example.                                                                  *)
 (* ------------------------------------------------------------------------- *)
 
+(*
 simplify (parse"(forall x y. P(x) \\/ (P(y) /\\ false)) ==> exists z. P(z)");
+*)
 
 (* ------------------------------------------------------------------------- *)
 (* Negation normal form.                                                     *)
@@ -56,6 +61,7 @@ fun nnf fm =
 (* Example of NNF function in action.                                        *)
 (* ------------------------------------------------------------------------- *)
 
+(*
 parse"(forall x. P(x)) ==> ((exists y. Q(y)) <=> (exists z. P(z) /\\ Q(z)))";
 
 val fm = (parse"(forall x. P(x)) ==> ((exists y. Q(y)) <=> exists z. P(z) /\\ Q(z))");
@@ -66,6 +72,7 @@ val andrews =
  (parse"((exists x. forall y. P(x) <=> P(y)) <=> ((exists x. Q(x)) <=> (forall y. Q(y)))) <=> ((exists x. forall y. Q(x) <=> Q(y)) <=> ((exists x. P(x)) <=> (forall y. P(y))))");
 
 nnf andrews;
+*)
 
 (* ------------------------------------------------------------------------- *)
 (* Prenex normal form.                                                       *)
@@ -114,7 +121,9 @@ fun pnf fm = prenex(nnf(simplify fm));
 (* Example.                                                                  *)
 (* ------------------------------------------------------------------------- *)
 
+(*
 pnf (parse"forall x. P(x) ==> exists y z. Q(y) \\/ ~(exists z. P(z) /\\ Q(z))");
+*)
 
 (* ------------------------------------------------------------------------- *)
 (* Get the functions in a term and formula.                                  *)
@@ -170,6 +179,10 @@ fun skolemize fm = specialize(pnf(askolemize fm));
 (* Example.                                                                  *)
 (* ------------------------------------------------------------------------- *)
 
+(*
 skolemize (parse"exists y. x < y ==> forall u. exists v. x * u < y * v");
 
 skolemize (parse"forall x. P(x) ==> (exists y z. Q(y) \\/ ~(exists z. P(z) /\\ Q(z)))");
+*)
+
+end;

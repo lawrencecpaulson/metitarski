@@ -4,6 +4,9 @@
 (* Copyright (c) 2003, John Harrison. (See "LICENSE.txt" for details.)       *)
 (* ========================================================================= *)
 
+local open Fol
+in
+
 (* ------------------------------------------------------------------------- *)
 (* Lift operations up to numerals.                                           *)
 (* ------------------------------------------------------------------------- *)
@@ -270,9 +273,14 @@ val integer_qelim =
   simplify o evalc o
   lift_qelim linform (cnnf posineq o evalc) cooper;
 
+end;
+
 (* ------------------------------------------------------------------------- *)
 (* Examples.                                                                 *)
 (* ------------------------------------------------------------------------- *)
+
+(*
+
 integer_qelim (parse"forall x y. x < y ==> 2 * x + 1 < 2 * y");
 
 integer_qelim (parse"forall x y. ~(2 * x + 1 = 2 * y)");
@@ -397,3 +405,4 @@ integer_qelim
 
 integer_qelim
  (parse"exists a b. a > 1 /\\ b > 1 /\\ ((2 * b = a) \\/ (2 * b = 3 * a + 1)) /\\ (a = b)");
+*)

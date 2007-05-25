@@ -7,6 +7,8 @@
 structure Complex = 
 struct
 
+local open Fol in
+
 (* ------------------------------------------------------------------------- *)
 (* Basic arithmetic operations on canonical polynomials.                     *)
 (* ------------------------------------------------------------------------- *)
@@ -619,5 +621,6 @@ time complex_qelim (parse"forall a b c d.
 END_INTERACTIVE;
 *)
 
+end;
 end;
 open Complex;

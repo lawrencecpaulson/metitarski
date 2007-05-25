@@ -4,6 +4,9 @@
 (* Copyright (c) 2003, John Harrison. (See "LICENSE.txt" for details.)       *)
 (* ========================================================================= *)
 
+local open Fol 
+in
+
 fun termsize tm =
   case tm of
     Var x => 1
@@ -55,3 +58,5 @@ fun weight lis (f,n) (g,m) =
   let val i = index f lis 
       val j = index g lis in
       i > j orelse i = j andalso n > m end;
+
+end;

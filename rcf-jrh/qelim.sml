@@ -4,6 +4,9 @@
 (* Copyright (c) 2003, John Harrison. (See "LICENSE.txt" for details.)       *)
 (* ========================================================================= *)
 
+local open Fol 
+in
+
 fun disjuncts fm =
   case fm of
     Or(p,q) => disjuncts p @ disjuncts q
@@ -125,10 +128,13 @@ fun afn_dlo vars fm =
 val quelim_dlo =
     lift_qelim afn_dlo (dnf o cnnf lfn_dlo) (fn v => dlobasic);
 
+end;
+
 (* ------------------------------------------------------------------------- *)
 (* Examples.                                                                 *)
 (* ------------------------------------------------------------------------- *)
 
+(*
 quelim_dlo (parse"forall x y. exists z. z < x /\\ z < y");
 
 quelim_dlo (parse"exists z. z < x /\\ z < y");
@@ -187,3 +193,4 @@ time quelim_dlo (parse"forall a b. exists x. ~(x = a) \\/ ~(x = b) \\/ (a = b)")
 time quelim_dlo (parse"forall x y. x <= y \\/ x > y");
 
 time quelim_dlo (parse"forall x y. x <= y \\/ x < y");
+*)

@@ -447,7 +447,4 @@ fun disjunction [] = False
 fun conjunction [] = True
    | conjunction (x::t) = (Formulas.And (x,(conjunction t)));
 
-
-
 end;
-open Fol;

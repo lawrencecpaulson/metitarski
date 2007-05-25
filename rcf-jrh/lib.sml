@@ -495,13 +495,13 @@ fun time f x =
 (* So this is basically a copy of what's there.                              *)
 (* ------------------------------------------------------------------------- *)
 
-datatype ('a,'b)func =
-    Empty
-  | Node of ('a,'b)func * 'a * 'b * ('a,'b)func * int;
-
 structure Func =
 struct
 exception Not_found;
+
+datatype ('a,'b)func =
+    Empty
+  | Node of ('a,'b)func * 'a * 'b * ('a,'b)func * int;
 
 fun compare lt x y = case lt x y of LESS => ~1| EQUAL => 0 | GREATER => 1;
 val empty = Empty 
@@ -649,7 +649,7 @@ fun undef x = failwith "undefined function";
 
 datatype 'a pnode = Nonterminal of 'a | Terminal of 'a * int;
 
-datatype 'a partition = Partition of ('a,'a pnode)func;
+datatype 'a partition = Partition of ('a,'a pnode) Func.func;
 
 fun terminus lt (ptn as Partition f) a =
     case (apply lt f a) of 
