@@ -61,7 +61,7 @@ cd "..";
 
 fun pr x = Portable.time Tptp.prove {filename="tptp/" ^ x ^ ".tptp"};
 
-PolyML.exception_trace (fn () => pr "all-clauses1");
+PolyML.exception_trace (fn () => pr "log-upper");
 
 
 Useful.traceLevel := 2;
