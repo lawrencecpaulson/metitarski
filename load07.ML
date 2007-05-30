@@ -43,6 +43,7 @@ use"Rule.sig"; use"Rule.sml";
 use"Normalize.sig"; use"Normalize.sml"; 
 use"Model.sig"; use"Model.sml"; 
 use"Problem.sig"; use"Problem.sml"; 
+use "Poly.sig"; use "Poly.sml";
 use"TermNet.sig"; use"TermNet.sml"; 
 use"AtomNet.sig"; use"AtomNet.sml"; 
 use"LiteralNet.sig"; use"LiteralNet.sml"; 
@@ -60,8 +61,7 @@ cd "..";
 
 fun pr x = Portable.time Tptp.prove {filename="tptp/" ^ x ^ ".tptp"};
 
-(*
-PolyML.exception_trace (fn () => pr "log-upper");
-*)
+PolyML.exception_trace (fn () => pr "all-clauses1");
+
 
 Useful.traceLevel := 2;

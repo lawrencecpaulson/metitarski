@@ -97,20 +97,14 @@ cnf(log_upper_bound_case_3,axiom,
     | ~ less_equal(divide(X,2),Y)
     | less_equal(ln(X),Y) )).
 
-cnf(log_upper_bound_problem_12_4,conjecture,(
-    less_equal(0,u) )).
+cnf(log_upper_bound_problem_1_1,negated_conjecture,(less_equal(divide(1,2),u))).
 
-cnf(log_upper_bound_problem_12_3,conjecture,(
-    less_equal(u,divide(1,2)) )).
+%cnf(log_upper_bound_problem_1_2,negated_conjecture,(less_equal(u,4))).
 
-cnf(log_upper_bound_problem_12_5,conjecture,(
-    ~ less_equal(ln(subtract(1,u)),divide(multiply(3,u),2)) )).
+%cnf(log_upper_bound_problem_1_3,negated_conjecture,(~ less_equal(ln(u),subtract(u,1)))).
 
-cnf(exp_upper_bound_problem_10_1,conjecture,(
-    less_equal(0,u) )).
+%cnf(log_upper_bound_problem_1_1,negated_conjecture,(less_equal(1,u))).
 
-cnf(exp_upper_bound_problem_10_2,conjecture,(
-    less_equal(u,1) )).
+cnf(log_upper_bound_problem_1_3,negated_conjecture,(~ less_equal(1,multiply(2,u)))).
 
-cnf(exp_upper_bound_problem_10_3,conjecture,(
-    ~ less_equal(exp(u),add(1,add(u,power(u,2)))) )).
+

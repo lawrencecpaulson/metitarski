@@ -30,6 +30,12 @@ type kbo =
 
 val uniformWeight : Term.function -> int = K 1;
 
+fun non_uniformWeight ("ln",1) = 500000
+  | non_uniformWeight ("exp",1) = 500000
+  | non_uniformWeight ("/",2) = 5000 
+  | non_uniformWeight ("<",2) = 200
+  | non_uniformWeight _ = 1; 
+
 (* Default precedence = by arity *)
 
 val arityPrecedence : Term.function * Term.function -> order =
@@ -41,7 +47,7 @@ val arityPrecedence : Term.function * Term.function -> order =
 
 (* The default order *)
 
-val default = {weight = uniformWeight, precedence = arityPrecedence};
+val default = {weight = non_uniformWeight, precedence = arityPrecedence};
 
 (* ------------------------------------------------------------------------- *)
 (* Term weight-1 represented as a linear function of the weight-1 of the     *)

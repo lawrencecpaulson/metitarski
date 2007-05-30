@@ -8,6 +8,22 @@ struct
 
 open Useful;
 
+val interesting_clauses : Clause.clause list ref = ref [];
+
+(* ------------------------------------------------------------------------- *)
+(* Chatting.                                                                 *)
+(* ------------------------------------------------------------------------- *)
+
+val module = "Resolution";
+fun chatting l = tracing {module = module, level = l};
+fun chat s = (trace s; true)
+
+fun clause_to_string cl =
+  PP.pp_to_string (!maxTraceLevel) Clause.pp cl;
+
+fun clauses_to_string cls =
+  PP.pp_to_string (!maxTraceLevel) (Parser.ppList Clause.pp) cls;
+
 (* ------------------------------------------------------------------------- *)
 (* Parameters.                                                               *)
 (* ------------------------------------------------------------------------- *)
@@ -54,6 +70,124 @@ val pp =
 (* The main proof loop.                                                      *)
 (* ------------------------------------------------------------------------- *)
 
+fun is_algebraic (Term.Var n) = false |
+    is_algebraic (Term.Fn ("f",[_])) = false | 
+    is_algebraic (Term.Fn ("g",[_])) = false | 
+    is_algebraic (Term.Fn ("ln",[_])) = false |
+    is_algebraic (Term.Fn ("exp",[_])) = false |
+    is_algebraic (Term.Fn ("/",[_,_])) = false |
+    is_algebraic (Term.Fn (n, argL)) = (List.all is_algebraic argL);
+
+fun is_algebraic_literal (Formula.Atom t) = List.all is_algebraic (Atom.arguments t) |
+    is_algebraic_literal (Formula.Not f) = is_algebraic_literal f;
+
+fun is_algebraic_clause cl =
+  let
+    val literals = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl;
+  in
+    List.all is_algebraic_literal literals
+  end; 
+
+fun trans_term (Term.Var s) = (Fol.Var s) 
+    | trans_term (Term.Fn (s,[])) = 
+         (case (IntInf.fromString s) of NONE => (Fol.Var s)
+            | (SOME n) => (Fol.Rat (Rat.rat_of_intinf n)))
+    | trans_term (Term.Fn ("neg",[(Term.Fn (s,[]))])) = 
+         (case (IntInf.fromString s) of NONE => (Fol.Var ("~"^s))
+            | (SOME n) => (Fol.Rat (Rat.neg (Rat.rat_of_intinf n)))) 
+    | trans_term (Term.Fn ("power",ts)) = (Fol.Fn ("^",(map trans_term ts)))
+    | trans_term (Term.Fn (s,ts)) = (Fol.Fn (s,(map trans_term ts)));
+
+fun trans_form fm = 
+  case fm of
+    Formula.False => Formulas.False
+  | Formula.True => Formulas.True
+  | Formula.Atom (s,t) => Complex.polyatomtest (Formulas.Atom (Fol.R (s,(map trans_term t)))) 
+(*  | Term.Atom (Term.Fn (s,t)) => Formulas.Atom (R (s,(map trans_term t))) *)
+  | Formula.Not p => Formulas.Not (trans_form p) 
+  | Formula.And (p,q) => Formulas.And ((trans_form p),(trans_form q))
+  | Formula.Or (p,q) => Formulas.Or ((trans_form p),(trans_form q))
+  | Formula.Imp (p,q) => Formulas.Imp ((trans_form p),(trans_form q))
+  | Formula.Iff (p,q) => Formulas.Iff ((trans_form p),(trans_form q))
+  | Formula.Forall (x,p) => Formulas.Forall (x,(trans_form p))
+  | Formula.Exists (x,p) => Formulas.Exists (x,(trans_form p));
+
+fun to_term (Fol.Var s) = (Term.Var s)
+    | to_term (Fol.Rat n) = (Term.Fn (Rat.string_of_rat n,[]))
+    | to_term (Fol.Fn ("^",ts)) = (Term.Fn ("^",(map to_term ts))) 
+    | to_term (Fol.Fn (s,ts)) = (Term.Fn (s,(map to_term ts)));
+
+fun to_form fm =
+  case fm of
+    Formulas.False => Formula.False
+  | Formulas.True => Formula.True
+  | Formulas.Atom (Fol.R (s,t)) => Formula.Atom (s,(map to_term t))
+  | Formulas.Not p => Formula.Not (to_form p)
+  | Formulas.And (p,q) => Formula.And ((to_form p),(to_form q)) 
+  | Formulas.Or (p,q) => Formula.Or ((to_form p),(to_form q)) 
+  | Formulas.Imp (p,q) => Formula.Imp ((to_form p),(to_form q)) 
+  | Formulas.Iff (p,q) => Formula.Iff ((to_form p),(to_form q)) 
+  | Formulas.Forall (x,p) => Formula.Forall (x,(to_form p))
+  | Formulas.Exists (x,p) => Formula.Exists (x,(to_form p)); 
+
+fun arith_normalize_literal fm = 
+if is_algebraic_literal fm then 
+Poly.arith_simplify_literal (Poly.metis_polyformulatest fm)
+ else 
+fm;
+
+fun clause_fol_formula_list cl =   
+  let
+    val literals = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl;
+  in
+    (map trans_form literals)
+  end; 
+
+fun negated_conjunction l = 
+Fol.conjunction (map Formulas.Not (map trans_form l));
+
+fun disj_of_literals cl = 
+Fol.disjunction (clause_fol_formula_list cl);
+
+fun conj_of_clauses cls = 
+Fol.conjunction (map (disj_of_literals) cls);
+
+fun equal_cl cl1 cl2 = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl1 = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl2;
+
+fun mem_cl x = List.exists (equal_cl x);
+
+fun insert_cl (x,s) = if mem_cl x s then s else x :: s;
+
+fun union_cl s t = foldl insert_cl t s;
+
+fun extract x s = filter (fn y => not (equal_cl y x)) s;
+
+fun simp_lits l =  
+  let fun simp_lits_helper c [] = []
+        | simp_lits_helper c (e::l) = 
+  (let fun rcf_out c e l =  (REAL.real_qelim (Formulas.Exists ("u",(Formulas.And ((negated_conjunction c),
+                                             Formulas.And ((trans_form e),
+                                             Formulas.And ((negated_conjunction (filter is_algebraic_literal l)),(conj_of_clauses (!interesting_clauses)))))))))
+  in 
+       if (is_algebraic_literal e) then                        
+          (if (rcf_out c e l = Formulas.False) then 
+               (print ("\ndeleted literals  " ^ (Formula.toString e) ^ "\n");
+               (simp_lits_helper c l)) 
+           else (e :: (simp_lits_helper (e :: c) l))) 
+       else (e :: (simp_lits_helper c l)) end)
+  in simp_lits_helper [] l end;
+
+fun arith_simplify_clause cl =
+(print ("\nsimplifying clause  " ^ clause_to_string cl ^ "\n"); 
+  (let  val literals = filter (fn l => l <> Formula.False) 
+                     (map arith_normalize_literal ((map Literal.toFormula o LiteralSet.toList o Clause.literals) cl));
+    val parm = #parameters (Clause.dest cl);
+  in
+    if exists (fn l => l = Formula.True) literals then NONE
+     else 
+      SOME (Clause.mk {parameters = parm, id = (Clause.id cl), thm = (Thm.axiom (LiteralSet.fromList (map Literal.fromFormula (simp_lits literals))))}) 
+  end)); 
+
 datatype decision =
     Contradiction of Thm.thm
   | Satisfiable of Thm.thm list;
@@ -78,10 +212,22 @@ fun iterate resolution =
           Decided (Contradiction (Clause.thm cl))
         else
           let
+(*           val cl = case arith_simplify_clause cl of
+             SOME n => n
+           | NONE => cl *)
+
 (*TRACE1
             val () = Parser.ppTrace Clause.pp "Resolution.iterate: cl" cl
 *)
             val (active,cls) = Active.add active cl
+            val algebraic_cls = List.filter is_algebraic_clause cls
+            val _ = interesting_clauses := union_cl algebraic_cls (!interesting_clauses);
+            val _ = chatting 1 andalso 
+                  chat ("new clauses\n" ^ clauses_to_string cls ^ "\n") ; 
+            val _ = chatting 1 andalso 
+                  chat ("interesting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
+            val _ = chatting 1 andalso 
+                  chat ("algebraic clauses\n" ^ clauses_to_string (algebraic_cls) ^ "\n"); 
             val waiting = Waiting.add waiting (d,cls)
           in
             Undecided
