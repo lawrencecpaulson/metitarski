@@ -10,11 +10,6 @@ cnf(lesseq_antisym,axiom,
     | ~ less_equal(Y,X)
     | equal(X,Y) )).
 
-cnf(lesseq_trans,axiom,
-    ( ~ less_equal(X,Y)
-    | ~ less_equal(Y,Z)
-    | less_equal(X,Z) )).
-
 cnf(leq_left_divide_mul,axiom,
     ( ~ less_equal(X,multiply(Y,Z))
     | less_equal(divide(X,Z),Y)
@@ -97,14 +92,42 @@ cnf(log_upper_bound_case_3,axiom,
     | ~ less_equal(divide(X,2),Y)
     | less_equal(ln(X),Y) )).
 
-cnf(log_upper_bound_problem_1_1,negated_conjecture,(less_equal(divide(1,2),u))).
+% User: 8.382  System: 0.016  Real: 8.508
 
-%cnf(log_upper_bound_problem_1_2,negated_conjecture,(less_equal(u,4))).
+% cnf(log_upper_bound_problem_1_1,negated_conjecture,(less_equal(divide(1,2),u))).
 
-%cnf(log_upper_bound_problem_1_3,negated_conjecture,(~ less_equal(ln(u),subtract(u,1)))).
+% cnf(log_upper_bound_problem_1_2,negated_conjecture,(less_equal(u,4))).
 
-%cnf(log_upper_bound_problem_1_1,negated_conjecture,(less_equal(1,u))).
+% cnf(log_upper_bound_problem_1_3,negated_conjecture,(~ less_equal(ln(u),subtract(u,1)))).
 
-cnf(log_upper_bound_problem_1_3,negated_conjecture,(~ less_equal(1,multiply(2,u)))).
+% User: 0.817  System: 0.006  Real: 0.856
 
+% cnf(log_upper_bound_problem_2_1,negated_conjecture,(
+%    less_equal(1,u) )).
+
+% cnf(log_upper_bound_problem_2_2,negated_conjecture,(
+%    less_equal(u,4) )).
+
+% cnf(log_upper_bound_problem_2_3,negated_conjecture,(
+%    ~ less_equal(ln(u),subtract(power(u,2),u)) )).
+
+% User: 58.168  System: 0.084  Real: 59.030
+
+% cnf(log_upper_bound_problem_3_1,negated_conjecture,(
+%    less(divide(1,2),u) )).
+
+% cnf(log_upper_bound_problem_3_2,negated_conjecture,(
+%    less_equal(u,divide(3,2)) )).
+
+% cnf(log_upper_bound_problem_3_3,negated_conjecture,(
+%    ~ less_equal(ln(u),add(subtract(multiply(2,power(u,2)),multiply(3,u)),1)) )).
+
+cnf(log_upper_bound_problem_4_1,negated_conjecture,(
+    less_equal(divide(1,2),u) )).
+
+cnf(log_upper_bound_problem_4_2,negated_conjecture,(
+    less_equal(u,1) )).
+
+cnf(log_upper_bound_problem_4_3,negated_conjecture,(
+    ~ less_equal(ln(u),divide(subtract(3,multiply(3,u)),2)) )).
 

@@ -212,10 +212,9 @@ fun iterate resolution =
           Decided (Contradiction (Clause.thm cl))
         else
           let
-(*           val cl = case arith_simplify_clause cl of
+           val cl = case arith_simplify_clause cl of
              SOME n => n
-           | NONE => cl *)
-
+           | NONE => cl 
 (*TRACE1
             val () = Parser.ppTrace Clause.pp "Resolution.iterate: cl" cl
 *)

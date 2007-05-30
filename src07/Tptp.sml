@@ -25,16 +25,18 @@ val functionMapping = ref
      {name = "/", arity = 2, tptp = "divide"},
      {name = "+", arity = 2, tptp = "add"},
      {name = "-", arity = 2, tptp = "subtract"},
+     {name = "-", arity = 1, tptp = "neg"},
      {name = "::", arity = 2, tptp = "cons"},
      {name = ",", arity = 2, tptp = "pair"},
      (* Expanding HOL symbols to TPTP alphanumerics *)
      {name = ":", arity = 2, tptp = "has_type"},
      {name = ".", arity = 2, tptp = "apply"},
+     {name = "^", arity = 2, tptp = "power"},
      {name = "<=", arity = 0, tptp = "less_equal"}];
-
+ 
 val relationMapping = ref
     [(* Mapping TPTP relations to infix symbols *)
-     {name = "=", arity = 2, tptp = "="},
+     {name = "=", arity = 2, tptp = "equal"},
      {name = "==", arity = 2, tptp = "equalish"},
      {name = "<=", arity = 2, tptp = "less_equal"},
      {name = "<", arity = 2, tptp = "less_than"},
