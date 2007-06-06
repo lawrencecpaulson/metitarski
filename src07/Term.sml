@@ -135,7 +135,11 @@ local
     | cmp (Fn (f1,a1) :: tms1) (Fn (f2,a2) :: tms2) =
       (case Name.compare (f1,f2) of
          LESS => LESS
-       | EQUAL => cmp (a1 @ tms1) (a2 @ tms2)
+       | EQUAL =>
+         (case Int.compare (length a1, length a2) of
+            LESS => LESS
+          | EQUAL => cmp (a1 @ tms1) (a2 @ tms2)
+          | GREATER => GREATER)
        | GREATER => GREATER)
     | cmp _ _ = raise Bug "Term.compare";
 in

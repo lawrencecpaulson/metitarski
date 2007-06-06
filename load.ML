@@ -170,6 +170,6 @@ fun timeap f x =
 
 fun pr x = timeap Metis.prove (Tptp.read{filename="tptp/" ^ x ^ ".tptp"});
 
-PolyML.exception_trace (fn () => pr "log-upper");
+PolyML.exception_trace (fn () => pr "log-upper-old");
 
 Useful.trace_level := 2;

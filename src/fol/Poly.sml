@@ -5,7 +5,7 @@
 
 (*
 app load
- ["Useful", "Term", "Formula"];
+ ["Useful", "Term"];
 *)
 
 (*
@@ -13,7 +13,7 @@ app load
 structure Poly :> Poly =
 struct
 
-open Useful Term Formula;
+open Useful Term;
 
 (* ------------------------------------------------------------------------------- *)
 (* Basic arithmetic operations on Metis canonical polynomials.                     *)
@@ -194,30 +194,30 @@ fun arith_simplify_literal (Atom (Fn (fname,args))) =
 
 fun metis_polyformula vars fm =
   case fm of
-    Formula.False => Formula.False
-  | Formula.True => Formula.True
+    Term.False => Term.False
+  | Term.True => Term.True
 (*  | Term.Atom (Term.Fn (a,[s,t])) => Term.Atom(Term.Fn(a,[(metis_polynate vars (Term.Fn("-",[s,t]))), Term.Fn("0",[])])) (*metis_polyatom vars fm*) *)
 (*  | Term.Atom (Term.Fn (a,[s,t])) => Term.Atom(Term.Fn(a,[(sparse (metis_polynate vars (Term.Fn("-",[s,t])))), Term.Fn("0",[])])) (*metis_polyatom vars fm*) *)
-    | Formula.Atom (Term.Fn (a,[s,t])) => (case a of "=" => (case sparse(positive_poly ((metis_polynate vars (Term.Fn("-",[s,t]))))) of Term.Fn(ns,[]) =>
+    | Term.Atom (Term.Fn (a,[s,t])) => (case a of "=" => (case sparse(positive_poly ((metis_polynate vars (Term.Fn("-",[s,t]))))) of Term.Fn(ns,[]) =>
     (case IntInf.fromString ns of
-	SOME n => Formula.Atom(Term.Fn(a,[sparse(negative_poly ((metis_polynate vars (Term.Fn("-",[s,t]))))),sparse(positive_poly ((metis_polynate vars (Term.Fn("-",[s,t])))))]))
-      | _ => Formula.Atom(Term.Fn(a,[sparse(positive_poly ((metis_polynate vars (Term.Fn("-",[s,t]))))),sparse(negative_poly ((metis_polynate vars (Term.Fn("-",[s,t])))))])))
-    | _ => Formula.Atom(Term.Fn(a,[sparse(positive_poly ((metis_polynate vars (Term.Fn("-",[s,t]))))),sparse(negative_poly ((metis_polynate vars (Term.Fn("-",[s,t])))))])))
-    | _ => Formula.Atom(Term.Fn(a,[sparse(positive_poly ((metis_polynate vars (Term.Fn("-",[s,t]))))),sparse(negative_poly ((metis_polynate vars (Term.Fn("-",[s,t])))))]))) 
+	SOME n => Term.Atom(Term.Fn(a,[sparse(negative_poly ((metis_polynate vars (Term.Fn("-",[s,t]))))),sparse(positive_poly ((metis_polynate vars (Term.Fn("-",[s,t])))))]))
+      | _ => Term.Atom(Term.Fn(a,[sparse(positive_poly ((metis_polynate vars (Term.Fn("-",[s,t]))))),sparse(negative_poly ((metis_polynate vars (Term.Fn("-",[s,t])))))])))
+    | _ => Term.Atom(Term.Fn(a,[sparse(positive_poly ((metis_polynate vars (Term.Fn("-",[s,t]))))),sparse(negative_poly ((metis_polynate vars (Term.Fn("-",[s,t])))))])))
+    | _ => Term.Atom(Term.Fn(a,[sparse(positive_poly ((metis_polynate vars (Term.Fn("-",[s,t]))))),sparse(negative_poly ((metis_polynate vars (Term.Fn("-",[s,t])))))]))) 
 (*  | Term.Atom (Term.Fn (a,[s,t])) => Term.Atom(Term.Fn(a,[(sparse (metis_polynate vars s)),(sparse (metis_polynate vars t))])) (*metis_polyatom vars fm*) *)
-  | Formula.Not p => Formula.Not (metis_polyformula vars p) 
-  | Formula.And (p,q) => Formula.And ((metis_polyformula vars p),(metis_polyformula vars q))
-  | Formula.Or (p,q) => Formula.Or ((metis_polyformula vars  p),(metis_polyformula vars  q))
-  | Formula.Imp (p,q) => Formula.Imp ((metis_polyformula vars  p),(metis_polyformula vars  q))
-  | Formula.Iff (p,q) => Formula.Iff ((metis_polyformula vars  p),(metis_polyformula vars  q))
-  | Formula.Forall (x,p) => Formula.Forall (x,(metis_polyformula vars  p))
-  | Formula.Exists (x,p) => Formula.Exists (x,(metis_polyformula vars  p));
+  | Term.Not p => Term.Not (metis_polyformula vars p) 
+  | Term.And (p,q) => Term.And ((metis_polyformula vars p),(metis_polyformula vars q))
+  | Term.Or (p,q) => Term.Or ((metis_polyformula vars  p),(metis_polyformula vars  q))
+  | Term.Imp (p,q) => Term.Imp ((metis_polyformula vars  p),(metis_polyformula vars  q))
+  | Term.Iff (p,q) => Term.Iff ((metis_polyformula vars  p),(metis_polyformula vars  q))
+  | Term.Forall (x,p) => Term.Forall (x,(metis_polyformula vars  p))
+  | Term.Exists (x,p) => Term.Exists (x,(metis_polyformula vars  p));
 
 
 fun metis_polyformulatest fm = (metis_polyformula (Term.FV fm)) fm;
 
-(*metis_polyformulatest (string_to_formula "~1 + u * (4 + u * (5 + u * 2)) <= 0");
-metis_polyformulatest (string_to_formula "~4 <= 0");*)
+(*metis_polyformulatest (string_to_Term "~1 + u * (4 + u * (5 + u * 2)) <= 0");
+metis_polyformulatest (string_to_Term "~4 <= 0");*)
 
 
 end

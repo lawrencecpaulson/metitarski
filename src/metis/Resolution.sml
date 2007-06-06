@@ -121,7 +121,7 @@ fun trans_form fm =
   case fm of
     Term.False => Formulas.False
   | Term.True => Formulas.True
-  | Term.Atom (Term.Fn (s,t)) => Complex.polyatomtest (Formulas.Atom (R (s,(map trans_term t)))) 
+  | Term.Atom (Term.Fn (s,t)) => Complex.polyatomtest (Formulas.Atom (Fol.R (s,(map trans_term t)))) 
 (*  | Term.Atom (Term.Fn (s,t)) => Formulas.Atom (R (s,(map trans_term t))) *)
   | Term.Not p => Formulas.Not (trans_form p) 
   | Term.And (p,q) => Formulas.And ((trans_form p),(trans_form q))
@@ -140,7 +140,7 @@ fun to_form fm =
   case fm of
     Formulas.False => Term.False
   | Formulas.True => Term.True
-  | Formulas.Atom (R (s,t)) => Term.Atom (Term.Fn (s,(map to_term t)))
+  | Formulas.Atom (Fol.R (s,t)) => Term.Atom (Term.Fn (s,(map to_term t)))
   | Formulas.Not p => Term.Not (to_form p)
   | Formulas.And (p,q) => Term.And ((to_form p),(to_form q)) 
   | Formulas.Or (p,q) => Term.Or ((to_form p),(to_form q)) 

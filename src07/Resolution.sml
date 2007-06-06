@@ -19,10 +19,10 @@ fun chatting l = tracing {module = module, level = l};
 fun chat s = (trace s; true)
 
 fun clause_to_string cl =
-  PP.pp_to_string (!maxTraceLevel) Clause.pp cl;
+  PP.pp_to_string 72 Clause.pp cl;
 
 fun clauses_to_string cls =
-  PP.pp_to_string (!maxTraceLevel) (Parser.ppList Clause.pp) cls;
+  PP.pp_to_string 72 (Parser.ppList Clause.pp) cls;
 
 (* ------------------------------------------------------------------------- *)
 (* Parameters.                                                               *)
@@ -171,21 +171,22 @@ fun simp_lits l =
   in 
        if (is_algebraic_literal e) then                        
           (if (rcf_out c e l = Formulas.False) then 
-               (print ("\ndeleted literals  " ^ (Formula.toString e) ^ "\n");
+               ((*print ("\ndeleted literals  " ^ (Formula.toString e) ^ "\n");*)
                (simp_lits_helper c l)) 
            else (e :: (simp_lits_helper (e :: c) l))) 
        else (e :: (simp_lits_helper c l)) end)
   in simp_lits_helper [] l end;
 
 fun arith_simplify_clause cl =
-(print ("\nsimplifying clause  " ^ clause_to_string cl ^ "\n"); 
+((*print ("\nsimplifying clause  " ^ clause_to_string cl ^ "\n"); *)
   (let  val literals = filter (fn l => l <> Formula.False) 
                      (map arith_normalize_literal ((map Literal.toFormula o LiteralSet.toList o Clause.literals) cl));
     val parm = #parameters (Clause.dest cl);
   in
     if exists (fn l => l = Formula.True) literals then NONE
      else 
-      SOME (Clause.mk {parameters = parm, id = (Clause.id cl), thm = (Thm.axiom (LiteralSet.fromList (map Literal.fromFormula (simp_lits literals))))}) 
+     ((*print ("\nsimplified clause  " ^ clause_to_string (Clause.mk {parameters = parm, id = (Clause.id cl), thm = (Thm.axiom (LiteralSet.fromList (map Literal.fromFormula (simp_lits literals))))}) ^ "\n");*)
+     SOME (Clause.mk {parameters = parm, id = (Clause.id cl), thm = (Thm.axiom (LiteralSet.fromList (map Literal.fromFormula (simp_lits literals))))})) 
   end)); 
 
 datatype decision =
@@ -212,6 +213,8 @@ fun iterate resolution =
           Decided (Contradiction (Clause.thm cl))
         else
           let
+          val _ = chatting 2 andalso
+          chat ("\ngiven clause:\n" ^ clause_to_string cl ^ "\n")
            val cl = case arith_simplify_clause cl of
              SOME n => n
            | NONE => cl 
@@ -219,13 +222,13 @@ fun iterate resolution =
             val () = Parser.ppTrace Clause.pp "Resolution.iterate: cl" cl
 *)
             val (active,cls) = Active.add active cl
-            val algebraic_cls = List.filter is_algebraic_clause cls
+            val algebraic_cls = List.mapPartial arith_simplify_clause (List.filter is_algebraic_clause cls)
             val _ = interesting_clauses := union_cl algebraic_cls (!interesting_clauses);
-            val _ = chatting 1 andalso 
+            val _ = chatting 2 andalso 
                   chat ("new clauses\n" ^ clauses_to_string cls ^ "\n") ; 
             val _ = chatting 1 andalso 
                   chat ("interesting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
-            val _ = chatting 1 andalso 
+            val _ = chatting 2 andalso 
                   chat ("algebraic clauses\n" ^ clauses_to_string (algebraic_cls) ^ "\n"); 
             val waiting = Waiting.add waiting (d,cls)
           in

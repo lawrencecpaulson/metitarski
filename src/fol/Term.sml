@@ -357,7 +357,7 @@ fun term_parser ops =
        (fn (_, (vs, (_, body))) => foldr (bind "?") body vs)) inp
     and molecule inp      =
       ((many (exact "~") ++ ((fname_parser ++ many basic) >> Fn || basic)) >>
-       (fn (l, t) => funpow (length l) (fn x => Fn ("~", [x])) t)) inp
+       (fn (l, t) => funpow (length l) (fn x => Fn ("-", [x])) t)) inp
     and tm_parser inp  = iparser (fn (f, a, b) => Fn (f, [a, b])) molecule inp
   in
     tm_parser

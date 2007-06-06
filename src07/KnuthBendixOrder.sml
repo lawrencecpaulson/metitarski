@@ -30,8 +30,8 @@ type kbo =
 
 val uniformWeight : Term.function -> int = K 1;
 
-fun non_uniformWeight ("ln",1) = 500000
-  | non_uniformWeight ("exp",1) = 500000
+fun non_uniformWeight ("ln",1) = 50000000000
+  | non_uniformWeight ("exp",1) = 50000000000
   | non_uniformWeight ("/",2) = 5000 
   | non_uniformWeight ("<",2) = 200
   | non_uniformWeight _ = 1; 

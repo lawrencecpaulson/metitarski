@@ -38,10 +38,10 @@ val advance   : resolution -> resolution option  (* select deduce factor add *)
 val pp_resolution : resolution pp
 val is_algebraic : Term.term -> bool
 val trans_term : Term.term -> Fol.term
-val trans_form : Term.formula -> fol formula
-val clause_fol_formula_list : clause -> fol formula list
-val disj_of_literals : clause -> fol formula
-val conj_of_clauses : clause list -> fol formula
+val trans_form : Term.formula -> Fol.fol formula
+val clause_fol_formula_list : clause -> Fol.fol formula list
+val disj_of_literals : clause -> Fol.fol formula
+val conj_of_clauses : clause list -> Fol.fol formula
 
 
 (* The resolution procedure as a solver_node *)

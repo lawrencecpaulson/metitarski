@@ -1,14 +1,5 @@
-cnf(lesseq_reflexive,axiom,(
-    less_equal(X,X) )).
 
-cnf(lesseq_linear,axiom,
-    ( less_equal(X,Y)
-    | less_equal(Y,X) )).
-
-cnf(lesseq_antisym,axiom,
-    ( ~ less_equal(X,Y)
-    | ~ less_equal(Y,X)
-    | equal(X,Y) )).
+%---- General Axioms
 
 cnf(leq_left_divide_mul,axiom,
     ( ~ less_equal(X,multiply(Y,Z))
@@ -29,14 +20,6 @@ cnf(leq_right_mul_divide,axiom,
     ( ~ less_equal(divide(X,Z),Y)
     | less_equal(X,multiply(Y,Z))
     | less_equal(Z,0) )).
-
-cnf(divide_mul1,axiom,
-    ( equal(divide(multiply(X,Y),Y),X)
-    | equal(Y,0) )).
-
-cnf(divide_mul2,axiom,
-    ( equal(divide(multiply(Y,X),Y),X)
-    | equal(Y,0) )).
 
 cnf(eq_left_divide_mul,axiom,
     ( ~ equal(divide(Y,Z),X)
@@ -60,24 +43,32 @@ cnf(less_right_divide_mul,axiom,
     | less_equal(Y,0)
     | less_equal(Z,0) )).
 
-cnf(divide_zero1,axiom,(
-    equal(divide(X,0),0) )).
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-cnf(divide_zero2,axiom,(
-    equal(divide(0,X),0) )).
+%---- 1
 
-cnf(less_less_equal_neg,axiom,
-    ( ~ less(X,Y)
-    | ~ less_equal(Y,X) )).
+%cnf(lesseq_trans,axiom,
+%    ( ~ less_equal(X,Y)
+%    | ~ less_equal(Y,Z)
+%    | less_equal(X,Z) )).
 
-cnf(less_less_equal_pos,axiom,
-    ( less(X,Y)
-    | less_equal(Y,X) )).
+%---- 2
+
+%cnf(lesseq_antisym,axiom,
+%    ( ~ less_equal(X,Y)
+%    | ~ less_equal(Y,X)
+%    | equal(X,Y) )).
+
+
+%---- Log Upper Bound Definitions
+
+%cnf(log_upper_bound_case_0,axiom,
+%    (equal(ln(1),0) )).
 
 cnf(log_upper_bound_case_1,axiom,
     ( ~ less_equal(divide(1,2),X)
     | ~ less_equal(X,1)
-    | ~ less_equal(divide(add(multiply(3,power(X,2)),add(neg(multiply(4,X)),1)),multiply(2,power(X,2))),Y)
+    | ~ less_equal(divide(add(multiply(3,power(X,2)),add(neg(multiply(4,X)),1)),multiply(2,power(X,2))),Y) 
     | less_equal(ln(X),Y) )).
 
 cnf(log_upper_bound_case_2,axiom,
@@ -92,42 +83,100 @@ cnf(log_upper_bound_case_3,axiom,
     | ~ less_equal(divide(X,2),Y)
     | less_equal(ln(X),Y) )).
 
-% User: 8.382  System: 0.016  Real: 8.508
+%---- Log Upper Bound Problem Conjectures
 
-% cnf(log_upper_bound_problem_1_1,negated_conjecture,(less_equal(divide(1,2),u))).
+%---- 1   1/2 <= X <= 4 ==> ln (X) <= X - 1
 
-% cnf(log_upper_bound_problem_1_2,negated_conjecture,(less_equal(u,4))).
+% User: 0.341  System: 0.000  Real: 0.350
+% User: 0.341  System: 0.004  Real: 0.345
 
-% cnf(log_upper_bound_problem_1_3,negated_conjecture,(~ less_equal(ln(u),subtract(u,1)))).
+cnf(log_upper_bound_problem_1_1,negated_conjecture,(less_equal(divide(1,2),u))).
+cnf(log_upper_bound_problem_1_2,negated_conjecture,(less_equal(u,4))).
+cnf(log_upper_bound_problem_1_3,negated_conjecture,(~ less_equal(ln(u),subtract(u,1)))).
 
-% User: 0.817  System: 0.006  Real: 0.856
+%---- 2   1 <= X <= 4 ==> ln (X) <= X^2 - X
+% User: 0.043  System: 0.001  Real: 0.051
+% User: 0.045  System: 0.002  Real: 0.047
 
-% cnf(log_upper_bound_problem_2_1,negated_conjecture,(
-%    less_equal(1,u) )).
+%cnf(log_upper_bound_problem_2_1,negated_conjecture,(less_equal(1,u) )).
+%cnf(log_upper_bound_problem_2_2,negated_conjecture,(less_equal(u,4) )).
+%cnf(log_upper_bound_problem_2_3,negated_conjecture,(~ less_equal(ln(u),subtract(power(u,2),u)) )).
 
-% cnf(log_upper_bound_problem_2_2,negated_conjecture,(
-%    less_equal(u,4) )).
+%---- 3  1/2 <= X <= 3/2 ==> ln (X) <= 2 X^2 -3 x + 1 
+% User: 0.416  System: 0.008  Real: 0.429
+% User: 0.404  System: 0.002  Real: 0.407
 
-% cnf(log_upper_bound_problem_2_3,negated_conjecture,(
-%    ~ less_equal(ln(u),subtract(power(u,2),u)) )).
+%cnf(log_upper_bound_problem_3_1,negated_conjecture,(less_equal(divide(1,2),u) )).
+%cnf(log_upper_bound_problem_3_2,negated_conjecture,(less_equal(u,divide(3,2)) )).
+%cnf(log_upper_bound_problem_3_3,negated_conjecture,(~ less_equal(ln(u),add(subtract(multiply(2,power(u,2)),multiply(3,u)),1)) )).
 
-% User: 58.168  System: 0.084  Real: 59.030
+%---- 4  1/2 <= X <= 1 ==> ln (X) <= (3 - 3 X) / 2
+% Doesn't Terminate
 
-% cnf(log_upper_bound_problem_3_1,negated_conjecture,(
-%    less(divide(1,2),u) )).
+%cnf(log_upper_bound_problem_4_1,negated_conjecture,(less_equal(divide(1,2),u) )).
+%cnf(log_upper_bound_problem_4_2,negated_conjecture,(less_equal(u,1) )).
+%cnf(log_upper_bound_problem_4_3,negated_conjecture,(~ less_equal(ln(u),divide(add(3,multiply(neg(3),u)),2)) )).
 
-% cnf(log_upper_bound_problem_3_2,negated_conjecture,(
-%    less_equal(u,divide(3,2)) )).
+%---- 5  -1/2 <= X <= 3 ==> ln (1+X) <= X
+% User: 0.732  System: 0.002  Real: 0.742
+% User: 0.713  System: 0.003  Real: 0.727
 
-% cnf(log_upper_bound_problem_3_3,negated_conjecture,(
-%    ~ less_equal(ln(u),add(subtract(multiply(2,power(u,2)),multiply(3,u)),1)) )).
+%cnf(log_upper_bound_problem_5_1,negated_conjecture,(less_equal(divide(neg(1),2),u) )).
+%cnf(log_upper_bound_problem_5_2,negated_conjecture,(less_equal(u,3) )).
+%cnf(log_upper_bound_problem_5_3,negated_conjecture,(~ less_equal(ln(add(1,u)),u) )).
 
-cnf(log_upper_bound_problem_4_1,negated_conjecture,(
-    less_equal(divide(1,2),u) )).
+%---- 6  0 <= X <= 3 ==> ln (1+X) <= X + X^2
+% User: 0.103  System: 0.001  Real: 0.110
+% User: 0.101  System: 0.001  Real: 0.102
 
-cnf(log_upper_bound_problem_4_2,negated_conjecture,(
-    less_equal(u,1) )).
+%cnf(log_upper_bound_problem_6_1,negated_conjecture,(less_equal(0,u) )).
+%cnf(log_upper_bound_problem_6_2,negated_conjecture,(less_equal(u,3) )).
+%cnf(log_upper_bound_problem_6_3,negated_conjecture,(~ less_equal(ln(add(1,u)),add(u,power(u,2))) )).
 
-cnf(log_upper_bound_problem_4_3,negated_conjecture,(
-    ~ less_equal(ln(u),divide(subtract(3,multiply(3,u)),2)) )).
+%---- 7  -1/2 <= X <= 1/2 ==> ln (1+X) <= X + 2 X^2
+% User: 0.392  System: 0.003  Real: 0.399
+% User: 0.380  System: 0.005  Real: 0.387
+
+%cnf(log_upper_bound_problem_7_1,negated_conjecture,(less_equal(divide(neg(1),2),u) )).
+%cnf(log_upper_bound_problem_7_2,negated_conjecture,(less_equal(u,divide(1,2)) )).
+%cnf(log_upper_bound_problem_7_3,negated_conjecture,(~ less_equal(ln(add(1,u)),add(u,multiply(power(u,2),2))) )).
+
+%---- 8  -1/2 <= X <= 0 ==> ln (1+X) <= -3/2 X
+% Doesn't Terminate
+
+%cnf(log_upper_bound_problem_8_1,negated_conjecture,(less_equal(divide(neg(1),2),u) )).
+%cnf(log_upper_bound_problem_8_2,negated_conjecture,(less_equal(u,0) )).
+%cnf(log_upper_bound_problem_8_3,negated_conjecture,(~ less_equal(ln(add(1,u)),divide(multiply(neg(3),u),2)) )).
+
+%---- 9  -3 <= X <= 1/2 ==> ln (1-X) <= - X
+% User: 6.062  System: 0.010  Real: 6.082
+% User: 6.078  System: 0.025  Real: 6.106
+
+%cnf(log_upper_bound_problem_9_1,negated_conjecture,(less_equal(neg(3),u) )).
+%cnf(log_upper_bound_problem_9_2,negated_conjecture,(less_equal(u,divide(1,2)) )).
+%cnf(log_upper_bound_problem_9_3,negated_conjecture,(~ less_equal(ln(subtract(1,u)),neg(u)) )).
+
+%---- 10  -3 <= X <= 0 ==> ln (1-X) <= X^2 - X
+% User: 0.202  System: 0.004  Real: 0.211
+% User: 0.195  System: 0.004  Real: 0.200
+
+%cnf(log_upper_bound_problem_10_1,negated_conjecture,(less_equal(neg(3),u) )).
+%cnf(log_upper_bound_problem_10_2,negated_conjecture,(less_equal(u,0) )).
+%cnf(log_upper_bound_problem_10_3,negated_conjecture,(~ less_equal(ln(subtract(1,u)),subtract(power(u,2),u)) )).
+
+%---- 11  -1/2 <= X <= 1/2 ==> ln (1-X) <= 2 X^2 - X
+% User: 1.703  System: 0.012  Real: 1.723
+% User: 1.796  System: 0.004  Real: 1.802
+
+%cnf(log_upper_bound_problem_11_1,negated_conjecture,(less_equal(u,divide(1,2)) )).
+%cnf(log_upper_bound_problem_11_2,negated_conjecture,(less_equal(divide(neg(1),2),u) )).
+%cnf(log_upper_bound_problem_11_3,negated_conjecture,(~ less_equal(ln(subtract(1,u)),subtract(multiply(power(u,2),2),u)) )).
+
+%---- 12  0 <= X <= 1/2 ==> ln (1-X) <= 3/2 X
+% Doesn't Terminate
+
+%cnf(log_upper_bound_problem_12_1,negated_conjecture,(less_equal(0,u) )).
+%cnf(log_upper_bound_problem_12_2,negated_conjecture,(less_equal(u,divide(1,2)) )).
+%cnf(log_upper_bound_problem_12_3,negated_conjecture,(~ less_equal(ln(add(1,neg(u))),divide(multiply(3,u),2)) )).
+
 
