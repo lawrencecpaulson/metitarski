@@ -39,35 +39,7 @@ datatype resolution =
        waiting : Waiting.waiting};
 
 (* ------------------------------------------------------------------------- *)
-(* Basic operations.                                                         *)
-(* ------------------------------------------------------------------------- *)
-
-val default : parameters =
-    {active = Active.default,
-     waiting = Waiting.default};
-
-fun new parameters ths =
-    let
-      val {active = activeParm, waiting = waitingParm} = parameters
-      val (active,cls) = Active.new activeParm ths
-      val waiting = Waiting.new waitingParm cls
-    in
-      Resolution {parameters = parameters, active = active, waiting = waiting}
-    end;
-
-fun active (Resolution {active = a, ...}) = a;
-
-fun waiting (Resolution {waiting = w, ...}) = w;
-
-val pp =
-    Parser.ppMap
-      (fn Resolution {active,waiting,...} =>
-          "Resolution(" ^ Int.toString (Active.size active) ^
-          "<-" ^ Int.toString (Waiting.size waiting) ^ ")")
-      Parser.ppString;
-
-(* ------------------------------------------------------------------------- *)
-(* The main proof loop.                                                      *)
+(* Selecting algebraic clauses.                                                      *)
 (* ------------------------------------------------------------------------- *)
 
 fun is_algebraic (Term.Var n) = false |
@@ -87,6 +59,39 @@ fun is_algebraic_clause cl =
   in
     List.all is_algebraic_literal literals
   end; 
+
+(* ------------------------------------------------------------------------- *)
+(* Basic operations.                                                         *)
+(* ------------------------------------------------------------------------- *)
+
+val default : parameters =
+    {active = Active.default,
+     waiting = Waiting.default};
+
+fun new parameters ths =
+    let
+      val {active = activeParm, waiting = waitingParm} = parameters
+      val (active,cls) = Active.new activeParm ths
+      val waiting = Waiting.new waitingParm cls
+    in
+      interesting_clauses := List.filter is_algebraic_clause cls;
+      Resolution {parameters = parameters, active = active, waiting = waiting}
+    end;
+
+fun active (Resolution {active = a, ...}) = a;
+
+fun waiting (Resolution {waiting = w, ...}) = w;
+
+val pp =
+    Parser.ppMap
+      (fn Resolution {active,waiting,...} =>
+          "Resolution(" ^ Int.toString (Active.size active) ^
+          "<-" ^ Int.toString (Waiting.size waiting) ^ ")")
+      Parser.ppString;
+
+(* ------------------------------------------------------------------------- *)
+(* Transforming terms between Metis and RCF.                                 *)
+(* ------------------------------------------------------------------------- *)
 
 fun trans_term (Term.Var s) = (Fol.Var s) 
     | trans_term (Term.Fn (s,[])) = 
@@ -129,6 +134,10 @@ fun to_form fm =
   | Formulas.Iff (p,q) => Formula.Iff ((to_form p),(to_form q)) 
   | Formulas.Forall (x,p) => Formula.Forall (x,(to_form p))
   | Formulas.Exists (x,p) => Formula.Exists (x,(to_form p)); 
+
+(* ------------------------------------------------------------------------- *)
+(* Simplification of clauses.                                                *)
+(* ------------------------------------------------------------------------- *)
 
 fun arith_normalize_literal fm = 
 if is_algebraic_literal fm then 
@@ -178,7 +187,7 @@ fun simp_lits l =
   in simp_lits_helper [] l end;
 
 fun arith_simplify_clause cl =
-((*print ("\nsimplifying clause  " ^ clause_to_string cl ^ "\n"); *)
+((*print ("\nsimplifying clause  " ^ clause_to_string cl ^ "\n");*) 
   (let  val literals = filter (fn l => l <> Formula.False) 
                      (map arith_normalize_literal ((map Literal.toFormula o LiteralSet.toList o Clause.literals) cl));
     val parm = #parameters (Clause.dest cl);
@@ -188,6 +197,10 @@ fun arith_simplify_clause cl =
      ((*print ("\nsimplified clause  " ^ clause_to_string (Clause.mk {parameters = parm, id = (Clause.id cl), thm = (Thm.axiom (LiteralSet.fromList (map Literal.fromFormula (simp_lits literals))))}) ^ "\n");*)
      SOME (Clause.mk {parameters = parm, id = (Clause.id cl), thm = (Thm.axiom (LiteralSet.fromList (map Literal.fromFormula (simp_lits literals))))})) 
   end)); 
+
+(* ------------------------------------------------------------------------- *)
+(* The main proof loop.                                                      *)
+(* ------------------------------------------------------------------------- *)
 
 datatype decision =
     Contradiction of Thm.thm

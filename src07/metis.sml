@@ -90,11 +90,6 @@ fun succeed () = Options.succeed programOptions;
 fun fail mesg = Options.fail programOptions mesg;
 fun usage mesg = Options.usage programOptions mesg;
 
-val (opts,work) =
-    Options.processOptions programOptions (CommandLine.arguments ());
-
-val () = if null work then usage "no input problem files" else ();
-
 (* ------------------------------------------------------------------------- *)
 (* The core application.                                                     *)
 (* ------------------------------------------------------------------------- *)
@@ -193,12 +188,16 @@ end;
 (* Top level.                                                                *)
 (* ------------------------------------------------------------------------- *)
 
-val () =
+fun metis () =
 let
 (*DEBUG
   val () = print "Running in DEBUG mode.\n"
 *)
-  val success = List.all prove work
+  val (opts,work) =
+    Options.processOptions programOptions (CommandLine.arguments ());
+
+  val () = if null work then usage "no input problem files" else ();
+  val success = Portable.time (List.all prove work)
   val return = not (!QUIET) orelse success
 in
   exit {message = NONE, usage = false, success = return}

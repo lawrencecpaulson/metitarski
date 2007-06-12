@@ -1,6 +1,10 @@
 
 %---- General Axioms
 
+%cnf(leq_neg,axiom,
+%    ( ~ less_equal(neg(X),Y)
+%    | less_equal(neg(Y),X) )).
+
 cnf(leq_left_divide_mul,axiom,
     ( ~ less_equal(X,multiply(Y,Z))
     | less_equal(divide(X,Z),Y)
@@ -37,13 +41,69 @@ cnf(leq_double_divide_mul,axiom,
     | less_equal(Z,0)
     | less_equal(multiply(X,Z),multiply(Y,W)) )).
 
-cnf(less_right_divide_mul,axiom,
+cnf(leq_double_mul_divide,axiom,
     ( ~ less_equal(multiply(Y,W),multiply(X,Z))
-    | less_equal(divide(W,Z),divide(X,Y))
     | less_equal(Y,0)
-    | less_equal(Z,0) )).
+    | less_equal(Z,0) 
+    | less_equal(divide(W,Z),divide(X,Y)) )).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%cnf(leq_left_divide_mul_neg,axiom,
+%    ( ~ less_equal(X,multiply(Y,Z))
+%    | less_equal(Y,divide(X,Z))
+%    | less_equal(0,Z) )).
+
+%cnf(leq_left_mul_divide_neg,axiom,
+%    ( ~ less_equal(X,divide(Y,Z))
+%    | less_equal(Y,multiply(X,Z))
+%    | less_equal(0,Z) )).
+
+%cnf(leq_right_divide_mul_neg,axiom,
+%    ( ~ less_equal(multiply(X,Z),Y)
+%    | less_equal(divide(Y,Z),X)
+%    | less_equal(0,Z) )).
+
+%cnf(leq_right_mul_divide_neg,axiom,
+%    ( ~ less_equal(divide(X,Z),Y)
+%    | less_equal(multiply(Y,Z),X)
+%    | less_equal(0,Z) )).
+
+%cnf(leq_double_divide_mul_neg_1,axiom,
+%    ( ~ less_equal(divide(X,Y),divide(W,Z))
+%    | less_equal(0,Y)
+%    | less_equal(Z,0)
+%    | less_equal(multiply(Y,W),multiply(X,Z)) )).
+
+%cnf(leq_double_divide_mul_neg_2,axiom,
+%    ( ~ less_equal(divide(X,Y),divide(W,Z))
+%    | less_equal(Y,0)
+%    | less_equal(0,Z)
+%    | less_equal(multiply(Y,W),multiply(X,Z)) )).
+
+%cnf(leq_double_divide_mul_neg_3,axiom,
+%    ( ~ less_equal(divide(X,Y),divide(W,Z))
+%    | less_equal(0,Y)
+%    | less_equal(0,Z)
+%    | less_equal(multiply(X,Z),multiply(Y,W)) )).
+
+%cnf(leq_double_mul_divide_neg_1,axiom,
+%    ( ~ less_equal(multiply(Y,W),multiply(X,Z))
+%    | less_equal(0,Y)
+%    | less_equal(Z,0) 
+%    | less_equal(divide(X,Y),divide(W,Z)) )).
+
+%cnf(leq_double_mul_divide_neg_2,axiom,
+%    ( ~ less_equal(multiply(Y,W),multiply(X,Z))
+%    | less_equal(Y,0)
+%    | less_equal(0,Z) 
+%    | less_equal(divide(X,Y),divide(W,Z)) )).
+
+%cnf(leq_double_mul_divide_neg_3,axiom,
+%    ( ~ less_equal(multiply(Y,W),multiply(X,Z))
+%    | less_equal(0,Y)
+%    | less_equal(0,Z) 
+%    | less_equal(divide(W,Z),divide(X,Y)) )).
 
 %---- 1
 
@@ -145,6 +205,7 @@ cnf(exp_lower_bound_case_2,axiom,
 
 % User: 0.341  System: 0.000  Real: 0.350
 % User: 0.341  System: 0.004  Real: 0.345
+% User: 0.598  System: 0.007  Real: 0.608
 
 %cnf(log_upper_bound_problem_1_1,negated_conjecture,(less_equal(divide(1,2),u))).
 %cnf(log_upper_bound_problem_1_2,negated_conjecture,(less_equal(u,4))).
@@ -153,6 +214,7 @@ cnf(exp_lower_bound_case_2,axiom,
 %---- 2   1 <= X <= 4 ==> ln (X) <= X^2 - X
 % User: 0.043  System: 0.001  Real: 0.051
 % User: 0.045  System: 0.002  Real: 0.047
+% User: 0.058  System: 0.000  Real: 0.060
 
 %cnf(log_upper_bound_problem_2_1,negated_conjecture,(less_equal(1,u) )).
 %cnf(log_upper_bound_problem_2_2,negated_conjecture,(less_equal(u,4) )).
@@ -161,13 +223,15 @@ cnf(exp_lower_bound_case_2,axiom,
 %---- 3  1/2 <= X <= 3/2 ==> ln (X) <= 2 X^2 -3 x + 1 
 % User: 0.416  System: 0.008  Real: 0.429
 % User: 0.404  System: 0.002  Real: 0.407
+% User: 0.641  System: 0.001  Real: 0.643
 
 %cnf(log_upper_bound_problem_3_1,negated_conjecture,(less_equal(divide(1,2),u) )).
 %cnf(log_upper_bound_problem_3_2,negated_conjecture,(less_equal(u,divide(3,2)) )).
 %cnf(log_upper_bound_problem_3_3,negated_conjecture,(~ less_equal(ln(u),add(subtract(multiply(2,power(u,2)),multiply(3,u)),1)) )).
 
 %---- 4  1/2 <= X <= 1 ==> ln (X) <= (3 - 3 X) / 2
-% With antisym axiom User: 8.943  System: 0.027  Real: 8.973
+% User: 0.791  System: 0.005  Real: 0.798
+% User: 0.774  System: 0.005  Real: 0.779
 
 %cnf(log_upper_bound_problem_4_1,negated_conjecture,(less_equal(divide(1,2),u) )).
 %cnf(log_upper_bound_problem_4_2,negated_conjecture,(less_equal(u,1) )).
@@ -176,6 +240,7 @@ cnf(exp_lower_bound_case_2,axiom,
 %---- 5  -1/2 <= X <= 3 ==> ln (1+X) <= X
 % User: 0.732  System: 0.002  Real: 0.742
 % User: 0.713  System: 0.003  Real: 0.727
+% User: 0.521  System: 0.005  Real: 0.527
 
 %cnf(log_upper_bound_problem_5_1,negated_conjecture,(less_equal(divide(neg(1),2),u) )).
 %cnf(log_upper_bound_problem_5_2,negated_conjecture,(less_equal(u,3) )).
@@ -184,6 +249,7 @@ cnf(exp_lower_bound_case_2,axiom,
 %---- 6  0 <= X <= 3 ==> ln (1+X) <= X + X^2
 % User: 0.103  System: 0.001  Real: 0.110
 % User: 0.101  System: 0.001  Real: 0.102
+% User: 0.059  System: 0.000  Real: 0.060
 
 %cnf(log_upper_bound_problem_6_1,negated_conjecture,(less_equal(0,u) )).
 %cnf(log_upper_bound_problem_6_2,negated_conjecture,(less_equal(u,3) )).
@@ -192,13 +258,14 @@ cnf(exp_lower_bound_case_2,axiom,
 %---- 7  -1/2 <= X <= 1/2 ==> ln (1+X) <= X + 2 X^2
 % User: 0.392  System: 0.003  Real: 0.399
 % User: 0.380  System: 0.005  Real: 0.387
+% User: 2.493  System: 0.004  Real: 2.500
 
 %cnf(log_upper_bound_problem_7_1,negated_conjecture,(less_equal(divide(neg(1),2),u) )).
 %cnf(log_upper_bound_problem_7_2,negated_conjecture,(less_equal(u,divide(1,2)) )).
 %cnf(log_upper_bound_problem_7_3,negated_conjecture,(~ less_equal(ln(add(1,u)),add(u,multiply(power(u,2),2))) )).
 
 %---- 8  -1/2 <= X <= 0 ==> ln (1+X) <= -3/2 X
-% Doesn't Terminate
+% User: 2.448  System: 0.008  Real: 2.457
 
 %cnf(log_upper_bound_problem_8_1,negated_conjecture,(less_equal(divide(neg(1),2),u) )).
 %cnf(log_upper_bound_problem_8_2,negated_conjecture,(less_equal(u,0) )).
@@ -207,6 +274,7 @@ cnf(exp_lower_bound_case_2,axiom,
 %---- 9  -3 <= X <= 1/2 ==> ln (1-X) <= - X
 % User: 6.062  System: 0.010  Real: 6.082
 % User: 6.078  System: 0.025  Real: 6.106
+% User: 1.897  System: 0.030  Real: 1.929
 
 %cnf(log_upper_bound_problem_9_1,negated_conjecture,(less_equal(neg(3),u) )).
 %cnf(log_upper_bound_problem_9_2,negated_conjecture,(less_equal(u,divide(1,2)) )).
@@ -215,6 +283,7 @@ cnf(exp_lower_bound_case_2,axiom,
 %---- 10  -3 <= X <= 0 ==> ln (1-X) <= X^2 - X
 % User: 0.202  System: 0.004  Real: 0.211
 % User: 0.195  System: 0.004  Real: 0.200
+% User: 0.214  System: 0.005  Real: 0.219
 
 %cnf(log_upper_bound_problem_10_1,negated_conjecture,(less_equal(neg(3),u) )).
 %cnf(log_upper_bound_problem_10_2,negated_conjecture,(less_equal(u,0) )).
@@ -223,24 +292,25 @@ cnf(exp_lower_bound_case_2,axiom,
 %---- 11  -1/2 <= X <= 1/2 ==> ln (1-X) <= 2 X^2 - X
 % User: 1.703  System: 0.012  Real: 1.723
 % User: 1.796  System: 0.004  Real: 1.802
+%User: 4.228  System: 0.024  Real: 4.256
 
 %cnf(log_upper_bound_problem_11_1,negated_conjecture,(less_equal(u,divide(1,2)) )).
 %cnf(log_upper_bound_problem_11_2,negated_conjecture,(less_equal(divide(neg(1),2),u) )).
 %cnf(log_upper_bound_problem_11_3,negated_conjecture,(~ less_equal(ln(subtract(1,u)),subtract(multiply(power(u,2),2),u)) )).
 
 %---- 12  0 <= X <= 1/2 ==> ln (1-X) <= 3/2 X
-% Doesn't Terminate
+% User: 3.293  System: 0.008  Real: 3.303
 
 %cnf(log_upper_bound_problem_12_1,negated_conjecture,(less_equal(0,u) )).
 %cnf(log_upper_bound_problem_12_2,negated_conjecture,(less_equal(u,divide(1,2)) )).
 %cnf(log_upper_bound_problem_12_3,negated_conjecture,(~ less_equal(ln(add(1,neg(u))),divide(multiply(3,u),2)) )).
-
 
 %---- Log Lower Bound Problem Conjectures
 
 %---- 1  1/2 <= X <= 4 ==> (X - 1) / X <= ln (X) 
 % With transitivity User: 12.684  System: 0.022  Real: 12.717
 % With antisym User: 23.222  System: 0.050  Real: 23.285
+% User: 0.269  System: 0.002  Real: 0.272
 
 %cnf(log_lower_bound_problem_1_1,negated_conjecture,(less_equal(divide(1,2),u))).
 %cnf(log_lower_bound_problem_1_2,negated_conjecture,(less_equal(u,4))).
@@ -248,6 +318,7 @@ cnf(exp_lower_bound_case_2,axiom,
 
 %---- 2   1 <= X <= 4 ==> - X^2 + 3X - 2 <= ln (X) 
 % User: 0.216  System: 0.004  Real: 0.228
+%User: 0.301  System: 0.003  Real: 0.305
 
 %cnf(log_lower_bound_problem_2_1,negated_conjecture,(less_equal(1,u))).
 %cnf(log_lower_bound_problem_2_2,negated_conjecture,(less_equal(u,4))).
@@ -255,19 +326,22 @@ cnf(exp_lower_bound_case_2,axiom,
 
 %---- 3   1/2 <= X <= 3/2 ==> -2 X^2 + 5X - 3 <= ln (X) 
 % User: 0.407  System: 0.001  Real: 0.411
+% User: 0.253  System: 0.002  Real: 0.258
 
 %cnf(log_upper_bound_problem_3_1,negated_conjecture,(less_equal(divide(1,2),u))).
 %cnf(log_upper_bound_problem_3_2,negated_conjecture,(less_equal(u,divide(3,2)))).
 %cnf(log_lower_bound_problem_3_3,negated_conjecture,(~ less_equal(subtract(subtract(multiply(5,u),multiply(2,power(u,2))),3),ln(u)))).
 
 %---- 4   1/2 <= X <= 1 ==> 3 (X-1) / 2 <= ln (X) 
-%   Doesn't terminate.
-%cnf(log_lower_bound_problem_4_1,negated_conjecture,(less_equal(divide(1,2),u))).
-%cnf(log_lower_bound_problem_4_2,negated_conjecture,(less_equal(u,1))).
-%cnf(log_lower_bound_problem_4_3,negated_conjecture,(~ less_equal(divide(add(multiply(3,u),neg(3)),2),ln(u)))).
+% User: 2.581  System: 0.001  Real: 2.589
+
+cnf(log_lower_bound_problem_4_1,negated_conjecture,(less_equal(divide(1,2),u))).
+cnf(log_lower_bound_problem_4_2,negated_conjecture,(less_equal(u,1))).
+cnf(log_lower_bound_problem_4_3,negated_conjecture,(~ less_equal(divide(add(multiply(3,u),neg(3)),2),ln(u)))).
 
 %---- 5   -1/2 <= X <= 3 ==> X/(1+X) <= ln (1+X) 
 % User: 37.493  System: 0.071  Real: 37.580
+% User: 2.583  System: 0.008  Real: 2.592
 
 %cnf(log_lower_bound_problem_5_1,negated_conjecture,(less_equal(divide(neg(1),2),u))).
 %cnf(log_lower_bound_problem_5_2,negated_conjecture,(less_equal(u,3))).
@@ -275,6 +349,7 @@ cnf(exp_lower_bound_case_2,axiom,
 
 %---- 6   0 <= X <= 3 ==> X - X^2 <= ln (1+X) 
 % User: 0.449  System: 0.004  Real: 0.461
+% User: 0.714  System: 0.008  Real: 0.723
 
 %cnf(log_lower_bound_problem_6_1,negated_conjecture,(less_equal(0,u))).
 %cnf(log_lower_bound_problem_6_2,negated_conjecture,(less_equal(u,3))).
@@ -282,13 +357,14 @@ cnf(exp_lower_bound_case_2,axiom,
 
 %---- 7   -1/2 <= X <= 1/2 ==> X - 2 X^2 <= ln (1+X) 
 % User: 0.433  System: 0.003  Real: 0.445
+% User: 1.634  System: 0.007  Real: 1.643
 
 %cnf(log_lower_bound_problem_7_1,negated_conjecture,(less_equal(divide(neg(1),2),u))).
 %cnf(log_lower_bound_problem_7_2,negated_conjecture,(less_equal(u,divide(1,2)))).
 %cnf(log_lower_bound_problem_7_3,negated_conjecture,(~ less_equal(subtract(u,multiply(2,power(u,2))),ln(add(1,u))))).
 
 %---- 8   -1/2 <= X <= 0 ==> 3/2 X <= ln (1+X) 
-%   Doesn't terminate.
+% User: 1.402  System: 0.003  Real: 1.407
 
 %cnf(log_lower_bound_problem_8_1,negated_conjecture,(less_equal(divide(neg(1),2),u))).
 %cnf(log_lower_bound_problem_8_2,negated_conjecture,(less_equal(u,0))).
@@ -296,6 +372,7 @@ cnf(exp_lower_bound_case_2,axiom,
 
 %---- 9   -3 <= X <= 1/2 ==> -X / (1-X) <= ln (1-X) 
 % User: 6.150  System: 0.004  Real: 6.161
+% User: 0.833  System: 0.002  Real: 0.836
 
 %cnf(log_lower_bound_problem_9_1,negated_conjecture,(less_equal(neg(3),u))).
 %cnf(log_lower_bound_problem_9_2,negated_conjecture,(less_equal(u,divide(1,2)))).
@@ -303,6 +380,7 @@ cnf(exp_lower_bound_case_2,axiom,
 
 %---- 10   -3 <= X <= 0 ==> -X - X^2 <= ln (1-X) 
 % User: 0.505  System: 0.002  Real: 0.514
+% User: 0.771  System: 0.007  Real: 0.779
 
 %cnf(log_lower_bound_problem_10_1,negated_conjecture,(less_equal(neg(3),u))).
 %cnf(log_lower_bound_problem_10_2,negated_conjecture,(less_equal(u,0))).
@@ -310,13 +388,14 @@ cnf(exp_lower_bound_case_2,axiom,
 
 %---- 11   -1/2 <= X <= 1/2 ==> -X - 2 X^2 <= ln (1-X) 
 %  User: 0.696  System: 0.011  Real: 0.715
+%User: 1.127  System: 0.006  Real: 1.133
 
 %cnf(log_lower_bound_problem_11_1,negated_conjecture,(less_equal(divide(neg(1),2),u))).
 %cnf(log_lower_bound_problem_11_2,negated_conjecture,(less_equal(u,divide(1,2)))).
 %cnf(log_lower_bound_problem_11_3,negated_conjecture,(~ less_equal(subtract(neg(u),multiply(2,power(u,2))),ln(subtract(1,u))))).
 
 %---- 12   0 <= X <= 1/2 ==> -3/2 X <= ln (1-X) 
-%   Doesn't terminate.
+% User: 74.302  System: 0.060  Real: 74.383
 
 %cnf(log_lower_bound_problem_12_1,negated_conjecture,(less_equal(0,u))).
 %cnf(log_lower_bound_problem_12_2,negated_conjecture,(less_equal(u,divide(1,2)))).
@@ -327,6 +406,7 @@ cnf(exp_lower_bound_case_2,axiom,
 
 %----  1   -1 <= X <= 0 ==> exp (X) <= (2 + X) / 2
 % With transitivity User: 27.796  System: 0.072  Real: 27.886
+%User: 0.304  System: 0.002  Real: 0.307
 
 %cnf(exp_upper_bound_problem_2_1,negated_conjecture,( less_equal(neg(1),u) )).
 %cnf(exp_upper_bound_problem_2_2,negated_conjecture,( less_equal(u,0) )).
@@ -334,6 +414,7 @@ cnf(exp_lower_bound_case_2,axiom,
 
 %----  2   -1 <= X <= 0 ==> exp (X) <= (4 + X) / 4
 % With transitivity User: 10.142  System: 0.018  Real: 10.171
+%User: 0.356  System: 0.006  Real: 0.363
 
 %cnf(exp_upper_bound_problem_3_1,negated_conjecture,( less_equal(neg(1),u))).
 %cnf(exp_upper_bound_problem_3_2,negated_conjecture,( less_equal(u,0))).
@@ -341,6 +422,7 @@ cnf(exp_lower_bound_case_2,axiom,
 
 %----  3   0 <= X <= 1 ==> exp (-X) <= (2 - X) / 2
 % Without transitivity User: 6.048  System: 0.008  Real: 6.064
+%User: 0.313  System: 0.004  Real: 0.319
 
 %cnf(exp_upper_bound_problem_6_3,negated_conjecture,( less_equal(0,u))).
 %cnf(exp_upper_bound_problem_6_4,negated_conjecture,( less_equal(u,1))).
@@ -348,6 +430,7 @@ cnf(exp_lower_bound_case_2,axiom,
 
 %----  4  0 <= X <= 1 ==> exp (X) <= 1 + X + X^2
 % With antisym and the second bound axiom only User: 14.320  System: 0.026  Real: 14.352
+%User: 0.775  System: 0.005  Real: 0.781
 
 %cnf(exp_upper_bound_problem_0_1,negated_conjecture,( less_equal(0,u) )).
 %cnf(exp_upper_bound_problem_0_2,negated_conjecture,( less_equal(u,1) )).
@@ -356,27 +439,30 @@ cnf(exp_lower_bound_case_2,axiom,
 %----  5  -1 <= X <= 0 ==> exp (X) <= 1 / (1 - X)
 % Doesn't terminate for -1 <= X < 1
 % With antisym and the first axiom only User: 17.627  System: 0.019  Real: 17.657
+%User: 0.794  System: 0.005  Real: 0.800
 
 %cnf(exp_upper_bound_problem_1_1,negated_conjecture,( less_equal(neg(1),u) )).
-%cnf(exp_upper_bound_problem_1_2,negated_conjecture,( less_equal(u,0) )).
+%cnf(exp_upper_bound_problem_1_2,negated_conjecture,( less_than(u,1) )).
 %cnf(exp_upper_bound_problem_1_3,negated_conjecture,( ~ less_equal(exp(u),divide(1,subtract(1,u))) )).
 
 %----  6   0 <= X <= 1 ==> exp (X) <= (4 + 7 X) / 4
-% Doesn't terminate
+% User: 0.644  System: 0.003  Real: 0.649
 
-cnf(exp_upper_bound_problem_4_1,negated_conjecture,( less_equal(0,u))).
-cnf(exp_upper_bound_problem_4_2,negated_conjecture,( less_equal(u,1))).
-cnf(exp_upper_bound_problem_4_3,negated_conjecture,( ~ less_equal(exp(u),divide(add(4,multiply(7,u)),4)))).
+%cnf(exp_upper_bound_problem_4_1,negated_conjecture,( less_equal(0,u))).
+%cnf(exp_upper_bound_problem_4_2,negated_conjecture,( less_equal(u,1))).
+%cnf(exp_upper_bound_problem_4_3,negated_conjecture,( ~ less_equal(exp(u),divide(add(4,multiply(7,u)),4)))).
 
 %----  7  0 <= X <= 1 ==> exp (-X) <= 1 / (1 + X)
 % Doesn't terminate for -1 < X <= 1
+%User: 0.607  System: 0.005  Real: 0.614
 
-%cnf(exp_upper_bound_problem_5_3,negated_conjecture,( less_equal(0,u))).
+%cnf(exp_upper_bound_problem_5_3,negated_conjecture,( less_than(neg(1),u))).
 %cnf(exp_upper_bound_problem_5_4,negated_conjecture,( less_equal(u,1))).
 %cnf(exp_upper_bound_problem_5_5,negated_conjecture,( ~ less_equal(exp(neg(u)),divide(1,add(1,u))))).
 
 %----  8   0 <= X <= 1 ==> exp (X-X^2) <= (1 + X)
 %   Doesn't terminate even with axioms for proving 0 <= u-u^2 <= 1.
+% User: 1.378  System: 0.005  Real: 1.385
 
 %cnf(exp_upper_bound_problem_7_1,axiom,( ~ less_equal(0,u) | ~ less_equal(u,1) | less_equal(0,subtract(u,power(u,2))))).
 %cnf(exp_upper_bound_problem_7_2,axiom,( ~ less_equal(0,u) | ~ less_equal(u,1) | less_equal(subtract(u,power(u,2)),1))).
@@ -405,6 +491,7 @@ cnf(exp_upper_bound_problem_4_3,negated_conjecture,( ~ less_equal(exp(u),divide(
 
 %---- 1   -1 <= X <= 1 ==> 1 + X <= exp (X) 
 % User: 44.614  System: 0.065  Real: 44.692
+%User: 0.606  System: 0.003  Real: 0.611
 
 %cnf(exp_lower_bound_problem_1_1,negated_conjecture,( less_equal(neg(1),u) )).
 %cnf(exp_lower_bound_problem_1_2,negated_conjecture,( less_equal(u,1) )).
@@ -412,6 +499,7 @@ cnf(exp_upper_bound_problem_4_3,negated_conjecture,( ~ less_equal(exp(u),divide(
 
 %---- 2    0 <= X <= 1 ==> (4 + X) / 4 <= exp (X) 
 % User: 28.945  System: 0.068  Real: 29.029
+%User: 0.919  System: 0.005  Real: 0.926
 
 %cnf(exp_lower_bound_problem_2_1,negated_conjecture,( less_equal(0,u))).
 %cnf(exp_lower_bound_problem_2_2,negated_conjecture,( less_equal(u,1))).
@@ -419,17 +507,27 @@ cnf(exp_upper_bound_problem_4_3,negated_conjecture,( ~ less_equal(exp(u),divide(
 
 %---- 3   -1 <= X <= 0 ==> (4 + 7 X) / 4 <= exp (X) 
 % User: 45.171  System: 0.106  Real: 45.301
+%User: 0.607  System: 0.005  Real: 0.613
 
 %cnf(exp_lower_bound_problem_3_1,negated_conjecture,( less_equal(neg(1),u))).
 %cnf(exp_lower_bound_problem_3_2,negated_conjecture,( less_equal(u,0))).
 %cnf(exp_lower_bound_problem_3_3,negated_conjecture,( ~ less_equal(divide(add(4,multiply(7,u)),4),exp(u)))).
 
 %---- 4    -1 <= X <= 1 ==> 1 - X <= exp (-X) 
-% User: 44.850  System: 0.057  Real: 44.928
+% User: 0.988  System: 0.004  Real: 0.993
 
 %cnf(exp_lower_bound_problem_4_3,negated_conjecture,( less_equal(neg(1),u))).
 %cnf(exp_lower_bound_problem_4_4,negated_conjecture,( less_equal(u,1))).
 %cnf(exp_lower_bound_problem_4_5,negated_conjecture,( ~ less_equal(subtract(1,u),exp(neg(u))))).
 
+% Problems not solved at all
+
+%---- 1   1/2 <= X <= 1 ==> 3 (X-1) / 2 <= ln (X) 
+%---- 2   -1/2 <= X <= 0 ==> 3/2 X <= ln (1+X) 
+%---- 3   -3 <= X <= 1/2 ==> -X / (1-X) <= ln (1-X) 
+%---- 4   0 <= X <= 1 ==> exp (X) <= (4 + 7 X) / 4
+%---- 5   0 <= X <= 1 ==> exp (X-X^2) <= (1 + X)
+%---- 6   -1/2 <= X ==> exp (X/(1+X)) <= (1+ X) 
+%---- 7   X <= 1/2 ==> exp (-X/(1-X)) <= (1- X) 
 
 
