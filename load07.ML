@@ -20,7 +20,6 @@ use"PP.sig"; use"PP.sml";
 use"Random.sig"; use"Random.sml"; 
 use"Useful.sig"; use"Useful.sml"; 
 use"Lazy.sig"; use"Lazy.sml"; 
-use"Ordered.sig"; 
 use"Set.sig"; use"RandomSet.sml"; use"Set.sml"; 
 use"Ordered.sig"; use"Ordered.sml"; 
 use"ElementSet.sig"; use"ElementSet.sml"; 
@@ -56,12 +55,4 @@ use"Active.sig"; use"Active.sml";
 use"Waiting.sig"; use"Waiting.sml"; 
 use"Resolution.sig"; use"Resolution.sml";
 use"Tptp.sig"; use"Tptp.sml"; 
-
-cd "..";
-
-fun pr x = Portable.time Tptp.prove {filename="tptp/" ^ x ^ ".tptp"};
-
-PolyML.exception_trace (fn () => pr "all-problems");
-
-
-Useful.traceLevel := 2;
+use"metis.sml"; 

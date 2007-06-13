@@ -179,8 +179,8 @@ fun simp_lits l =
                                              Formulas.And ((negated_conjunction (filter is_algebraic_literal l)),(conj_of_clauses (!interesting_clauses)))))))))
   in 
        if (is_algebraic_literal e) then                        
-          (if (rcf_out c e l = Formulas.False) then 
-               ((*print ("\ndeleted literals  " ^ (Formula.toString e) ^ "\n");*)
+          (if (print"Calling RCF\n"; rcf_out c e l = Formulas.False) then 
+               (print ("\ndeleted literals  " ^ (Formula.toString e) ^ "\n");
                (simp_lits_helper c l)) 
            else (e :: (simp_lits_helper (e :: c) l))) 
        else (e :: (simp_lits_helper c l)) end)

@@ -3,167 +3,77 @@
 # Copyright (c) 2001-2004 Joe Hurd, distributed under the GNU GPL version 2
 ###############################################################################
 
-.PHONY: all build obj apps test clean world native profile links lines tarball prerelease postrelease release
-
-TEMP = metis.tgz t t.sml benchmark* mlmon.out \
-       bin/selftest bin/metis bin/imetis
+.PHONY: all build test clean 
 
 all: build test
 
-build: obj apps
-
-obj:
-	cd src     ; $(MAKE)
-	cd scripts ; $(MAKE)
-
-apps: bin/imetis
-
-test:
-	cd test    ; $(MAKE)
-
-clean:
-	rm -f $(TEMP)
-	cd src     ; $(MAKE) clean
-	cd scripts ; $(MAKE) clean
-	cd test    ; $(MAKE) clean
-
-world: clean all
-
 # Compiling ML programs: source files
 
-PRE = src/pre/Binaryset.sig     src/pre/Binaryset.sml         \
-      src/pre/Binarymap.sig     src/pre/Binarymap.sml         \
-      src/pre/Intset.sig        src/pre/Intset.sml            \
-      src/pre/Intmap.sig        src/pre/Intmap.sml            \
-      src/pre/Patricia.sig      src/pre/Patricia.sml          \
-      src/pre/PP.sig            src/pre/PP.sml                \
-      src/pre/Susp.sig          src/pre/Susp.sml              \
-      src/pre/Random.sig        src/pre/Random.sml            \
-      src/pre/MD5.sig           src/pre/MD5.sml               \
-      src/pre/Mosml2mlton.sml                                 \
-      src/omega/Arbnum.sig      src/omega/Arbnum.sml          \
-      src/omega/Arbint.sig      src/omega/Arbint.sml          \
-      src/omega/Omegaint.sig    src/omega/Omegaint-mlton.sml  \
-      src/omega/Omega.sig       src/omega/Omega.sml
+##The RCF files
+RCFSRC = rcf-jrh/lib.sml	\
+         rcf-jrh/rat.sml	\
+         rcf-jrh/intro.sml	\
+         rcf-jrh/formulas.sml	\
+         rcf-jrh/prop.sml	\
+         rcf-jrh/fol.sml	\
+         rcf-jrh/skolem.sml	\
+         rcf-jrh/order.sml	\
+         rcf-jrh/qelim.sml	\
+         rcf-jrh/cooper.sml	\
+         rcf-jrh/complex.sml	\
+         rcf-jrh/real.sml	\
+         rcf-jrh/loadme.sml	
 
-SRC = src/basic/Portable.sig    src/basic/Portable-mlton.sml  \
-      src/basic/Useful.sig      src/basic/Useful.sml          \
-      src/basic/Stream.sig      src/basic/Stream.sml          \
-      src/basic/Heap.sig        src/basic/Heap.sml            \
-      src/basic/Multiset.sig    src/basic/Multiset.sml        \
-      src/basic/Parser.sig      src/basic/Parser.sml          \
-      src/basic/Options.sig     src/basic/Options.sml         \
-      src/fol/Term.sig          src/fol/Term.sml              \
-      src/fol/Subst.sig         src/fol/Subst.sml             \
-      src/fol/Kernel.sig        src/fol/Kernel.sml            \
-      src/fol/Match.sig         src/fol/Match.sml             \
-      src/fol/Termnet.sig       src/fol/Termnet.sml           \
-      src/fol/Literalnet.sig    src/fol/Literalnet.sml        \
-      src/fol/Subsume.sig       src/fol/Subsume.sml           \
-      src/fol/Canon.sig         src/fol/Canon.sml             \
-      src/fol/Tptp.sig          src/fol/Tptp.sml              \
-      src/fol/Thm.sig           src/fol/Thm.sml               \
-      src/fol/Rewrite.sig       src/fol/Rewrite.sml           \
-      src/fol/Units.sig         src/fol/Units.sml             \
-      src/fol/Termorder.sig     src/fol/Termorder.sml         \
-      src/fol/Model.sig         src/fol/Model.sml             \
-      src/fol/Problem.sig       src/fol/Problem.sml           \
-      src/metis/Meter.sig       src/metis/Meter.sml           \
-      src/metis/Solver.sig      src/metis/Solver.sml          \
-      src/metis/Meson.sig       src/metis/Meson.sml           \
-      src/metis/Clause.sig      src/metis/Clause.sml          \
-      src/metis/Clauseset.sig   src/metis/Clauseset.sml       \
-      src/metis/Support.sig     src/metis/Support.sml         \
-      src/metis/Resolution.sig  src/metis/Resolution.sml      \
-      src/metis/Metis.sig       src/metis/Metis.sml
+#The Metis files
+MSRC = src07/Portable.sig  src07/PortablePolyML.sml  src07/PortableSmlNJ.sml	\
+       src07/PP.sig src07/PP.sml	\
+       src07/Random.sig src07/Random.sml	\
+       src07/Useful.sig src07/Useful.sml	\
+       src07/Lazy.sig src07/Lazy.sml	\
+       src07/Set.sig src07/RandomSet.sml src07/Set.sml	\
+       src07/Ordered.sig src07/Ordered.sml	\
+       src07/ElementSet.sig src07/ElementSet.sml	\
+       src07/Map.sig src07/RandomMap.sml src07/Map.sml	\
+       src07/KeyMap.sig src07/KeyMap.sml	\
+       src07/Sharing.sig src07/Sharing.sml	\
+       src07/Stream.sig src07/Stream.sml	\
+       src07/Heap.sig src07/Heap.sml	\
+       src07/Parser.sig src07/Parser.sml	\
+       src07/Options.sig src07/Options.sml	\
+       src07/Name.sig src07/Name.sml	\
+       src07/Term.sig src07/Term.sml	\
+       src07/Subst.sig src07/Subst.sml	\
+       src07/Atom.sig src07/Atom.sml	\
+       src07/Formula.sig src07/Formula.sml	\
+       src07/Literal.sig src07/Literal.sml	\
+       src07/Thm.sig src07/Thm.sml	\
+       src07/Proof.sig src07/Proof.sml	\
+       src07/Rule.sig src07/Rule.sml	\
+       src07/Normalize.sig src07/Normalize.sml	\
+       src07/Model.sig src07/Model.sml	\
+       src07/Problem.sig src07/Problem.sml	\
+       src07/Poly.sig  src07/Poly.sml	\
+       src07/TermNet.sig src07/TermNet.sml	\
+       src07/AtomNet.sig src07/AtomNet.sml	\
+       src07/LiteralNet.sig src07/LiteralNet.sml	\
+       src07/Subsume.sig src07/Subsume.sml	\
+       src07/KnuthBendixOrder.sig src07/KnuthBendixOrder.sml	\
+       src07/Rewrite.sig src07/Rewrite.sml	\
+       src07/Units.sig src07/Units.sml	\
+       src07/Clause.sig src07/Clause.sml	\
+       src07/Active.sig src07/Active.sml	\
+       src07/Waiting.sig src07/Waiting.sml	\
+       src07/Resolution.sig src07/Resolution.sml	\
+       src07/Tptp.sig src07/Tptp.sml	\
+       src07/metis.sml load07.ML
 
-SELFTEST = test/test.sml
 
-PROVER = src/app/metis.sml
+build: $(RCFSRC) $(SRC)
+	echo 'use"load07.ML"; cd".."; PolyML.export("metisrcf",metis);' | poly5
+	cc -o metisrcf metisrcf.o -L /usr/groups/theory/isabelle/polyml5/lib -lpolymain -lpolyml
+	mv metisrcf $(HOME)/bin
 
-# Compiling using Moscow ML
+clean:
+	rm *.o
 
-MOSMLC = mosmlc -standalone -I src/pre -I src/basic -I src/omega -I src/fol -I src/metis
-
-bin/imetis: $(PRE) $(SRC) $(PROVER)
-	$(MOSMLC) -o bin/imetis -toplevel $(PROVER)
-
-# Compiling using MLton
-
-MLPREP = scripts/milton.pl
-
-MOSML2MLTON = scripts/mosml2mlton.pl
-
-MLTON = mlton -basis 1997 -verbose 1
-
-bin/selftest: $(PRE) $(SRC) $(SELFTEST)
-	@$(MLPREP) $(PRE) $(SRC) $(SELFTEST) | $(MOSML2MLTON) >t.sml
-	$(MLTON) t.sml
-	mv t bin/selftest
-	rm t.sml
-
-bin/metis: $(PRE) $(SRC) $(PROVER)
-	@$(MLPREP) $(PRE) $(SRC) $(PROVER) | $(MOSML2MLTON) >t.sml
-	$(MLTON) t.sml
-	mv t bin/metis
-	rm t.sml
-
-native: bin/selftest bin/metis
-	cd test ; $(MAKE) native
-
-# Profiling using MLton
-
-DROP = <|MLtonRusage\\.|Basis1997\\.|Vector\\.|Intset\\.|General\\.|Binarymap\\.|List\\.|Random\\.|Useful\\.|Stream\\.|Subst\\.|Match\\.|Kernel\\.|Termorder\\.one_var|Solver\\.|Clauseset\\.ofilt|[^ ]+\\.[^ ]+\\.
-
-KEEP = <main>
-
-benchmark: $(PRE) $(SRC) $(PROVER)
-	@$(MLPREP) $^ | $(MOSML2MLTON) >benchmark.sml
-	$(MLTON) -profile time -profile-stack true benchmark.sml
-
-benchmark.tab: mlmon.out
-	mlprof -keep '(and (and (thresh-stack 1) (from "Solver.solve ")) (or (not "$(DROP)") "$(KEEP)"))' -split '.*' benchmark mlmon.out >benchmark.tab
-
-benchmark-a4.ps: benchmark.ps
-	psresize -pa4 -H100cm -W20cm benchmark.ps benchmark-a4.ps
-
-benchmark.ps: benchmark.dot
-	dot -Tps benchmark.dot >benchmark.ps
-
-profile: benchmark.tab benchmark.ps
-
-# Everything below this point is for development use only.
-
-RELEASE_DIR = carp:web/software/metis
-RELEASE_STAMP = src/app/metis.sml doc/index.html doc/download.html
-
-links:
-	rm -f src/pre src/basic src/omega src/fol \
-              scripts/mosml2mlton.pl scripts/milton.pl
-	ln -s ../../basic/src/pre src/pre
-	ln -s ../../basic/src/basic src/basic
-	ln -s ../../omega/src/omega src/omega
-	ln -s ../../fol/src/fol src/fol
-	ln -s $(HOME)/bin/mosml2mlton.pl scripts/mosml2mlton.pl
-	ln -s $(HOME)/bin/milton.pl scripts/milton.pl
-
-lines:
-	@echo
-	@echo -n 'Metis standalone prover '
-	@$(HOME)/bin/mllines.pl $(SRC) $(PROVER)
-	@echo
-
-tarball: links clean
-	cd .. ; tar cvzhf metis/metis.tgz metis --exclude metis/metis.tgz --exclude metis/doc/TODO --exclude CVS --exclude .cvsignore --exclude metis/src/pre/mosmllex --exclude metis/results --exclude metis/tmp --exclude metis/bin/run --exclude metis/log --exclude metis/bin/casc-metis --exclude metis/casc
-
-prerelease:
-	scripts/release.pl pre $(RELEASE_STAMP)
-
-postrelease:
-	scripts/release.pl post $(RELEASE_STAMP)
-
-release: prerelease tarball lines bin/metis postrelease
-	rm -f $(RELEASE_DIR)/*
-	scp doc/*.html doc/*.txt doc/*.jpg doc/*.ps.gz $(RELEASE_DIR)
-	scp metis.tgz $(RELEASE_DIR)/metis-src.tar.gz
-	scp bin/metis $(RELEASE_DIR)/metis-bin
+test:

@@ -22,7 +22,7 @@ my @axioms = ();
 foreach my $axfile (@ARGV) {
   print "Reading axiom file $axfile\n";
   open AXFILE, "$axfile" or die "unable to open the input file $axfile: $!";
-  @axioms = (@axioms,"####AXIOMS FROM $axfile\n",<AXFILE>, "\n");   
+  @axioms = (@axioms,"%%%%AXIOMS FROM $axfile\n",<AXFILE>, "\n");   
   close AXFILE;
 }
 
@@ -35,7 +35,7 @@ foreach my $file (readdir INDIR) {
   open INFILE, "$filepath" or die "unable to open the input file $filepath: $!";
   open OUTFILE, ">$outdir/$file";
   foreach (<INFILE>) {
-    last if /####AXIOMS/;  #removes any existing axioms added by this script
+    last if /%%%%AXIOMS/;  #removes any existing axioms added by this script
     print OUTFILE;
   }
   close INFILE;
