@@ -1,0 +1,13 @@
+
+%---- Log Upper Bound Problem Conjectures
+
+%---- 11  -1/2 <= X <= 1/2 ==> ln (1-X) <= 2 X^2 - X
+% User: 1.703  System: 0.012  Real: 1.723
+% User: 1.796  System: 0.004  Real: 1.802
+%User: 4.228  System: 0.024  Real: 4.256
+
+cnf(log_upper_bound_problem_11_1,negated_conjecture,(less_equal(u,divide(1,2)) )).
+cnf(log_upper_bound_problem_11_2,negated_conjecture,(less_equal(divide(neg(1),2),u) )).
+cnf(log_upper_bound_problem_11_3,negated_conjecture,(~ less_equal(ln(subtract(1,u)),subtract(multiply(power(u,2),2),u)) )).
+
+

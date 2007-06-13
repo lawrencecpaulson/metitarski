@@ -1,0 +1,10 @@
+
+%----  Exp Upper Bound Problem Conjectures
+
+%----  6   0 <= X <= 1 ==> exp (X) <= (4 + 7 X) / 4
+% User: 0.644  System: 0.003  Real: 0.649
+
+cnf(exp_upper_bound_problem_4_1,negated_conjecture,( less_equal(0,u))).
+cnf(exp_upper_bound_problem_4_2,negated_conjecture,( less_equal(u,1))).
+cnf(exp_upper_bound_problem_4_3,negated_conjecture,( ~ less_equal(exp(u),divide(add(4,multiply(7,u)),4)))).
+

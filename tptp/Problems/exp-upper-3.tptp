@@ -1,0 +1,11 @@
+
+%----  Exp Upper Bound Problem Conjectures
+
+%----  3   0 <= X <= 1 ==> exp (-X) <= (2 - X) / 2
+% Without transitivity User: 6.048  System: 0.008  Real: 6.064
+%User: 0.313  System: 0.004  Real: 0.319
+
+cnf(exp_upper_bound_problem_6_3,negated_conjecture,( less_equal(0,u))).
+cnf(exp_upper_bound_problem_6_4,negated_conjecture,( less_equal(u,1))).
+cnf(exp_upper_bound_problem_6_5,negated_conjecture,( ~ less_equal(exp(neg(u)),divide(subtract(2,u),2)))).
+

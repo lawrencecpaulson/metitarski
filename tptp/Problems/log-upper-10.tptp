@@ -1,0 +1,12 @@
+
+%---- Log Upper Bound Problem Conjectures
+
+%---- 10  -3 <= X <= 0 ==> ln (1-X) <= X^2 - X
+% User: 0.202  System: 0.004  Real: 0.211
+% User: 0.195  System: 0.004  Real: 0.200
+% User: 0.214  System: 0.005  Real: 0.219
+
+cnf(log_upper_bound_problem_10_1,negated_conjecture,(less_equal(neg(3),u) )).
+cnf(log_upper_bound_problem_10_2,negated_conjecture,(less_equal(u,0) )).
+cnf(log_upper_bound_problem_10_3,negated_conjecture,(~ less_equal(ln(subtract(1,u)),subtract(power(u,2),u)) )).
+

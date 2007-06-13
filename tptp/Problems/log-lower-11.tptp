@@ -1,0 +1,11 @@
+
+%---- Log Lower Bound Problem Conjectures
+
+%---- 11   -1/2 <= X <= 1/2 ==> -X - 2 X^2 <= ln (1-X) 
+%  User: 0.696  System: 0.011  Real: 0.715
+%User: 1.127  System: 0.006  Real: 1.133
+
+cnf(log_lower_bound_problem_11_1,negated_conjecture,(less_equal(divide(neg(1),2),u))).
+cnf(log_lower_bound_problem_11_2,negated_conjecture,(less_equal(u,divide(1,2)))).
+cnf(log_lower_bound_problem_11_3,negated_conjecture,(~ less_equal(subtract(neg(u),multiply(2,power(u,2))),ln(subtract(1,u))))).
+

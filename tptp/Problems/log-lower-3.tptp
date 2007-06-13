@@ -1,0 +1,12 @@
+
+%---- Log Lower Bound Problem Conjectures
+
+%---- 3   1/2 <= X <= 3/2 ==> -2 X^2 + 5X - 3 <= ln (X) 
+% User: 0.407  System: 0.001  Real: 0.411
+% User: 0.253  System: 0.002  Real: 0.258
+
+cnf(log_upper_bound_problem_3_1,negated_conjecture,(less_equal(divide(1,2),u))).
+cnf(log_upper_bound_problem_3_2,negated_conjecture,(less_equal(u,divide(3,2)))).
+cnf(log_lower_bound_problem_3_3,negated_conjecture,(~ less_equal(subtract(subtract(multiply(5,u),multiply(2,power(u,2))),3),ln(u)))).
+
+

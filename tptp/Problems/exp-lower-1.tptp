@@ -1,0 +1,13 @@
+
+% Exp Lower Bound Problem conjectures
+
+%---- 1   -1 <= X <= 1 ==> 1 + X <= exp (X) 
+% User: 44.614  System: 0.065  Real: 44.692
+%User: 0.606  System: 0.003  Real: 0.611
+
+cnf(exp_lower_bound_problem_1_1,negated_conjecture,( less_equal(neg(1),u) )).
+cnf(exp_lower_bound_problem_1_2,negated_conjecture,( less_equal(u,1) )).
+cnf(exp_lower_bound_problem_1_3,negated_conjecture,( ~ less_equal(add(1,u),exp(u)) )).
+
+
+

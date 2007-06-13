@@ -1,0 +1,13 @@
+
+% Exp Lower Bound Problem conjectures
+
+%---- 3   -1 <= X <= 0 ==> (4 + 7 X) / 4 <= exp (X) 
+% User: 45.171  System: 0.106  Real: 45.301
+%User: 0.607  System: 0.005  Real: 0.613
+
+cnf(exp_lower_bound_problem_3_1,negated_conjecture,( less_equal(neg(1),u))).
+cnf(exp_lower_bound_problem_3_2,negated_conjecture,( less_equal(u,0))).
+cnf(exp_lower_bound_problem_3_3,negated_conjecture,( ~ less_equal(divide(add(4,multiply(7,u)),4),exp(u)))).
+
+
+

@@ -197,7 +197,7 @@ let
     Options.processOptions programOptions (CommandLine.arguments ());
 
   val () = if null work then usage "no input problem files" else ();
-  val success = Portable.time (List.all prove work)
+  val success = List.all prove work
   val return = not (!QUIET) orelse success
 in
   exit {message = NONE, usage = false, success = return}

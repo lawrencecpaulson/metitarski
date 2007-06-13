@@ -1,0 +1,10 @@
+
+%---- Log Upper Bound Problem Conjectures
+
+%---- 12  0 <= X <= 1/2 ==> ln (1-X) <= 3/2 X
+% User: 3.293  System: 0.008  Real: 3.303
+
+cnf(log_upper_bound_problem_12_1,negated_conjecture,(less_equal(0,u) )).
+cnf(log_upper_bound_problem_12_2,negated_conjecture,(less_equal(u,divide(1,2)) )).
+cnf(log_upper_bound_problem_12_3,negated_conjecture,(~ less_equal(ln(add(1,neg(u))),divide(multiply(3,u),2)) )).
+

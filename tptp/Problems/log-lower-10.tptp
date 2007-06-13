@@ -1,0 +1,11 @@
+
+%---- Log Lower Bound Problem Conjectures
+
+%---- 10   -3 <= X <= 0 ==> -X - X^2 <= ln (1-X) 
+% User: 0.505  System: 0.002  Real: 0.514
+% User: 0.771  System: 0.007  Real: 0.779
+
+cnf(log_lower_bound_problem_10_1,negated_conjecture,(less_equal(neg(3),u))).
+cnf(log_lower_bound_problem_10_2,negated_conjecture,(less_equal(u,0))).
+cnf(log_lower_bound_problem_10_3,negated_conjecture,(~ less_equal(subtract(neg(u),power(u,2)),ln(subtract(1,u))))).
+

@@ -1,0 +1,12 @@
+
+%---- Log Lower Bound Problem Conjectures
+
+%---- 1  1/2 <= X <= 4 ==> (X - 1) / X <= ln (X) 
+% With transitivity User: 12.684  System: 0.022  Real: 12.717
+% With antisym User: 23.222  System: 0.050  Real: 23.285
+% User: 0.269  System: 0.002  Real: 0.272
+
+cnf(log_lower_bound_problem_1_1,negated_conjecture,(less_equal(divide(1,2),u))).
+cnf(log_lower_bound_problem_1_2,negated_conjecture,(less_equal(u,4))).
+cnf(log_lower_bound_problem_1_3,negated_conjecture,(~ less_equal(divide(subtract(u,1),u),ln(u)))).
+
