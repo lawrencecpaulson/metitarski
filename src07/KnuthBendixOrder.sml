@@ -30,6 +30,7 @@ type kbo =
 
 val uniformWeight : Term.function -> int = K 1;
 
+(*LCP: Metis-RCF requires high weights for some functions.*)
 fun non_uniformWeight ("ln",1) = 50000000000
   | non_uniformWeight ("exp",1) = 50000000000
   | non_uniformWeight ("/",2) = 5000 
@@ -47,6 +48,7 @@ val arityPrecedence : Term.function * Term.function -> order =
 
 (* The default order *)
 
+(*LCP: Metis-RCF requires high weights for some functions.*)
 val default = {weight = non_uniformWeight, precedence = arityPrecedence};
 
 (* ------------------------------------------------------------------------- *)

@@ -12,14 +12,6 @@ open Useful;
 val PROGRAM = "problems2tptp";
 
 (* ------------------------------------------------------------------------- *)
-(* The trace system.                                                         *)
-(* ------------------------------------------------------------------------- *)
-
-val () = traceLevel := 0;
-fun chatting l = tracing {module = PROGRAM, level = l};
-fun chat s = (trace s; true);
-
-(* ------------------------------------------------------------------------- *)
 (* Problem data.                                                             *)
 (* ------------------------------------------------------------------------- *)
 
@@ -68,7 +60,7 @@ fun outputProblem outputDir {name,comments,goal} =
 
       val goal = Formula.parse goal
       val formulas =
-          [Tptp.Fof {name = "goal", role = "conjecture", formula = goal}]
+          [Tptp.FofFormula {name = "goal", role = "conjecture", formula = goal}]
 
       val problem = {comments = comments, formulas = formulas}
     in

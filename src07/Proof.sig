@@ -12,9 +12,9 @@ sig
 
 datatype inference =
     Axiom of LiteralSet.set
-  | Assume of Literal.literal
+  | Assume of Atom.atom
   | Subst of Subst.subst * Thm.thm
-  | Resolve of Literal.literal * Thm.thm * Thm.thm
+  | Resolve of Atom.atom * Thm.thm * Thm.thm
   | Refl of Term.term
   | Equality of Literal.literal * Term.path * Term.term
 

@@ -35,14 +35,16 @@ val literalFreeVars : literal -> NameSet.set
 (* ------------------------------------------------------------------------- *)
 
 datatype formula =
-    Cnf of {name : string, role : string, clause : literal list}
-  | Fof of {name : string, role : string, formula : Formula.formula}
+    CnfFormula of {name : string, role : string, clause : literal list}
+  | FofFormula of {name : string, role : string, formula : Formula.formula}
 
 val formulaFunctions : formula -> NameAritySet.set
 
 val formulaRelations : formula -> NameAritySet.set
 
 val formulaFreeVars : formula -> NameSet.set
+
+val formulaIsConjecture : formula -> bool
 
 val ppFormula : formula Parser.pp
 
@@ -56,13 +58,19 @@ val formulaFromString : string -> formula
 (* TPTP problems.                                                            *)
 (* ------------------------------------------------------------------------- *)
 
+datatype goal =
+    Cnf of Problem.problem
+  | Fof of Formula.formula
+
 type problem = {comments : string list, formulas : formula list}
 
 val read : {filename : string} -> problem
 
 val write : {filename : string} -> problem -> unit
 
-val toGoal : problem -> Formula.formula
+val hasConjecture : problem -> bool
+
+val toGoal : problem -> goal
 
 val fromProblem : Problem.problem -> problem
 

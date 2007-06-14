@@ -45,7 +45,11 @@ fun show_ref s =
 
 fun showing s = not (!QUIET) andalso (s = "status" orelse !(show_ref s));
 
+fun notshowing s = not (showing s);
+
 fun showing_any () = List.exists showing ITEMS;
+
+fun notshowing_any () = not (showing_any ());
 
 fun show s = case show_ref s of r => r := true;
 
@@ -73,7 +77,7 @@ end;
 
 val VERSION = "2.0";
 
-val versionString = PROGRAM^" version "^VERSION^" (release 20070525)"^"\n";
+val versionString = PROGRAM^" version "^VERSION^" (release 20070609)"^"\n";
 
 val programOptions =
     {name    = PROGRAM,
@@ -95,100 +99,150 @@ fun usage mesg = Options.usage programOptions mesg;
 (* ------------------------------------------------------------------------- *)
 
 local
-  fun display_sep () = print (nChars #"-" (!Parser.lineLength) ^ "\n");
+  fun display_sep () =
+      if notshowing_any () then ()
+      else print (nChars #"-" (!Parser.lineLength) ^ "\n");
 
-  fun display_name filename = print ("Problem: " ^ filename ^ "\n\n");
+  fun display_name filename =
+      if notshowing "name" then ()
+      else print ("Problem: " ^ filename ^ "\n\n");
 
-  fun display_goal goal = print ("Goal:\n" ^ Formula.toString goal ^ "\n\n");
+  fun display_goal goal =
+      if notshowing "goal" then ()
+      else print ("Goal:\n" ^ Formula.toString goal ^ "\n\n");
 
   fun display_clauses cls =
-      print ("Clauses:\n" ^ Problem.toString cls ^ "\n\n");
+      if notshowing "clauses" then ()
+      else print ("Clauses:\n" ^ Problem.toString cls ^ "\n\n");
 
   fun display_size cls =
-      let
-        fun plural 1 s = "1 " ^ s
-          | plural n s = Int.toString n ^ " " ^ s ^ "s"
-
-        val {clauses,literals,symbols,typedSymbols} = Problem.size cls
-      in
-        print
-          ("Size: " ^
-           plural clauses "clause" ^ ", " ^
-           plural literals "literal" ^ ", " ^
-           plural symbols "symbol" ^ ", " ^
-           plural typedSymbols "typed symbol" ^ ".\n\n")
-      end;
-
+      if notshowing "size" then ()
+      else
+        let
+          fun plural 1 s = "1 " ^ s
+            | plural n s = Int.toString n ^ " " ^ s ^ "s"
+                           
+          val {clauses,literals,symbols,typedSymbols} = Problem.size cls
+        in
+          print
+            ("Size: " ^
+             plural clauses "clause" ^ ", " ^
+             plural literals "literal" ^ ", " ^
+             plural symbols "symbol" ^ ", " ^
+             plural typedSymbols "typed symbol" ^ ".\n\n")
+        end;
+        
   fun display_category cls =
-      let
-        val cat = Problem.categorize cls
-      in
-        print ("Category: " ^ Problem.categoryToString cat ^ ".\n\n")
-      end;
+      if notshowing "category" then ()
+      else
+        let
+          val cat = Problem.categorize cls
+        in
+          print ("Category: " ^ Problem.categoryToString cat ^ ".\n\n")
+        end;
 
   fun display_proof filename th = 
-      (print ("SZS output start CNFRefutation for " ^ filename ^ "\n");
-       print (Proof.toString (Proof.proof th));
-       print ("SZS output end CNFRefutation for " ^ filename ^ "\n\n"));
+      if notshowing "proof" then ()
+      else
+        (print ("SZS output start CNFRefutation for " ^ filename ^ "\n");
+         print (Proof.toString (Proof.proof th));
+         print ("SZS output end CNFRefutation for " ^ filename ^ "\n\n"));
 
   fun display_saturated filename ths =
-      (print ("SZS output start Saturated for " ^ filename ^ "\n");
-       app (fn th => print (Thm.toString th ^ "\n")) ths;
-       print ("SZS output end Saturated for " ^ filename ^ "\n\n"));
+      if notshowing "saturated" then ()
+      else
+        (print ("SZS output start Saturated for " ^ filename ^ "\n");
+         app (fn th => print (Thm.toString th ^ "\n")) ths;
+         print ("SZS output end Saturated for " ^ filename ^ "\n\n"));
+
+  fun display_result filename result =
+      case result of
+        Resolution.Contradiction th => display_proof filename th
+      | Resolution.Satisfiable ths => display_saturated filename ths;
 
   fun display_status filename status =
-      print ("SZS status " ^ status ^ " for " ^ filename ^ "\n");
+      if notshowing "status" then ()
+      else print ("SZS status " ^ status ^ " for " ^ filename ^ "\n");
 
   fun display_problem filename cls =
       let
 (*DEBUG
         val () = Tptp.write {filename = "cnf.tptp"} (Tptp.fromProblem cls)
 *)
-        val () = if showing "clauses" then display_clauses cls else ()
-        val () = if showing "size" then display_size cls else ()
-        val () = if showing "category" then display_category cls else ()
+        val () = display_clauses cls
+        val () = display_size cls
+        val () = display_category cls
       in
         ()
       end;
 
-  fun refute filename cls =
+  fun display_problems filename problems =
+      List.app (display_problem filename) problems;
+
+  fun refute cls =
+      Resolution.loop (Resolution.new Resolution.default (map Thm.axiom cls));
+
+  fun refutable filename cls =
       let
         val () = display_problem filename cls
-        val res = Resolution.new Resolution.default (map Thm.axiom cls)
       in
-        case Resolution.loop res of
-          Resolution.Contradiction th =>
-          (if showing "proof" then display_proof filename th else (); true)
-        | Resolution.Satisfiable ths =>
-          (if showing "saturated" then display_saturated filename ths else ();
-           false)
+        case refute cls of
+          Resolution.Contradiction th => (display_proof filename th; true)
+        | Resolution.Satisfiable ths => (display_saturated filename ths; false)
       end;
 in
   fun prove filename =
       let
-        val () = if showing_any () then display_sep () else ()
-        val () = if showing "name" then display_name filename else ()
+        val () = display_sep ()
+        val () = display_name filename
         val tptp = Tptp.read {filename = filename}
-        val goal = Tptp.toGoal tptp
-        val () = if showing "goal" then display_goal goal else ()
-        val problems = Problem.fromGoal goal
-        val result =
-            if !TEST then (app (display_problem filename) problems; true)
-            else List.all (refute filename) problems
-        val status =
-            if !TEST then "Unknown"
-            else if result then "Theorem" else "CounterSatisfiable"
-        val () = if showing "status" then display_status filename status else ()
       in
-        result
-      end
-      handle _ => (print ("Exception while processing " ^ filename ^ "\n"); false);
+        case Tptp.toGoal tptp of
+          Tptp.Cnf prob =>
+          let
+            val () = display_problem filename prob
+          in
+            if !TEST then
+              (display_status filename "Unknown";
+               true)
+            else
+              case refute prob of
+                Resolution.Contradiction th =>
+                (display_status filename "Unsatisfiable";
+                 if showing "proof" then print "\n" else ();
+                 display_proof filename th;
+                 true)
+              | Resolution.Satisfiable ths =>
+                (display_status filename "Satisfiable";
+                 if showing "saturated" then print "\n" else ();
+                 display_saturated filename ths;
+                 false)
+          end
+        | Tptp.Fof goal =>
+          let
+            val () = display_goal goal
+            val problems = Problem.fromGoal goal
+            val result =
+                if !TEST then (display_problems filename problems; true)
+                else List.all (refutable filename) problems
+            val status =
+                if !TEST then "Unknown"
+                else if Tptp.hasConjecture tptp then
+                  if result then "Theorem" else "CounterSatisfiable"
+                else
+                  if result then "Unsatisfiable" else "Satisfiable"
+            val () = display_status filename status
+          in
+            result
+          end
+      end;
 end;
 
 (* ------------------------------------------------------------------------- *)
 (* Top level.                                                                *)
 (* ------------------------------------------------------------------------- *)
 
+(*LCP: export from Poly/ML requires these declarations to be made within a function!*)
 fun metis () =
 let
 (*DEBUG

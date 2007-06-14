@@ -1,12 +1,29 @@
-(* PP -- Oppen-style prettyprinters.
- *
- * Modified for Moscow ML from SML/NJ Library version 0.2
- *
- * COPYRIGHT (c) 1992 by AT&T Bell Laboratories.
- * See file mosml/copyrght/copyrght.att for details.
- *)
-
-(* the functions and data for actually doing printing. *)
+(* ========================================================================= *)
+(* PP -- pretty-printing -- from the SML/NJ library                          *)
+(*                                                                           *)
+(* Modified for Moscow ML from SML/NJ Library version 0.2                    *)
+(*                                                                           *)
+(* COPYRIGHT (c) 1992 by AT&T Bell Laboratories.                             *)
+(*                                                                           *)
+(* STANDARD ML OF NEW JERSEY COPYRIGHT NOTICE, LICENSE AND DISCLAIMER.       *)
+(*                                                                           *)
+(* Permission to use, copy, modify, and distribute this software and its     *)
+(* documentation for any purpose and without fee is hereby granted,          *)
+(* provided that the above copyright notice appear in all copies and that    *)
+(* both the copyright notice and this permission notice and warranty         *)
+(* disclaimer appear in supporting documentation, and that the name of       *)
+(* AT&T Bell Laboratories or any AT&T entity not be used in advertising      *)
+(* or publicity pertaining to distribution of the software without           *)
+(* specific, written prior permission.                                       *)
+(*                                                                           *)
+(* AT&T disclaims all warranties with regard to this software, including     *)
+(* all implied warranties of merchantability and fitness.  In no event       *)
+(* shall AT&T be liable for any special, indirect or consequential           *)
+(* damages or any damages whatsoever resulting from loss of use, data or     *)
+(* profits, whether in an action of contract, negligence or other            *)
+(* tortious action, arising out of or in connection with the use or          *)
+(* performance of this software.                                             *)
+(* ========================================================================= *)
 
 structure PP :> PP =
 struct

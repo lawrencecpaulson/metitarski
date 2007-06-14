@@ -14,9 +14,9 @@ open Useful;
 
 datatype inference =
     Axiom of LiteralSet.set
-  | Assume of Literal.literal
+  | Assume of Atom.atom
   | Subst of Subst.subst * Thm.thm
-  | Resolve of Literal.literal * Thm.thm * Thm.thm
+  | Resolve of Atom.atom * Thm.thm * Thm.thm
   | Refl of Term.term
   | Equality of Literal.literal * Term.path * Term.term;
 
@@ -36,7 +36,7 @@ fun inferenceType (Axiom _) = Thm.Axiom
 local
   open Parser;
 
-  fun ppAssume pp lit = (addBreak pp (1,0); Literal.pp pp lit);
+  fun ppAssume pp atm = (addBreak pp (1,0); Atom.pp pp atm);
 
   fun ppSubst ppThm pp (sub,thm) =
       (addBreak pp (1,0);
@@ -52,7 +52,7 @@ local
       (addBreak pp (1,0);
        beginBlock pp Inconsistent 1;
        addString pp "{";
-       ppBinop " =" ppString Literal.pp pp ("res",res);
+       ppBinop " =" ppString Atom.pp pp ("res",res);
        addString pp ","; addBreak pp (1,0);
        ppBinop " =" ppString ppThm pp ("pos",pos);
        addString pp ","; addBreak pp (1,0);
@@ -151,9 +151,9 @@ val toString = Parser.toString pp;
 (* ------------------------------------------------------------------------- *)
 
 fun inferenceToThm (Axiom cl) = Thm.axiom cl
-  | inferenceToThm (Assume lit) = Thm.assume lit
+  | inferenceToThm (Assume atm) = Thm.assume (true,atm)
   | inferenceToThm (Subst (sub,th)) = Thm.subst sub th
-  | inferenceToThm (Resolve (lit,th,th')) = Thm.resolve lit th th'
+  | inferenceToThm (Resolve (atm,th,th')) = Thm.resolve (true,atm) th th'
   | inferenceToThm (Refl tm) = Thm.refl tm
   | inferenceToThm (Equality (lit,path,r)) = Thm.equality lit path r;
 
@@ -273,7 +273,7 @@ local
   fun reconstruct cl (Thm.Axiom,[]) = Axiom cl
     | reconstruct cl (Thm.Assume,[]) =
       (case LiteralSet.findl Literal.positive cl of
-         SOME lit => Assume lit
+         SOME (_,atm) => Assume atm
        | NONE => raise Bug "malformed Assume inference")
     | reconstruct cl (Thm.Subst,[th]) =
       Subst (reconstructSubst (Thm.clause th) cl, th)
@@ -281,8 +281,9 @@ local
       let
         val cl1 = Thm.clause th1
         and cl2 = Thm.clause th2
+        val (pol,atm) = reconstructResolvant cl1 cl2 cl
       in
-        Resolve (reconstructResolvant cl1 cl2 cl, th1, th2)
+        if pol then Resolve (atm,th1,th2) else Resolve (atm,th2,th1)
       end
     | reconstruct cl (Thm.Refl,[]) =
       (case LiteralSet.findl (K true) cl of

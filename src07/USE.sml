@@ -4,7 +4,7 @@ use"PP.sig"; use"PP.sml";
 use"Random.sig"; use"Random.sml"; 
 use"Useful.sig"; use"Useful.sml"; 
 use"Lazy.sig"; use"Lazy.sml"; 
-use"Ordered.sig"; 
+use"Ordered.sig"; use"Ordered.sml"; 
 use"Set.sig"; use"RandomSet.sml"; use"Set.sml"; 
 use"ElementSet.sig"; use"ElementSet.sml"; 
 use"Map.sig"; use"RandomMap.sml"; use"Map.sml"; 

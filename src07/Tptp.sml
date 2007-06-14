@@ -13,7 +13,7 @@ open Useful;
 (* ------------------------------------------------------------------------- *)
 
 val ROLE_NEGATED_CONJECTURE = "negated_conjecture"
-and ROLE_CONJECTURE = "conjecture"
+and ROLE_CONJECTURE = "conjecture";
 
 (* ------------------------------------------------------------------------- *)
 (* Mapping TPTP functions and relations to different names.                  *)
@@ -25,18 +25,18 @@ val functionMapping = ref
      {name = "/", arity = 2, tptp = "divide"},
      {name = "+", arity = 2, tptp = "add"},
      {name = "-", arity = 2, tptp = "subtract"},
-     {name = "-", arity = 1, tptp = "neg"},
+     {name = "-", arity = 1, tptp = "neg"},		(*LCP: needed for Metis-RCF*)
+     {name = "^", arity = 2, tptp = "power"},		(*LCP: needed for Metis-RCF*)
      {name = "::", arity = 2, tptp = "cons"},
      {name = ",", arity = 2, tptp = "pair"},
      (* Expanding HOL symbols to TPTP alphanumerics *)
      {name = ":", arity = 2, tptp = "has_type"},
      {name = ".", arity = 2, tptp = "apply"},
-     {name = "^", arity = 2, tptp = "power"},
      {name = "<=", arity = 0, tptp = "less_equal"}];
- 
+
 val relationMapping = ref
     [(* Mapping TPTP relations to infix symbols *)
-     {name = "=", arity = 2, tptp = "equal"},
+     {name = "=", arity = 2, tptp = "="},
      {name = "==", arity = 2, tptp = "equalish"},
      {name = "<=", arity = 2, tptp = "less_equal"},
      {name = "<", arity = 2, tptp = "less_than"},
@@ -274,32 +274,32 @@ val ppClause = Parser.ppMap clauseToFormula ppFof;
 (* ------------------------------------------------------------------------- *)
 
 datatype formula =
-    Cnf of {name : string, role : string, clause : clause}
-  | Fof of {name : string, role : string, formula : Formula.formula};
+    CnfFormula of {name : string, role : string, clause : clause}
+  | FofFormula of {name : string, role : string, formula : Formula.formula};
 
-fun destCnf (Cnf x) = x
-  | destCnf _ = raise Error "destCnf";
+fun destCnfFormula (CnfFormula x) = x
+  | destCnfFormula _ = raise Error "destCnfFormula";
 
-val isCnf = can destCnf;
+val isCnfFormula = can destCnfFormula;
 
-fun destFof (Fof x) = x
-  | destFof _ = raise Error "destFof";
+fun destFofFormula (FofFormula x) = x
+  | destFofFormula _ = raise Error "destFofFormula";
 
-val isFof = can destFof;
+val isFofFormula = can destFofFormula;
 
-fun formulaFunctions (Cnf {clause,...}) = clauseFunctions clause
-  | formulaFunctions (Fof {formula,...}) = Formula.functions formula;
+fun formulaFunctions (CnfFormula {clause,...}) = clauseFunctions clause
+  | formulaFunctions (FofFormula {formula,...}) = Formula.functions formula;
 
-fun formulaRelations (Cnf {clause,...}) = clauseRelations clause
-  | formulaRelations (Fof {formula,...}) = Formula.relations formula;
+fun formulaRelations (CnfFormula {clause,...}) = clauseRelations clause
+  | formulaRelations (FofFormula {formula,...}) = Formula.relations formula;
 
-fun formulaFreeVars (Cnf {clause,...}) = clauseFreeVars clause
-  | formulaFreeVars (Fof {formula,...}) = Formula.freeVars formula;
+fun formulaFreeVars (CnfFormula {clause,...}) = clauseFreeVars clause
+  | formulaFreeVars (FofFormula {formula,...}) = Formula.freeVars formula;
 
-fun mapFormula maps (Cnf {name,role,clause}) =
-    Cnf {name = name, role = role, clause = mapClause maps clause}
-  | mapFormula maps (Fof {name,role,formula}) =
-    Fof {name = name, role = role, formula = mapFof maps formula};
+fun mapFormula maps (CnfFormula {name,role,clause}) =
+    CnfFormula {name = name, role = role, clause = mapClause maps clause}
+  | mapFormula maps (FofFormula {name,role,formula}) =
+    FofFormula {name = name, role = role, formula = mapFof maps formula};
 
 val formulasFunctions =
     let
@@ -314,6 +314,9 @@ val formulasRelations =
     in
       foldl rels NameAritySet.empty
     end;
+
+fun formulaIsConjecture (CnfFormula {role,...}) = role = ROLE_NEGATED_CONJECTURE
+  | formulaIsConjecture (FofFormula {role,...}) = role = ROLE_CONJECTURE;
 
 local
   val mkTptpString =
@@ -426,10 +429,10 @@ local
 *)
       in
         case fm of
-          Cnf {name,role,clause} =>
-          Cnf {name = name, role = role, clause = clauseSubst sub clause}
-        | Fof {name,role,formula} =>
-          Fof {name = name, role = role, formula = alpha avoid sub formula}
+          CnfFormula {name,role,clause} =>
+          CnfFormula {name = name, role = role, clause = clauseSubst sub clause}
+        | FofFormula {name,role,formula} =>
+          FofFormula {name = name, role = role, formula = alpha avoid sub formula}
       end;
 
   fun formulaToTptp maps fm = alphaFormula (mapFormula maps fm);
@@ -473,9 +476,9 @@ local
        PP.add_string pp ").";
        PP.end_block pp);
 in
-  fun ppFormula pp (Cnf {name,role,clause}) =
+  fun ppFormula pp (CnfFormula {name,role,clause}) =
       ppGen ppClause pp ("cnf",name,role,clause)
-    | ppFormula pp (Fof {name,role,formula}) =
+    | ppFormula pp (FofFormula {name,role,formula}) =
       ppGen ppFof pp ("fof",name,role,formula);
 end;
 
@@ -737,7 +740,7 @@ local
        clauseParser ++ punctParser #")" ++
        punctParser #".") >>
       (fn ((),((),(n,((),(r,((),(c,((),())))))))) =>
-          Cnf {name = n, role = r, clause = c});
+          CnfFormula {name = n, role = r, clause = c});
 
   val fofParser =
       (alphaNumParser "fof" ++ punctParser #"(" ++
@@ -746,7 +749,7 @@ local
        fofFormulaParser ++ punctParser #")" ++
        punctParser #".") >>
       (fn ((),((),(n,((),(r,((),(f,((),())))))))) =>
-          Fof {name = n, role = r, formula = f});
+          FofFormula {name = n, role = r, formula = f});
 
   val formulaParser = cnfParser || fofParser;
 in
@@ -768,6 +771,10 @@ fun formulaFromString s =
 (* ------------------------------------------------------------------------- *)
 (* TPTP problems.                                                            *)
 (* ------------------------------------------------------------------------- *)
+
+datatype goal =
+    Cnf of Problem.problem
+  | Fof of Formula.formula;
 
 type problem = {comments : string list, formulas : formula list};
 
@@ -833,21 +840,32 @@ end;
 (* Converting TPTP problems to goal formulas.                                *)
 (* ------------------------------------------------------------------------- *)
 
+fun isCnfProblem ({formulas,...} : problem) =
+    let
+      val cnf = List.exists isCnfFormula formulas
+      and fof = List.exists isFofFormula formulas
+    in
+      case (cnf,fof) of
+        (false,false) => raise Error "TPTP problem has no formulas"
+      | (true,true) => raise Error "TPTP problem has both cnf and fof formulas"
+      | (cnf,_) => cnf
+    end;
+
+fun hasConjecture ({formulas,...} : problem) =
+    List.exists formulaIsConjecture formulas;
+
 local
-  fun formulaToGoal (Cnf {clause,role,...}, {axioms,goals}) =
-      if mem (Boolean true) clause then {axioms = axioms, goals = goals}
+  fun cnfFormulaToClause (CnfFormula {clause,...}) =
+      if mem (Boolean true) clause then NONE
       else
         let
           val lits = List.mapPartial (total destLiteral) clause
-          val fm = Formula.listMkDisj (map Literal.toFormula lits)
-          val fm = Formula.generalize fm
         in
-          if role = ROLE_NEGATED_CONJECTURE then
-            {axioms = axioms, goals = fm :: goals}
-          else
-            {axioms = fm :: axioms, goals = goals}
+          SOME (LiteralSet.fromList lits)
         end
-    | formulaToGoal (Fof {formula,role,...}, {axioms,goals}) =
+    | cnfFormulaToClause (FofFormula _) = raise Bug "cnfFormulaToClause";
+
+  fun fofFormulaToGoal (FofFormula {formula,role,...}, {axioms,goals}) =
       let
         val fm = Formula.generalize formula
       in
@@ -855,23 +873,25 @@ local
           {axioms = axioms, goals = fm :: goals}
         else
           {axioms = fm :: axioms, goals = goals}
-      end;
+      end
+    | fofFormulaToGoal (CnfFormula _, _) = raise Bug "fofFormulaToGoal";
 in
-  fun toGoal ({formulas,...} : problem) =
-      case (List.exists isCnf formulas, List.exists isFof formulas) of
-        (false,false) => raise Error "TPTP problem has no formulas"
-      | (true,true) => raise Error "TPTP problem has both cnf and fof formulas"
-      | (cnf,_) =>
-        case List.foldl formulaToGoal {axioms = [], goals = []} formulas of
-          {goals = [], ...} => raise Error "TPTP problem has no goals"
-        | {axioms = [], goals} =>
-          if cnf then Formula.Imp (Formula.listMkConj goals, Formula.False)
-          else Formula.listMkConj goals
-        | {axioms,goals} =>
-          if cnf then
-            Formula.Imp (Formula.listMkConj (axioms @ goals), Formula.False)
-          else
-            Formula.Imp (Formula.listMkConj axioms, Formula.listMkConj goals);
+  fun toGoal (prob as {formulas,...}) =
+      if isCnfProblem prob then
+        Cnf (List.mapPartial cnfFormulaToClause formulas)
+      else
+        Fof
+        let
+          val axioms_goals = {axioms = [], goals = []}
+          val axioms_goals = List.foldl fofFormulaToGoal axioms_goals formulas
+        in
+          case axioms_goals of
+            {axioms, goals = []} =>
+            Formula.Imp (Formula.listMkConj axioms, Formula.False)
+          | {axioms = [], goals} => Formula.listMkConj goals
+          | {axioms,goals} =>
+            Formula.Imp (Formula.listMkConj axioms, Formula.listMkConj goals)
+        end;
 end;
 
 local
@@ -883,7 +903,7 @@ local
             clauseFromFormula
               (Formula.listMkDisj (LiteralSet.transform Literal.toFormula cl))
       in
-        (Cnf {name = name, role = role, clause = clause}, n + 1)
+        (CnfFormula {name = name, role = role, clause = clause}, n + 1)
       end;
 in
   fun fromProblem prob =
@@ -908,8 +928,10 @@ in
   fun prove filename =
       let
         val tptp = read filename
-        val goal = toGoal tptp
-        val problems = Problem.fromGoal goal
+        val problems =
+            case toGoal tptp of
+              Cnf prob => [prob]
+            | Fof goal => Problem.fromGoal goal
       in
         List.all refute problems
       end;
