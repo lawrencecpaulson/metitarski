@@ -27,7 +27,7 @@ unless ($stdout) {
   select LOGFILE;
 }
 
-chomp (my $version=`metis -v`);
+chomp (my $version=`metisrcf -v`);
 print "$version called on $current_date with options $options\n";
 
 my $nproblems=0;  #total number of problems
