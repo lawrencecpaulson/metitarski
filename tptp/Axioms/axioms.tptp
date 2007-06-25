@@ -1,10 +1,6 @@
 
 %---- General Axioms
 
-%cnf(leq_neg,axiom,
-%    ( ~ less_equal(neg(X),Y)
-%    | less_equal(neg(Y),X) )).
-
 cnf(leq_left_divide_mul,axiom,
     ( ~ less_equal(X,multiply(Y,Z))
     | less_equal(divide(X,Z),Y)
@@ -47,83 +43,8 @@ cnf(leq_double_mul_divide,axiom,
     | less_equal(Z,0) 
     | less_equal(divide(W,Z),divide(X,Y)) )).
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%cnf(leq_left_divide_mul_neg,axiom,
-%    ( ~ less_equal(X,multiply(Y,Z))
-%    | less_equal(Y,divide(X,Z))
-%    | less_equal(0,Z) )).
-
-%cnf(leq_left_mul_divide_neg,axiom,
-%    ( ~ less_equal(X,divide(Y,Z))
-%    | less_equal(Y,multiply(X,Z))
-%    | less_equal(0,Z) )).
-
-%cnf(leq_right_divide_mul_neg,axiom,
-%    ( ~ less_equal(multiply(X,Z),Y)
-%    | less_equal(divide(Y,Z),X)
-%    | less_equal(0,Z) )).
-
-%cnf(leq_right_mul_divide_neg,axiom,
-%    ( ~ less_equal(divide(X,Z),Y)
-%    | less_equal(multiply(Y,Z),X)
-%    | less_equal(0,Z) )).
-
-%cnf(leq_double_divide_mul_neg_1,axiom,
-%    ( ~ less_equal(divide(X,Y),divide(W,Z))
-%    | less_equal(0,Y)
-%    | less_equal(Z,0)
-%    | less_equal(multiply(Y,W),multiply(X,Z)) )).
-
-%cnf(leq_double_divide_mul_neg_2,axiom,
-%    ( ~ less_equal(divide(X,Y),divide(W,Z))
-%    | less_equal(Y,0)
-%    | less_equal(0,Z)
-%    | less_equal(multiply(Y,W),multiply(X,Z)) )).
-
-%cnf(leq_double_divide_mul_neg_3,axiom,
-%    ( ~ less_equal(divide(X,Y),divide(W,Z))
-%    | less_equal(0,Y)
-%    | less_equal(0,Z)
-%    | less_equal(multiply(X,Z),multiply(Y,W)) )).
-
-%cnf(leq_double_mul_divide_neg_1,axiom,
-%    ( ~ less_equal(multiply(Y,W),multiply(X,Z))
-%    | less_equal(0,Y)
-%    | less_equal(Z,0) 
-%    | less_equal(divide(X,Y),divide(W,Z)) )).
-
-%cnf(leq_double_mul_divide_neg_2,axiom,
-%    ( ~ less_equal(multiply(Y,W),multiply(X,Z))
-%    | less_equal(Y,0)
-%    | less_equal(0,Z) 
-%    | less_equal(divide(X,Y),divide(W,Z)) )).
-
-%cnf(leq_double_mul_divide_neg_3,axiom,
-%    ( ~ less_equal(multiply(Y,W),multiply(X,Z))
-%    | less_equal(0,Y)
-%    | less_equal(0,Z) 
-%    | less_equal(divide(W,Z),divide(X,Y)) )).
-
-%---- 1
-
-%cnf(lesseq_trans,axiom,
-%    ( ~ less_equal(X,Y)
-%    | ~ less_equal(Y,Z)
-%    | less_equal(X,Z) )).
-
-%---- 2
-
-%cnf(lesseq_antisym,axiom,
-%    ( ~ less_equal(X,Y)
-%    | ~ less_equal(Y,X)
-%    | equal(X,Y) )).
-
 
 %---- Log Upper Bound Definitions
-
-%cnf(log_upper_bound_case_0,axiom,
-%    (equal(ln(1),0) )).
 
 cnf(log_upper_bound_case_1,axiom,
     ( ~ less_equal(divide(1,2),X)
@@ -145,15 +66,16 @@ cnf(log_upper_bound_case_3,axiom,
 
 %---- Log Lower Bound Definitions
 
-% 1/2 <= X /\ X <= 1 ==> (X - 1)/X <= ln (X)
-
-%cnf(log_lower_bound_case_0,axiom,
-%    (equal(ln(1),0) )).
-
-cnf(log_lower_bound_case_1,axiom,
+cnf(log_lower_bound_case_1_1,axiom,
     ( ~ less_equal(divide(1,2),X)
     | ~ less_equal(X,1)
     | ~ less_equal(Y,divide(subtract(X,1),X)) 
+    | less_equal(Y,ln(X)) )).
+
+cnf(log_lower_bound_case_1_2,axiom,
+    ( ~ less_equal(divide(1,2),X)
+    | ~ less_equal(X,1)
+    | ~ less_equal(Y,divide(add(multiply(neg(11),power(X,3)),add(multiply(18,power(X,2)),add(multiply(neg(9),X),2))),multiply(6,power(X,3)))) 
     | less_equal(Y,ln(X)) )).
 
 cnf(log_lower_bound_case_2,axiom,
@@ -170,9 +92,6 @@ cnf(log_lower_bound_case_3,axiom,
 
 %----  Exp Upper Bound Definitions
 
-%cnf(exp_upper_bound_case_0,axiom,
-%    (equal(exp(0),1) )).
-
 cnf(exp_upper_bound_case_1,axiom,
     ( ~ less_equal(neg(1),X)
     | ~ less_equal(X,0)
@@ -183,6 +102,12 @@ cnf(exp_upper_bound_case_2_1,axiom,
     ( ~ less_equal(0,X)
     | ~ less_equal(X,1)
     | ~ less_equal(divide(6,subtract(add(subtract(6,multiply(6,X)),multiply(3,power(X,2))),power(X,3))),Y)
+    | less_equal(exp(X),Y) )).
+
+cnf(exp_upper_bound_case_2_2,axiom,
+    ( ~ less_equal(0,X)
+    | ~ less_equal(X,1)
+    | ~ less_equal(divide(120,add(multiply(neg(1),power(X,5)),add(multiply(5,power(X,4)),add(multiply(neg(20),power(X,3)),add(multiply(60,power(X,2)),add(multiply(neg(120),X),120)))))),Y)
     | less_equal(exp(X),Y) )).
 
 %----  Exp Lower Bound Definitions

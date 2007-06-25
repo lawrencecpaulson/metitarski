@@ -124,6 +124,8 @@ val freeIn : Term.var -> formula -> bool
 
 val freeVars : formula -> NameSet.set
 
+val Consts : formula -> NameSet.set
+
 val specialize : formula -> formula
 
 val generalize : formula -> formula

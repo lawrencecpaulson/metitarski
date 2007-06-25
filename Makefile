@@ -69,7 +69,7 @@ MSRC = src07/Portable.sig  src07/PortablePolyML.sml  src07/PortableSmlNJ.sml	\
 
 
 build: $(RCFSRC) $(SRC)
-	echo 'use"load07.ML"; cd".."; PolyML.export("metisrcf",metis);' | poly5
+	echo 'use"load07.ML"; cd".."; PolyML.export("metisrcf",metis);' | /usr/groups/theory/isabelle/polyml5/bin/./poly
 	cc -o metisrcf metisrcf.o -L /usr/groups/theory/isabelle/polyml5/lib -lpolymain -lpolyml
 	mv metisrcf $(HOME)/bin
 

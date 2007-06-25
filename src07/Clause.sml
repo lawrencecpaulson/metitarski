@@ -81,6 +81,12 @@ fun isTautology (Clause {thm,...}) = Thm.isTautology thm;
 fun isContradiction (Clause {thm,...}) = Thm.isContradiction thm;
 
 (* ------------------------------------------------------------------------- *)
+(* Free variables.                                                           *)
+(* ------------------------------------------------------------------------- *)
+
+fun Consts cl = (Thm.Consts o thm) cl;
+
+(* ------------------------------------------------------------------------- *)
 (* The term ordering is used to cut down inferences.                         *)
 (* ------------------------------------------------------------------------- *)
 

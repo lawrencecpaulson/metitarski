@@ -99,6 +99,8 @@ fun freeIn v lit = Atom.freeIn v (atom lit);
 
 fun freeVars lit = Atom.freeVars (atom lit);
 
+fun Consts lit = Atom.Consts (atom lit);
+
 (* ------------------------------------------------------------------------- *)
 (* Substitutions.                                                            *)
 (* ------------------------------------------------------------------------- *)

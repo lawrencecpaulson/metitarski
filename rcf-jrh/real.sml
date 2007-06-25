@@ -290,6 +290,13 @@ real_qelim
 (* ------------------------------------------------------------------------- *)
 (* Termination ordering for group theory completion.                         *)
 (* ------------------------------------------------------------------------- *)
+real_qelim (parse"forall x. 1 <= 2 * x /\\ x <= 1 ==> 480 <= ((4 + 7 * x) * (5 * x^4 + (1) * x^5 - 20 * x^3 + 60 * x^2 - 120 * x + 120))"); 
+
+parse "- (1)";
+
+(*real_qelim (parse"forall x. 1 <= 2 * x /\\ x <= 1 ==> 480 <= ((4 + 7 * x) * (-(1) * x^5 + 5 * x^4 - 20 * x^3 + 60 * x^2 - 120 * x + 120))"); 
+real_qelim (parse"forall x. ((1 <= 2 * x) /\\ (x <= 1)) ==> (480 <= ((4 + 7 * x) * (5 * x^4 - x^5 - 20 * x^3 + 60 * x^2 - 120 * x + 120)))"); 
+*)
 
 real_qelim
  (parse"1 < 2 /\\ (forall x. 1 < x ==> 1 < x^2) /\\ (forall x y. 1 < x /\\ 1 < y ==> 1 < x * (1 + 2 * y))");
@@ -665,7 +672,7 @@ time real_qelim
 (****************************************************)
 
 time real_qelim
- (parse"forall a b c d. (exists w x y z. (a * w + b * y = 1) /\\ (a * x + b * z = 0) /\\ (c * w + d * y = 0) /\\ (c * x + d * z = 1)) <=> ~(a * d = b * c)");
+ (parse"forall [a,b,c,d]. (exists w x y z. (a * w + b * y = 1) /\\ (a * x + b * z = 0) /\\ (c * w + d * y = 0) /\\ (c * x + d * z = 1)) <=> ~(a * d = b * c)");
 
 *)
 

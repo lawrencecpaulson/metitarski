@@ -9,6 +9,7 @@ struct
 open Useful;
 
 val interesting_clauses : Clause.clause list ref = ref [];
+val existential_variables : string list ref = ref [];
 
 (* ------------------------------------------------------------------------- *)
 (* Chatting.                                                                 *)
@@ -39,16 +40,13 @@ datatype resolution =
        waiting : Waiting.waiting};
 
 (* ------------------------------------------------------------------------- *)
-(* Selecting algebraic clauses.                                                      *)
+(* Selecting algebraic clauses.                                              *)
 (* ------------------------------------------------------------------------- *)
 
-fun is_algebraic (Term.Var n) = false |
-    is_algebraic (Term.Fn ("f",[_])) = false | 
-    is_algebraic (Term.Fn ("g",[_])) = false | 
-    is_algebraic (Term.Fn ("ln",[_])) = false |
-    is_algebraic (Term.Fn ("exp",[_])) = false |
-    is_algebraic (Term.Fn ("/",[_,_])) = false |
-    is_algebraic (Term.Fn (n, argL)) = (List.all is_algebraic argL);
+fun is_algebraic (Term.Fn (_,[])) = true |
+    is_algebraic (Term.Fn (f,args)) = mem f ["*","+","-","^"]
+    andalso List.all is_algebraic args |
+    is_algebraic _ = false;
 
 fun is_algebraic_literal (Formula.Atom t) = List.all is_algebraic (Atom.arguments t) |
     is_algebraic_literal (Formula.Not f) = is_algebraic_literal f;
@@ -74,6 +72,8 @@ fun new parameters ths =
       val (active,cls) = Active.new activeParm ths
       val waiting = Waiting.new waitingParm cls
     in
+      existential_variables := (Useful.setify o List.concat) (map (NameSet.toList o Clause.Consts) (List.filter is_algebraic_clause cls));
+      List.app (fn x => print ("\nexistential variables " ^ x ^ "\n")) (!existential_variables); 
       interesting_clauses := List.filter is_algebraic_clause cls;
       Resolution {parameters = parameters, active = active, waiting = waiting}
     end;
@@ -174,13 +174,13 @@ fun extract x s = filter (fn y => not (equal_cl y x)) s;
 fun simp_lits l =  
   let fun simp_lits_helper c [] = []
         | simp_lits_helper c (e::l) = 
-  (let fun rcf_out c e l =  (REAL.real_qelim (Formulas.Exists ("u",(Formulas.And ((negated_conjunction c),
+  (let fun rcf_out c e l =  (REAL.real_qelim (foldl Formulas.Exists (Formulas.And ((negated_conjunction c),
                                              Formulas.And ((trans_form e),
-                                             Formulas.And ((negated_conjunction (filter is_algebraic_literal l)),(conj_of_clauses (!interesting_clauses)))))))))
+                                             Formulas.And ((negated_conjunction (filter is_algebraic_literal l)),(conj_of_clauses (!interesting_clauses)))))) (!existential_variables)))
   in 
        if (is_algebraic_literal e) then                        
-          (if (print"Calling RCF\n"; rcf_out c e l = Formulas.False) then 
-               (print ("\ndeleted literals  " ^ (Formula.toString e) ^ "\n");
+          (if ((*print"Calling RCF\n";*) rcf_out c e l = Formulas.False) then 
+               ((*print ("\ndeleted literals  " ^ (Formula.toString e) ^ "\n");*)
                (simp_lits_helper c l)) 
            else (e :: (simp_lits_helper (e :: c) l))) 
        else (e :: (simp_lits_helper c l)) end)
@@ -239,7 +239,7 @@ fun iterate resolution =
             val _ = interesting_clauses := union_cl algebraic_cls (!interesting_clauses);
             val _ = chatting 2 andalso 
                   chat ("new clauses\n" ^ clauses_to_string cls ^ "\n") ; 
-            val _ = chatting 1 andalso 
+            val _ = chatting 2 andalso 
                   chat ("interesting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
             val _ = chatting 2 andalso 
                   chat ("algebraic clauses\n" ^ clauses_to_string (algebraic_cls) ^ "\n"); 

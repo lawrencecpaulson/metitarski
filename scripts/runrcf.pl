@@ -44,6 +44,9 @@ foreach my $file (@ARGV) {
   my ($probname)=split(/\./, $file);   #problem name is filename minus extension
   my $outcome = "timed out";  my $cputime;
   foreach (@prooflines) {
+      print $_;
+      $outcome = "proved" if (/Theorem/);
+      $outcome = "*satisfiable*" if (/CounterSatisfiable/);
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
       $outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
       $cputime = "$1" if (/User:\s+([0-9:.]+)/);

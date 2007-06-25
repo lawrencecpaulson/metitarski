@@ -93,6 +93,12 @@ in
   fun freeVars (Thm (cl,_)) = LiteralSet.foldl free NameSet.empty cl;
 end;
 
+local
+  fun free (lit,set) = NameSet.union (Literal.Consts lit) set;
+in
+  fun Consts (Thm (cl,_)) = LiteralSet.foldl free NameSet.empty cl;
+end;
+
 (* ------------------------------------------------------------------------- *)
 (* Pretty-printing.                                                          *)
 (* ------------------------------------------------------------------------- *)

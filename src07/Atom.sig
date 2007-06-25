@@ -72,6 +72,8 @@ val freeIn : Term.var -> atom -> bool
 
 val freeVars : atom -> NameSet.set
 
+val Consts : atom -> NameSet.set
+
 (* ------------------------------------------------------------------------- *)
 (* Substitutions.                                                            *)
 (* ------------------------------------------------------------------------- *)

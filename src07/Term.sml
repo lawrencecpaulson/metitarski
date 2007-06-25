@@ -231,6 +231,16 @@ in
   fun freeVars tm = free NameSet.empty [tm];
 end;
 
+local
+  fun free vs [] = vs
+    | free vs (Fn(c,[]) :: tms) = free (case IntInf.fromString c of 
+                                       SOME n => vs 
+                                     | NONE => (NameSet.add vs c)) tms
+    | free vs (Fn (_,args) :: tms) = free vs (args @ tms);
+in
+  fun Consts tm = free NameSet.empty [tm];
+end;
+
 (* ------------------------------------------------------------------------- *)
 (* Fresh variables.                                                          *)
 (* ------------------------------------------------------------------------- *)
