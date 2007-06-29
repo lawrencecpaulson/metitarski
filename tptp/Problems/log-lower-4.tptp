@@ -2,7 +2,9 @@
 %---- Log Lower Bound Problem Conjectures
 
 %---- 4   1/2 <= X <= 1 ==> 3 (X-1) / 2 <= ln (X) 
-% User: 2.581  System: 0.001  Real: 2.589
+% User: 0.615  System: 0.133  Real: 0.754
+% prob/log-lower-4; proved;   0.6 seconds
+% Needs the add log lower bounds with n = 1 for 1/2 <= X <= 1. 
 
 cnf(log_lower_bound_problem_4_1,negated_conjecture,(less_equal(divide(1,2),u))).
 cnf(log_lower_bound_problem_4_2,negated_conjecture,(less_equal(u,1))).

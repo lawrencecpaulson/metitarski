@@ -2,11 +2,10 @@
 %----  Exp Upper Bound Problem Conjectures
 
 %----  8   0 <= X <= 1 ==> exp (X-X^2) <= (1 + X)
-%   Doesn't terminate even with axioms for proving 0 <= u-u^2 <= 1.
-% User: 1.378  System: 0.005  Real: 1.385
+% timed out 
+% RCF cannot prove this theorem: <<(exists u. (true /\(~((u*(u*(u*(u*(1+(u*(u*2)))))))<=(u*(u*(3+(u*(2+(u*(u*(3+(u*u)))))))))) /\ 
+% ((~((6+(u*(u*(9+(u*(u*(6+(u*u))))))))<=(u*(6+(u*(u*(7+(u*(u*3)))))))) /\true) /\(((0<=u) \/false) /\(((u<=1) \/false) /\true))))))>>.
 
-%cnf(exp_upper_bound_problem_7_1,axiom,( ~ less_equal(0,u) | ~ less_equal(u,1) | less_equal(0,subtract(u,power(u,2))))).
-%cnf(exp_upper_bound_problem_7_2,axiom,( ~ less_equal(0,u) | ~ less_equal(u,1) | less_equal(subtract(u,power(u,2)),1))).
 cnf(exp_upper_bound_problem_7_3,negated_conjecture,( less_equal(0,u))).
 cnf(exp_upper_bound_problem_7_4,negated_conjecture,( less_equal(u,1))).
 cnf(exp_upper_bound_problem_7_5,negated_conjecture,( ~ less_equal(exp(subtract(u,power(u,2))),add(1,u)))).

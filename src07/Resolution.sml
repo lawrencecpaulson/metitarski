@@ -107,7 +107,7 @@ fun trans_form fm =
   case fm of
     Formula.False => Formulas.False
   | Formula.True => Formulas.True
-  | Formula.Atom (s,t) => Complex.polyatomtest (Formulas.Atom (Fol.R (s,(map trans_term t)))) 
+  | Formula.Atom (s,t) => Formulas.Atom (Fol.R (s,(map trans_term t))) 
 (*  | Term.Atom (Term.Fn (s,t)) => Formulas.Atom (R (s,(map trans_term t))) *)
   | Formula.Not p => Formulas.Not (trans_form p) 
   | Formula.And (p,q) => Formulas.And ((trans_form p),(trans_form q))
@@ -174,7 +174,9 @@ fun extract x s = filter (fn y => not (equal_cl y x)) s;
 fun simp_lits l =  
   let fun simp_lits_helper c [] = []
         | simp_lits_helper c (e::l) = 
-  (let fun rcf_out c e l =  (REAL.real_qelim (foldl Formulas.Exists (Formulas.And ((negated_conjunction c),
+  (let fun rcf_out c e l =  (print ("\nCalling RCF\n"); Fol.fol_formula_printer (foldl Formulas.Exists (Formulas.And ((negated_conjunction c),
+                                             Formulas.And ((trans_form e),
+                                             Formulas.And ((negated_conjunction (filter is_algebraic_literal l)),(conj_of_clauses (!interesting_clauses)))))) (!existential_variables)); REAL.real_qelim (foldl Formulas.Exists (Formulas.And ((negated_conjunction c),
                                              Formulas.And ((trans_form e),
                                              Formulas.And ((negated_conjunction (filter is_algebraic_literal l)),(conj_of_clauses (!interesting_clauses)))))) (!existential_variables)))
   in 
