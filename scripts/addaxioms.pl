@@ -8,14 +8,16 @@ use strict;
 use Getopt::Long;
 
 my ($indir, $outdir);
+my $replace = 0;
 
-GetOptions ('indir=s' => \$indir, 'outdir=s' => \$outdir) 
- or die "usage: --indir <dir> --outdir <dir> <axiom-file>\n";
+GetOptions ('indir=s' => \$indir, 'outdir=s' => \$outdir, 'replace' => \$replace) 
+ or die "usage: --indir <dir> --outdir <dir> --replace <axiom-file>\n";
 
 unless (-d $indir) { die "invalid input directory $indir\n" }
 unless (defined ($outdir)) { die "must specify the output directory, using --out <dir>\n" }
+if ($indir eq $outdir) { die "the input and output directories must be different\n" }
 
-mkdir "$outdir", 0755 or die "Can't make directory $outdir: $!\n";
+mkdir "$outdir", 0755 or $replace or die "Can't make directory $outdir: $!\n";
 
 my @axioms = ();
 
