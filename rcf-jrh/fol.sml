@@ -91,8 +91,9 @@ and parse_term vs inp =
     (parse_right_infix "+" (fn (e1,e2) => Fn("+",[e1,e2]))
        (parse_left_infix "-" (fn (e1,e2) => Fn("-",[e1,e2]))
            (parse_right_infix "*" (fn (e1,e2) => Fn("*",[e1,e2]))
-                (parse_left_infix "^" (fn (e1,e2) => Fn("^",[e1,e2]))
-                   (parse_atomic_term vs))))) inp;
+                (parse_left_infix "/" (fn (e1,e2) => Fn("/",[e1,e2]))
+                   (parse_left_infix "^" (fn (e1,e2) => Fn("^",[e1,e2]))
+                      (parse_atomic_term vs)))))) inp;
 
 val parset = make_parser (parse_term []);
 
@@ -142,6 +143,7 @@ fun print_term fm =
     Var x => TextIO.print x
   | Rat r => TextIO.print (Rat.string_of_rat r)
   | Fn("^",[tm1,tm2]) => print_infix_term "^" tm1 tm2
+  | Fn("/",[tm1,tm2]) => print_infix_term "/" tm1 tm2
   | Fn("*",[tm1,tm2]) => print_infix_term "*" tm1 tm2
   | Fn("-",[tm1,tm2]) => print_infix_term "-" tm1 tm2
   | Fn("+",[tm1,tm2]) => print_infix_term "+" tm1 tm2

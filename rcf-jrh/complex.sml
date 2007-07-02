@@ -53,6 +53,8 @@ and poly_cmul vars pol1 (Fn("+",[d, Fn("*",[Var y, q])])) =
 
 fun poly_pow vars p n = funpow n (poly_mul vars p) (Rat Rat.one);
 
+fun poly_div vars p q = poly_mul vars p ((numeral1 ((curry op //) (Rat.one))) q);;
+
 (* ------------------------------------------------------------------------- *)
 (* Convert term into canonical polynomial representative.                    *)
 (* ------------------------------------------------------------------------- *)
@@ -65,6 +67,7 @@ fun polynate vars tm =
     ((poly_pow vars (polynate vars p) (int_of_num x)) 
      handle Failure _ => failwith ("polynate: not an integer: " ^ (Rat.string_of_rat x)))
   | Fn("*",[s,t]) => poly_mul vars (polynate vars s) (polynate vars t)
+  | Fn("/",[s,t]) => poly_div vars (polynate vars s) (polynate vars t)
   | Fn("+",[s,t]) => poly_add vars (polynate vars s) (polynate vars t)
   | Fn("-",[s,t]) => poly_sub vars (polynate vars s) (polynate vars t)
   | Fn("-",[t]) => poly_neg (polynate vars t)
@@ -90,6 +93,8 @@ fun polyatom vars fm =
 (* ------------------------------------------------------------------------- *)
 
 val liouville = polyatom ["w", "x", "y", "z"] (parse"6 * (w^2 + x^2 + y^2 + z^2)^2 = (((w + x)^4 + (w + y)^4 + (w + z)^4 + (x + y)^4 + (x + z)^4 + (y + z)^4) + ((w - x)^4 + (w - y)^4 + (w - z)^4 + (x - y)^4 + (x - z)^4 + (y - z)^4))");
+
+val liouville1 = polyatom ["w", "x", "y", "z"] (parse"((w + x)^4 + (w + y)^4 + (w + z)^4 +(x + y)^4 + (x + z)^4 + (y + z)^4 +(w - x)^4 + (w - y)^4 + (w - z)^4 + (x - y)^4 + (x - z)^4 + (y - z)^4) / 6 = (w^2 + x^2 + y^2 + z^2)^2");
 
 (* ------------------------------------------------------------------------- *)
 (* Useful utility functions for polynomial terms.                            *)
