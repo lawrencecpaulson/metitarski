@@ -95,13 +95,14 @@ fun metis_polynate vars tm =
   | Term.Fn("-",[t]) => metis_poly_neg (metis_polynate vars t)
   | Term.Fn(s,_) => failwith ("Unexpected function symbol: "^s); 
 (*
-Term.toString (metis_polynate [] (Term.fromString "~1"));
-Term.toString (metis_polynate ["x"] (Term.fromString "(~1+u)^2"));
-Term.toString (metis_polynate ["x", "y"] (Term.fromString "~6 * ((u + (v^2))^2)"));
+Term.toString (metis_polynate [] (Term.fromString "-1"));
+Term.toString (metis_polynate ["x"] (Term.fromString "(-1+u)^2"));
+Term.toString (metis_polynate ["u", "v"] (Term.fromString "-6 * ((u + (v^2))^2)"));
+Term.toString (metis_polynate ["v", "u"] (Term.fromString "-6 * ((u + (v^2))^2)"));
 Term.toString (metis_polynate ["x", "y"] (Term.fromString "6 * ((x^2 + (y^2))^2)"));
 Term.toString (metis_polynate ["w", "x", "y", "z"] (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
 *)
-fun metis_polytest tm = (metis_polynate (NameSet.toList (Term.freeVars tm))) tm;
+fun metis_polytest tm = (metis_polynate (NameSet.toList (Term.Consts tm))) tm;
 (*
 Term.toString (metis_polytest (Term.fromString "(1+x)^2"));
 Term.toString (metis_polytest (Term.fromString "6 * ((x + (y^2))^2)"));
@@ -129,8 +130,8 @@ Term.toString (sparse (negative_poly (Term.fromString "~1 + u * (4 + u * (~5 + u
 fun sparse tm =
   case tm of 
     Term.Fn ("+",[s,t]) => 
-    (case s of Term.Fn("0",[]) => (sparse t) 
-      | _ => (case (sparse t) of Term.Fn("0",[]) => (sparse s) |_ => Term.Fn ("+",[(sparse s),(sparse t)])))
+    (case (sparse s) of Term.Fn("0",[]) => (sparse t) 
+      | _ => (case (sparse t) of Term.Fn("0",[]) => (sparse s) | _ => Term.Fn ("+",[(sparse s),(sparse t)])))
   | Term.Fn ("*",[s,t]) => 
     (case (sparse t) of Term.Fn("0",[]) => Term.Fn("0",[])
       | Term.Fn("1",[]) => (sparse s) 
@@ -140,6 +141,14 @@ fun sparse tm =
 
 (*Term.toString (sparse (Term.fromString "~1+u*(u*(6+0))"));
 Term.toString (sparse (Term.fromString "(6+u*0)"));
+Term.toString (sparse (Term.fromString "(6+u*~1)"));
+Term.toString (sparse (Term.fromString "(0+u*~1+v)"));
+Term.toString (sparse (Term.fromString "0 + v * 1 + u * (0 + u * 0)"));
+Term.toString (sparse (Term.fromString "1 + v * 0 + u * (0 + u * 1)"));
+Term.toString (sparse (Term.fromString "0 + u * (0 + u * 0) + v * 1"));
+Term.toString (sparse (Term.fromString "u * (0 + u * 0) + v * 1"));
+Term.toString (sparse (Term.fromString "u * 0 + v"));
+Term.toString (sparse (Term.fromString "1 + u * (0 + u * 1) + v * 0"));
 *)
 
 (* ------------------------------------------------------------------------- *)
@@ -214,10 +223,23 @@ fun metis_polyformula vars fm =
   | Formula.Exists (x,p) => Formula.Exists (x,(metis_polyformula vars  p));
 
 
-fun metis_polyformulatest fm = (metis_polyformula (NameSet.toList (Formula.freeVars fm))) fm;
+fun metis_polyformulatest fm = (metis_polyformula (NameSet.toList (Formula.Consts fm))) fm;
 
-(*metis_polyformulatest (Formula.fromString "~1 + u * (4 + u * (5 + u * 2)) <= 0");
-metis_polyformulatest (Formula.fromString "~4 <= 0");*)
+(*Formula.toString (metis_polyformulatest (Formula.fromString "u - 1 = u^2"));
+Formula.toString (metis_polyformula ["u", "v"] (Formula.fromString "v - 1 <= u^2"));
+Formula.toString (metis_polyformula ["v", "u"] (Formula.fromString "v - 1 <= u^2"));
+Formula.toString (metis_polyformula ["v", "u"] (Formula.fromString "u^2 <= v - 1"));
+Formula.toString (metis_polyformulatest (Formula.fromString "v - 1 = u^2"));
+Formula.toString (metis_polyformulatest (Formula.fromString "u - 1 = v^2"));
+Formula.toString (metis_polyformulatest (Formula.fromString "u + u^2 - 1 = v^2"));
+Formula.toString (metis_polyformulatest (Formula.fromString "v + v^2 - 1 = u^2"));
+Formula.toString (metis_polyformulatest (Formula.fromString "x + x^2 - 1 = y^2"));
+Formula.toString (metis_polyformulatest (Formula.fromString "y + y^2 - 1 = x^2"));
+Formula.toString (metis_polyformulatest (Formula.fromString " ~(1) + u * (4 + u * (5 + u * 2)) = 0"));
+Formula.toString (metis_polyformulatest (Formula.fromString " u^2 = ~(1) + u * (4 + u * (5 + u * 2))"));
+metis_polyformulatest (Formula.fromString "~4 <= 0");
+metis_polyformulatest (Formula.fromString "-4 <= 0");
+*)
 
 
 end

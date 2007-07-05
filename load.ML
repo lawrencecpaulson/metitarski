@@ -168,8 +168,8 @@ fun timeap f x =
         val result = f x
     in TextIO.print (end_timing start); result end;
 
-fun pr x = timeap Metis.prove (Tptp.read{filename="tptp/" ^ x ^ ".tptp"});
+fun pr x = timeap Metis.prove (Tptp.read{filename="prob/" ^ x ^ ".tptp"});
 
-PolyML.exception_trace (fn () => pr "log-upper-old");
+PolyML.exception_trace (fn () => pr "log-lower-1");
 
 Useful.trace_level := 2;

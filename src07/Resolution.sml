@@ -97,7 +97,7 @@ fun trans_term (Term.Var s) = (Fol.Var s)
     | trans_term (Term.Fn (s,[])) = 
          (case (IntInf.fromString s) of NONE => (Fol.Var s)
             | (SOME n) => (Fol.Rat (Rat.rat_of_intinf n)))
-    | trans_term (Term.Fn ("neg",[(Term.Fn (s,[]))])) = 
+    | trans_term (Term.Fn ("-",[(Term.Fn (s,[]))])) = 
          (case (IntInf.fromString s) of NONE => (Fol.Var ("~"^s))
             | (SOME n) => (Fol.Rat (Rat.neg (Rat.rat_of_intinf n)))) 
     | trans_term (Term.Fn ("power",ts)) = (Fol.Fn ("^",(map trans_term ts)))
@@ -149,11 +149,11 @@ fun clause_fol_formula_list cl =
   let
     val literals = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl;
   in
-    (map trans_form literals)
+    (map (trans_form o arith_normalize_literal) literals)
   end; 
 
 fun negated_conjunction l = 
-Fol.conjunction (map Formulas.Not (map trans_form l));
+Fol.conjunction (map Formulas.Not (map (trans_form o arith_normalize_literal) l));
 
 fun disj_of_literals cl = 
 Fol.disjunction (clause_fol_formula_list cl);
@@ -175,7 +175,7 @@ fun simp_lits l =
   let fun simp_lits_helper c [] = []
         | simp_lits_helper c (e::l) = 
   (let fun rcf_out c e l =  (print ("\nCalling RCF\n"); Fol.fol_formula_printer (foldl Formulas.Exists (Formulas.And ((negated_conjunction c),
-                                             Formulas.And ((trans_form e),
+                                             Formulas.And ((trans_form (arith_normalize_literal e)),
                                              Formulas.And ((negated_conjunction (filter is_algebraic_literal l)),(conj_of_clauses (!interesting_clauses)))))) (!existential_variables)); REAL.real_qelim (foldl Formulas.Exists (Formulas.And ((negated_conjunction c),
                                              Formulas.And ((trans_form e),
                                              Formulas.And ((negated_conjunction (filter is_algebraic_literal l)),(conj_of_clauses (!interesting_clauses)))))) (!existential_variables)))

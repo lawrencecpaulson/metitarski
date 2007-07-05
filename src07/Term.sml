@@ -376,7 +376,7 @@ val infixes : Parser.infixities ref = ref
 
 (* The negation symbol *)
 
-val negation : Name.name ref = ref "~";
+val negation : Name.name ref = ref "-";
 
 (* Binder symbols *)
 
