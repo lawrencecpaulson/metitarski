@@ -135,6 +135,24 @@ fun to_form fm =
   | Formulas.Forall (x,p) => Formula.Forall (x,(to_form p))
   | Formulas.Exists (x,p) => Formula.Exists (x,(to_form p)); 
 
+(* ---------------------------------------------------------------------- *)
+(* Conjunction and Disjunction of fol Formulas.                           *)
+(* ---------------------------------------------------------------------- *)
+
+fun disjunction [] = False
+   | disjunction [x] = x
+   | disjunction (x::t) = (Formulas.Or (x,(disjunction t)));
+
+fun conjunction [] = True
+   | conjunction [x] = x
+   | conjunction (x::t) = (Formulas.And (x,(conjunction t)));
+
+fun simp_and (_,Formulas.False) = Formulas.False |
+simp_and (Formulas.False,_) = Formulas.False |
+simp_and (x,Formulas.True) = x |
+simp_and (Formulas.True,x) = x |
+simp_and (a,b) = Formulas.And (a,b);
+
 (* ------------------------------------------------------------------------- *)
 (* Simplification of clauses.                                                *)
 (* ------------------------------------------------------------------------- *)
@@ -153,13 +171,13 @@ fun clause_fol_formula_list cl =
   end; 
 
 fun negated_conjunction l = 
-Fol.conjunction (map Formulas.Not (map (trans_form o arith_normalize_literal) l));
+conjunction (map Formulas.Not (map (trans_form o arith_normalize_literal) l));
 
 fun disj_of_literals cl = 
-Fol.disjunction (clause_fol_formula_list cl);
+disjunction (clause_fol_formula_list cl);
 
 fun conj_of_clauses cls = 
-Fol.conjunction (map (disj_of_literals) cls);
+conjunction (map (disj_of_literals) cls);
 
 fun equal_cl cl1 cl2 = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl1 = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl2;
 
@@ -174,11 +192,11 @@ fun extract x s = filter (fn y => not (equal_cl y x)) s;
 fun simp_lits l =  
   let fun simp_lits_helper c [] = []
         | simp_lits_helper c (e::l) = 
-  (let fun rcf_out c e l =  (print ("\nCalling RCF\n"); Fol.fol_formula_printer (foldl Formulas.Exists (Formulas.And ((negated_conjunction c),
-                                             Formulas.And ((trans_form (arith_normalize_literal e)),
-                                             Formulas.And ((negated_conjunction (filter is_algebraic_literal l)),(conj_of_clauses (!interesting_clauses)))))) (!existential_variables)); REAL.real_qelim (foldl Formulas.Exists (Formulas.And ((negated_conjunction c),
-                                             Formulas.And ((trans_form e),
-                                             Formulas.And ((negated_conjunction (filter is_algebraic_literal l)),(conj_of_clauses (!interesting_clauses)))))) (!existential_variables)))
+  (let fun rcf_out c e l =  (print ("\nCalling RCF\n"); Fol.fol_formula_printer (foldl Formulas.Exists (simp_and ((negated_conjunction c),
+                                             simp_and ((trans_form (arith_normalize_literal e)),
+                                             simp_and ((negated_conjunction (filter is_algebraic_literal l)),(conj_of_clauses (!interesting_clauses)))))) (!existential_variables)); REAL.real_qelim (foldl Formulas.Exists (simp_and ((negated_conjunction c),
+                                             simp_and ((trans_form e),
+                                             simp_and ((negated_conjunction (filter is_algebraic_literal l)),(conj_of_clauses (!interesting_clauses)))))) (!existential_variables)))
   in 
        if (is_algebraic_literal e) then                        
           (if ((*print"Calling RCF\n";*) rcf_out c e l = Formulas.False) then 
@@ -228,7 +246,7 @@ fun iterate resolution =
           Decided (Contradiction (Clause.thm cl))
         else
           let
-          val _ = chatting 2 andalso
+          val _ = chatting 1 andalso
           chat ("\ngiven clause:\n" ^ clause_to_string cl ^ "\n")
            val cl = case arith_simplify_clause cl of
              SOME n => n
@@ -239,9 +257,9 @@ fun iterate resolution =
             val (active,cls) = Active.add active cl
             val algebraic_cls = List.mapPartial arith_simplify_clause (List.filter is_algebraic_clause cls)
             val _ = interesting_clauses := union_cl algebraic_cls (!interesting_clauses);
-            val _ = chatting 2 andalso 
-                  chat ("new clauses\n" ^ clauses_to_string cls ^ "\n") ; 
-            val _ = chatting 2 andalso 
+            val _ = chatting 1 andalso 
+                  chat ("\nnew clauses\n" ^ clauses_to_string cls ^ "\n") ; 
+            val _ = chatting 1 andalso 
                   chat ("interesting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
             val _ = chatting 2 andalso 
                   chat ("algebraic clauses\n" ^ clauses_to_string (algebraic_cls) ^ "\n"); 

@@ -439,14 +439,7 @@ formsubst ("y" := Var "x") (parse"forall x. x = y");
 formsubst ("y" := Var "x") <<forall x x'. x = y ==> x = x'>>;;
 *)
 
-(* ---------------------------------------------------------------------- *)
-(* Conjunction and Disjunction of fol Formulas.                           *)
-(* ---------------------------------------------------------------------- *)
 
-fun disjunction [] = False
-   | disjunction (x::t) = (Formulas.Or (x,(disjunction t)));
 
-fun conjunction [] = True
-   | conjunction (x::t) = (Formulas.And (x,(conjunction t)));
 
 end;
