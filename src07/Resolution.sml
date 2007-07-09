@@ -189,21 +189,26 @@ fun union_cl s t = foldl insert_cl t s;
 
 fun extract x s = filter (fn y => not (equal_cl y x)) s;
 
+fun rcf_out c e l = 
+  let val body = simp_and (negated_conjunction c,
+                           simp_and (trans_form e,
+                             simp_and (negated_conjunction (filter is_algebraic_literal l),
+                               conj_of_clauses (!interesting_clauses))))
+      val fm = foldl Formulas.Exists body (!existential_variables)
+  in
+    print ("\nCalling RCF\n"); Fol.fol_formula_printer fm;
+    REAL.real_qelim fm
+  end;
+                                             
 fun simp_lits l =  
   let fun simp_lits_helper c [] = []
         | simp_lits_helper c (e::l) = 
-  (let fun rcf_out c e l =  (print ("\nCalling RCF\n"); Fol.fol_formula_printer (foldl Formulas.Exists (simp_and ((negated_conjunction c),
-                                             simp_and ((trans_form (arith_normalize_literal e)),
-                                             simp_and ((negated_conjunction (filter is_algebraic_literal l)),(conj_of_clauses (!interesting_clauses)))))) (!existential_variables)); REAL.real_qelim (foldl Formulas.Exists (simp_and ((negated_conjunction c),
-                                             simp_and ((trans_form e),
-                                             simp_and ((negated_conjunction (filter is_algebraic_literal l)),(conj_of_clauses (!interesting_clauses)))))) (!existential_variables)))
-  in 
-       if (is_algebraic_literal e) then                        
-          (if ((*print"Calling RCF\n";*) rcf_out c e l = Formulas.False) then 
-               ((*print ("\ndeleted literals  " ^ (Formula.toString e) ^ "\n");*)
-               (simp_lits_helper c l)) 
-           else (e :: (simp_lits_helper (e :: c) l))) 
-       else (e :: (simp_lits_helper c l)) end)
+	    if is_algebraic_literal e then                        
+	       if rcf_out c e l = Formulas.False then 
+		   (chatting 1 andalso chat ("\ndeleted literals " ^ Formula.toString e ^ "\n");
+		    simp_lits_helper c l)
+		else e :: (simp_lits_helper (e::c) l)
+	    else e :: (simp_lits_helper c l)
   in simp_lits_helper [] l end;
 
 fun arith_simplify_clause cl =
@@ -246,23 +251,17 @@ fun iterate resolution =
           Decided (Contradiction (Clause.thm cl))
         else
           let
-          val _ = chatting 1 andalso
-          chat ("\ngiven clause:\n" ^ clause_to_string cl ^ "\n")
-           val cl = case arith_simplify_clause cl of
-             SOME n => n
-           | NONE => cl 
-(*TRACE1
-            val () = Parser.ppTrace Clause.pp "Resolution.iterate: cl" cl
-*)
+	    val _ = chatting 1 andalso chat ("\ngiven clause:\n" ^ clause_to_string cl ^ "\n")
             val (active,cls) = Active.add active cl
-            val algebraic_cls = List.mapPartial arith_simplify_clause (List.filter is_algebraic_clause cls)
+            val cls = List.mapPartial arith_simplify_clause cls
+            val algebraic_cls = List.filter is_algebraic_clause cls
             val _ = interesting_clauses := union_cl algebraic_cls (!interesting_clauses);
-            val _ = chatting 1 andalso 
-                  chat ("\nnew clauses\n" ^ clauses_to_string cls ^ "\n") ; 
-            val _ = chatting 1 andalso 
+            val _ = chatting 1 andalso not (null cls) andalso
+                    chat ("\nnew clauses\n" ^ clauses_to_string cls ^ "\n") ; 
+            val _ = chatting 1 andalso not (null algebraic_cls) andalso
                   chat ("interesting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
-            val _ = chatting 2 andalso 
-                  chat ("algebraic clauses\n" ^ clauses_to_string (algebraic_cls) ^ "\n"); 
+            val _ = chatting 2 andalso not (null algebraic_cls) andalso
+                  chat ("algebraic clauses\n" ^ clauses_to_string algebraic_cls ^ "\n"); 
             val waiting = Waiting.add waiting (d,cls)
           in
             Undecided
