@@ -1,0 +1,9 @@
+
+%----  Exp Upper Bound Problem Conjectures
+
+%----  19   0 <= X < 3 ==> exp (X) <= (X^3+3X^2+6X+6)/(6-2X)
+
+cnf(exp_upper_bound_problem_19_1,negated_conjecture,( less_equal(0,u))).
+cnf(exp_upper_bound_problem_19_2,negated_conjecture,( less_than(u,3))).
+cnf(exp_upper_bound_problem_19_3,negated_conjecture,( ~ less_equal(exp(u),divide(add(power(u,3),add(multiply(3,power(u,2)),add(multiply(6,u),6))),add(6,multiply(neg(2),u)))))).
+

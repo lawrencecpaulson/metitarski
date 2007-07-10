@@ -1,0 +1,9 @@
+
+%----  Exp Upper Bound Problem Conjectures
+
+%----  15   0 <= X < 2 ==> exp (X) <= (4+X)^4/4^3(4-X^2) 
+
+cnf(exp_upper_bound_problem_15_1,negated_conjecture,( less_equal(0,u))).
+cnf(exp_upper_bound_problem_15_2,negated_conjecture,( less_than(u,2))).
+cnf(exp_upper_bound_problem_15_3,negated_conjecture,( ~ less_equal(exp(u),divide(power(add(4,u),4),multiply(power(4,3),add(4,neg(power(u,2)))))))).
+

@@ -1,0 +1,9 @@
+
+%----  Exp Upper Bound Problem Conjectures
+
+%----  16   0 <= X < 3 ==> exp (X) <= (9+X)^9/9^8(9-X^2) 
+
+cnf(exp_upper_bound_problem_16_1,negated_conjecture,( less_equal(0,u))).
+cnf(exp_upper_bound_problem_16_2,negated_conjecture,( less_than(u,3))).
+cnf(exp_upper_bound_problem_16_3,negated_conjecture,( ~ less_equal(exp(u),divide(power(add(9,u),9),multiply(power(9,8),add(9,neg(power(u,2)))))))).
+

@@ -1,0 +1,13 @@
+
+%---- Log Lower Bound Problem Conjectures
+
+%---- 17   -1 <= X <= 0 ==> X/(1+X)^(1/2) <= ln (1+X)
+%---- 17   0 <= Y /\ Y^2 = 1+X /\ -1 <= X <= 0 ==> X/Y <= ln (1+X) 
+% User: 74.302  System: 0.060  Real: 74.383
+
+cnf(log_lower_bound_problem_17_1,negated_conjecture,(less_equal(neg(1),u))).
+cnf(log_lower_bound_problem_17_2,negated_conjecture,(less_equal(u,0))).
+cnf(log_lower_bound_problem_17_3,negated_conjecture,(less_equal(0,v))).
+cnf(log_lower_bound_problem_17_4,negated_conjecture,(power(v,2) = add(1,u))).
+cnf(log_lower_bound_problem_17_5,negated_conjecture,(~ less_equal(divide(u,v),ln(add(1,u))))).
+

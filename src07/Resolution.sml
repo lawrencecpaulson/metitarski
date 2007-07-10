@@ -256,6 +256,10 @@ fun iterate resolution =
             val cls = List.mapPartial arith_simplify_clause cls
             val algebraic_cls = List.filter is_algebraic_clause cls
             val _ = interesting_clauses := union_cl algebraic_cls (!interesting_clauses);
+            val _ = chatting 1 andalso 
+                  chat ("\nnew clauses\n" ^ clauses_to_string cls ^ "\n") ; 
+            val _ = chatting 1 andalso 
+                  chat ("\ninteresting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
             val _ = chatting 1 andalso not (null cls) andalso
                     chat ("\nnew clauses\n" ^ clauses_to_string cls ^ "\n") ; 
             val _ = chatting 1 andalso not (null algebraic_cls) andalso

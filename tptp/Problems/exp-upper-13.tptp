@@ -1,0 +1,9 @@
+
+%----  Exp Upper Bound Problem Conjectures
+
+%----  13   0 <= X < 4 ==> exp (X) <= (X^3+6X^2+18X+24)/(24-6X) 
+
+cnf(exp_upper_bound_problem_13_1,negated_conjecture,( less_equal(0,u))).
+cnf(exp_upper_bound_problem_13_2,negated_conjecture,( less_than(u,4))).
+cnf(exp_upper_bound_problem_13_3,negated_conjecture,( ~ less_equal(exp(u),divide(add(power(u,3),add(multiply(6,power(u,2)),add(multiply(18,u),24))),add(24,multiply(neg(6),u)))))).
+

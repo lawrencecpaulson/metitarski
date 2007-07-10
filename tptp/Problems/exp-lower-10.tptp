@@ -1,0 +1,12 @@
+
+% Exp Lower Bound Problem conjectures
+
+%---- 10    2 <= X <= 4 ==> (X+4)^4/64(4-X^2) <= exp (X) 
+% User: 0.988  System: 0.004  Real: 0.993
+
+cnf(exp_lower_bound_problem_10_1,negated_conjecture,( less_equal(2,u))).
+cnf(exp_lower_bound_problem_10_2,negated_conjecture,( less_than(u,4))).
+cnf(exp_lower_bound_problem_10_3,negated_conjecture,( ~ less_equal(divide(power(add(u,4),4),multiply(64,add(4,neg(power(u,2))))),exp(u)))).
+
+
+

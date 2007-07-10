@@ -1,0 +1,12 @@
+
+%---- Log Lower Bound Problem Conjectures
+
+%---- 19   0 <= X <= 1 ==> (X-1)/X^(1/2) <= ln (X) 
+% User: 74.302  System: 0.060  Real: 74.383
+
+cnf(log_lower_bound_problem_19_1,negated_conjecture,(less_equal(0,u))).
+cnf(log_lower_bound_problem_19_2,negated_conjecture,(less_equal(u,1))).
+cnf(log_lower_bound_problem_19_3,negated_conjecture,(less_equal(0,v))).
+cnf(log_lower_bound_problem_19_4,negated_conjecture,(power(v,2) = u)).
+cnf(log_lower_bound_problem_19_5,negated_conjecture,(~ less_equal(divide(add(u,neg(1)),v),ln(u)))).
+

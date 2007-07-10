@@ -1,0 +1,10 @@
+
+%---- Log Lower Bound Problem Conjectures
+
+%---- 13   1 <= X <= 4 ==> 3X^2-2X-1/2X^2+2X <= ln (X) 
+% User: 74.302  System: 0.060  Real: 74.383
+
+cnf(log_lower_bound_problem_13_1,negated_conjecture,(less_equal(1,u))).
+cnf(log_lower_bound_problem_13_2,negated_conjecture,(less_equal(u,4))).
+cnf(log_lower_bound_problem_13_3,negated_conjecture,(~ less_equal(divide(add(multiply(3,power(u,2)),add(multiply(neg(2),u),neg(1))),add(multiply(2,power(u,2)),multiply(2,u))),ln(u)))).
+

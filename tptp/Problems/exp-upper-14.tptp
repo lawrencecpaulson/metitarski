@@ -1,0 +1,9 @@
+
+%----  Exp Upper Bound Problem Conjectures
+
+%----  14   0 <= X < 1 ==> exp (X) <= (1+X)/(1-X) 
+
+cnf(exp_upper_bound_problem_14_1,negated_conjecture,( less_equal(0,u))).
+cnf(exp_upper_bound_problem_14_2,negated_conjecture,( less_than(u,1))).
+cnf(exp_upper_bound_problem_14_3,negated_conjecture,( ~ less_equal(exp(u),divide(add(1,u),add(1,neg(u)))))).
+

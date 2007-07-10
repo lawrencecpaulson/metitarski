@@ -1,0 +1,13 @@
+
+%---- Log Upper Bound Problem Conjectures
+
+%---- 19   1 <= X <= 4 ==> ln X <= (X-1)/X^(1/2) 
+%---- 19   0 <= Y /\ Y^2 = X /\ 1 <= X <= 4 ==> ln X <= (X-1)/Y 
+% User: 74.302  System: 0.060  Real: 74.383
+
+cnf(log_upper_bound_problem_19_1,negated_conjecture,(less_equal(1,u))).
+cnf(log_upper_bound_problem_19_2,negated_conjecture,(less_equal(u,4))).
+cnf(log_upper_bound_problem_19_3,negated_conjecture,(less_equal(0,v))).
+cnf(log_upper_bound_problem_19_4,negated_conjecture,(equal(power(v,2),u))).
+cnf(log_upper_bound_problem_19_5,negated_conjecture,(~ less_equal(ln(u),divide(add(u,neg(1)),v)))).
+

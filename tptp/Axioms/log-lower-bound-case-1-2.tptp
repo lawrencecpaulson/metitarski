@@ -1,0 +1,10 @@
+
+
+%---- Log Lower Bound Definitions
+
+cnf(log_lower_bound_case_1_2,axiom,
+    ( ~ less_equal(divide(1,2),X)
+    | ~ less_equal(X,1)
+    | ~ less_equal(Y,divide(add(multiply(neg(11),power(X,3)),add(multiply(18,power(X,2)),add(multiply(neg(9),X),2))),multiply(6,power(X,3)))) 
+    | less_equal(Y,ln(X)) )).
+
