@@ -102,7 +102,7 @@ Term.toString (metis_polynate ["v", "u"] (Term.fromString "-6 * ((u + (v^2))^2)"
 Term.toString (metis_polynate ["x", "y"] (Term.fromString "6 * ((x^2 + (y^2))^2)"));
 Term.toString (metis_polynate ["w", "x", "y", "z"] (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
 *)
-fun metis_polytest tm = (metis_polynate (NameSet.toList (Term.Consts tm))) tm;
+fun metis_polytest tm = (metis_polynate (NameSet.toList (Term.consts tm))) tm;
 (*
 Term.toString (metis_polytest (Term.fromString "(1+x)^2"));
 Term.toString (metis_polytest (Term.fromString "6 * ((x + (y^2))^2)"));
@@ -223,7 +223,7 @@ fun metis_polyformula vars fm =
   | Formula.Exists (x,p) => Formula.Exists (x,(metis_polyformula vars  p));
 
 
-fun metis_polyformulatest fm = (metis_polyformula (NameSet.toList (Formula.Consts fm))) fm;
+fun metis_polyformulatest fm = (metis_polyformula (NameSet.toList (Formula.consts fm))) fm;
 
 (*Formula.toString (metis_polyformulatest (Formula.fromString "u - 1 = u^2"));
 Formula.toString (metis_polyformula ["u", "v"] (Formula.fromString "v - 1 <= u^2"));

@@ -54,7 +54,7 @@ val isContradiction : clause -> bool
 (* Free variables.                                                           *)
 (* ------------------------------------------------------------------------- *)
 
-val Consts : clause -> NameSet.set
+val consts : clause -> NameSet.set (*Added by Behzad*)
 
 (* ------------------------------------------------------------------------- *)
 (* The term ordering is used to cut down inferences.                         *)

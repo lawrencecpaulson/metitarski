@@ -43,23 +43,10 @@ datatype waiting =
 
 val default : parameters =
      {symbolsWeight = 1.0,
-      literalsWeight = 1.0,
-      modelsWeight = 1.0,
+      literalsWeight = 1.0, (*Reducing the weight of literals is harmful!*)
+      modelsWeight = 0.0,   (*Getting rid of models makes a big, overall improvement*)
       modelChecks = 20,
-      models =
-        [{size = 8,
-          fixed =
-            Model.fixedMergeList
-              [Model.fixedPure,
-               Model.fixedBasic,
-               Model.fixedModulo,
-               Model.fixedSet]},
-         {size = 5,
-          fixed =
-            Model.fixedMergeList
-              [Model.fixedPure,
-               Model.fixedBasic,
-               Model.fixedOverflowNum]}]};
+      models = []};
 
 fun size (Waiting {clauses,...}) = Heap.size clauses;
 

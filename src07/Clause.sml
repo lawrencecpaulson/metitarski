@@ -84,7 +84,8 @@ fun isContradiction (Clause {thm,...}) = Thm.isContradiction thm;
 (* Free variables.                                                           *)
 (* ------------------------------------------------------------------------- *)
 
-fun Consts cl = (Thm.Consts o thm) cl;
+(*Added by Behzad*)
+fun consts cl = (Thm.consts o thm) cl;
 
 (* ------------------------------------------------------------------------- *)
 (* The term ordering is used to cut down inferences.                         *)

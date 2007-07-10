@@ -72,7 +72,7 @@ fun new parameters ths =
       val (active,cls) = Active.new activeParm ths
       val waiting = Waiting.new waitingParm cls
     in
-      existential_variables := (Useful.setify o List.concat) (map (NameSet.toList o Clause.Consts) (List.filter is_algebraic_clause cls));
+      existential_variables := (Useful.setify o List.concat) (map (NameSet.toList o Clause.consts) cls);
       List.app (fn x => print ("\nexistential variables " ^ x ^ "\n")) (!existential_variables); 
       interesting_clauses := List.filter is_algebraic_clause cls;
       Resolution {parameters = parameters, active = active, waiting = waiting}

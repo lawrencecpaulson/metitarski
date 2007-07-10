@@ -111,12 +111,16 @@ fun isBinop f = can (destBinop f);
 (* The size of a term in symbols.                                            *)
 (* ------------------------------------------------------------------------- *)
 
+val VAR_SYMBOLS = 1;
+
+val FN_SYMBOLS = 1;
+
 local
-  fun sz n [] = n
-    | sz n (Var _ :: tms) = sz (n + 1) tms
-    | sz n (Fn (_,args) :: tms) = sz (n + 1) (args @ tms);
+ fun sz n [] = n
+   | sz n (Var _ :: tms) = sz (n + VAR_SYMBOLS) tms
+   | sz n (Fn (func,args) :: tms) = sz (n + FN_SYMBOLS) (args @ tms);
 in
-  fun symbols tm = sz 0 [tm];
+ fun symbols tm = sz 0 [tm];
 end;
 
 (* ------------------------------------------------------------------------- *)
@@ -231,14 +235,16 @@ in
   fun freeVars tm = free NameSet.empty [tm];
 end;
 
+(*Added by Behzad*)
 local
   fun free vs [] = vs
+    | free vs (Var _ :: tms) = free vs tms
     | free vs (Fn(c,[]) :: tms) = free (case IntInf.fromString c of 
                                        SOME n => vs 
                                      | NONE => (NameSet.add vs c)) tms
     | free vs (Fn (_,args) :: tms) = free vs (args @ tms);
 in
-  fun Consts tm = free NameSet.empty [tm];
+  fun consts tm = free NameSet.empty [tm];
 end;
 
 (* ------------------------------------------------------------------------- *)

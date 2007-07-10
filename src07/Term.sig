@@ -106,7 +106,7 @@ val freeIn : var -> term -> bool
 
 val freeVars : term -> NameSet.set
 
-val Consts : term -> NameSet.set
+val consts : term -> NameSet.set  (*Added by Behzad*)
 
 (* ------------------------------------------------------------------------- *)
 (* Fresh variables.                                                          *)

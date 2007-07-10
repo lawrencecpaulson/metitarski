@@ -94,9 +94,9 @@ in
 end;
 
 local
-  fun free (lit,set) = NameSet.union (Literal.Consts lit) set;
+  fun free (lit,set) = NameSet.union (Literal.consts lit) set;
 in
-  fun Consts (Thm (cl,_)) = LiteralSet.foldl free NameSet.empty cl;
+  fun consts (Thm (cl,_)) = LiteralSet.foldl free NameSet.empty cl;
 end;
 
 (* ------------------------------------------------------------------------- *)

@@ -75,7 +75,7 @@ val freeIn : Term.var -> thm -> bool
 
 val freeVars : thm -> NameSet.set
 
-val Consts : thm -> NameSet.set
+val consts : thm -> NameSet.set  (*Added by Behzad*)
 
 (* ------------------------------------------------------------------------- *)
 (* Pretty-printing.                                                          *)
