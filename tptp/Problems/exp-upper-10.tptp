@@ -2,10 +2,9 @@
 %----  Exp Upper Bound Problem Conjectures
 
 %----  10   X <= 1/2 ==> exp (-X/(1-X)) <= (1-X) 
-% timed out
-% No rules to simplify F := (x^2 + 2x + 2)/2; Subst(F,[[x,-x/(1-x)]]); (1/2x^2 - x + 1)/(x^2 - 2x + 1)
-
+% Easy if we eliminate the quotient in the problem presentation itself!
 
 cnf(exp_upper_bound_problem_10_1,negated_conjecture,( less_equal(u,divide(1,2)))).
-cnf(exp_upper_bound_problem_10_2,negated_conjecture,( ~ less_equal(exp(divide(neg(u),subtract(1,u))),subtract(1,u)))).
+cnf(exp_upper_bound_problem_10_2,negated_conjecture,( ~ less_equal(exp(v),subtract(1,u)))).
+cnf(exp_upper_bound_problem_10_3,negated_conjecture,(multiply(subtract(u,1),v) = u)).
 
