@@ -73,6 +73,12 @@ build: $(RCFSRC) $(SRC)
 	cc -o metisrcf metisrcf.o -L /usr/groups/theory/isabelle/polyml5/lib -lpolymain -lpolyml
 	mv metisrcf $(HOME)/bin
 
+#Version for computers where Poly/ML is installed centrally
+buildx: $(RCFSRC) $(SRC)
+	echo 'use"load07.ML"; cd".."; PolyML.export("metisrcf",metis);' | poly
+	cc -o metisrcf metisrcf.o -lpolymain -lpolyml
+	mv -f metisrcf $(HOME)/bin
+
 clean:
 	rm *.o
 
