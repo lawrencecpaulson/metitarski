@@ -205,7 +205,7 @@ fun simp_lits l =
         | simp_lits_helper c (e::l) = 
 	    if is_algebraic_literal e then                        
 	       if rcf_out c e l = Formulas.False then 
-		   (chatting 1 andalso chat ("\ndeleted literals " ^ Formula.toString e ^ "\n");
+		   (chatting 2 andalso chat ("\ndeleted literals " ^ Formula.toString e ^ "\n");
 		    simp_lits_helper c l)
 		else e :: (simp_lits_helper (e::c) l)
 	    else e :: (simp_lits_helper c l)
@@ -251,18 +251,18 @@ fun iterate resolution =
           Decided (Contradiction (Clause.thm cl))
         else
           let
-	    val _ = chatting 1 andalso chat ("\ngiven clause:\n" ^ clause_to_string cl ^ "\n")
+	    val _ = chatting 2 andalso chat ("\ngiven clause:\n" ^ clause_to_string cl ^ "\n")
             val (active,cls) = Active.add active cl
             val cls = List.mapPartial arith_simplify_clause cls
             val algebraic_cls = List.filter is_algebraic_clause cls
             val _ = interesting_clauses := union_cl algebraic_cls (!interesting_clauses);
-            val _ = chatting 1 andalso 
+            val _ = chatting 2 andalso 
                   chat ("\nnew clauses\n" ^ clauses_to_string cls ^ "\n") ; 
-            val _ = chatting 1 andalso 
+            val _ = chatting 2 andalso 
                   chat ("\ninteresting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
-            val _ = chatting 1 andalso not (null cls) andalso
+            val _ = chatting 2 andalso not (null cls) andalso
                     chat ("\nnew clauses\n" ^ clauses_to_string cls ^ "\n") ; 
-            val _ = chatting 1 andalso not (null algebraic_cls) andalso
+            val _ = chatting 2 andalso not (null algebraic_cls) andalso
                   chat ("interesting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
             val _ = chatting 2 andalso not (null algebraic_cls) andalso
                   chat ("algebraic clauses\n" ^ clauses_to_string algebraic_cls ^ "\n"); 
