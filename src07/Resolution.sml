@@ -43,13 +43,13 @@ datatype resolution =
 (* Selecting algebraic clauses.                                              *)
 (* ------------------------------------------------------------------------- *)
 
-fun is_algebraic (Term.Fn (_,[])) = true |
-    is_algebraic (Term.Fn (f,args)) = mem f ["*","+","-","^"]
-    andalso List.all is_algebraic args |
-    is_algebraic _ = false;
+fun is_algebraic (Term.Fn (_,[])) = true 
+  | is_algebraic (Term.Fn (f,args)) = mem f ["*","+","-","^"] andalso List.all is_algebraic args
+  | is_algebraic _ = false;
 
-fun is_algebraic_literal (Formula.Atom t) = List.all is_algebraic (Atom.arguments t) |
-    is_algebraic_literal (Formula.Not f) = is_algebraic_literal f;
+fun is_algebraic_literal (Formula.Atom t) = 
+      mem (Atom.name t) ["=","<=","<"] andalso List.all is_algebraic (Atom.arguments t) 
+  | is_algebraic_literal (Formula.Not f) = is_algebraic_literal f;
 
 fun is_algebraic_clause cl =
   let
