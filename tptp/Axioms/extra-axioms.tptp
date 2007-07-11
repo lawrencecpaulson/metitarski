@@ -3,10 +3,10 @@
 
 %---- Transitivity
 
-%cnf(lesseq_trans,axiom,
-%    ( ~ less_equal(X,Y)
-%    | ~ less_equal(Y,Z)
-%    | less_equal(X,Z) )).
+cnf(lesseq_trans,axiom,
+    ( ~ less_equal(X,Y)
+    | ~ less_equal(Y,Z)
+    | less_equal(X,Z) )).
 
 %---- Antisymmetry
 
@@ -15,9 +15,9 @@ cnf(lesseq_antisym,axiom,
     | ~ less_equal(Y,X)
     | X = Y )).
 
-%cnf(leq_neg,axiom,
-%    ( ~ less_equal(neg(X),Y)
-%    | less_equal(neg(Y),X) )).
+cnf(leq_neg,axiom,
+    ( ~ less_equal(neg(X),Y)
+    | less_equal(neg(Y),X) )).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
