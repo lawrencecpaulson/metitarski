@@ -11,6 +11,7 @@ my ($indir, $outdir);
 my $replace = 0;
 
 GetOptions ('indir=s' => \$indir, 'outdir=s' => \$outdir, 'replace' => \$replace) 
+ and defined ($indir) and defined ($outdir)
  or die "usage: --indir <dir> --outdir <dir> --replace <axiom-file>\n";
 
 unless (-d $indir) { die "invalid input directory $indir\n" }
