@@ -2,6 +2,8 @@
 %----  Exp Upper Bound Problem Conjectures
 
 %----  11   0 <= X < 2 ==> exp (X) <= (2+X)/(2-X) 
+%Appears to need QEPCAD
+%exists u. (~((u*(u*(u*(u*(216+(u*(u*10)))))))<=(u*(u*(u*(384+(u*(u*(60+(u*u))))))))) /\((~(2<=u) /\~((2304+(u*(u*(1152+(u*(u*(84+(u*u))))))))<=(u*(2304+(u*(u*(384+(u*(u*12))))))))) /\(~(u<=1) /\(~(u<=0) /\((0<=u) /\(u<2))))))
 
 cnf(exp_upper_bound_problem_11_1,negated_conjecture,( less_equal(0,u))).
 cnf(exp_upper_bound_problem_11_2,negated_conjecture,( less_than(u,2))).

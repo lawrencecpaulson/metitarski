@@ -2,6 +2,8 @@
 %----  Exp Upper Bound Problem Conjectures
 
 %----  12   0 <= X < 3 ==> exp (X) <= (X^5+5X+6)/(6-2X) 
+%Appears to need QEPCAD
+%exists u. (~((u*(u*(12+(u*(u*(5+(u*(u*(6+(u*u))))))))))<=(u*(6+(u*(u*(9+(u*(u*(6+(u*(u*3))))))))))) /\((~~(u<=1) /\(~(6<=(u*2)) /\~((6+(u*(u*3)))<=(u*(6+(u*u)))))) /\(~(u<=0) /\((0<=u) /\(u<3)))))
 
 cnf(exp_upper_bound_problem_12_1,negated_conjecture,( less_equal(0,u))).
 cnf(exp_upper_bound_problem_12_2,negated_conjecture,( less_than(u,3))).

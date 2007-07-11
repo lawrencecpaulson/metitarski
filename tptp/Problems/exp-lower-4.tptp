@@ -4,6 +4,9 @@
 %---- 4    -1 <= X <= 1 ==> 1 - X <= exp (-X) 
 % User: 0.988  System: 0.004  Real: 0.993
 
+%With additional lower bounds, it seems to need QEPCAD:
+% exists u. (~(0<=(u*(u*(2916+(u*(2052+(u*(702+(u*(144+(u*(17+u)))))))))))) /\((~~((2+u)<=0) /\~((5832+(u*(5832+(u*(2916+(u*(864+(u*(162+(u*(18+u)))))))))))<=0)) /\(~((1+u)<=0) /\(~(u<=0) /\((~(0<=u) \/~(u<=0)) /\((0<=(1+u)) /\(u<=1)))))))
+
 cnf(exp_lower_bound_problem_4_3,negated_conjecture,( less_equal(neg(1),u))).
 cnf(exp_lower_bound_problem_4_4,negated_conjecture,( less_equal(u,1))).
 cnf(exp_lower_bound_problem_4_5,negated_conjecture,( ~ less_equal(subtract(1,u),exp(neg(u))))).

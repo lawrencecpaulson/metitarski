@@ -5,6 +5,9 @@
 % User: 44.614  System: 0.065  Real: 44.692
 %User: 0.606  System: 0.003  Real: 0.611
 
+%With additional lower bounds, it seems to need QEPCAD:
+% exists u. (~((u*(u*(u*(2052+(u*(u*(144+(u*u))))))))<=(u*(u*(2916+(u*(u*(702+(u*(u*17))))))))) /\((~~(2<=u) /\~((5832+(u*(u*(2916+(u*(u*(162+(u*u))))))))<=(u*(5832+(u*(u*(864+(u*(u*18))))))))) /\(~(1<=u) /\(~(0<=u) /\((~(0<=u) \/~(u<=0)) /\((0<=(1+u)) /\(u<=1)))))))
+
 cnf(exp_lower_bound_problem_1_1,negated_conjecture,( less_equal(neg(1),u) )).
 cnf(exp_lower_bound_problem_1_2,negated_conjecture,( less_equal(u,1) )).
 cnf(exp_lower_bound_problem_1_3,negated_conjecture,( ~ less_equal(add(1,u),exp(u)) )).
