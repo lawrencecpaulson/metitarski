@@ -2,7 +2,8 @@
 % Exp Lower Bound Problem conjectures
 
 %---- 8    0 <= X <= 3 ==> (X+3)^3/27 <= exp (X) 
-% User: 0.988  System: 0.004  Real: 0.993
+% User: 0.096  System: 0.029  Real: 0.144
+% EASY with exp-lower-bounds-extended (otherwise apparently impossible)
 
 cnf(exp_lower_bound_problem_8_1,negated_conjecture,( less_equal(0,u))).
 cnf(exp_lower_bound_problem_8_2,negated_conjecture,( less_equal(u,3))).

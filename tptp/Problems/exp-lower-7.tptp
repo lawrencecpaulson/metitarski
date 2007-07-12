@@ -2,7 +2,8 @@
 % Exp Lower Bound Problem conjectures
 
 %---- 7    0 <= X <= 2 ==> (X+2)^2/4 <= exp (X) 
-% User: 0.988  System: 0.004  Real: 0.993
+% User: 0.094  System: 0.028  Real: 0.145
+% EASY with exp-lower-bounds-extended (otherwise apparently impossible)
 
 cnf(exp_lower_bound_problem_7_1,negated_conjecture,( less_equal(0,u))).
 cnf(exp_lower_bound_problem_7_2,negated_conjecture,( less_equal(u,2))).
