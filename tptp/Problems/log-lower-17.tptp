@@ -7,7 +7,7 @@
 % At best we can handle ln(Y) for Y >= 1/2.
 % However, even with the following clause, it seems to required QEPCAD 
 % cnf(log_lower_bound_problem_17_1,negated_conjecture,(less(neg(divide(1,2)),u))).
-% RCF loops on this trivial case (note that u = v = 0!)
+% RCF loops on this trivial case (note that u = 0!)
 % exists v u. (~((u*(2+(u*v)))<=(u*(v*2))) /\((~~(0<=u) /\~(v<=0)) /\((~((u*(1+u))<=(u*v)) \/(v<=0)) /\(((v*v)=(1+u)) /\((u<=0) /\(0<=v))))))
 
 cnf(log_lower_bound_problem_17_1,negated_conjecture,(less(neg(1),u))).
