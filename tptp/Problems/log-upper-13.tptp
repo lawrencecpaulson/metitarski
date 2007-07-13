@@ -2,7 +2,8 @@
 %---- Log Upper Bound Problem Conjectures
 
 %---- 13  1 <= X <= 4 ==> ln X <= (X-1)/(2X+1)
-% User: 3.293  System: 0.008  Real: 3.303
+% Wrong; in particular, for 1 <= X <= 2, we DON'T have X-1 <= (X-1)/(2X+1).
+% If X>e,  ln X > 1.
 
 cnf(log_upper_bound_problem_13_1,negated_conjecture,(less_equal(1,u) )).
 cnf(log_upper_bound_problem_13_2,negated_conjecture,(less_equal(u,4) )).

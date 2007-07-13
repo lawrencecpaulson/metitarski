@@ -4,6 +4,9 @@
 %---- 18   0 <= X <= 3 ==> ln (1+X) <= X / sqrt(1+X)
 %---- 18   0 <= Y /\ Y^2 = 1+X /\ 0 <= X <= 3 ==> ln (1+X) <= X/Y 
 
+% Needs QEPCAD? RCF appears to loop:
+% exists v u. (~((u*((v*2)+(u*(v*3))))<=(u*(2+(u*(4+(u*2)))))) /\((~~(u<=0) /\(~((2+(u*(4+(u*2))))<=0) /\~(v<=0))) /\(~((v+(u*v))<=(u*2)) /\(~((u*v)<=u) /\(((v*v)=(1+u)) /\((0<=u) /\((u<=3) /\(0<=v))))))))
+
 cnf(log_upper_bound_problem_18_1,negated_conjecture,(less_equal(0,u))).
 cnf(log_upper_bound_problem_18_2,negated_conjecture,(less_equal(u,3))).
 cnf(log_upper_bound_problem_18_3,negated_conjecture,(less_equal(0,v))).
