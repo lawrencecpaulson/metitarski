@@ -3,7 +3,9 @@
 
 %---- 21   1/3 <= X ==> ln (X+1/X) <= 1/sqrt(X^2+X)
 %---- 21   0 <= Y /\ Y^2 = X^2+X /\ 1/3 <= X ==> ln (X+1/X) <= 1/Y 
-% User: 74.302  System: 0.060  Real: 74.383
+
+%Difficult: three variables. Needs QEPCAD?
+% exists w v u. (~((v*w)<=2) /\((~~(2<=w) /\~(v<=0)) /\(~((v*w)<=(1+v)) /\((1<=(u*3)) /\(((v*v)=(u*(1+u))) /\(((u*w)=(1+u)) /\(0<=v)))))))
 
 cnf(log_upper_bound_problem_21_1,negated_conjecture,(less_equal(divide(1,3),u))).
 cnf(log_upper_bound_problem_21_2,negated_conjecture,(less_equal(0,v))).
