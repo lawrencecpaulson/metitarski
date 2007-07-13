@@ -1,7 +1,7 @@
 
 % Exp Lower Bound Problem conjectures
 
-%---- 11    2 < X <= 4 ==> (X^2+2X+2)/(2-X) <= exp (X) 
+%---- 11    2 < X <= 4 ==> (X^2 + 2X + 2) / (2-X) <= exp (X) 
 % User: 0.988  System: 0.004  Real: 0.993
 
 cnf(exp_lower_bound_problem_11_1,negated_conjecture,( less_than(2,u))).

@@ -1,3 +1,7 @@
+%---- Less converted to less_equal
+
+cnf(less_less_equal_neg,axiom,(~ less_than(X,Y) | ~ less_equal(Y,X))).
+cnf(less_less_equal_pos,axiom,(less_than(X,Y) | less_equal(Y,X))).
 
 %---- General Axioms
 
