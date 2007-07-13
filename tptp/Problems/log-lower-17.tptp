@@ -1,11 +1,16 @@
 
 %---- Log Lower Bound Problem Conjectures
 
-%---- 17   -1 <= X <= 0 ==> X/(1+X)^(1/2) <= ln (1+X)
-%---- 17   0 <= Y /\ Y^2 = 1+X /\ -1 <= X <= 0 ==> X/Y <= ln (1+X) 
-% User: 74.302  System: 0.060  Real: 74.383
+%---- 17   -1 < X <= 0 ==> X/sqrt(1+X) <= ln (1+X)
+%---- 17   0 <= Y /\ Y^2 = 1+X /\ -1 < X <= 0 ==> X/Y <= ln (1+X) 
+% Not provable with our current bounds because the argument of ln approaches zero.
+% At best we can handle ln(Y) for Y >= 1/2.
+% However, even with the following clause, it seems to required QEPCAD 
+% cnf(log_lower_bound_problem_17_1,negated_conjecture,(less(neg(divide(1,2)),u))).
+% RCF loops on this trivial case (note that u = v = 0!)
+% exists v u. (~((u*(2+(u*v)))<=(u*(v*2))) /\((~~(0<=u) /\~(v<=0)) /\((~((u*(1+u))<=(u*v)) \/(v<=0)) /\(((v*v)=(1+u)) /\((u<=0) /\(0<=v))))))
 
-cnf(log_lower_bound_problem_17_1,negated_conjecture,(less_equal(neg(1),u))).
+cnf(log_lower_bound_problem_17_1,negated_conjecture,(less(neg(1),u))).
 cnf(log_lower_bound_problem_17_2,negated_conjecture,(less_equal(u,0))).
 cnf(log_lower_bound_problem_17_3,negated_conjecture,(less_equal(0,v))).
 cnf(log_lower_bound_problem_17_4,negated_conjecture,(power(v,2) = add(1,u))).

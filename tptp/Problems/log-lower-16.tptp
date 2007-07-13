@@ -1,7 +1,7 @@
 
 %---- Log Lower Bound Problem Conjectures
 
-%---- 16   0 <= X <= 3 ==> 2X/2+X <= ln (1+X) 
+%---- 16   0 <= X <= 3 ==> 2X/(2+X) <= ln (1+X) 
 % User: 74.302  System: 0.060  Real: 74.383
 
 cnf(log_lower_bound_problem_16_1,negated_conjecture,(less_equal(0,u))).
