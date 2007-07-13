@@ -219,7 +219,6 @@ fun arith_simplify_clause cl =
   in
     if exists (fn l => l = Formula.True) literals then NONE
      else 
-     ((*print ("\nsimplified clause  " ^ clause_to_string (Clause.mk {parameters = parm, id = (Clause.id cl), thm = (Thm.axiom (LiteralSet.fromList (map Literal.fromFormula (simp_lits literals))))}) ^ "\n");*)
      SOME (Clause.mk {parameters = parm, id = (Clause.id cl), thm = (Thm.axiom (LiteralSet.fromList (map Literal.fromFormula (simp_lits literals))))})) 
   end)); 
 
@@ -253,19 +252,17 @@ fun iterate resolution =
           let
 	    val _ = chatting 2 andalso chat ("\ngiven clause:\n" ^ clause_to_string cl ^ "\n")
             val (active,cls) = Active.add active cl
+            val _ = chatting 2 andalso not (null cls) andalso
+                    chat ("\nunsimplified clauses\n" ^ clauses_to_string cls ^ "\n") ; 
             val cls = List.mapPartial arith_simplify_clause cls
             val algebraic_cls = List.filter is_algebraic_clause cls
             val _ = interesting_clauses := union_cl algebraic_cls (!interesting_clauses);
-            val _ = chatting 2 andalso 
-                  chat ("\nnew clauses\n" ^ clauses_to_string cls ^ "\n") ; 
-            val _ = chatting 2 andalso 
-                  chat ("\ninteresting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
             val _ = chatting 2 andalso not (null cls) andalso
                     chat ("\nnew clauses\n" ^ clauses_to_string cls ^ "\n") ; 
             val _ = chatting 2 andalso not (null algebraic_cls) andalso
                   chat ("interesting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
             val _ = chatting 2 andalso not (null algebraic_cls) andalso
-                  chat ("algebraic clauses\n" ^ clauses_to_string algebraic_cls ^ "\n"); 
+                  chat ("new algebraic clauses\n" ^ clauses_to_string algebraic_cls ^ "\n"); 
             val waiting = Waiting.add waiting (d,cls)
           in
             Undecided
