@@ -1,7 +1,7 @@
 
 % Exp Lower Bound Problem conjectures
 
-%---- 5    1 <= X <= 4 ==> (X^2+2X+1)/2 <= exp (X) 
+%---- 5    1 <= X <= 4 ==> (X^2+2X+2)/2 <= exp (X) 
 % User: 0.045  System: 0.013  Real: 0.079
 % EASY with exp-lower-bounds-extended (otherwise apparently impossible)
 

@@ -1,0 +1,42 @@
+
+
+%---- Log Upper Bounds Extended
+
+cnf(log_upper_bound_case_1_2,axiom,
+    ( ~ less_equal(divide(1,2),X)
+    | ~ less_equal(X,1)
+    | ~ less_equal(divide(add(multiply(25,power(X,4)),add(multiply(neg(48),power(X,3)),add(multiply(36,power(X,2)),add(multiply(neg(16),X),3)))),multiply(12,power(X,4))),Y) 
+    | less_equal(ln(X),Y) )).
+
+cnf(log_upper_bound_case_2_2,axiom,
+    ( ~ less_equal(1,X)
+    | ~ less_equal(X,2)
+    | ~ less_equal(divide(add(multiply(12,power(X,5)),add(multiply(neg(75),power(X,4)),add(multiply(200,power(X,3)),add(multiply(neg(300),power(X,2)),add(multiply(300,X),neg(137)))))),60),Y)
+    | less_equal(ln(X),Y) )).
+
+cnf(log_upper_bound_case_3_2,axiom,
+    ( ~ less_equal(2,X)
+    | ~ less_equal(X,4)
+    | ~ less_equal(divide(add(power(X,3),add(multiply(neg(9),power(X,2)),add(multiply(36,X),neg(24)))),24),Y)
+    | less_equal(ln(X),Y) )).
+
+%---- Log Lower Bounds Extended
+
+cnf(log_lower_bound_case_1_2,axiom,
+    ( ~ less_equal(divide(1,2),X)
+    | ~ less_equal(X,1)
+    | ~ less_equal(Y,divide(add(multiply(11,power(X,3)),add(multiply(neg(18),power(X,2)),add(multiply(9,X),neg(2)))),multiply(6,power(X,3)))) 
+    | less_equal(Y,ln(X)) )).
+
+cnf(log_lower_bound_case_2_2,axiom,
+    ( ~ less_equal(1,X)
+    | ~ less_equal(X,2)
+    | ~ less_equal(Y,divide(add(multiply(neg(3),power(X,4)),add(multiply(16,power(X,3)),add(multiply(neg(36),power(X,2)),add(multiply(48,X),neg(25))))),12)) 
+    | less_equal(Y,ln(X)) )).
+
+cnf(log_lower_bound_case_3_2,axiom,
+    ( ~ less_equal(2,X)
+    | ~ less_equal(X,4)
+    | ~ less_equal(Y,divide(add(multiply(neg(3),power(X,4)),add(multiply(32,power(X,3)),add(multiply(neg(48),power(X,2)),add(multiply(384,X),neg(288))))),192)) 
+    | less_equal(Y,ln(X)) )).
+

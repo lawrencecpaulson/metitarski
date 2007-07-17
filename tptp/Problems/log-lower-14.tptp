@@ -2,9 +2,14 @@
 %---- Log Lower Bound Problem Conjectures
 
 %---- 14   1 <= X <= 4 ==> X-1/X^2+2X <= ln (X) 
+Wrong
 % User: 74.302  System: 0.060  Real: 74.383
+%Corrected as:
+%---- 14   1 <= X <= 4 ==> 11X^3+3X^2-12X-2/6X^3+15X^2+6X <= ln (X) 
+
 
 cnf(log_lower_bound_problem_14_1,negated_conjecture,(less_equal(1,u))).
 cnf(log_lower_bound_problem_14_2,negated_conjecture,(less_equal(u,4))).
-cnf(log_lower_bound_problem_14_3,negated_conjecture,(~ less_equal(divide(add(u,neg(1)),add(power(u,2),multiply(2,u))),ln(u)))).
+% cnf(log_lower_bound_problem_14_3,negated_conjecture,(~ less_equal(divide(add(u,neg(1)),add(power(u,2),multiply(2,u))),ln(u)))).
+cnf(log_lower_bound_problem_14_3,negated_conjecture,(~ less_equal(divide(add(multiply(11,power(u,3)),add(multiply(3,power(u,2)),add(multiply(neg(12),u),neg(2)))),add(multiply(6,power(u,3)),add(multiply(15,power(u,2)),multiply(6,u)))),ln(u)))).
 

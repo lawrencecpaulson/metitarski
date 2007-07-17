@@ -1,0 +1,11 @@
+
+%---- Log Upper Bound Problem Conjectures
+
+%---- 23   1/2 <= X <= 4 ==> ln (X) <= 3(cube(X)-1)
+%---- 23   Y^3 = X /\ 1/2 <= X <= 4 ==> ln (X) <= 3(Y-1) 
+
+
+cnf(log_upper_bound_problem_23_1,negated_conjecture,(less_equal(divide(1,2),u))).
+cnf(log_upper_bound_problem_23_2,negated_conjecture,(less_equal(u,4))).
+cnf(log_upper_bound_problem_23_3,negated_conjecture,(power(v,3) = u)).
+cnf(log_upper_bound_problem_23_4,negated_conjecture,(~ less_equal(ln(u),multiply(3,add(v,neg(1)))))).
