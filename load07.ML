@@ -53,6 +53,7 @@ use"Units.sig"; use"Units.sml";
 use"Clause.sig"; use"Clause.sml"; 
 use"Active.sig"; use"Active.sml"; 
 use"Waiting.sig"; use"Waiting.sml"; 
+use"Qepcad.sig"; use"Qepcad.sml";
 use"Resolution.sig"; use"Resolution.sml";
 use"Tptp.sig"; use"Tptp.sml"; 
 use"metis.sml"; 
