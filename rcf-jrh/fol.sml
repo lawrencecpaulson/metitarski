@@ -362,6 +362,29 @@ fun fv fm =
   | Exists(x,p) => gen_rem (op =) (fv p,x);
 
 (* ------------------------------------------------------------------------- *)
+(* Quantified variables in terms and formulas.                                     *)
+(* ------------------------------------------------------------------------- *)
+
+fun qvt tm =
+  case tm of
+    Var x => [x]
+  | Fn(f,args) => itlist ((curry op union) o qvt) args []
+  | Rat x => [];
+
+fun qv fm =
+  case fm of
+    False => []
+  | True => []
+  | Atom(R(p,args)) => itlist ((curry op union) o qvt) args []
+  | Not(p) => qv p
+  | And(p,q) => (qv p) union (qv q)
+  | Or(p,q) => (qv p) union (qv q)
+  | Imp(p,q) => (qv p) union (qv q)
+  | Iff(p,q) => (qv p) union (qv q)
+  | Forall(x,p) => [x] union (qv p)
+  | Exists(x,p) => [x] union (qv p);
+
+(* ------------------------------------------------------------------------- *)
 (* Substitution within terms.                                                *)
 (* ------------------------------------------------------------------------- *)
 
