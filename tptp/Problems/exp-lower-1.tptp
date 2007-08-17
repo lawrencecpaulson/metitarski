@@ -14,5 +14,7 @@ cnf(exp_lower_bound_problem_1_1,negated_conjecture,( less_equal(neg(1),u) )).
 cnf(exp_lower_bound_problem_1_2,negated_conjecture,( less_equal(u,1) )).
 cnf(exp_lower_bound_problem_1_3,negated_conjecture,( ~ less_equal(add(1,u),exp(u)) )).
 
+%fof(exp_lower_bound_problem_1,conjecture,(! [X] : ((less_equal(neg(1),X) & less_equal(X,1)) => less_equal(add(1,X),exp(X))) )).
+
 
 
