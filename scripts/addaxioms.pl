@@ -18,8 +18,6 @@ unless (-d $indir) { die "invalid input directory $indir\n" }
 unless (defined ($outdir)) { die "must specify the output directory, using --out <dir>\n" }
 if ($indir eq $outdir) { die "the input and output directories must be different\n" }
 
-mkdir "$outdir", 0755 or $replace or die "Can't make directory $outdir: $!\n";
-
 my @axioms = ();
 
 foreach my $axfile (@ARGV) {
@@ -30,6 +28,8 @@ foreach my $axfile (@ARGV) {
 }
 
 opendir INDIR, $indir or die "unable to open the directory $indir: $!";
+
+mkdir "$outdir", 0755 or $replace or die "Can't make directory $outdir: $!\n";
 
 foreach my $file (readdir INDIR) {
   my $filepath = "$indir/$file";
