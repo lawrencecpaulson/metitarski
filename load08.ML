@@ -19,8 +19,8 @@ fun timeap f x =
         val result = f x
     in TextIO.print (end_timing start); result end;
 
-fun pr x = timeap Tptp.prove {filename="../prob/" ^ x ^ ".tptp"};
+fun pr x = timeap Tptp.prove {filename="../" ^ x ^ ".tptp"};
 
-PolyML.exception_trace (fn () => pr "log-upper-12");
+PolyML.exception_trace (fn () => pr "prob3/exp-lower-14");
 
 Useful.traceLevel := 2;
