@@ -235,7 +235,8 @@ in
           in
             result
           end
-      end;
+      end
+      handle IO.Io _ => (print ("Error reading file " ^ filename ^ "!\n"); false)
 end;
 
 (* ------------------------------------------------------------------------- *)
