@@ -13,8 +13,8 @@ in
 
 fun simplify1 fm =
   case fm of
-    Forall(x,p) => if mem x (fv p) then fm else p
-  | Exists(x,p) => if mem x (fv p) then fm else p
+    Forall(x,p) => if Lib.mem x (fv p) then fm else p
+  | Exists(x,p) => if Lib.mem x (fv p) then fm else p
   | _ => psimplify1 fm;
 
 fun simplify fm =
@@ -96,15 +96,15 @@ fun pullquants fm =
   | _ => fm
 and pullquant_l fm quant opr x p q =
   let val x' = variant x (fv fm) in
-  quant x' (pullquants(opr (formsubst ((x |=> Var x') slt) p) q))
+  quant x' (pullquants(opr (formsubst ((Lib.|=> (x,Var x')) Lib.slt) p) q))
   end
 and pullquant_r fm quant opr x p q =
   let val x' = variant x (fv fm) in
-  quant x' (pullquants(opr p (formsubst ((x |=> Var x') slt) q))) end
+  quant x' (pullquants(opr p (formsubst ((Lib.|=> (x,Var x')) Lib.slt) q))) end
 and pullquant_2 fm quant opr x y p q =
   let val x' = variant x (fv fm) in
-  quant x' (pullquants(opr (formsubst ((x |=> Var x') slt) p)
-                          (formsubst ((y |=> Var x') slt) q))) 
+  quant x' (pullquants(opr (formsubst ((Lib.|=> (x,Var x')) Lib.slt) p)
+                          (formsubst ((Lib.|=> (y,Var x')) Lib.slt) q))) 
   end;
 
 fun prenex fm =
@@ -131,10 +131,10 @@ pnf (parse"forall x. P(x) ==> exists y z. Q(y) \\/ ~(exists z. P(z) /\\ Q(z))");
 
 fun funcs tm = case tm of
     Var x => []
-  | Fn(f,args) => itlist ((curry op union) o funcs) args [(f,length args)];
+  | Fn(f,args) => Lib.itlist ((Lib.curry op Lib.union) o funcs) args [(f,length args)];
 
 fun functions fm =
-  atom_union (fn (R(p,a)) => itlist ((curry op union) o funcs) a []) fm;
+  atom_union (fn (R(p,a)) => Lib.itlist ((Lib.curry op Lib.union) o funcs) a []) fm;
 
 (* ------------------------------------------------------------------------- *)
 (* Core Skolemization function.                                              *)
@@ -147,7 +147,7 @@ fun skolem fm corr =
             val fns = map (fn (Fn(f,args),def) => f) corr 
             val f = variant (if xs = [] then "c_"^y else "f_"^y) fns 
 	    val fx = Fn(f,map (fn x => Var x) xs) 
-	in skolem (formsubst ((y |=> fx) slt) p) ((fx,fm)::corr) end
+	in skolem (formsubst ((Lib.|=> (y,fx)) Lib.slt) p) ((fx,fm)::corr) end
       | Forall(x,p) => let val (p',corr') = skolem p corr 
 		       in (Forall(x,p'),corr') end
       | And(p,q) => skolem2 (fn (p,q) => And(p,q)) (p,q) corr
@@ -166,7 +166,7 @@ and skolem2 cons (p,q) corr =
 fun askolemize fm =
     let val fm1 = nnf(simplify fm)
 	val corr = map (fn (n,a) => (Fn(n,[]),False)) (functions fm1) 
-    in fst(skolem fm1 corr) end;
+    in Lib.fst(skolem fm1 corr) end;
     
 fun specialize fm =
   case fm of

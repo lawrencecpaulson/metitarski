@@ -11,7 +11,7 @@ fun termsize tm =
   case tm of
     Var x => 1
   | Rat x => 1
-  | Fn(f,args) => itlist (fn t => fn n => termsize t + n) args 1;
+  | Fn(f,args) => Lib.itlist (fn t => fn n => termsize t + n) args 1;
 
 (* ------------------------------------------------------------------------- *)
 (* This fails the rewrite properties.                                        *)
@@ -25,7 +25,7 @@ fun termsize tm =
 fun occurrences x tm =
   case tm of
     Var y => if x = y then 1 else 0
-  | Fn(f,args) => itlist (fn t => fn n => occurrences x t + n) args 0
+  | Fn(f,args) => Lib.itlist (fn t => fn n => occurrences x t + n) args 0
   | Rat x => 0;
 
 (* ------------------------------------------------------------------------- *)
@@ -40,10 +40,10 @@ fun lexord ord l1 l2 =
 
 fun lpo_gt w s t =
   case (s,t) of
-    (_,Var x) => s <> t andalso mem x (fvt s)
+    (_,Var x) => s <> t andalso Lib.mem x (fvt s)
   | (Fn(f,fargs),Fn(g,gargs)) =>
-        exists (fn si => lpo_ge w si t) fargs orelse
-        forall (lpo_gt w s) gargs andalso
+        Lib.exists (fn si => lpo_ge w si t) fargs orelse
+        Lib.forall (lpo_gt w s) gargs andalso
         (f = g andalso lexord (lpo_gt w) fargs gargs orelse
          w (f,length fargs) (g,length gargs))
   | _ => false
@@ -55,8 +55,8 @@ and lpo_ge w s t = (s = t) orelse lpo_gt w s t;
 (* ------------------------------------------------------------------------- *)
 
 fun weight lis (f,n) (g,m) =
-  let val i = index f lis 
-      val j = index g lis in
+  let val i = Lib.index f lis 
+      val j = Lib.index g lis in
       i > j orelse i = j andalso n > m end;
 
 end;

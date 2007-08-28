@@ -50,7 +50,7 @@ simplify e;
 (* Lexical analysis.                                                         *)
 (* ------------------------------------------------------------------------- *)
 
-fun matches s = let val chars = (map String.str (explode s)) in fn c => mem c chars end;
+fun matches s = let val chars = (map String.str (explode s)) in fn c => Lib.mem c chars end;
 
 val space = matches " \t\n"
 and punctuation = matches "()[]{},"
@@ -75,7 +75,7 @@ fun lex inp =
                      if alphanumeric(c) then alphanumeric
                      else if symbolic(c) then symbolic
                      else if punctuation(c) then (fn c => false)
-                     else failwith "Unknown character in input" 
+                     else Lib.failwith "Unknown character in input" 
               val (toktl,rest) = (lexwhile prop cs) 
           in ((c^toktl)::(lex rest)) end
    end;
@@ -101,13 +101,13 @@ and parse_product inp =
 
 and parse_atom inp =
   case inp of
-    [] => failwith "Expected an expression at end of input"
+    [] => Lib.failwith "Expected an expression at end of input"
   | tok::toks =>
         if tok = "(" then
            let val (e,inp1) = parse_expression toks in
            if inp1 <> [] andalso hd inp1 = ")" then (e,tl inp1)
-           else failwith "Expected closing bracket" end
-        else if forall numeric (map String.str (explode tok)) then
+           else Lib.failwith "Expected closing bracket" end
+        else if Lib.forall numeric (map String.str (explode tok)) then
            (Const(Option.valOf(Int.fromString tok)),toks)
         else (Var(tok),toks);
 
@@ -117,7 +117,7 @@ and parse_atom inp =
 
 fun make_parser pfn s =
   let val (expr,rest) = pfn (lex(map (String.str) (explode s))) in
-  if rest = [] then expr else failwith "Unparsed input" end;
+  if rest = [] then expr else Lib.failwith "Unparsed input" end;
 
 (* ------------------------------------------------------------------------- *)
 (* Our parser.                                                               *)

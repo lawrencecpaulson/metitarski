@@ -39,11 +39,11 @@ fun lift_qelim afn nfn qfn =
 	 | _ => fm
   and qelim x vars p =
    let val cjs = conjuncts p
-       val (ycjs,ncjs) = partition (fn f => mem x (fv f)) cjs in
+       val (ycjs,ncjs) = Lib.partition (fn f => Lib.mem x (fv f)) cjs in
        if ycjs = [] then p 
        else
 	   let val q = qfn vars (Exists(x,list_conj ycjs)) in
-	       itlist (fn p => fn q => And(p,q)) ncjs q end
+	       Lib.itlist (fn p => fn q => And(p,q)) ncjs q end
    end
   in
    fn fm => simplify(qelift (fv fm) fm) end;
@@ -93,26 +93,26 @@ fun lfn_dlo fm =
 fun dlobasic fm =
   case fm of
     Exists(x,p) =>
-      let val cjs = gen_rem (op =) (conjuncts p, Atom(R("=",[Var x,Var x])))
+      let val cjs = Lib.gen_rem (op =) (conjuncts p, Atom(R("=",[Var x,Var x])))
       in
-      (let val eqn = find
+      (let val eqn = Lib.find
             (fn (Atom(R("=",_))) => true | _ => false) cjs
           val (Atom(R("=",[s,t]))) = eqn
           val y = if s = Var x then t else s 
-       in list_conj (map (formsubst ((x |=> y) slt)) 
-				   (gen_rem (op =) (cjs,eqn))) end
-      handle Failure _ =>
-          if mem (Atom(R("<",[Var x,Var x]))) cjs then False 
+       in list_conj (map (formsubst ((Lib.|=> (x,y)) Lib.slt)) 
+				   (Lib.gen_rem (op =) (cjs,eqn))) end
+      handle Lib.Failure _ =>
+          if Lib.mem (Atom(R("<",[Var x,Var x]))) cjs then False 
 	  else
               let val (l,r) =
-		      partition (fn (Atom(R("<",[s,t]))) => t = Var x) cjs 
+		      Lib.partition (fn (Atom(R("<",[s,t]))) => t = Var x) cjs 
 		  val lefts = map (fn (Atom(R("<",[l,_]))) => l) l
 		  val rights = map (fn (Atom(R("<",[_,r]))) => r) r 
-	      in list_conj(allpairs (fn l => fn r => Atom(R("<",[l,r])))
+	      in list_conj(Lib.allpairs (fn l => fn r => Atom(R("<",[l,r])))
 				    lefts rights)
 	      end) 
       end
-  | _ => failwith "dlobasic";
+  | _ => Lib.failwith "dlobasic";
 
 (* ------------------------------------------------------------------------- *)
 (* Overall quelim procedure.                                                 *)

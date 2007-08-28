@@ -16,8 +16,8 @@ local open Fol in
 fun poly_add vars pol1 pol2 =
   case (pol1,pol2) of
    (Fn("+",[c, Fn("*",[Var x, p])]),Fn("+",[d, Fn("*",[Var y, q])])) =>
-   if earlier vars x y then poly_cadd vars pol2 pol1
-   else if earlier vars y x then poly_cadd vars pol1 pol2 
+   if Lib.earlier vars x y then poly_cadd vars pol2 pol1
+   else if Lib.earlier vars y x then poly_cadd vars pol1 pol2 
    else let val cd = poly_add vars c d 
 	         val pq = poly_add vars p q 
 	      in if pq = Rat Rat.zero then cd
@@ -25,7 +25,7 @@ fun poly_add vars pol1 pol2 =
       	end
     | (_,Fn("+",_)) => poly_cadd vars pol1 pol2
     | (Fn("+",_),pol2) => poly_cadd vars pol2 pol1
-    | _ => numeral2 (curry op +/) pol1 pol2
+    | _ => numeral2 (Lib.curry op +/) pol1 pol2
 and poly_cadd vars pol1 (Fn("+",[d, Fn("*",[Var y, q])])) =
     Fn("+",[poly_add vars pol1 d, Fn("*",[Var y, q])]);
 
@@ -38,22 +38,22 @@ fun poly_sub vars p q = poly_add vars p (poly_neg q);
 fun poly_mul vars pol1 pol2 =
   case (pol1,pol2) of
    (Fn("+",[c, Fn("*",[Var x, p])]),Fn("+",[d, Fn("*",[Var y, q])])) =>
-        if earlier vars x y then poly_cmul vars pol2 pol1
+        if Lib.earlier vars x y then poly_cmul vars pol2 pol1
         else poly_cmul vars pol1 pol2
   | (Rat x, Rat y) => Rat (x */ y)
   | (Rat x,_) => if x = Rat.zero then Rat Rat.zero else poly_cmul vars pol1 pol2
   | (_,Rat x) => if x = Rat.zero then Rat Rat.zero else poly_cmul vars pol2 pol1
   | (_,Fn("+",_)) => poly_cmul vars pol1 pol2
   | (Fn("+",_),_) => poly_cmul vars pol2 pol1
-  | _ => numeral2 ( curry op */ ) pol1 pol2
+  | _ => numeral2 (Lib.curry op */ ) pol1 pol2
 and poly_cmul vars pol1 (Fn("+",[d, Fn("*",[Var y, q])])) =
     poly_add vars (poly_mul vars pol1 d)
              (Fn("+",[Rat Rat.zero,
                       Fn("*",[Var y, poly_mul vars pol1 q])]));
 
-fun poly_pow vars p n = funpow n (poly_mul vars p) (Rat Rat.one);
+fun poly_pow vars p n = Lib.funpow n (poly_mul vars p) (Rat Rat.one);
 
-fun poly_div vars p q = poly_mul vars p ((numeral1 ((curry op //) (Rat.one))) q);;
+fun poly_div vars p q = poly_mul vars p ((numeral1 ((Lib.curry op //) (Rat.one))) q);;
 
 (* ------------------------------------------------------------------------- *)
 (* Convert term into canonical polynomial representative.                    *)
@@ -65,13 +65,13 @@ fun polynate vars tm =
   | Rat x => tm
   | Fn("^",[p,Rat x]) =>
     ((poly_pow vars (polynate vars p) (int_of_num x)) 
-     handle Failure _ => failwith ("polynate: not an integer: " ^ (Rat.string_of_rat x)))
+     handle Lib.Failure _ => Lib.failwith ("polynate: not an integer: " ^ (Rat.string_of_rat x)))
   | Fn("*",[s,t]) => poly_mul vars (polynate vars s) (polynate vars t)
   | Fn("/",[s,t]) => poly_div vars (polynate vars s) (polynate vars t)
   | Fn("+",[s,t]) => poly_add vars (polynate vars s) (polynate vars t)
   | Fn("-",[s,t]) => poly_sub vars (polynate vars s) (polynate vars t)
   | Fn("-",[t]) => poly_neg (polynate vars t)
-  | Fn(s,_) => failwith ("Unexpected function symbol: "^s);
+  | Fn(s,_) => Lib.failwith ("Unexpected function symbol: "^s);
 
 (*printert (polynate ["x"] (parset "(1+x)^2"));
 printert (polynate ["w", "x", "y", "z"] (parset "6 * ((w^2 + x^2 + y^2 + z^2)^2)"));
@@ -86,7 +86,7 @@ fun polyatom vars fm =
   case fm of
     Atom(R(a,[s,t])) =>
         Atom(R(a,[polynate vars (Fn("-",[s,t])), Rat Rat.zero]))
-  | _ => failwith "polyatom: not an atom";
+  | _ => Lib.failwith "polyatom: not an atom";
 
 (* ------------------------------------------------------------------------- *)
 (* Sanity check.                                                             *)
@@ -108,7 +108,7 @@ fun coefficients vars (p as Fn("+",[c, Fn("*",[Var x, q])]))=
     if x = hd vars then c::(coefficients vars q) else [p]
   | coefficients _ p = [p];
 
-fun head vars p = last(coefficients vars p);
+fun head vars p = Lib.last(coefficients vars p);
 
 fun is_constant vars p =
   case p of
@@ -157,7 +157,7 @@ fun pdivide vars s p =
 	    else let val b = head vars s
 		     val m = degree vars s 
 		 in if m < n then (k,s) else
-		    let val p' = funpow (m - n) (shift1 (hd vars)) p in
+		    let val p' = Lib.funpow (m - n) (shift1 (hd vars)) p in
 			if a = b then
 			    pdivide_aux vars a n p k (poly_sub vars s p')
 			else
@@ -198,18 +198,18 @@ fun findsign vars sgns p =
 (*     val _ = ap := p
      val _ = avars := vars
      val _ = asgs := sgns *)
- in swap swf (assoc p' sgns) end handle Failure _ => failwith "findsign";
+ in swap swf (Lib.assoc p' sgns) end handle Lib.Failure _ => Lib.failwith "findsign";
  
     
 fun assertsign vars sgns (p,s) =
- if p = Rat Rat.zero then if s = Zero then sgns else failwith "assertsign"
+ if p = Rat Rat.zero then if s = Zero then sgns else Lib.failwith "assertsign"
  else
    let val (p',swf) = monic vars p
        val s' = swap swf s
-       val s0 = (assoc p' sgns handle Failure _ => s')
+       val s0 = (Lib.assoc p' sgns handle Lib.Failure _ => s')
    in if s' = s0 orelse 
 	 s0 = Nonzero andalso (s' = Positive orelse s' = Negative)
-      then (p',s')::(gen_rem (op =) (sgns, (p',s0))) else failwith "assertsign"
+      then (p',s')::(Lib.gen_rem (op =) (sgns, (p',s0))) else Lib.failwith "assertsign"
    end;
 
 (* ------------------------------------------------------------------------- *)
@@ -218,7 +218,7 @@ fun assertsign vars sgns (p,s) =
 
 fun split_zero vars sgns pol cont_z cont_n =
  ((if findsign vars sgns pol = Zero then cont_z else cont_n) sgns
- handle Failure "findsign" =>
+ handle Lib.Failure "findsign" =>
    let val eq = Atom(R("=",[pol, Rat Rat.zero])) 
    in
        Or(And(eq,cont_z (assertsign vars sgns (pol,Zero))),
@@ -231,10 +231,10 @@ fun split_zero vars sgns pol cont_z cont_n =
 
 fun poly_nonzero vars sgns pol =
   let val cs = coefficients vars pol
-      val (dcs,ucs) = partition (can (findsign vars sgns)) cs 
-  in if exists (fn p => not(findsign vars sgns p = Zero)) dcs then True
+      val (dcs,ucs) = Lib.partition (Lib.can (findsign vars sgns)) cs 
+  in if Lib.exists (fn p => not(findsign vars sgns p = Zero)) dcs then True
      else if ucs = [] then False else
-     end_itlist (fn p => fn q => Or(p,q))
+     Lib.end_itlist (fn p => fn q => Or(p,q))
 		(map (fn p => Not(Atom(R("=",[p, Rat Rat.zero])))) ucs)
   end;
 
@@ -255,15 +255,15 @@ fun poly_variety vars sgns p q =
 (* ------------------------------------------------------------------------- *)
 
 fun reduce vars (eqs,neqs) sgns =
-  ((let val c = find (is_constant vars) eqs 
+  ((let val c = Lib.find (is_constant vars) eqs 
    in ((if findsign vars sgns c = Zero
-         then reduce vars (gen_rem (op =) (eqs,c),neqs) sgns else False)
-      handle Failure _ =>
+         then reduce vars (Lib.gen_rem (op =) (eqs,c),neqs) sgns else False)
+      handle Lib.Failure _ =>
           And(Atom(R("=",[c,Rat Rat.zero])),
-              reduce vars (gen_rem (op =) (eqs,c),neqs)
+              reduce vars (Lib.gen_rem (op =) (eqs,c),neqs)
                        (assertsign vars sgns (c,Zero))))
    end)
-   handle Failure _ => 
+   handle Lib.Failure _ => 
 	 case (eqs,neqs) of
 	      ([],neqs) => list_conj (map (poly_nonzero vars sgns) neqs)
        | ([p],neqs) =>
@@ -272,12 +272,12 @@ fun reduce vars (eqs,neqs) sgns =
 		    (fn sgns =>
 			if neqs = [] then True else
 			poly_variety vars sgns p
-			(snd(pdivide vars (end_itlist (poly_mul vars) neqs) p)))
+			(Lib.snd(pdivide vars (Lib.end_itlist (poly_mul vars) neqs) p)))
        | (_,_) =>
-         let val n = end_itlist min (map (degree vars) eqs)
-             val p = find (fn p => degree vars p = n) eqs
-	     val oeqs = gen_rem (op =) (eqs,p)
-	     fun cfn q = snd(pdivide vars q p)
+         let val n = Lib.end_itlist Lib.min (map (degree vars) eqs)
+             val p = Lib.find (fn p => degree vars p = n) eqs
+	     val oeqs = Lib.gen_rem (op =) (eqs,p)
+	     fun cfn q = Lib.snd(pdivide vars q p)
 	 in split_zero vars sgns (head vars p)
 		       (reduce vars (behead vars p::oeqs,neqs))
 		       (reduce vars (p::(map cfn oeqs),neqs))
@@ -287,17 +287,17 @@ fun reduce vars (eqs,neqs) sgns =
 (* Basic complex quantifier elimination on actual existential formula.       *)
 (* ------------------------------------------------------------------------- *)
 
-fun lhz (Atom(R("=",[s, z]))) = if z = Rat Rat.zero then s else failwith "lhz: Atom not in normal form" ;
+fun lhz (Atom(R("=",[s, z]))) = if z = Rat Rat.zero then s else Lib.failwith "lhz: Atom not in normal form" ;
 
 fun lhnz (Not fm) = lhz fm;
 
 fun basic_complex_qelim vars fm =
   case fm of
     Exists(x,p) =>
-        let val (eqs,neqs) = partition (non negative) (conjuncts p) in
+        let val (eqs,neqs) = Lib.partition (Lib.non negative) (conjuncts p) in
         reduce (x::vars) (map lhz eqs,map lhnz neqs)
                [(Rat Rat.one,Positive)] end
-  | _ => failwith "basic_complex_qelim: not an existential formula";
+  | _ => Lib.failwith "basic_complex_qelim: not an existential formula";
 
 (* ------------------------------------------------------------------------- *)
 (* Full quantifier elimination.                                              *)
@@ -329,7 +329,7 @@ complex_qelim
 (* ------------------------------------------------------------------------- *)
 (* More serious test for pure normalization code.                            *)
 (* ------------------------------------------------------------------------- *)
-fun polytest tm = time (polynate (fvt tm)) tm;
+fun polytest tm = Lib.time (polynate (fvt tm)) tm;
 fun polyatomtest fm = (polyatom (fv fm)) fm;
 
 (*printert (polytest (parset "(1+x)^2"));

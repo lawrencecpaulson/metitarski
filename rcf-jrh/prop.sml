@@ -15,13 +15,13 @@ fun pname(Prop s) = s;
 fun parse_propvar vs inp =
   case inp of
     "("::oinp => (Atom(Prop("(")),oinp)
-  | _ => failwith "parse_propvar";
+  | _ => Lib.failwith "parse_propvar";
 
 fun parse_propvar vs inp =
   case inp of
     p::oinp => if (p <> "(") then (Atom(Prop(p)),oinp) 
-               else failwith "parse_propvar"
-  | _ => failwith "parse_propvar";
+               else Lib.failwith "parse_propvar"
+  | _ => Lib.failwith "parse_propvar";
 
 val parsep = make_parser (parse_formula parse_propvar []);
 
@@ -180,7 +180,7 @@ fun satisfiable fm = not(unsatisfiable fm);
 (* Substitution operation.                                                   *)
 (* ------------------------------------------------------------------------- *)
 
-fun propsubst subfn lt = onatoms (fn p => tryapplyd lt subfn p (Atom p));
+fun propsubst subfn lt = onatoms (fn p => Lib.tryapplyd lt subfn p (Atom p));
 
 (* ------------------------------------------------------------------------- *)
 (* Example.                                                                  *)
@@ -227,11 +227,20 @@ fun subdualize fm =
   | Not(p) => Not(subdualize p)
   | And(p,q) => Or(subdualize p,subdualize q)
   | Or(p,q) => And(subdualize p,subdualize q)
-  | _ => failwith "Formula involves connectives ==> and <=>";
+  | _ => Lib.failwith "Formula involves connectives ==> and <=>";
 
 fun dualize fm = Not(subdualize fm);
 
+(* ---------------------------------------------------------use "sml";;              (* Utility functions                            *)
+use"rat.sml";
+use "intro.sml";            (* Trivial example from the introduction        *)
+
 (* ------------------------------------------------------------------------- *)
+(* General type of formulas, parser and printer (used for prop and FOL).     *)
+(* ------------------------------------------------------------------------- *)
+
+use "formulas.sml";
+---------------- *)
 (* Example.                                                                  *)
 (* ------------------------------------------------------------------------- *)
 
@@ -339,7 +348,7 @@ fun nnfp fm =
         (Or(And(p',q'),And(p'',q'')),Or(And(p',q''),And(p'',q'))) end
   | _ => (fm,Not fm);
 
-fun nnf fm = fst(nnfp(psimplify fm));
+fun nnf fm = Lib.fst(nnfp(psimplify fm));
 
 (* ------------------------------------------------------------------------- *)
 (* Some tautologies remarked on.                                             *)
@@ -385,10 +394,10 @@ fun occurrences x fm =
 (* ------------------------------------------------------------------------- *)
 
 fun list_conj l =
-  if l = [] then True else end_itlist (fn p => fn q => And(p,q)) l;
+  if l = [] then True else Lib.end_itlist (fn p => fn q => And(p,q)) l;
 
 fun list_disj l =
-  if l = [] then False else end_itlist (fn p => fn q => Or(p,q)) l;
+  if l = [] then False else Lib.end_itlist (fn p => fn q => Or(p,q)) l;
 
 fun mk_lits pvs v =
   list_conj (map (fn p => if eval p v then p else Not p) pvs);
@@ -445,13 +454,13 @@ rawdnf fm;
 (* A version using a list representation.                                    *)
 (* ------------------------------------------------------------------------- *)
 
-fun distrib s1 s2 = allpairs (curry op union) s1 s2; 
+fun distrib s1 s2 = Lib.allpairs (Lib.curry op Lib.union) s1 s2; 
     (** Value restriction hell!  *)
         (** Need it for FOL formulas *)
 fun purednf fm =
   case fm of
     And(p,q) => distrib (purednf p) (purednf q)
-  | Or(p,q) => (purednf p) union (purednf q)
+  | Or(p,q) => (Lib.curry op Lib.union) (purednf p) (purednf q)
   | _ => [[fm]];
 
 (* ------------------------------------------------------------------------- *)
@@ -473,28 +482,28 @@ fun negate (Not p) = p
   | negate p = Not p;
 
 fun contradictory lits =
-  let val (pos,neg) = partition positive lits in
-  (pos inter (map negate neg)) <> [] end;
+  let val (pos,neg) = Lib.partition positive lits in
+  (Lib.inter (pos,(map negate neg))) <> [] end;
 
 (* ------------------------------------------------------------------------- *)
 (* Example.                                                                  *)
 (* ------------------------------------------------------------------------- *)
 
-filter (non contradictory) (purednf fm);;
+Lib.filter (Lib.non contradictory) (purednf fm);;
 
 (* ------------------------------------------------------------------------- *)
 (* With subsumption checking, done very naively (quadratic).                 *)
 (* ------------------------------------------------------------------------- *)
 
-fun subsumes s1 s2 = psubset s2 s1;
+fun subsumes s1 s2 = Lib.psubset s2 s1;
 
 fun subsume cls =
-  filter (fn cl => not(exists (subsumes cl) cls)) cls;
+  Lib.filter (fn cl => not(Lib.exists (subsumes cl) cls)) cls;
 
 fun simpdnf fm =
     if fm = False then []
     else if fm = True then [[]]
-    else subsume (filter (non contradictory) (purednf(nnf fm)));
+    else subsume (Lib.filter (Lib.non contradictory) (purednf(nnf fm)));
 
 (* ------------------------------------------------------------------------- *)
 (* Mapping back to a formula.                                                *)
@@ -514,14 +523,14 @@ tautology(Iff(fm,dnf fm));
 (* Conjunctive normal form (CNF) by duality.                                 *)
 (* ------------------------------------------------------------------------- *)
 
-fun purecnf fm = smap2 (smap2 negate) (purednf(nnf(Not fm)));
+fun purecnf fm = Lib.smap2 (Lib.smap2 negate) (purednf(nnf(Not fm)));
 
 (*fun simpcnf fm = subsume (filter (non contradictory) (purecnf fm));*)
 
 fun simpcnf fm = 
   if fm = False then [[]] else if fm = True then [] else
-  let val cjs = filter (non contradictory) (purecnf(nnf fm)) in
-  filter (fn c => not(exists (fn c' => psubset c' c) cjs)) cjs end;
+  let val cjs = Lib.filter (Lib.non contradictory) (purecnf(nnf fm)) in
+  Lib.filter (fn c => not(Lib.exists (fn c' => Lib.psubset c' c) cjs)) cjs end;
 
 
 fun cnf fm = list_conj(map list_disj (simpcnf fm));

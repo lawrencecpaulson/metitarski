@@ -14,9 +14,9 @@ in
 fun mk_numeral n = Rat n;
 
 fun dest_numeral (Rat x) = x
-  | dest_numeral t = failwith "dest_numeral";
+  | dest_numeral t = Lib.failwith "dest_numeral";
 
-val is_numeral = can dest_numeral;
+val is_numeral = Lib.can dest_numeral;
 
 fun numeral1 f n = mk_numeral(f(dest_numeral n));
 
@@ -34,18 +34,18 @@ fun linear_cmul n tm =
   if n =/ Rat.zero then Rat Rat.zero else
   case tm of
     Fn("+",[Fn("*",[c1, x1]), rest]) =>
-        Fn("+",[Fn("*",[numeral1 ((curry op */ ) n) c1, x1]),
+        Fn("+",[Fn("*",[numeral1 ((Lib.curry op */ ) n) c1, x1]),
                         linear_cmul n rest])
-  | k => numeral1 (( curry op */ ) n) k;
+  | k => numeral1 (( Lib.curry op */ ) n) k;
 
-fun earlierv vars (Var x) (Var y) = earlier vars x y;
+fun earlierv vars (Var x) (Var y) = Lib.earlier vars x y;
 
 fun linear_add vars tm1 tm2 =
   case (tm1,tm2) of
    (Fn("+",[Fn("*",[c1, x1]), rest1]),
     Fn("+",[Fn("*",[c2, x2]), rest2])) =>
         if x1 = x2 then
-          let val c = numeral2 (curry op +/) c1 c2 
+          let val c = numeral2 (Lib.curry op +/) c1 c2 
 	  in
               if c = Rat Rat.zero then linear_add vars rest1 rest2
               else Fn("+",[Fn("*",[c, x1]), linear_add vars rest1 rest2])
@@ -58,7 +58,7 @@ fun linear_add vars tm1 tm2 =
    Fn("+",[Fn("*",[c1, x1]), linear_add vars rest1 tm2])
  | (_,Fn("+",[Fn("*",[c2, x2]), rest2])) =>
    Fn("+",[Fn("*",[c2, x2]), linear_add vars tm1 rest2])
- | _ => numeral2 (curry op +/) tm1 tm2;
+ | _ => numeral2 (Lib.curry op +/) tm1 tm2;
     
 fun linear_neg tm = linear_cmul (Rat.rat_of_int(~1)) tm;
 
@@ -80,9 +80,9 @@ fun lint vars tm =
 	in
             if is_numeral s' then linear_cmul (dest_numeral s') t'
             else if is_numeral t' then linear_cmul (dest_numeral t') s'
-            else failwith "lint: apparent nonlinearity"
+            else Lib.failwith "lint: apparent nonlinearity"
 	end
-  | _ => if is_numeral tm then tm else failwith "lint: unknown term";
+  | _ => if is_numeral tm then tm else Lib.failwith "lint: unknown term";
 
 (* ------------------------------------------------------------------------- *)
 (* Linearize the atoms in a formula, and eliminate non-strict inequalities.  *)
@@ -205,8 +205,8 @@ fun bset x fm =
   | Atom(R("<",[z, Fn("+",[Fn("*",[c,y]),a])])) =>
     if y = x andalso c=Rat Rat.one then [linear_neg a] else []
   | Not(p) => bset x p
-  | And(p,q) => (bset x p) union (bset x q)
-  | Or(p,q) => (bset x p) union (bset x q)
+  | And(p,q) => Lib.union ((bset x p),(bset x q))
+  | Or(p,q) => Lib.union ((bset x p),(bset x q))
   | _ => [];
 
 (* ------------------------------------------------------------------------- *)
@@ -230,16 +230,16 @@ fun linrep vars x t fm =
 (* ------------------------------------------------------------------------- *)
 
 val operations =
-  [("=",curry op =/), ("<",curry op </), (">", curry op >/), 
-   ("<=", curry op <=/), (">=", curry op >=/),
+  [("=",Lib.curry op =/), ("<",Lib.curry op </), (">", Lib.curry op >/), 
+   ("<=", Lib.curry op <=/), (">=", Lib.curry op >=/),
    ("divides",fn x => fn y => mod_num y x =/ Rat.zero)];
 
 fun evalc_atom at =
   case at of
     R(p,[s,t]) =>
-        ((if assoc p operations (dest_numeral s) (dest_numeral t)
+        ((if Lib.assoc p operations (dest_numeral s) (dest_numeral t)
              then True else False)
-         handle Failure _ => Atom at)
+         handle Lib.Failure _ => Atom at)
   | _ => Atom at;
 
 val evalc = onatoms evalc_atom;
@@ -263,7 +263,7 @@ fun cooper vars fm =
 			       map (p_element j) bs) 
 	in  list_disj (map stage js)
 	end 
-      | _ => failwith "cooper: not an existential formula";
+      | _ => Lib.failwith "cooper: not an existential formula";
 			    
 (* ------------------------------------------------------------------------- *)
 (* Overall function.                                                         *)

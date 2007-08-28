@@ -69,7 +69,7 @@ qepcad_print_term (Fol.Fn("^",[Fol.Fn("-",[Fol.Rat Rat.one, Fol.Fn("*",[Fol.Fn("
 
 fun qepcad_print_atom (Fol.R(p,args)) =
   if mem p ["=", "<", "<=", ">", ">="] andalso length args = 2
-  then qepcad_print_infix_atom p (el 0 args) (el 1 args)
+  then qepcad_print_infix_atom p (Lib.el 0 args) (Lib.el 1 args)
   else qepcad_print_fargs p args;
 
 (* ------------------------------------------------------------------------- *)
@@ -100,7 +100,7 @@ fun qepcad_print_fol_formula fm =
   | Imp(p,q) => qepcad_print_infix_fol_formula "==> " p q
   | Iff(p,q) => qepcad_print_infix_fol_formula "<=> " p q
   | Forall(x,p) => qepcad_print_fol_quant "A" (qepcad_strip_fol_quant true fm)
-  | Exists(x,p) => qepcad_print_fol_quant "E" (qepcad_strip_fol_quant false fm)
+  | Exists(x,p) => qepcad_print_fol_quant "F" (qepcad_strip_fol_quant false fm)
 
  and qepcad_print_infix_fol_formula sym p q =
   ("[" ^ qepcad_print_fol_formula p ^ " "^sym ^ (qepcad_print_fol_formula q) ^ "]")
@@ -122,8 +122,41 @@ qepcad_fol_formula_printer (Fol.parse"~(forall x. P(x)) <=> exists y. ~P(y)");
 (* ------------------------------------------------------------------------- *)
 
 (*qepcad_fol_formula_printer (Fol.parse"forall x y. exists z. x < z /\\ y < z");
-
+qepcad_fol_formula_printer (Fol.parse"exists x. exists y. exists z. y < z /\\ y < z");
 qepcad_fol_formula_printer (Fol.parse"~(forall x. P(x)) <=> exists y. ~P(y)");
+*)
+
+(* ------------------------------------------------------------------------- *)
+(* Quantified variables in terms and formulas.                                     *)
+(* ------------------------------------------------------------------------- *)
+
+fun qvt tm =
+  case tm of
+    Fol.Var x => [x]
+  | Fol.Fn(f,args) => Lib.itlist ((Lib.curry op Lib.union) o qvt) args []
+  | Fol.Rat x => [];
+
+fun filter_in f = Lib.filter (f);
+
+fun gen eq (xs, y) = filter_in (fn x => eq (x, y)) xs;
+
+fun qv fm =
+  case fm of
+    False => []
+  | True => []
+  | Atom(Fol.R(p,args)) => Lib.itlist ((Lib.curry op Lib.union) o qvt) args []
+  | Not(p) => qv p
+  | And(p,q) => Lib.union ((qv p),(qv q))
+  | Or(p,q) => Lib.union ((qv p),(qv q))
+  | Imp(p,q) => Lib.union ((qv p),(qv q))
+  | Iff(p,q) => Lib.union ((qv p),(qv q))
+  | Forall(x,p) => [x] @ Lib.remove1 (x,(qv p))
+  | Exists(x,p) => [x] @ Lib.remove1 (x,(qv p));
+
+(*qv (parse"exists x y z. y < z /\\ x < z");
+qv (parse"z < x /\\ y < z");
+qv (parse"forall x y z. exists z. x < z /\\ y < z");
+qv (parse"exists x y z. y < z /\\ x < z");
 *)
 
 (* ------------------------------------------------------------------------- *)
@@ -135,14 +168,24 @@ fun string_tuple l =
           string_pair ("",t) = t |
           string_pair (s,t) = s ^ "," ^ t
   in
-    "(" ^ foldl string_pair "" l ^ ")"
+    "(" ^ foldr string_pair "" l ^ ")"
   end;
 
 (*string_tuple ["u","v","w","z"];*)
 
-fun var_list fm = string_tuple (Fol.qv fm);
+fun var_list fm = string_tuple (qv fm);
 
-(*var_list (Atom (Fol.R ("<", [Fol.Fn("^",[Fol.Fn("-",[Fol.Rat Rat.one, Fol.Fn("*",[Fol.Fn("-",[Fol.Fn("+",[Fol.Var "x", Fol.Var "y"]),Fol.Fn("2",[])])])])]), Fol.Var "1"])));*)
+(*var_list (Atom (Fol.R ("<", [Fol.Fn("^",[Fol.Fn("-",[Fol.Rat Rat.one, Fol.Fn("*",[Fol.Fn("-",[Fol.Fn("+",[Fol.Var "x", Fol.Var "y"]),Fol.Fn("2",[])])])])]), Fol.Var "1"])));
+var_list (Fol.parse"~(forall x. P(x)) <=> exists y. ~P(y)");
+var_list (Fol.parse"forall x y z. exists z. x < z /\\ y < z");
+Fol.qv (Fol.parse"forall x y z. exists z. x < z /\\ y < z");
+qepcad_fol_formula_printer (Fol.parse"forall x y z. exists z. x < z /\\ y < z");
+var_list (Fol.parse"exists x y z. y < z /\\ x < z");
+Fol.qv (Fol.parse"exists x y z. y < z /\\ x < z");
+qepcad_fol_formula_printer (Fol.parse"exists x y z. y < z /\\ x < z");
+Fol.qv (Fol.parse"z < x /\\ y < z");
+var_list (Fol.parse"exists x z y. x < y /\\ x < z");
+*)
 
 (* ---------------------------------------------------------------------- *)
 (* Calling qepcad from ML.                                                *)

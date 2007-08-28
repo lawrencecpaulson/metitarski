@@ -73,18 +73,18 @@ real_qelim (Forall ("x", Atom (R(">=",[Fn("^",[Var "x", Fn("2",[])]),Fn("0",[])]
 (* Parsing of terms.                                                         *)
 (* ------------------------------------------------------------------------- *)
 
-fun is_const s = forall numeric (map String.str (explode s)) orelse s = "nil";
+fun is_const s = Lib.forall numeric (map String.str (explode s)) orelse s = "nil";
 
 fun parse_atomic_term vs inp =
   case inp of
-    [] => failwith "term expected"
+    [] => Lib.failwith "term expected"
   | "("::rest => parse_bracketed (parse_term vs) ")" rest
   | f::"("::")"::rest => (Fn(f,[]),rest)
   | f::"("::rest =>
       papply (fn args => Fn(f,args))
              (parse_bracketed (parse_list "," (parse_term vs)) ")" rest)
   | a::rest =>
-      ((if is_const a andalso not(mem a vs) then (Rat o Rat.rat_of_int o valOf o Int.fromString) a else Var a),rest)
+      ((if is_const a andalso not(Lib.mem a vs) then (Rat o Rat.rat_of_int o valOf o Int.fromString) a else Var a),rest)
 
 and parse_term vs inp =
   parse_right_infix "::" (fn (e1,e2) => Fn("::",[e1,e2]))
@@ -103,18 +103,18 @@ val parset = make_parser (parse_term []);
 
 fun parse_atom vs inp =
   let val (tm,rest) = parse_term vs inp in
-      if exists (nextin rest) ["=", "<", "<=", ">", ">="] then
+      if Lib.exists (nextin rest) ["=", "<", "<=", ">", ">="] then
             papply (fn tm' => Atom(R(hd rest,[tm,tm'])))
                    (parse_term vs (tl rest))
-      else failwith ""
-  handle Failure _ =>
+      else Lib.failwith ""
+  handle Lib.Failure _ =>
   case inp of
    p::"("::")"::rest => (Atom(R(p,[])),rest)
   | p::"("::rest =>
       papply (fn args => Atom(R(p,args)))
              (parse_bracketed (parse_list "," (parse_term vs)) ")" rest)
   | (p::rest) (*when p <> "("*) => (Atom(R(p,[])),rest)
-  | _ => failwith "parse_atom" end;
+  | _ => Lib.failwith "parse_atom" end;
 
 val parse = make_parser (parse_formula parse_atom []);
 
@@ -155,7 +155,7 @@ and print_fargs f args =
   (if args = [] then () else
    (TextIO.print "(";
     print_term (hd args); 
-   (do_list (fn t => (TextIO.print ", "; (print_term t))) (tl args));
+   (Lib.do_list (fn t => (TextIO.print ", "; (print_term t))) (tl args));
     TextIO.print ")")))
 
 and print_infix_term sym p q =
@@ -182,8 +182,8 @@ print_term (Fn("^",[Fn("-",[Rat Rat.one, Fn("*",[Fn("-",[Fn("+",[Var "x", Var "y
 (* ------------------------------------------------------------------------- *)
 
 fun print_atom (R(p,args)) =
-  if mem p ["=", "<", "<=", ">", ">="] andalso length args = 2
-  then print_infix_term p (el 0 args) (el 1 args)
+  if Lib.mem p ["=", "<", "<=", ">", ">="] andalso length args = 2
+  then print_infix_term p (Lib.el 0 args) (Lib.el 1 args)
   else print_fargs p args;
 
 (* ------------------------------------------------------------------------- *)
@@ -221,7 +221,7 @@ fun print_fol_formula fm =
  and print_infix_fol_formula sym p q =
   (TextIO.print "(";print_fol_formula p; TextIO.print (" "^sym);print_fol_formula q; TextIO.print ")")
  and print_fol_quant qname (bvs,bod) =
-  (TextIO.print "("; TextIO.print qname;(do_list (fn v => (TextIO.print " "; TextIO.print v)) bvs);TextIO.print ". "; print_fol_formula bod; TextIO.print ")");
+  (TextIO.print "("; TextIO.print qname;(Lib.do_list (fn v => (TextIO.print " "; TextIO.print v)) bvs);TextIO.print ". "; print_fol_formula bod; TextIO.print ")");
 
 fun fol_formula_printer fm = (TextIO.print "<<"; print_fol_formula fm; TextIO.print ">>"); 
 
@@ -259,7 +259,7 @@ fun predicate(Interp(d,funs,preds)) = preds;
 
 fun termval md v tm =
   case tm of
-    Var(x) => apply slt  v x
+    Var(x) => Lib.apply Lib.slt  v x
   | Fn(f,args) => func(md) f (map (termval md v) args)
 
 fun holds md v fm =
@@ -273,10 +273,10 @@ fun holds md v fm =
   | Imp(p,q) => not(holds md v p) orelse (holds md v q)
   | Iff(p,q) => (holds md v p = holds md v q)
   | Forall(x,p) =>
-        forall (fn a => holds md ((x |-> a) slt v) p) 
+        Lib.forall (fn a => holds md ((Lib.|-> (x,a)) Lib.slt v) p) 
 	       (domain md)
   | Exists(x,p) =>
-        exists (fn a => holds md ((x |-> a) slt v) p)
+        Lib.exists (fn a => holds md ((Lib.|-> (x,a)) Lib.slt v) p)
 	       (domain md);
 
 (* ------------------------------------------------------------------------- *)
@@ -291,11 +291,11 @@ val bool_interp =
 	      | ("1",[]) => true
 	      | ("+",[x,y]) => not(x = y)
 	      | ("*",[x,y]) => x andalso y
-	      | _ => failwith "uninterpreted function"
+	      | _ => Lib.failwith "uninterpreted function"
 	fun prs p args =
 	    case (p,args) of
 		("=",[x,y]) => x = y
-	      | _ => failwith "uninterpreted predicate" 
+	      | _ => Lib.failwith "uninterpreted predicate" 
     in	Interp([false, true],fns,prs)
     end;
 
@@ -307,12 +307,12 @@ fun mod_interp n =
 	    | ("1",[]) => 1 mod n
 	    | ("+",[x,y]) => (x + y) mod n
 	    | ("*",[x,y]) => (x * y) mod n
-	    | _ => failwith "uninterpreted function"
+	    | _ => Lib.failwith "uninterpreted function"
       fun prs p args =
 	  case (p,args) of
 	      ("=",[x,y]) => x = y
-	    | _ => failwith "uninterpreted predicate" 
-  in Interp(0 upto (n - 1),fns,prs)
+	    | _ => Lib.failwith "uninterpreted predicate" 
+  in Interp(Lib.upto (0,(n - 1)),fns,prs)
   end;
 (* FIXME does not work anymore *)
 (*
@@ -345,55 +345,32 @@ holds (mod_interp 33) undefined fm2;
 fun fvt tm =
   case tm of
     Var x => [x]
-  | Fn(f,args) => itlist ((curry op union) o fvt) args []
+  | Fn(f,args) => Lib.itlist ((Lib.curry op Lib.union) o fvt) args []
   | Rat x => [];
 
 fun fv fm =
   case fm of
     False => []
   | True => []
-  | Atom(R(p,args)) => itlist ((curry op union) o fvt) args []
+  | Atom(R(p,args)) => Lib.itlist ((Lib.curry op Lib.union) o fvt) args []
   | Not(p) => fv p
-  | And(p,q) => (fv p) union (fv q)
-  | Or(p,q) => (fv p) union (fv q)
-  | Imp(p,q) => (fv p) union (fv q)
-  | Iff(p,q) => (fv p) union (fv q)
-  | Forall(x,p) => gen_rem (op =) (fv p,x)
-  | Exists(x,p) => gen_rem (op =) (fv p,x);
-
-(* ------------------------------------------------------------------------- *)
-(* Quantified variables in terms and formulas.                                     *)
-(* ------------------------------------------------------------------------- *)
-
-fun qvt tm =
-  case tm of
-    Var x => [x]
-  | Fn(f,args) => itlist ((curry op union) o qvt) args []
-  | Rat x => [];
-
-fun qv fm =
-  case fm of
-    False => []
-  | True => []
-  | Atom(R(p,args)) => itlist ((curry op union) o qvt) args []
-  | Not(p) => qv p
-  | And(p,q) => (qv p) union (qv q)
-  | Or(p,q) => (qv p) union (qv q)
-  | Imp(p,q) => (qv p) union (qv q)
-  | Iff(p,q) => (qv p) union (qv q)
-  | Forall(x,p) => [x] union (qv p)
-  | Exists(x,p) => [x] union (qv p);
+  | And(p,q) => Lib.union ((fv p),(fv q))
+  | Or(p,q) => Lib.union ((fv p),(fv q))
+  | Imp(p,q) => Lib.union ((fv p),(fv q))
+  | Iff(p,q) => Lib.union ((fv p),(fv q))
+  | Forall(x,p) => Lib.gen_rem (op =) (fv p,x)
+  | Exists(x,p) => Lib.gen_rem (op =) (fv p,x);
 
 (* ------------------------------------------------------------------------- *)
 (* Substitution within terms.                                                *)
 (* ------------------------------------------------------------------------- *)
 
 fun instantiate vlist tlist =
-  itlist2 (fn x =>fn t => (x |-> t) slt) vlist tlist undefined;
+  Lib.itlist2 (fn x =>fn t => (Lib.|-> (x,t)) Lib.slt) vlist tlist Lib.undefined;
 
 fun termsubst sfn tm =
   case tm of
-    Var x => tryapplyd slt sfn x tm
+    Var x => Lib.tryapplyd Lib.slt sfn x tm
   | Fn(f,args) => Fn(f,map (termsubst sfn) args)
   | Rat x => tm;
 
@@ -411,8 +388,8 @@ fun formsubst subfn fm =    (* WRONG! *)
   | Or(p,q) => Or(formsubst subfn p,formsubst subfn q)
   | Imp(p,q) => Imp(formsubst subfn p,formsubst subfn q)
   | Iff(p,q) => Iff(formsubst subfn p,formsubst subfn q)
-  | Forall(x,p) =>Forall(x,formsubst (undefine slt x subfn) p)
-  | Exists(x,p) =>Exists(x,formsubst (undefine slt x subfn) p);
+  | Forall(x,p) =>Forall(x,formsubst (Lib.undefine Lib.slt x subfn) p)
+  | Exists(x,p) =>Exists(x,formsubst (Lib.undefine Lib.slt x subfn) p);
 
 (*formsubst ("y" := Var "x") (parse"forall x. x = y"); *)
 
@@ -421,7 +398,7 @@ fun formsubst subfn fm =    (* WRONG! *)
 (* ------------------------------------------------------------------------- *)
 
 fun variant x vars =
-  if mem x vars then variant (x^"'") vars else x;
+  if Lib.mem x vars then variant (x^"'") vars else x;
 
 (*variant "x" ["y", "z"];
 
@@ -446,11 +423,11 @@ fun formsubst subfn fm =
   | Forall(x,p) => formsubstq subfn (fn (x,p) => Forall(x,p)) (x,p)
   | Exists(x,p) => formsubstq subfn (fn (x,p) => Exists(x,p)) (x,p)
 and formsubstq subfn quant (x,p) =
-    let val subfn' = undefine slt x subfn
-	val x' = if exists (fn y => mem x (fvt(tryapplyd slt subfn' y (Var y))))
-			   (gen_rem (op =) (fv p,x))
+    let val subfn' = Lib.undefine Lib.slt x subfn
+	val x' = if Lib.exists (fn y => Lib.mem x (fvt(Lib.tryapplyd Lib.slt subfn' y (Var y))))
+			   (Lib.gen_rem (op =) (fv p,x))
 		 then variant x (fv(formsubst subfn' p)) else x 
-    in quant(x',formsubst ((x |-> Var x') slt subfn) p)
+    in quant(x',formsubst ((Lib.|-> (x,Var x')) Lib.slt subfn) p)
     end;
 
 (* ------------------------------------------------------------------------- *)

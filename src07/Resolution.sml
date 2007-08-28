@@ -187,12 +187,12 @@ fun insert_cl (x,s) = if mem_cl x s then s else x :: s;
 
 fun union_cl s t = foldl insert_cl t s;
 
-fun extract x s = filter (fn y => not (equal_cl y x)) s;
+fun extract x s = Lib.filter (fn y => not (equal_cl y x)) s;
 
 fun rcf_out c e l = 
   let val body = simp_and (negated_conjunction c,
                            simp_and (trans_form e,
-                             simp_and (negated_conjunction (filter is_algebraic_literal l),
+                             simp_and (negated_conjunction (Lib.filter is_algebraic_literal l),
                                conj_of_clauses (!interesting_clauses))))
       val fm = foldr Formulas.Exists body (!existential_variables)
   in
@@ -203,11 +203,11 @@ fun rcf_out c e l =
 fun qepcad_out c e l = 
   let val body = simp_and (negated_conjunction c,
                            simp_and (trans_form e,
-                             simp_and (negated_conjunction (filter is_algebraic_literal l),
+                             simp_and (negated_conjunction (Lib.filter is_algebraic_literal l),
                                conj_of_clauses (!interesting_clauses))))
-      val fm = foldl Formulas.Exists body (!existential_variables)
+      val fm = foldr Formulas.Exists body (!existential_variables)
   in
-    print ("\nCalling QEPCAD\n"); print (Qepcad.qepcad_fol_formula_printer fm);
+    print ("\nCalling QEPCAD\n"); Fol.fol_formula_printer fm; print (Qepcad.qepcad_fol_formula_printer fm);
     Qepcad.call_qepcad (Qepcad.var_list fm) (Qepcad.qepcad_fol_formula_printer fm)
   end;
 
@@ -235,22 +235,22 @@ fun qepcad_simp_lits l =
 
 fun arith_simplify_clause cl =
 ((*print ("\nsimplifying clause  " ^ clause_to_string cl ^ "\n");*) 
-  (let  val literals = filter (fn l => l <> Formula.False) 
+  (let  val literals = Lib.filter (fn l => l <> Formula.False) 
                      (map arith_normalize_literal ((map Literal.toFormula o LiteralSet.toList o Clause.literals) cl));
     val parm = #parameters (Clause.dest cl);
   in
-    if exists (fn l => l = Formula.True) literals then NONE
+    if Lib.exists (fn l => l = Formula.True) literals then NONE
      else 
      SOME (Clause.mk {parameters = parm, id = (Clause.id cl), thm = (Thm.axiom (LiteralSet.fromList (map Literal.fromFormula (simp_lits literals))))}) 
   end)); 
 
 fun qepcad_arith_simplify_clause cl =
 ((*print ("\nsimplifying clause  " ^ clause_to_string cl ^ "\n");*) 
-  (let  val literals = filter (fn l => l <> Formula.False) 
+  (let  val literals = Lib.filter (fn l => l <> Formula.False) 
                      (map arith_normalize_literal ((map Literal.toFormula o LiteralSet.toList o Clause.literals) cl));
     val parm = #parameters (Clause.dest cl);
   in
-    if exists (fn l => l = Formula.True) literals then NONE
+    if Lib.exists (fn l => l = Formula.True) literals then NONE
      else 
      SOME (Clause.mk {parameters = parm, id = (Clause.id cl), thm = (Thm.axiom (LiteralSet.fromList (map Literal.fromFormula (qepcad_simp_lits literals))))}) 
   end)); 
@@ -287,6 +287,7 @@ fun iterate resolution =
             val (active,cls) = Active.add active cl
             val _ = chatting 2 andalso not (null cls) andalso
                     chat ("\nunsimplified clauses\n" ^ clauses_to_string cls ^ "\n") ; 
+(*            val cls = List.mapPartial qepcad_arith_simplify_clause cls *)
             val cls = List.mapPartial qepcad_arith_simplify_clause cls
             val algebraic_cls = List.filter is_algebraic_clause cls
             val _ = interesting_clauses := union_cl algebraic_cls (!interesting_clauses);

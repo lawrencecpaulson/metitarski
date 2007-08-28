@@ -36,8 +36,8 @@ Option.valOf (dest_numeric (Term.Fn("~1",[]))) < 0;*)
 fun metis_poly_add vars pol1 pol2 =
   case (pol1,pol2) of
    (Term.Fn("+",[c, Term.Fn("*",[Term.Fn(x,[]), p])]),Term.Fn("+",[d, Term.Fn("*",[Term.Fn(y,[]), q])])) =>
-   if earlier vars x y then metis_poly_cadd vars pol2 pol1
-   else if earlier vars y x then metis_poly_cadd vars pol1 pol2 
+   if Lib.earlier vars x y then metis_poly_cadd vars pol2 pol1
+   else if Lib.earlier vars y x then metis_poly_cadd vars pol1 pol2 
    else let val cd = metis_poly_add vars c d 
 	    val pq = metis_poly_add vars p q 
 	in if pq = Term.Fn("0",[]) then cd
@@ -60,7 +60,7 @@ fun metis_poly_sub vars p q = metis_poly_add vars p (metis_poly_neg q);
 fun metis_poly_mul vars pol1 pol2 =
   case (pol1,pol2) of
    (Term.Fn("+",[c, Term.Fn("*",[Term.Fn(x,[]), p])]),Term.Fn("+",[d, Term.Fn("*",[Term.Fn(y,[]), q])])) =>
-        if earlier vars x y then metis_poly_cmul vars pol2 pol1
+        if Lib.earlier vars x y then metis_poly_cmul vars pol2 pol1
         else metis_poly_cmul vars pol1 pol2
   | (Term.Fn("0",[]),_) => Term.Fn("0",[])
   | (_,Term.Fn("0",[])) => Term.Fn("0",[])
@@ -88,12 +88,12 @@ fun metis_polynate vars tm =
   | Term.Fn("^",[p,Term.Fn(ns,[])]) =>
     (case IntInf.fromString ns of
 	SOME n => metis_poly_pow vars (metis_polynate vars p) n
-      | _ => failwith ("polynate: not a numerical exponent : " ^ ns))
+      | _ => Lib.failwith ("polynate: not a numerical exponent : " ^ ns))
   | Term.Fn("*",[s,t]) => metis_poly_mul vars (metis_polynate vars s) (metis_polynate vars t)
   | Term.Fn("+",[s,t]) => metis_poly_add vars (metis_polynate vars s) (metis_polynate vars t)
   | Term.Fn("-",[s,t]) => metis_poly_sub vars (metis_polynate vars s) (metis_polynate vars t)
   | Term.Fn("-",[t]) => metis_poly_neg (metis_polynate vars t)
-  | Term.Fn(s,_) => failwith ("Unexpected function symbol: "^s); 
+  | Term.Fn(s,_) => Lib.failwith ("Unexpected function symbol: "^s); 
 (*
 Term.toString (metis_polynate [] (Term.fromString "-1"));
 Term.toString (metis_polynate ["x"] (Term.fromString "(-1+u)^2"));

@@ -17,16 +17,16 @@ fun testform pmat fm =
     case fm of
 	Atom(R(a,[p,z])) => 
   if z = Rat Rat.zero then
-	  let val s = assoc p pmat 
+	  let val s = Lib.assoc p pmat 
 	  in
       if a = "=" then s = Zero
       else if a = "<=" then s = Zero orelse s = Negative
       else if a = ">=" then s = Zero orelse s = Positive
       else if a = "<" then s = Negative
       else if a = ">" then s = Positive
-      else failwith "testform: unknown literal"
+      else Lib.failwith "testform: unknown literal"
 	  end
-  else failwith "testform: non-propositional formula"
+  else Lib.failwith "testform: non-propositional formula"
 | False => false
 | True => true
 | Not(p) => not(testform pmat p)
@@ -34,15 +34,15 @@ fun testform pmat fm =
 | Or(p,q) => testform pmat p orelse testform pmat q
 | Imp(p,q) => not(testform pmat p) orelse testform pmat q
 | Iff(p,q) => (testform pmat p = testform pmat q)
-| _ => failwith "testform: non-propositional formula";
+| _ => Lib.failwith "testform: non-propositional formula";
                                                       
 (* ------------------------------------------------------------------------- *)
 (* Infer sign of p(x) at points from corresponding qi(x) with pi(x) = 0      *)
 (* ------------------------------------------------------------------------- *)
 
 fun inferpsign pd qd =
-  ((let val i = index Zero pd in el i qd :: pd end)
-       handle Failure _ => Nonzero :: pd);
+  ((let val i = Lib.index Zero pd in Lib.el i qd :: pd end)
+       handle Lib.Failure _ => Nonzero :: pd);
 
 (* ------------------------------------------------------------------------- *)
 (* Condense subdivision by removing points with no relevant zeros.           *)
@@ -51,7 +51,7 @@ fun inferpsign pd qd =
 fun condense ps =
   case ps of
     int::pt::other => let val rest = condense other in
-			  if mem Zero pt then int::pt::rest else rest end
+			  if Lib.mem Zero pt then int::pt::rest else rest end
   | _ => ps;
 
 (* ------------------------------------------------------------------------- *)
@@ -73,12 +73,12 @@ fun inferisign ps =
 	  else if (s1 = Positive orelse s2 = Negative) andalso s1 = s2 then
               pt1::(s1::tint)::res
 	  else if s1 = Zero andalso s2 = Zero then
-              failwith "inferisign: inconsistent"
+              Lib.failwith "inferisign: inconsistent"
 	  else if s1 = Zero then
               pt1::(s2 :: tint)::res
 	  else if s2 = Zero then
               pt1::(s1 :: tint)::res
-	  else failwith "inferisign: can't infer sign on interval"
+	  else Lib.failwith "inferisign: can't infer sign on interval"
       end
   | _ => ps;
 
@@ -89,13 +89,13 @@ fun inferisign ps =
 
 fun dedmatrix cont mat =
     let val n = length (hd mat) div 2
-	val (mat1,mat2) = unzip (map (chop_list n) mat)
-	val mat3 = map2 inferpsign mat1 mat2
+	val (mat1,mat2) = Lib.unzip (map (Lib.chop_list n) mat)
+	val mat3 = Lib.map2 inferpsign mat1 mat2
 	val mat4 = condense mat3
 	val k = length(hd mat4) 
-	val mats = (replicate k (swap true (el 1 (hd mat3))))::mat4@
-		   [replicate k (el 1 (last mat3))]
-	val mat5 = butlast(tl(inferisign mats))
+	val mats = (Lib.replicate k (swap true (Lib.el 1 (hd mat3))))::mat4@
+		   [Lib.replicate k (Lib.el 1 (Lib.last mat3))]
+	val mat5 = Lib.butlast(tl(inferisign mats))
 	val mat6 = map (fn l => hd l :: tl(tl l)) mat5 
     in cont(condense mat6) end;
 
@@ -106,7 +106,7 @@ fun dedmatrix cont mat =
 fun pdivides vars sgns q p =
   let val s = findsign vars sgns (head vars p) 
   in
-      if s = Zero then failwith "pdivides: head coefficient is zero" else
+      if s = Zero then Lib.failwith "pdivides: head coefficient is zero" else
       let val (k,r) = pdivide vars q p in
 	  if s = Negative andalso k mod 2 = 1 then poly_neg r
 	  else if s = Positive orelse k mod 2 = 0 then r
@@ -127,7 +127,7 @@ fun split_sign vars sgns pol cont_p cont_n =
   in
       if s = Positive then cont_p sgns
       else if s = Negative then cont_n sgns
-      else if s = Zero then failwith "split_sign: zero polynomial" else
+      else if s = Zero then Lib.failwith "split_sign: zero polynomial" else
       let val ineq = Atom(R(">",[pol, Rat Rat.zero])) in
 	  Or(And(ineq,cont_p (assertsign vars sgns (pol,Positive))),
 	     And(Not ineq,cont_n (assertsign vars sgns (pol,Negative)))) end
@@ -158,14 +158,14 @@ fun poly_diff vars p =
 (* Modifiy cont to insert constant sign into a sign matrix at position i.    *)
 (* ------------------------------------------------------------------------- *)
 
-fun matinsert i s cont mat = cont (map (insertat i s) mat);
+fun matinsert i s cont mat = cont (map (Lib.insertat i s) mat);
 
 (* ------------------------------------------------------------------------- *)
 (* Continuation will just return false if assignments are inconsistent.      *)
 (* ------------------------------------------------------------------------- *)
 
 fun trapout cont m =
-  ((cont m) handle Failure "inferisign: inconsistent" => False);
+  ((cont m) handle Lib.Failure "inferisign: inconsistent" => False);
 
 (* ------------------------------------------------------------------------- *)
 (* Find matrix and apply continuation; split over coefficient zero and signs *)
@@ -173,21 +173,21 @@ fun trapout cont m =
 
 fun matrix vars pols cont sgns =
   if pols = [] then trapout cont [[]] else
-  if exists (is_constant vars) pols then
-      let val p = find (is_constant vars) pols
-	  val i = index p pols
-	  val (pols1,pols2) = chop_list i pols
+  if Lib.exists (is_constant vars) pols then
+      let val p = Lib.find (is_constant vars) pols
+	  val i = Lib.index p pols
+	  val (pols1,pols2) = Lib.chop_list i pols
 	  val pols' = pols1 @ tl pols2 
       in matrix vars pols' (matinsert i (findsign vars sgns p) cont) sgns
       end
   else
-      let val d = itlist (max o degree vars) pols (~1)
-	  val p = find (fn p => degree vars p = d) pols
+      let val d = Lib.itlist (Lib.max o degree vars) pols (~1)
+	  val p = Lib.find (fn p => degree vars p = d) pols
 	  val p' = poly_diff vars p
-	  val  i = index p pols
-	  val qs = let val (p1,p2) = chop_list i pols in p'::p1 @ tl p2 end
+	  val  i = Lib.index p pols
+	  val qs = let val (p1,p2) = Lib.chop_list i pols in p'::p1 @ tl p2 end
 	  val gs = map (pdivides vars sgns p) qs
-	  fun cont' m = cont(map (fn l => insertat i (hd l) (tl l)) m) 
+	  fun cont' m = cont(map (fn l => Lib.insertat i (hd l) (tl l)) m) 
       in splitzero vars qs gs (dedmatrix cont') sgns
       end
 
@@ -208,11 +208,11 @@ and splitsigns vars dun pols cont sgns =
               split_sign (tl vars) sgns (head vars p) cont' cont' end
 
 and monicize vars pols cont sgns =
-    let val (mols,swaps) = unzip(map (monic vars) pols)
-	val sols = setify2 mols
-	val indices = map (fn p => index p sols) mols
+    let val (mols,swaps) = Lib.unzip(map (monic vars) pols)
+	val sols = Lib.setify2 mols
+	val indices = map (fn p => Lib.index p sols) mols
 	fun transform m =
-	    map2 (fn sw => fn i => swap sw (el i m)) swaps indices 
+	    Lib.map2 (fn sw => fn i => swap sw (Lib.el i m)) swaps indices 
 	fun cont' mat = cont(map transform mat) 
     in matrix vars sols cont' sgns 
     end;
@@ -229,7 +229,7 @@ fun basic_real_qelim vars fm =
       val Exists(x,bod) = fm
 	val pols = polynomials bod
 	fun cont mat =
-	    if exists (fn m => testform (zip pols m) bod) mat
+	    if Lib.exists (fn m => testform (Lib.zip pols m) bod) mat
 	    then True else False in
 	splitzero (x::vars) [] pols cont [(Rat Rat.one,Positive)] end;
 

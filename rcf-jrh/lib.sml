@@ -4,6 +4,9 @@
 (* Copyright (c) 2003, John Harrison. (See "LICENSE.txt" for details.)       *)
 (* ========================================================================= *)
 
+structure Lib =
+struct
+
 exception Failure of string;
 
 fun failwith s = raise Failure s;
@@ -722,3 +725,4 @@ fun gcd (x, y) =
 
 fun lcm (x, y) = (x * y) div gcd (x, y);
 
+end;

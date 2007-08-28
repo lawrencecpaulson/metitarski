@@ -47,11 +47,11 @@ fun norm (a, 0, q) =
   | norm (a, p, q) =
       let
         val absp = abs p
-        val m = gcd (absp, q)
+        val m = Lib.gcd (absp, q)
       in Rat(a = (0 <= p), absp div m, q div m) end;
 
 fun common (p1, q1, p2, q2) =
-  let val q' = lcm (q1, q2)
+  let val q' = Lib.lcm (q1, q2)
   in (p1 * (q' div q1), p2 * (q' div q2), q') end
 
 fun rat_of_quotient (p, 0) =
@@ -146,12 +146,12 @@ fun a >/ b = b </ a;
 fun a >=/ b = b <=/ a;
 fun a <>/ b = not (a =/ b);
 
-val denominator_num = Rat.rat_of_intinf o snd o Rat.quotient_of_rat;
-val numerator_num = Rat.rat_of_intinf o fst o Rat.quotient_of_rat;
+val denominator_num = Rat.rat_of_intinf o Lib.snd o Rat.quotient_of_rat;
+val numerator_num = Rat.rat_of_intinf o Lib.fst o Rat.quotient_of_rat;
 fun intinf_of_num a = case Rat.quotient_of_rat a of (i,1) => i 
-                                               | _ => failwith "int_of_num: not an int";
+                                               | _ => Lib.failwith "int_of_num: not an int";
 val int_of_num = Int.fromLarge o intinf_of_num;
-val lcm_num = fn x => fn y => Rat.rat_of_intinf (lcm (intinf_of_num x, intinf_of_num y));
+val lcm_num = fn x => fn y => Rat.rat_of_intinf (Lib.lcm (intinf_of_num x, intinf_of_num y));
 val abs_num = fn x => if Rat.ge0 x then x else Rat.neg x;
 fun mod_num x y = Rat.rat_of_intinf ((intinf_of_num x) mod (intinf_of_num y));
 

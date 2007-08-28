@@ -50,7 +50,7 @@ fun overatoms f fm b =
 (* Special case of a union of the results of a function over the atoms.      *)
 (* ------------------------------------------------------------------------- *)
 
-fun atom_union f fm = setify2 (overatoms (fn h => fn t => f(h)@t) fm []);
+fun atom_union f fm = Lib.setify2 (overatoms (fn h => fn t => f(h)@t) fm []);
 
 (* ------------------------------------------------------------------------- *)
 (* General parsing of iterated infixes.                                      *)
@@ -82,7 +82,7 @@ fun nextin inp tok = inp <> [] andalso hd inp = tok;
 fun parse_bracketed subparser cbra inp =
   let val (ast,rest) = subparser inp in
   if nextin rest cbra then (ast,tl rest)
-  else failwith "Closing bracket expected" end;
+  else Lib.failwith "Closing bracket expected" end;
 
 (* ------------------------------------------------------------------------- *)
 (* Parsing of formulas, parametrized by atom parser "pfn".                   *)
@@ -90,10 +90,10 @@ fun parse_bracketed subparser cbra inp =
 
 fun parse_atomic_formula pfn vs inp =
   case inp of
-    [] => failwith "formula expected"
+    [] => Lib.failwith "formula expected"
   | "false"::rest => (False,rest)
   | "true"::rest => (True,rest)
-  | "("::rest => ((pfn vs inp) handle Failure _ => parse_bracketed (parse_formula pfn vs) ")" rest)
+  | "("::rest => ((pfn vs inp) handle Lib.Failure _ => parse_bracketed (parse_formula pfn vs) ")" rest)
   | "~"::rest => papply (fn p => Not p)
                         (parse_atomic_formula pfn vs rest)
   | "forall"::x::rest =>
@@ -104,7 +104,7 @@ fun parse_atomic_formula pfn vs inp =
 
 and parse_quant pfn vs qcon x inp =
    case inp of
-     [] => failwith "Body of quantified term expected"
+     [] => Lib.failwith "Body of quantified term expected"
    | y::rest =>
         papply (fn fm => qcon(x,fm))
                (if y = "." then parse_formula pfn vs rest
@@ -144,7 +144,7 @@ fun print_formula fm =
  and print_infix_formula sym p q =
   (TextIO.print "(";print_formula p; TextIO.print (" "^sym);print_formula q; TextIO.print ")")
  and print_quant qname (bvs,bod) =
-  (TextIO.print "("; TextIO.print qname;(do_list (fn v => (TextIO.print " "; TextIO.print v)) bvs);TextIO.print ". "; print_formula bod; TextIO.print ")");
+  (TextIO.print "("; TextIO.print qname;(Lib.do_list (fn v => (TextIO.print " "; TextIO.print v)) bvs);TextIO.print ". "; print_formula bod; TextIO.print ")");
 
 fun formula_printer fm = (TextIO.print "<<"; print_formula fm; TextIO.print ">>"); 
 
