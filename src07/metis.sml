@@ -236,7 +236,8 @@ in
             result
           end
       end
-      handle IO.Io _ => (print ("Error reading file " ^ filename ^ "!\n"); false)
+      handle IO.Io _ => (print ("ERROR: can't read file " ^ filename ^ "!\n"); false)
+           | Parser.NoParse => (print ("ERROR: can't parse file " ^ filename ^ "!\n"); false)
 end;
 
 (* ------------------------------------------------------------------------- *)

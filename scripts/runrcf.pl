@@ -48,7 +48,7 @@ foreach my $file (@ARGV) {
   my $outcome = "timed out";  my $cputime;
   open RCF, "(ulimit -t $timelim; metisrcf $file) 2>&1 |" or die "unable to launch metisrcf: $!";
   while (<RCF>) {
-      print if ($fullout);
+      print if ($fullout || /ERROR/);
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
       $outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
       $cputime = "$1" if (/User:\s+([0-9:.]+)/);
