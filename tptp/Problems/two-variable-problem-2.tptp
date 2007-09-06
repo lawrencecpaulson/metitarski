@@ -1,0 +1,11 @@
+
+ %---- Two Variable Problem Conjectures
+
+%---- 2  0 < Y, 0 < X  ==> exp (X) >= exp ((X*Y)/(X+Y))
+
+cnf(two_variable_problem_1_1,negated_conjecture,(less_then(0,u) )).
+cnf(two_variable_problem_1_2,negated_conjecture,(less_equal(u,4) )).
+cnf(two_variable_problem_1_3,negated_conjecture,(less_than(0,v) )).
+cnf(two_variable_problem_1_4,negated_conjecture,(less_equal(v,4) )).
+cnf(two_variable_problem_1_5,negated_conjecture,(~ less_equal(exp(divide(multiply(u,v),add(u,v))),exp(u)) )).
+
