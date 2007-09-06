@@ -2,7 +2,7 @@
 %---- Log Lower Bound Problem Conjectures
 
 %---- 14   1 <= X <= 4 ==> X-1/X^2+2X <= ln (X) 
-Wrong
+% Wrong
 % User: 74.302  System: 0.060  Real: 74.383
 %Corrected as:
 %---- 14   1 <= X <= 4 ==> 11X^3+3X^2-12X-2/6X^3+15X^2+6X <= ln (X) 
