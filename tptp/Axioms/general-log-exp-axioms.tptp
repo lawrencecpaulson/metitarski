@@ -3,8 +3,8 @@ cnf(exp_monotone,axiom,
     ( ~ less_than(X,Y)
     | less_than(exp(X),exp(Y)) )).
 
-cnf(exp_add_multiply,axiom,
-    (exp(add(X,Y)) = multiply(exp(X),exp(Y)))).
+%cnf(exp_add_multiply,axiom,
+%    (exp(add(X,Y)) = multiply(exp(X),exp(Y)))).
 
 cnf(log_exp,axiom,
     (ln(exp(X)) = X)).
@@ -14,8 +14,8 @@ cnf(log_monotone,axiom,
     | less_equal(X,0)
     | less_than(ln(X),ln(Y)) )).
 
-cnf(log_multiply_add,axiom,
-(ln(multiply(X,Y)) = add(ln(X),ln(Y)))).
+%cnf(log_multiply_add,axiom,
+%(ln(multiply(X,Y)) = add(ln(X),ln(Y)))).
 
 % cnf(log_divide_sub,axiom,
 %     (ln(divide(X,Y)) = subtract(ln(X),ln(Y)))).

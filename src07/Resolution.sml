@@ -43,12 +43,8 @@ datatype resolution =
 (* Selecting algebraic clauses.                                              *)
 (* ------------------------------------------------------------------------- *)
 
-fun is_algebraic (Term.Fn (_,[])) = true 
-  | is_algebraic (Term.Fn (f,args)) = mem f ["*","+","-","^"] andalso List.all is_algebraic args
-  | is_algebraic _ = false;
-
 fun is_algebraic_literal (Formula.Atom t) = 
-      mem (Atom.name t) ["=","<=","<"] andalso List.all is_algebraic (Atom.arguments t) 
+      mem (Atom.name t) ["=","<=","<"] andalso List.all Poly.is_algebraic (Atom.arguments t) 
   | is_algebraic_literal (Formula.Not f) = is_algebraic_literal f;
 
 fun is_algebraic_clause cl =
@@ -94,64 +90,59 @@ val pp =
 (* ------------------------------------------------------------------------- *)
 
 fun trans_term (Term.Var s) = (Fol.Var s) 
-    | trans_term (Term.Fn (s,[])) = 
-         (case (IntInf.fromString s) of NONE => (Fol.Var s)
-            | (SOME n) => (Fol.Rat (Rat.rat_of_intinf n)))
-    | trans_term (Term.Fn ("-",[(Term.Fn (s,[]))])) = 
-         (case (IntInf.fromString s) of NONE => (Fol.Var ("~"^s))
-            | (SOME n) => (Fol.Rat (Rat.neg (Rat.rat_of_intinf n)))) 
-    | trans_term (Term.Fn ("power",ts)) = (Fol.Fn ("^",(map trans_term ts)))
-    | trans_term (Term.Fn (s,ts)) = (Fol.Fn (s,(map trans_term ts)));
+  | trans_term (Term.Fn (s,[])) = 
+       (case (IntInf.fromString s) of NONE => (Fol.Var s)
+	  | (SOME n) => (Fol.Rat (Rat.rat_of_intinf n)))
+  | trans_term (Term.Fn ("-",[(Term.Fn (s,[]))])) = 
+       (case (IntInf.fromString s) of NONE => (Fol.Var ("~"^s))
+	  | (SOME n) => (Fol.Rat (Rat.neg (Rat.rat_of_intinf n)))) 
+  | trans_term (Term.Fn ("power",ts)) = (Fol.Fn ("^",(map trans_term ts)))
+  | trans_term (Term.Fn (s,ts)) = (Fol.Fn (s,(map trans_term ts)));
 
-fun trans_form fm = 
-  case fm of
-    Formula.False => Formulas.False
-  | Formula.True => Formulas.True
-  | Formula.Atom (s,t) => Formulas.Atom (Fol.R (s,(map trans_term t))) 
-(*  | Term.Atom (Term.Fn (s,t)) => Formulas.Atom (R (s,(map trans_term t))) *)
-  | Formula.Not p => Formulas.Not (trans_form p) 
-  | Formula.And (p,q) => Formulas.And ((trans_form p),(trans_form q))
-  | Formula.Or (p,q) => Formulas.Or ((trans_form p),(trans_form q))
-  | Formula.Imp (p,q) => Formulas.Imp ((trans_form p),(trans_form q))
-  | Formula.Iff (p,q) => Formulas.Iff ((trans_form p),(trans_form q))
-  | Formula.Forall (x,p) => Formulas.Forall (x,(trans_form p))
-  | Formula.Exists (x,p) => Formulas.Exists (x,(trans_form p));
+fun trans_form Formula.False = Formulas.False
+  | trans_form Formula.True = Formulas.True
+  | trans_form (Formula.Atom (s,t)) = Formulas.Atom (Fol.R (s,(map trans_term t))) 
+  | trans_form (Formula.Not p) = Formulas.Not (trans_form p) 
+  | trans_form (Formula.And (p,q)) = Formulas.And ((trans_form p),(trans_form q))
+  | trans_form (Formula.Or (p,q)) = Formulas.Or ((trans_form p),(trans_form q))
+  | trans_form (Formula.Imp (p,q)) = Formulas.Imp ((trans_form p),(trans_form q))
+  | trans_form (Formula.Iff (p,q)) = Formulas.Iff ((trans_form p),(trans_form q))
+  | trans_form (Formula.Forall (x,p)) = Formulas.Forall (x,(trans_form p))
+  | trans_form (Formula.Exists (x,p)) = Formulas.Exists (x,(trans_form p));
 
 fun to_term (Fol.Var s) = (Term.Var s)
-    | to_term (Fol.Rat n) = (Term.Fn (Rat.string_of_rat n,[]))
-    | to_term (Fol.Fn ("^",ts)) = (Term.Fn ("^",(map to_term ts))) 
-    | to_term (Fol.Fn (s,ts)) = (Term.Fn (s,(map to_term ts)));
+  | to_term (Fol.Rat n) = (Term.Fn (Rat.string_of_rat n,[]))
+  | to_term (Fol.Fn ("^",ts)) = (Term.Fn ("^",(map to_term ts))) 
+  | to_term (Fol.Fn (s,ts)) = (Term.Fn (s,(map to_term ts)));
 
-fun to_form fm =
-  case fm of
-    Formulas.False => Formula.False
-  | Formulas.True => Formula.True
-  | Formulas.Atom (Fol.R (s,t)) => Formula.Atom (s,(map to_term t))
-  | Formulas.Not p => Formula.Not (to_form p)
-  | Formulas.And (p,q) => Formula.And ((to_form p),(to_form q)) 
-  | Formulas.Or (p,q) => Formula.Or ((to_form p),(to_form q)) 
-  | Formulas.Imp (p,q) => Formula.Imp ((to_form p),(to_form q)) 
-  | Formulas.Iff (p,q) => Formula.Iff ((to_form p),(to_form q)) 
-  | Formulas.Forall (x,p) => Formula.Forall (x,(to_form p))
-  | Formulas.Exists (x,p) => Formula.Exists (x,(to_form p)); 
+fun to_form Formulas.False = Formula.False
+  | to_form Formulas.True = Formula.True
+  | to_form (Formulas.Atom (Fol.R (s,t))) = Formula.Atom (s,(map to_term t))
+  | to_form (Formulas.Not p) = Formula.Not (to_form p)
+  | to_form (Formulas.And (p,q)) = Formula.And ((to_form p),(to_form q)) 
+  | to_form (Formulas.Or (p,q)) = Formula.Or ((to_form p),(to_form q)) 
+  | to_form (Formulas.Imp (p,q)) = Formula.Imp ((to_form p),(to_form q)) 
+  | to_form (Formulas.Iff (p,q)) = Formula.Iff ((to_form p),(to_form q)) 
+  | to_form (Formulas.Forall (x,p)) = Formula.Forall (x,(to_form p))
+  | to_form (Formulas.Exists (x,p)) = Formula.Exists (x,(to_form p)); 
 
 (* ---------------------------------------------------------------------- *)
 (* Conjunction and Disjunction of fol Formulas.                           *)
 (* ---------------------------------------------------------------------- *)
 
 fun disjunction [] = False
-   | disjunction [x] = x
-   | disjunction (x::t) = (Formulas.Or (x,(disjunction t)));
+  | disjunction [x] = x
+  | disjunction (x::t) = (Formulas.Or (x,(disjunction t)));
 
 fun conjunction [] = True
-   | conjunction [x] = x
-   | conjunction (x::t) = (Formulas.And (x,(conjunction t)));
+  | conjunction [x] = x
+  | conjunction (x::t) = (Formulas.And (x,(conjunction t)));
 
-fun simp_and (_,Formulas.False) = Formulas.False |
-simp_and (Formulas.False,_) = Formulas.False |
-simp_and (x,Formulas.True) = x |
-simp_and (Formulas.True,x) = x |
-simp_and (a,b) = Formulas.And (a,b);
+fun simp_and (_,Formulas.False) = Formulas.False
+  | simp_and (Formulas.False,_) = Formulas.False
+  | simp_and (x,Formulas.True) = x
+  | simp_and (Formulas.True,x) = x
+  | simp_and (a,b) = Formulas.And (a,b);
 
 (* ------------------------------------------------------------------------- *)
 (* Simplification of clauses.                                                *)
@@ -159,27 +150,29 @@ simp_and (a,b) = Formulas.And (a,b);
 
 fun arith_normalize_literal fm = 
 if is_algebraic_literal fm then 
-Poly.arith_simplify_literal (Poly.metis_polyformulatest fm)
+Poly.arith_simplify_literal (Poly.metis_polyformula fm)
  else 
 fm;
+(*fun arith_normalize_literal fm = Poly.arith_simplify_literal (Poly.metis_polyformula fm);
+****)
 
 fun clause_fol_formula_list cl =   
   let
     val literals = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl;
   in
-    (map (trans_form o arith_normalize_literal) literals)
+    map (trans_form o arith_normalize_literal) literals
   end; 
 
 fun negated_conjunction l = 
-conjunction (map Formulas.Not (map (trans_form o arith_normalize_literal) l));
+  conjunction (map Formulas.Not (map (trans_form o arith_normalize_literal) l));
 
-fun disj_of_literals cl = 
-disjunction (clause_fol_formula_list cl);
+fun disj_of_literals cl = disjunction (clause_fol_formula_list cl);
 
-fun conj_of_clauses cls = 
-conjunction (map (disj_of_literals) cls);
+fun conj_of_clauses cls = conjunction (map (disj_of_literals) cls);
 
-fun equal_cl cl1 cl2 = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl1 = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl2;
+fun equal_cl cl1 cl2 = 
+  (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl1 = 
+  (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl2;
 
 fun mem_cl x = List.exists (equal_cl x);
 

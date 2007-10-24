@@ -194,8 +194,8 @@ var_list (Fol.parse"exists x z y. x < y /\\ x < z");
 fun string_in_stream s is =
    case TextIO.inputLine is of
        NONE => false
-     | SOME line => (print line; String.isSubstring s line orelse
-string_in_stream s is);
+     | SOME line => (String.isSubstring s line orelse string_in_stream s is);
+                    (*insert "print line" here in order to view QEPCAD's output*)
 
 fun call_qepcad vars fml =
    let

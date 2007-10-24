@@ -10,6 +10,8 @@ use Getopt::Long;
 my ($indir, $outdir);
 my $replace = 0;
 
+my $command = "addaxioms.pl @ARGV";
+
 GetOptions ('indir=s' => \$indir, 'outdir=s' => \$outdir, 'replace' => \$replace) 
  and defined ($indir) and defined ($outdir)
  or die "usage: --indir <dir> --outdir <dir> --replace <axiom-file>\n";
@@ -45,3 +47,7 @@ foreach my $file (readdir INDIR) {
   print OUTFILE "\n", @axioms;
   close OUTFILE;
 }
+
+open OUTFILE, ">$outdir/COMMAND.txt";
+print OUTFILE $command, "\n";
+close OUTFILE;

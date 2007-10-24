@@ -7,13 +7,12 @@
 (* Dummy versions of Moscow ML declarations to stop MLton barfing.           *)
 (* ------------------------------------------------------------------------- *)
 
-(*mlton
+(*mlton*)
 val quotation = ref true;
 val quietdec  = ref true;
 val loadPath  = ref ([] : string list);
 val load = fn (_ : string) => ();
 val installPP = fn (_ : 'a Parser.pp) => ();
-*)
 
 (* ------------------------------------------------------------------------- *)
 (* Load and open some useful modules                                         *)
@@ -44,7 +43,7 @@ val time = Portable.time;
 val ref oldquietdec = quietdec;
 val () = quietdec := true;
 val () = quotation := true;
-use "../src/problems.sml";
+(*use "../src/problems.sml";*)
 val () = quietdec := oldquietdec;
 
 (* ------------------------------------------------------------------------- *)

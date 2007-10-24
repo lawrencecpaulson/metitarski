@@ -1,15 +1,11 @@
 (* ========================================================================= *)
-(* THE RESOLUTION PROOF PROCEDURE                                            *)
-(* Copyright (c) 2001-2004 Joe Hurd, distributed under the GNU GPL version 2 *)
+(* POLYNOMIAL OPERATIONS *)
 (* ========================================================================= *)
 
 (*
-app load
- ["Useful", "Term", "Formula"];
+app load ["Useful", "Term", "Formula"];
 *)
 
-(*
-*)
 structure Poly :> Poly =
 struct
 
@@ -33,122 +29,167 @@ fun metis_numeral2 f m n = mk_numeric(f (Option.valOf (dest_numeric m)) (Option.
 (*metis_numeral1 IntInf.~ (Term.Fn("~1",[]));
 Option.valOf (dest_numeric (Term.Fn("~1",[]))) < 0;*)
 
-fun metis_poly_add vars pol1 pol2 =
+fun mk_neg t = Term.Fn("*",[t, Term.Fn("~1",[])]);
+fun mk_sum (s,t) = Term.Fn("+",[s,t]);
+fun mk_prod (s,t) = Term.Fn("*",[s,t]);
+fun mk_quo (s,t) = Term.Fn("/",[s,t]);
+
+val kboCmp = KnuthBendixOrder.compare KnuthBendixOrder.default;
+
+(*A "total" K-B ordering. NB I don't know what it means for kboCmp to return NONE.*)
+fun kbOrder (x,y) = Option.getOpt (kboCmp (x,y), EQUAL);
+
+fun priority x y = (kboCmp (x,y) = SOME GREATER);
+
+fun metis_poly_add pol1 pol2 =
   case (pol1,pol2) of
-   (Term.Fn("+",[c, Term.Fn("*",[Term.Fn(x,[]), p])]),Term.Fn("+",[d, Term.Fn("*",[Term.Fn(y,[]), q])])) =>
-   if Lib.earlier vars x y then metis_poly_cadd vars pol2 pol1
-   else if Lib.earlier vars y x then metis_poly_cadd vars pol1 pol2 
-   else let val cd = metis_poly_add vars c d 
-	    val pq = metis_poly_add vars p q 
-	in if pq = Term.Fn("0",[]) then cd
-           else Term.Fn("+",[cd, Term.Fn("*",[Term.Fn(x,[]), pq])])
-	end
-    | (_,Term.Fn("+",_)) => metis_poly_cadd vars pol1 pol2
-    | (Term.Fn("+",_),pol2) => metis_poly_cadd vars pol2 pol1
-    | _ => metis_numeral2 ( curry op IntInf.+ ) pol1 pol2
-and metis_poly_cadd vars pol1 (Term.Fn("+",[d, Term.Fn("*",[Term.Fn(y,[]), q])])) =
-    Term.Fn("+",[metis_poly_add vars pol1 d, Term.Fn("*",[Term.Fn(y,[]), q])]);
+     (Term.Fn("+",[c, Term.Fn("*",[x, p])]),
+      Term.Fn("+",[d, Term.Fn("*",[y, q])])) =>
+	if priority x y then metis_poly_cadd pol2 pol1
+	else if priority y x then metis_poly_cadd pol1 pol2 
+	else let val cd = metis_poly_add c d 
+		 val pq = metis_poly_add p q 
+	     in if pq = Term.Fn("0",[]) then cd
+		else Term.Fn("+",[cd, Term.Fn("*",[x, pq])])
+	     end
+      | (_,Term.Fn("+",_)) => metis_poly_cadd pol1 pol2
+      | (Term.Fn("+",_),pol2) => metis_poly_cadd pol2 pol1
+      | _ => metis_numeral2 ( curry op IntInf.+ ) pol1 pol2
+and metis_poly_cadd pol1 (Term.Fn("+",[d, e])) =
+      Term.Fn("+",[metis_poly_add pol1 d, e]);
 
-fun metis_poly_neg (Term.Fn("+",[c, Term.Fn("*",[Term.Fn(x,[]), p])])) =
-    Term.Fn("+",[metis_poly_neg c, Term.Fn("*",[Term.Fn(x,[]), metis_poly_neg p])])
-    | metis_poly_neg (Term.Fn(ns,[])) = (case IntInf.fromString ns of
-	SOME n => metis_numeral1 IntInf.~ (Term.Fn(ns,[]))
-      | _ => Term.Fn("*",[Term.Fn(ns,[]), metis_poly_neg (Term.Fn("1",[]))])); 
+fun metis_poly_neg (Term.Fn("+", [c, Term.Fn("*",[d, p])])) =
+      Term.Fn("+", [metis_poly_neg c, Term.Fn("*",[d, metis_poly_neg p])])
+  | metis_poly_neg (Term.Fn(ns,[])) = 
+     (case IntInf.fromString ns of
+	  SOME n => metis_numeral1 IntInf.~ (Term.Fn(ns,[]))
+	| _      => mk_neg (Term.Fn(ns,[]))); 
 
-fun metis_poly_sub vars p q = metis_poly_add vars p (metis_poly_neg q);
+fun metis_poly_sub p q = metis_poly_add p (metis_poly_neg q);
 
-fun metis_poly_mul vars pol1 pol2 =
+fun metis_poly_mul pol1 pol2 =
   case (pol1,pol2) of
-   (Term.Fn("+",[c, Term.Fn("*",[Term.Fn(x,[]), p])]),Term.Fn("+",[d, Term.Fn("*",[Term.Fn(y,[]), q])])) =>
-        if Lib.earlier vars x y then metis_poly_cmul vars pol2 pol1
-        else metis_poly_cmul vars pol1 pol2
-  | (Term.Fn("0",[]),_) => Term.Fn("0",[])
-  | (_,Term.Fn("0",[])) => Term.Fn("0",[])
-  | (_,Term.Fn("+",_)) => metis_poly_cmul vars pol1 pol2
-  | (Term.Fn("+",_),_) => metis_poly_cmul vars pol2 pol1
-  | _ => metis_numeral2 ( curry op IntInf.* ) pol1 pol2
-and metis_poly_cmul vars pol1 (Term.Fn("+",[d, Term.Fn("*",[Term.Fn(y,[]), q])])) =
-    metis_poly_add vars (metis_poly_mul vars pol1 d)
-             (Term.Fn("+",[Term.Fn("0",[]),
-                      Term.Fn("*",[Term.Fn(y,[]), metis_poly_mul vars pol1 q])]));
+     (Term.Fn("+",[c, Term.Fn("*",[x, p])]),
+      Term.Fn("+",[d, Term.Fn("*",[y, q])])) =>
+	if priority x y then metis_poly_cmul pol2 pol1
+	else metis_poly_cmul pol1 pol2
+    | (Term.Fn("0",[]),_) => Term.Fn("0",[])
+    | (_,Term.Fn("0",[])) => Term.Fn("0",[])
+    | (_,Term.Fn("+",_)) => metis_poly_cmul pol1 pol2
+    | (Term.Fn("+",_),_) => metis_poly_cmul pol2 pol1
+    | _ => metis_numeral2 ( curry op IntInf.* ) pol1 pol2
+and metis_poly_cmul pol1 (Term.Fn("+",[d, Term.Fn("*",[p, q])])) =
+      metis_poly_add (metis_poly_mul pol1 d)
+	       (Term.Fn("+",[Term.Fn("0", []),
+			     Term.Fn("*", [p, metis_poly_mul pol1 q])]));
 
-fun metis_poly_pow vars p n = funpow n (metis_poly_mul vars p) (Term.Fn("1",[]));
+fun metis_poly_pow p n = funpow n (metis_poly_mul p) (Term.Fn("1",[]));
 
 (* ------------------------------------------------------------------------- *)
 (* Convert Metis term into canonical polynomial representative.              *)
 (* ------------------------------------------------------------------------- *)
 
-fun metis_polynate vars tm =
+fun metis_polynate tm =
   case tm of
-    Term.Var x => Term.Fn("+",[Term.Fn("0",[]), Term.Fn("*",[Term.Var x, Term.Fn("1",[])])])
-  | Term.Fn(ns,[]) => (* tm *)
-    (case IntInf.fromString ns of
-	SOME n => tm
-      | _ => Term.Fn("+",[Term.Fn("0",[]), Term.Fn("*",[tm, Term.Fn("1",[])])])) 
+    Term.Fn(ns,[]) => (*It is a number, or it is a variable like u, v*)
+      (case IntInf.fromString ns of
+	  SOME n => tm 
+	| _ => Term.Fn("+",[Term.Fn("0",[]), Term.Fn("*",[tm, Term.Fn("1",[])])])) 
   | Term.Fn("^",[p,Term.Fn(ns,[])]) =>
-    (case IntInf.fromString ns of
-	SOME n => metis_poly_pow vars (metis_polynate vars p) n
-      | _ => Lib.failwith ("polynate: not a numerical exponent : " ^ ns))
-  | Term.Fn("*",[s,t]) => metis_poly_mul vars (metis_polynate vars s) (metis_polynate vars t)
-  | Term.Fn("+",[s,t]) => metis_poly_add vars (metis_polynate vars s) (metis_polynate vars t)
-  | Term.Fn("-",[s,t]) => metis_poly_sub vars (metis_polynate vars s) (metis_polynate vars t)
-  | Term.Fn("-",[t]) => metis_poly_neg (metis_polynate vars t)
-  | Term.Fn(s,_) => Lib.failwith ("Unexpected function symbol: "^s); 
+      (case IntInf.fromString ns of
+	  SOME n => metis_poly_pow (metis_polynate p) n
+	| _ => Lib.failwith ("polynate: not a numerical exponent : " ^ ns))
+  | Term.Fn("*",[s,t]) => metis_poly_mul (metis_polynate s) (metis_polynate t)
+  | Term.Fn("+",[s,t]) => metis_poly_add (metis_polynate s) (metis_polynate t)
+  | Term.Fn("-",[s,t]) => metis_poly_sub (metis_polynate s) (metis_polynate t)
+  | Term.Fn("-",[t]) => metis_poly_neg (metis_polynate t)
+  | _ => Term.Fn("+",[Term.Fn("0",[]), Term.Fn("*",[tm, Term.Fn("1",[])])]); 
 (*
-Term.toString (metis_polynate [] (Term.fromString "-1"));
-Term.toString (metis_polynate ["x"] (Term.fromString "(-1+u)^2"));
-Term.toString (metis_polynate ["u", "v"] (Term.fromString "-6 * ((u + (v^2))^2)"));
-Term.toString (metis_polynate ["v", "u"] (Term.fromString "-6 * ((u + (v^2))^2)"));
-Term.toString (metis_polynate ["x", "y"] (Term.fromString "6 * ((x^2 + (y^2))^2)"));
-Term.toString (metis_polynate ["w", "x", "y", "z"] (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
-*)
-fun metis_polytest tm = (metis_polynate (NameSet.toList (Term.consts tm))) tm;
-(*
-Term.toString (metis_polytest (Term.fromString "(1+x)^2"));
-Term.toString (metis_polytest (Term.fromString "6 * ((x + (y^2))^2)"));
-Term.toString (metis_polytest (Term.fromString "6 * ((x^2 + (y^2))^2)"));
-Term.toString (metis_polytest (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
+open Poly;
+fun printTm t = print (Term.toString t ^ "\n");
+printTm (metis_polynate [] (Term.fromString "-1"));
+printTm (metis_polynate ["x"] (Term.fromString "(-1+u)^2"));
+printTm (metis_polynate ["u", "v"] (Term.fromString "(u + v)^6"));
+printTm (metis_polynate ["u", "v"] (Term.fromString "-6 * ((u + (v^2))^2)"));
+printTm (metis_polynate ["v", "u"] (Term.fromString "-6 * ((u + (v^2))^2)"));
+printTm (metis_polynate ["x", "y"] (Term.fromString "6 * ((x^2 + (y^2))^2)"));
+printTm (metis_polynate ["w", "x", "y", "z"] (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
+printTm (metis_polynate ["u", "v"] (Term.fromString "(u + v)^3 + ln(u)"));
+printTm (metis_polynate ["u", "v"] (Term.fromString "(u + ln(u))^6"));
+
+printTm (metis_polynate (Term.fromString "(1+x)^2"));
+printTm (metis_polynate (Term.fromString "6 * ((x + (y^2))^2)"));
+printTm (metis_polynate (Term.fromString "6 * ((x^2 + (y^2))^2)"));
+printTm (metis_polynate (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
 *)
 
-fun positive_poly (Term.Fn(ns,[])) = (if (String.isPrefix "~" ns) then Term.Fn("0",[]) 
-  else Term.Fn(ns,[]))
+(*Extract the positive terms*)
+fun positive_poly (Term.Fn(ns,[])) = if String.isPrefix "~" ns then Term.Fn("0",[]) 
+                                     else Term.Fn(ns,[])
   | positive_poly (Term.Fn ("~", [Term.Fn (ns, [])])) = Term.Fn("0",[])
-  | positive_poly (Term.Fn("*",[s,t])) = Term.Fn("*",[s,(positive_poly t)])
-  | positive_poly (Term.Fn("+",[s,t])) = Term.Fn("+",[(positive_poly s),(positive_poly t)]);
+  | positive_poly (Term.Fn("*",[s,t])) = Term.Fn("*",[s, positive_poly t])
+  | positive_poly (Term.Fn("+",[s,t])) = Term.Fn("+",[positive_poly s, positive_poly t]);
 
-(*Term.toString (sparse (positive_poly (Term.fromString "~1 + u * (4 + u * (~5 + u * 2))")));*)
+(*printTm (simplify (positive_poly (Term.fromString "~1 + u * (4 + u * (~5 + u * 2))")));*)
 
-fun negative_poly (Term.Fn(ns,[])) = (if (String.isPrefix "~" ns) then metis_numeral1 IntInf.~ (Term.Fn(ns,[]))
-  else Term.Fn("0",[]))
+(*Extract the negative terms, while making them positive*)
+fun negative_poly (Term.Fn(ns,[])) = if String.isPrefix "~" ns then metis_numeral1 IntInf.~ (Term.Fn(ns,[]))
+                                     else Term.Fn("0",[])
   | negative_poly (Term.Fn ("~", [Term.Fn (ns, [])])) = Term.Fn (ns, [])
-  | negative_poly (Term.Fn("*",[s,t])) = Term.Fn("*",[s,(negative_poly t)])
-  | negative_poly (Term.Fn("+",[s,t])) = Term.Fn("+",[(negative_poly s),(negative_poly t)]);
+  | negative_poly (Term.Fn("*",[s,t])) = Term.Fn("*",[s, negative_poly t])
+  | negative_poly (Term.Fn("+",[s,t])) = Term.Fn("+",[negative_poly s, negative_poly t]);
 
-(*Term.toString ((negative_poly (Term.fromString "~1 + u * (4 + u * (~5 + u * 2))")));
-Term.toString (sparse (negative_poly (Term.fromString "~1 + u * (4 + u * (~5 + u * 2))")));*)
+(*printTm ((negative_poly (Term.fromString "~1 + u * (4 + u * (~5 + u * 2))")));
+printTm (simplify (negative_poly (Term.fromString "~1 + u * (4 + u * (~5 + u * 2))")));*)
 
-fun sparse tm =
-  case tm of 
-    Term.Fn ("+",[s,t]) => 
-    (case (sparse s) of Term.Fn("0",[]) => (sparse t) 
-      | _ => (case (sparse t) of Term.Fn("0",[]) => (sparse s) | _ => Term.Fn ("+",[(sparse s),(sparse t)])))
-  | Term.Fn ("*",[s,t]) => 
-    (case (sparse t) of Term.Fn("0",[]) => Term.Fn("0",[])
-      | Term.Fn("1",[]) => (sparse s) 
-      | _ => Term.Fn ("*",[(sparse s),(sparse t)]))
-  | _ => tm;
+(*Simplify 0+t = t, s+0 = s, s*0 = 0, s*1 = s*)
+fun simplify (Term.Fn ("+",[s,t])) =
+     (case (simplify s, simplify t) of
+          (Term.Fn("0",[]), t') => t'
+        | (s', Term.Fn("0",[])) => s'
+        | (s', t') => Term.Fn ("+",[s',t']))
+  | simplify (Term.Fn ("*",[s,t])) =
+     (case (simplify s, simplify t) of
+          (s', Term.Fn("0",[])) => Term.Fn("0",[])
+        | (s', Term.Fn("1",[])) => s'
+        | (s', t') => Term.Fn ("*",[s',t']))
+  | simplify (Term.Fn ("/",[s,t])) =
+     (case (simplify s, simplify t) of
+          (s', Term.Fn("1",[])) => s'
+        | (s', t') => Term.Fn ("/",[s',t']))
+  | simplify t = t;
 
 
-(*Term.toString (sparse (Term.fromString "~1+u*(u*(6+0))"));
-Term.toString (sparse (Term.fromString "(6+u*0)"));
-Term.toString (sparse (Term.fromString "(6+u*~1)"));
-Term.toString (sparse (Term.fromString "(0+u*~1+v)"));
-Term.toString (sparse (Term.fromString "0 + v * 1 + u * (0 + u * 0)"));
-Term.toString (sparse (Term.fromString "1 + v * 0 + u * (0 + u * 1)"));
-Term.toString (sparse (Term.fromString "0 + u * (0 + u * 0) + v * 1"));
-Term.toString (sparse (Term.fromString "u * (0 + u * 0) + v * 1"));
-Term.toString (sparse (Term.fromString "u * 0 + v"));
-Term.toString (sparse (Term.fromString "1 + u * (0 + u * 1) + v * 0"));
+(*printTm (simplify (Term.fromString "~1+u*(u*(6+0))"));
+printTm (simplify (Term.fromString "(6+u*0)"));
+printTm (simplify (Term.fromString "(6+u*~1)"));
+printTm (simplify (Term.fromString "(0+u*~1+v)"));
+printTm (simplify (Term.fromString "0 + v * 1 + u * (0 + u * 0)"));
+printTm (simplify (Term.fromString "1 + v * 0 + u * (0 + u * 1)"));
+printTm (simplify (Term.fromString "0 + u * (0 + u * 0) + v * 1"));
+printTm (simplify (Term.fromString "u * (0 + u * 0) + v * 1"));
+printTm (simplify (Term.fromString "u * 0 + v"));
+printTm (simplify (Term.fromString "1 + u * (0 + u * 1) + v * 0"));
+*)
+
+fun monomials (Term.Fn ("+",[s,t])) ms = monomials s (monomials t ms)
+  | monomials (Term.Fn ("*",[s,t])) ms =
+      let val ns = monomials t []
+          fun times x = Term.Fn ("*",[s,x])
+      in map times ns @ ms end
+  | monomials (Term.Fn("0",[])) ms = ms
+  | monomials t ms = t::ms;
+
+(*Reverse the Horner transformation, producing a sum of products*)
+fun flat_sum t = 
+  case monomials t [] of
+      [] => mk_numeric 0
+    | m::ms => List.foldl mk_sum m ms;
+
+(*
+printTm (flat_sum (metis_polynate (Term.fromString "u + ln(u) + v")));
+printTm (flat_sum (metis_polynate (Term.fromString "exp(u) + ln(u) + v")));
+printTm (flat_sum (metis_polynate (Term.fromString "exp(u)*2 - (ln(u) + v)")));
 *)
 
 (* ------------------------------------------------------------------------- *)
@@ -172,6 +213,7 @@ fun simp_apply_lit "=" [x,y] = truthOf (x=y)
   | simp_apply_lit "<=" [x,y] = truthOf (x<=y)
 end;
 
+(*constant folding for terms*)
 fun arith_simplify_term (Fn (fname,args)) =
       let val args' = map arith_simplify_term args
       in
@@ -182,6 +224,7 @@ fun arith_simplify_term (Fn (fname,args)) =
       end
   | arith_simplify_term t = t;
 
+(*constant folding for literals*)
 fun arith_simplify_literal (Formula.Atom (fname,args)) = 
       let val args' = map arith_simplify_term args
       in
@@ -191,54 +234,75 @@ fun arith_simplify_literal (Formula.Atom (fname,args)) =
           else Atom (fname, args')
       end
   | arith_simplify_literal (Not f) =
-	let
-	   val f' = arith_simplify_literal f;
-           val f'' = if (f' = True) then False else
-                     if (f' = False) then True else
-                     (Not f'); 
-	in
-           f''
-	end 
+      let val f' = arith_simplify_literal f
+      in
+	 if f' = True then False 
+	 else if f' = False then True 
+	 else Not f'
+      end 
   | arith_simplify_literal l = l;
 
-fun metis_polyformula vars fm =
+fun is_algebraic (Term.Fn (_,[])) = true 
+  | is_algebraic (Term.Fn (f,args)) = mem f ["*","+","-","^"] andalso List.all is_algebraic args
+  | is_algebraic _ = false;
+
+fun divide_coeff (a, t, u) = 
+  case t of
+     Term.Fn("*", [d,p]) =>
+	(case dest_numeric p of
+	    SOME n => if n>0 
+	              then Formula.Atom(a, [d, mk_quo (mk_neg u, mk_numeric n)])
+	              else Formula.Atom(a, [mk_quo (u, mk_numeric (~n)), d])
+	  | _ => Formula.Atom(a, [t, mk_neg u]))
+   | _ => Formula.Atom(a, [t, mk_neg u]);
+
+fun mk_relation (a,t) =
+  if is_algebraic t then
+      let val pos = simplify (flat_sum (positive_poly t)) 
+	  and neg = simplify (flat_sum (negative_poly t))
+      in
+	  if a="=" andalso is_numeric pos then Formula.Atom(a,[neg,pos])
+	  else Formula.Atom(a,[pos,neg])
+      end
+  else
+    case monomials t [] of
+       [] => Formula.True  (*zero, thus both sides are equal*)
+     | ts =>
+	 let val (maxt,us) = Useful.maximum kbOrder ts
+	     val u = simplify (List.foldl mk_sum (mk_numeric 0) us)
+	 in  arith_simplify_literal (divide_coeff (a, simplify maxt, u))
+	 end; 
+
+fun metis_polyformula fm =
   case fm of
     Formula.False => Formula.False
   | Formula.True => Formula.True
-(*  | Term.Atom (Term.Fn (a,[s,t])) => Term.Atom(Term.Fn(a,[(metis_polynate vars (Term.Fn("-",[s,t]))), Term.Fn("0",[])])) (*metis_polyatom vars fm*) *)
-(*  | Term.Atom (Term.Fn (a,[s,t])) => Term.Atom(Term.Fn(a,[(sparse (metis_polynate vars (Term.Fn("-",[s,t])))), Term.Fn("0",[])])) (*metis_polyatom vars fm*) *)
-    | Formula.Atom (a,[s,t]) => (case a of "=" => (case sparse(positive_poly ((metis_polynate vars (Term.Fn("-",[s,t]))))) of Term.Fn(ns,[]) =>
-    (case IntInf.fromString ns of
-	SOME n => Formula.Atom(a,[sparse(negative_poly ((metis_polynate vars (Term.Fn("-",[s,t]))))),sparse(positive_poly ((metis_polynate vars (Term.Fn("-",[s,t])))))])
-      | _ => Formula.Atom(a,[sparse(positive_poly ((metis_polynate vars (Term.Fn("-",[s,t]))))),sparse(negative_poly ((metis_polynate vars (Term.Fn("-",[s,t])))))]))
-    | _ => Formula.Atom(a,[sparse(positive_poly ((metis_polynate vars (Term.Fn("-",[s,t]))))),sparse(negative_poly ((metis_polynate vars (Term.Fn("-",[s,t])))))]))
-    | _ => Formula.Atom(a,[sparse(positive_poly ((metis_polynate vars (Term.Fn("-",[s,t]))))),sparse(negative_poly ((metis_polynate vars (Term.Fn("-",[s,t])))))])) 
-(*  | Term.Atom (Term.Fn (a,[s,t])) => Term.Atom(Term.Fn(a,[(sparse (metis_polynate vars s)),(sparse (metis_polynate vars t))])) (*metis_polyatom vars fm*) *)
-  | Formula.Not p => Formula.Not (metis_polyformula vars p) 
-  | Formula.And (p,q) => Formula.And ((metis_polyformula vars p),(metis_polyformula vars q))
-  | Formula.Or (p,q) => Formula.Or ((metis_polyformula vars  p),(metis_polyformula vars  q))
-  | Formula.Imp (p,q) => Formula.Imp ((metis_polyformula vars  p),(metis_polyformula vars  q))
-  | Formula.Iff (p,q) => Formula.Iff ((metis_polyformula vars  p),(metis_polyformula vars  q))
-  | Formula.Forall (x,p) => Formula.Forall (x,(metis_polyformula vars  p))
-  | Formula.Exists (x,p) => Formula.Exists (x,(metis_polyformula vars  p));
+  | Formula.Atom (a,[s,t]) => mk_relation (a, metis_polynate (Term.Fn("-",[s,t])))
+  | Formula.Not p => Formula.Not (metis_polyformula p) 
+  | Formula.And (p,q) => Formula.And (metis_polyformula p, metis_polyformula q)
+  | Formula.Or (p,q) => Formula.Or (metis_polyformula p, metis_polyformula q)
+  | Formula.Imp (p,q) => Formula.Imp (metis_polyformula p, metis_polyformula q)
+  | Formula.Iff (p,q) => Formula.Iff (metis_polyformula p, metis_polyformula q)
+  | Formula.Forall (x,p) => Formula.Forall (x, metis_polyformula p)
+  | Formula.Exists (x,p) => Formula.Exists (x, metis_polyformula p);
 
-
-fun metis_polyformulatest fm = (metis_polyformula (NameSet.toList (Formula.consts fm))) fm;
-
-(*Formula.toString (metis_polyformulatest (Formula.fromString "u - 1 = u^2"));
+(*
+Formula.toString (metis_polyformula (Formula.fromString "u - 1 = u^2"));
 Formula.toString (metis_polyformula ["u", "v"] (Formula.fromString "v - 1 <= u^2"));
 Formula.toString (metis_polyformula ["v", "u"] (Formula.fromString "v - 1 <= u^2"));
 Formula.toString (metis_polyformula ["v", "u"] (Formula.fromString "u^2 <= v - 1"));
-Formula.toString (metis_polyformulatest (Formula.fromString "v - 1 = u^2"));
-Formula.toString (metis_polyformulatest (Formula.fromString "u - 1 = v^2"));
-Formula.toString (metis_polyformulatest (Formula.fromString "u + u^2 - 1 = v^2"));
-Formula.toString (metis_polyformulatest (Formula.fromString "v + v^2 - 1 = u^2"));
-Formula.toString (metis_polyformulatest (Formula.fromString "x + x^2 - 1 = y^2"));
-Formula.toString (metis_polyformulatest (Formula.fromString "y + y^2 - 1 = x^2"));
-Formula.toString (metis_polyformulatest (Formula.fromString " ~(1) + u * (4 + u * (5 + u * 2)) = 0"));
-Formula.toString (metis_polyformulatest (Formula.fromString " u^2 = ~(1) + u * (4 + u * (5 + u * 2))"));
-metis_polyformulatest (Formula.fromString "~4 <= 0");
-metis_polyformulatest (Formula.fromString "-4 <= 0");
+Formula.toString (metis_polyformula (Formula.fromString "v - 1 = u^2"));
+Formula.toString (metis_polyformula (Formula.fromString "u - 1 = v^2"));
+Formula.toString (metis_polyformula (Formula.fromString "u + u^2 - 1 = v^2"));
+Formula.toString (metis_polyformula (Formula.fromString "v + v^2 - 1 = u^2"));
+Formula.toString (metis_polyformula (Formula.fromString "x + x^2 - 1 = y^2"));
+Formula.toString (metis_polyformula (Formula.fromString "y + y^2 - 1 = x^2"));
+Formula.toString (metis_polyformula (Formula.fromString " ~(1) + u * (4 + u * (5 + u * 2)) = 0"));
+Formula.toString (metis_polyformula (Formula.fromString " u^2 = ~(1) + u * (4 + u * (5 + u * 2))"));
+Formula.toString (metis_polyformula (Formula.fromString "u + u^2 - ln(x) = v^2"));
+Formula.toString (metis_polyformula (Formula.fromString "- ln(x) < v^2 + exp(ln(v))"));
+metis_polyformula (Formula.fromString "~4 <= 0");
+metis_polyformula (Formula.fromString "-4 <= 0");
 *)
 
 
