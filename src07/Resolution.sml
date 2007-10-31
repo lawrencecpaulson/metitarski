@@ -103,12 +103,12 @@ fun trans_form Formula.False = Formulas.False
   | trans_form Formula.True = Formulas.True
   | trans_form (Formula.Atom (s,t)) = Formulas.Atom (Fol.R (s,(map trans_term t))) 
   | trans_form (Formula.Not p) = Formulas.Not (trans_form p) 
-  | trans_form (Formula.And (p,q)) = Formulas.And ((trans_form p),(trans_form q))
-  | trans_form (Formula.Or (p,q)) = Formulas.Or ((trans_form p),(trans_form q))
-  | trans_form (Formula.Imp (p,q)) = Formulas.Imp ((trans_form p),(trans_form q))
-  | trans_form (Formula.Iff (p,q)) = Formulas.Iff ((trans_form p),(trans_form q))
-  | trans_form (Formula.Forall (x,p)) = Formulas.Forall (x,(trans_form p))
-  | trans_form (Formula.Exists (x,p)) = Formulas.Exists (x,(trans_form p));
+  | trans_form (Formula.And (p,q)) = Formulas.And (trans_form p, trans_form q)
+  | trans_form (Formula.Or (p,q)) = Formulas.Or (trans_form p, trans_form q)
+  | trans_form (Formula.Imp (p,q)) = Formulas.Imp (trans_form p, trans_form q)
+  | trans_form (Formula.Iff (p,q)) = Formulas.Iff (trans_form p, trans_form q)
+  | trans_form (Formula.Forall (x,p)) = Formulas.Forall (x, trans_form p)
+  | trans_form (Formula.Exists (x,p)) = Formulas.Exists (x, trans_form p);
 
 fun to_term (Fol.Var s) = (Term.Var s)
   | to_term (Fol.Rat n) = (Term.Fn (Rat.string_of_rat n,[]))
@@ -119,12 +119,12 @@ fun to_form Formulas.False = Formula.False
   | to_form Formulas.True = Formula.True
   | to_form (Formulas.Atom (Fol.R (s,t))) = Formula.Atom (s,(map to_term t))
   | to_form (Formulas.Not p) = Formula.Not (to_form p)
-  | to_form (Formulas.And (p,q)) = Formula.And ((to_form p),(to_form q)) 
-  | to_form (Formulas.Or (p,q)) = Formula.Or ((to_form p),(to_form q)) 
-  | to_form (Formulas.Imp (p,q)) = Formula.Imp ((to_form p),(to_form q)) 
-  | to_form (Formulas.Iff (p,q)) = Formula.Iff ((to_form p),(to_form q)) 
-  | to_form (Formulas.Forall (x,p)) = Formula.Forall (x,(to_form p))
-  | to_form (Formulas.Exists (x,p)) = Formula.Exists (x,(to_form p)); 
+  | to_form (Formulas.And (p,q)) = Formula.And (to_form p, to_form q) 
+  | to_form (Formulas.Or (p,q)) = Formula.Or (to_form p, to_form q) 
+  | to_form (Formulas.Imp (p,q)) = Formula.Imp (to_form p, to_form q) 
+  | to_form (Formulas.Iff (p,q)) = Formula.Iff (to_form p, to_form q) 
+  | to_form (Formulas.Forall (x,p)) = Formula.Forall (x, to_form p)
+  | to_form (Formulas.Exists (x,p)) = Formula.Exists (x, to_form p); 
 
 (* ---------------------------------------------------------------------- *)
 (* Conjunction and Disjunction of fol Formulas.                           *)
@@ -132,29 +132,53 @@ fun to_form Formulas.False = Formula.False
 
 fun disjunction [] = False
   | disjunction [x] = x
-  | disjunction (x::t) = (Formulas.Or (x,(disjunction t)));
+  | disjunction (x::t) = Formulas.Or (x, disjunction t);
 
 fun conjunction [] = True
   | conjunction [x] = x
-  | conjunction (x::t) = (Formulas.And (x,(conjunction t)));
+  | conjunction (x::t) = Formulas.And (x, conjunction t);
 
-fun simp_and (_,Formulas.False) = Formulas.False
-  | simp_and (Formulas.False,_) = Formulas.False
-  | simp_and (x,Formulas.True) = x
-  | simp_and (Formulas.True,x) = x
-  | simp_and (a,b) = Formulas.And (a,b);
+fun simp_conjunction (_, Formulas.False) = Formulas.False
+  | simp_conjunction (Formulas.False, _) = Formulas.False
+  | simp_conjunction (x, Formulas.True) = x
+  | simp_conjunction (Formulas.True, x) = x
+  | simp_conjunction (a,b) = Formulas.And (a,b);
+
+fun simp_disjunction (_, Formulas.True) = Formulas.True
+  | simp_disjunction (Formulas.True, _) = Formulas.True
+  | simp_disjunction (x, Formulas.False) = x
+  | simp_disjunction (Formulas.False, x) = x
+  | simp_disjunction (a,b) = Formulas.Or (a,b);
+
+fun simp_fm (Formulas.Not p) = nnfneg p
+  | simp_fm (Formulas.And(p,q)) = simp_conjunction(simp_fm p, simp_fm q)
+  | simp_fm (Formulas.Or(p,q)) = simp_disjunction(simp_fm p, simp_fm q)
+  | simp_fm p = p
+and nnfneg Formulas.False = Formulas.True
+  | nnfneg Formulas.True = Formulas.False
+  | nnfneg (Formulas.Not p) = simp_fm p
+  | nnfneg (Formulas.And(p,q)) = simp_disjunction(nnfneg p, nnfneg q)
+  | nnfneg (Formulas.Or(p,q)) = simp_conjunction(nnfneg p, nnfneg q)
+  | nnfneg p = Formulas.Not p;
 
 (* ------------------------------------------------------------------------- *)
 (* Simplification of clauses.                                                *)
 (* ------------------------------------------------------------------------- *)
 
+fun is_ground_term (Term.Var _) = false 
+  | is_ground_term (Term.Fn (_,args)) = List.all is_ground_term args;
+  
+fun is_ground_lit (Formula.Atom (fname,args)) = List.all is_ground_term args
+  | is_ground_lit (Formula.Not fm) = is_ground_lit fm
+  | is_ground_lit _ = false;
+
 fun arith_normalize_literal fm = 
-if is_algebraic_literal fm then 
-Poly.arith_simplify_literal (Poly.metis_polyformula fm)
- else 
-fm;
-(*fun arith_normalize_literal fm = Poly.arith_simplify_literal (Poly.metis_polyformula fm);
-****)
+ if is_ground_lit fm then (*???should we only consider ground literals??*)
+  let val _ = chatting 2 andalso chat ("\nBefore normalization: " ^ Formula.toString fm ^ "\n")
+      val fm' = Poly.arith_simplify_literal (Poly.metis_polyformula fm)
+      val _ = chatting 2 andalso chat ("\nAfter normalization:  " ^ Formula.toString fm' ^ "\n")
+  in fm' end
+ else (is_algebraic_literal fm andalso chatting 2 andalso chat ("\n**Algebraic but not ground: " ^ Formula.toString fm ^ "\n"); fm);
 
 fun clause_fol_formula_list cl =   
   let
@@ -183,25 +207,27 @@ fun union_cl s t = foldl insert_cl t s;
 fun extract x s = Lib.filter (fn y => not (equal_cl y x)) s;
 
 fun rcf_out c e l = 
-  let val body = simp_and (negated_conjunction c,
-                           simp_and (trans_form e,
-                             simp_and (negated_conjunction (Lib.filter is_algebraic_literal l),
+  let val body = Formulas.And (negated_conjunction c,
+                           Formulas.And (trans_form e,
+                             Formulas.And (negated_conjunction (Lib.filter is_algebraic_literal l),
                                conj_of_clauses (!interesting_clauses))))
-      val fm = foldr Formulas.Exists body (!existential_variables)
+      val fm = foldr Formulas.Exists (simp_fm body) (!existential_variables)
   in
     print ("\nCalling RCF\n"); Qepcad.qepcad_fol_formula_printer fm;
     REAL.real_qelim fm
   end;
 
 fun qepcad_out c e l = 
-  let val body = simp_and (negated_conjunction c,
-                           simp_and (trans_form e,
-                             simp_and (negated_conjunction (Lib.filter is_algebraic_literal l),
+  let val body = Formulas.And (negated_conjunction c,
+                           Formulas.And (trans_form e,
+                             Formulas.And (negated_conjunction (Lib.filter is_algebraic_literal l),
                                conj_of_clauses (!interesting_clauses))))
-      val fm = foldr Formulas.Exists body (!existential_variables)
+      val fm = foldr Formulas.Exists (simp_fm body) (!existential_variables)
+      val qepfm = Qepcad.qepcad_fol_formula_printer fm
   in
-    print ("\nCalling QEPCAD\n"); Fol.fol_formula_printer fm; print (Qepcad.qepcad_fol_formula_printer fm);
-    Qepcad.call_qepcad (Qepcad.var_list fm) (Qepcad.qepcad_fol_formula_printer fm)
+    chatting 1 andalso 
+      (print ("\nCalling QEPCAD\n"); Fol.fol_formula_printer fm; print ("\n" ^ qepfm); true);
+    Qepcad.call_qepcad (Qepcad.var_list fm) qepfm
   end;
 
 fun simp_lits l =  

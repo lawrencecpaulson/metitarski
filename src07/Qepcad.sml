@@ -15,12 +15,12 @@ open Useful;
 fun do_string_list f l =
   case l of
     [] => ""
-  | h::t => (f(h) ^ do_string_list f t);
+  | h::t => f h ^ do_string_list f t;
 
 fun qepcad_print_term fm =
   case fm of
     Fol.Var x => x
-  | Fol.Rat r => (Rat.string_of_rat r)
+  | Fol.Rat r => Rat.string_of_rat r
   | Fol.Fn("^",[tm1,tm2]) => qepcad_print_infix_term "^" tm1 tm2
   | Fol.Fn("/",[tm1,tm2]) => qepcad_print_infix_term "/" tm1 tm2
   | Fol.Fn("*",[tm1,tm2]) => qepcad_print_infix_term " " tm1 tm2
@@ -28,28 +28,16 @@ fun qepcad_print_term fm =
   | Fol.Fn("+",[tm1,tm2]) => qepcad_print_infix_term "+" tm1 tm2
   | Fol.Fn("::",[tm1,tm2]) => qepcad_print_infix_term "::" tm1 tm2
   | Fol.Fn(f,args) => qepcad_print_fargs f args
-
-and qepcad_print_fargs f args =
-  (f ^
-  (if args = [] then "" else
-   ("(" ^
-    (qepcad_print_term (hd args)) ^ 
-   (do_string_list (fn t => (", " ^ (qepcad_print_term t))) (tl args)) ^
-    ")")))
-
+and qepcad_print_fargs f [] = f
+  | qepcad_print_fargs f (t::ts) =
+      f ^ "(" ^ qepcad_print_term t 
+	^ do_string_list (fn t => (", " ^ (qepcad_print_term t))) ts ^ ")"
 and qepcad_print_infix_term sym p q =
-  ("(" ^ 
-  (qepcad_print_term p) ^
-  sym ^ 
-  (qepcad_print_term q) ^
-  ")")
+  "(" ^ qepcad_print_term p ^ sym ^ qepcad_print_term q ^ ")";
 
-and qepcad_print_infix_atom sym p q =
-  ("[" ^
-  (qepcad_print_term p) ^
-  sym ^ 
-  (qepcad_print_term q) ^
-  "]");
+
+fun qepcad_print_infix_atom sym p q =
+  "[" ^ qepcad_print_term p ^ sym ^ qepcad_print_term q ^ "]";
 
 fun qepcad_printert fm = qepcad_print_term fm; 
 
@@ -91,10 +79,10 @@ fun qepcad_strip_fol_quant isforall fm =
 
 fun qepcad_print_fol_formula fm =
   case fm of
-    False => ("FALSE")
-  | True => ("TRUE")
+    False => "FALSE"
+  | True => "TRUE"
   | Atom(Fol.R(p,args)) => qepcad_print_atom (Fol.R(p,args))
-  | Not(p) => ("[" ^ "~" ^ qepcad_print_fol_formula p ^ "]")
+  | Not(p) => "[" ^ "~" ^ qepcad_print_fol_formula p ^ "]"
   | And(p,q) => qepcad_print_infix_fol_formula "/\\ " p q
   | Or(p,q) => qepcad_print_infix_fol_formula "\\/ " p q
   | Imp(p,q) => qepcad_print_infix_fol_formula "==> " p q
@@ -191,18 +179,25 @@ var_list (Fol.parse"exists x z y. x < y /\\ x < z");
 (* Calling qepcad from ML.                                                *)
 (* ---------------------------------------------------------------------- *)
 
+val print_qepcad_calls = false;
+
 fun string_in_stream s is =
    case TextIO.inputLine is of
        NONE => false
-     | SOME line => (String.isSubstring s line orelse string_in_stream s is);
-                    (*insert "print line" here in order to view QEPCAD's output*)
+     | SOME line => 
+        (if print_qepcad_calls then print ("QEPCAD: " ^ line) else ();
+         String.isSubstring s line orelse string_in_stream s is);  (*keep looking*)
 
 fun call_qepcad vars fml =
    let
      val (qe_out,qe_in) = Unix.streamsOf (Unix.execute("qepcad",[]));
-     fun respond_to_prompt p s =
-       if string_in_stream p qe_out then (TextIO.output (qe_in, s ^ "\n"); TextIO.flushOut qe_in)
-       else raise Error ("qepcad process: expected prompt " ^ p);
+     fun respond_to_prompt p s = 
+	  (if print_qepcad_calls 
+	   then print ("Prompt: " ^ p ^ "\n  sending to QEPCAD: " ^ s ^ "\n")
+	   else ();
+	   if string_in_stream p qe_out 
+	   then (TextIO.output (qe_in, s ^ "\n"); TextIO.flushOut qe_in)
+	   else raise Error ("qepcad process: wanted " ^ p ^ " but got nothing"))
      val _ = respond_to_prompt "Enter an informal description  between" "[]";
      val _ = respond_to_prompt "Enter a variable list" vars;
      val _ = respond_to_prompt "Enter the number of free variables" "0";

@@ -43,6 +43,7 @@ use"Normalize.sig"; use"Normalize.sml";
 use"Model.sig"; use"Model.sml"; 
 use"Problem.sig"; use"Problem.sml"; 
 use"KnuthBendixOrder.sig"; use"KnuthBendixOrder.sml"; 
+PolyML.Compiler.debug := true;
 use "Poly.sig"; use "Poly.sml";
 use"TermNet.sig"; use"TermNet.sml"; 
 use"AtomNet.sig"; use"AtomNet.sml"; 
