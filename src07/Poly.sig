@@ -16,7 +16,6 @@ val truthOf : bool -> Formula.formula
 val simp_apply : string -> Int.int list -> Term.term
 val simp_apply_lit : string -> Int.int list -> Formula.formula
 val arith_simplify_term : Term.term -> Term.term
-val arith_simplify_literal : Formula.formula -> Formula.formula
 val is_algebraic : Term.term -> bool
 val flat_sum : Term.term -> Term.term
 

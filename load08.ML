@@ -23,5 +23,5 @@ fun pr x = timeap Tptp.prove {filename="../prob/" ^ x ^ ".tptp"};
 
 Useful.traceLevel := 2;
 
-PolyML.exception_trace (fn () => pr "exp-upper-19");  (*and log-lower-13*)
+PolyML.exception_trace (fn () => pr "exp-lower-3");  (*and log-lower-13*)
 

@@ -175,7 +175,7 @@ fun is_ground_lit (Formula.Atom (fname,args)) = List.all is_ground_term args
 fun arith_normalize_literal fm = 
  if is_ground_lit fm then (*???should we only consider ground literals??*)
   let val _ = chatting 2 andalso chat ("\nBefore normalization: " ^ Formula.toString fm ^ "\n")
-      val fm' = Poly.arith_simplify_literal (Poly.metis_polyformula fm)
+      val fm' = Poly.metis_polyformula fm
       val _ = chatting 2 andalso chat ("\nAfter normalization:  " ^ Formula.toString fm' ^ "\n")
   in fm' end
  else (is_algebraic_literal fm andalso chatting 2 andalso chat ("\n**Algebraic but not ground: " ^ Formula.toString fm ^ "\n"); fm);
