@@ -6,12 +6,6 @@ val dest_numeric : Term.term -> Int.int option
 val mk_rational : Rat.rat -> Term.term
 val dest_rational : Term.term -> Rat.rat option
 val is_numeric : Term.term -> bool
-val metis_numeral1 : (Int.int -> Int.int) -> Term.term -> Term.term
-val metis_numeral2 : (Int.int -> Int.int -> Int.int) -> Term.term -> Term.term -> Term.term
-val metis_poly_add : Term.term -> Term.term -> Term.term
-val metis_poly_neg : Term.term -> Term.term
-val metis_poly_sub : Term.term -> Term.term -> Term.term
-val metis_poly_pow : Term.term -> int -> Term.term
 val metis_polynate : Term.term -> Term.term
 val metis_polyformula : Formula.formula -> Formula.formula
 val truthOf : bool -> Formula.formula

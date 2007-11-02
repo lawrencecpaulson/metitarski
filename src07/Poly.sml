@@ -23,7 +23,7 @@ fun dest_numeric (Fn (fname,[])) = IntInf.fromString fname
 (*metis_numeral1 IntInf.~ (Term.Fn("~1",[]));
 Option.valOf (dest_numeric (Term.Fn("~1",[]))) < 0;*)
 
-val is_numeric = can dest_numeric;
+val is_numeric = Option.isSome o dest_numeric;
 
 fun metis_numeral1 f t = mk_numeric(f (Option.valOf (dest_numeric t)));
 
@@ -63,51 +63,53 @@ fun priority x y =
       NONE => raise Error ("priority: " ^ Term.toString x ^ " <?> " ^ Term.toString y)
     | SOME c => c;
 
-fun metis_poly_add pol1 pol2 =
+fun horner_atom x = Term.Fn ("+",[Term.Fn("0",[]), Term.Fn("*",[x, Term.Fn("1",[])])]);
+
+fun horner_add pol1 pol2 =
   case (pol1,pol2) of
       (Term.Fn("+",[c, Term.Fn("*",[x, p])]),
        Term.Fn("+",[d, Term.Fn("*",[y, q])])) =>
 	  (case priority x y of
-	      GREATER => metis_poly_cadd pol2 pol1
-	    | LESS    => metis_poly_cadd pol1 pol2
+	      GREATER => horner_cadd pol2 pol1
+	    | LESS    => horner_cadd pol1 pol2
 	    | EQUAL   => 
-		let val cd = metis_poly_add c d 
-		    val pq = metis_poly_add p q 
+		let val cd = horner_add c d 
+		    val pq = horner_add p q 
 		in if pq = Term.Fn("0",[]) then cd
 		   else Term.Fn("+",[cd, Term.Fn("*",[x, pq])])
 		end)
       | (Term.Fn("0",[]),_) => pol2
-      | (_,Term.Fn("+",_)) => metis_poly_cadd pol1 pol2
-      | (Term.Fn("+",_),pol2) => metis_poly_cadd pol2 pol1
+      | (_,Term.Fn("+",_)) => horner_cadd pol1 pol2
+      | (Term.Fn("+",_),pol2) => horner_cadd pol2 pol1
       | _ => metis_rational2 Rat.add pol1 pol2
-and metis_poly_cadd pol1 (Term.Fn("+",[d, e])) =
-      Term.Fn("+",[metis_poly_add pol1 d, e]);
+and horner_cadd pol1 (Term.Fn("+",[d, e])) =
+      Term.Fn("+",[horner_add pol1 d, e]);
 
-fun metis_poly_neg (Term.Fn("+", [c, Term.Fn("*",[d, p])])) =
-      Term.Fn("+", [metis_poly_neg c, Term.Fn("*",[d, metis_poly_neg p])])
-  | metis_poly_neg t = (metis_rational1 Rat.neg t 
+fun horner_neg (Term.Fn("+", [c, Term.Fn("*",[d, p])])) =
+      Term.Fn("+", [horner_neg c, Term.Fn("*",[d, horner_neg p])])
+  | horner_neg t = (metis_rational1 Rat.neg t 
                         handle Option => mk_prod (t, Term.Fn("~1",[]))); 
 
-fun metis_poly_sub p q = metis_poly_add p (metis_poly_neg q);
+fun horner_sub p q = horner_add p (horner_neg q);
 
-fun metis_poly_mul pol1 pol2 =
+fun horner_mul pol1 pol2 =
   case (pol1,pol2) of
       (Term.Fn("+",[c, Term.Fn("*",[x, p])]),
        Term.Fn("+",[d, Term.Fn("*",[y, q])])) =>
 	  (case priority x y of
-	      GREATER => metis_poly_cmul pol2 pol1
-	    | _ => metis_poly_cmul pol1 pol2)
+	      GREATER => horner_cmul pol2 pol1
+	    | _ => horner_cmul pol1 pol2)
     | (Term.Fn("0",[]),_) => Term.Fn("0",[])
     | (_,Term.Fn("0",[])) => Term.Fn("0",[])
-    | (_,Term.Fn("+",_)) => metis_poly_cmul pol1 pol2
-    | (Term.Fn("+",_),_) => metis_poly_cmul pol2 pol1
+    | (_,Term.Fn("+",_)) => horner_cmul pol1 pol2
+    | (Term.Fn("+",_),_) => horner_cmul pol2 pol1
     | _ => metis_rational2 Rat.mult pol1 pol2
-and metis_poly_cmul pol1 (Term.Fn("+",[d, Term.Fn("*",[p, q])])) =
-      metis_poly_add (metis_poly_mul pol1 d)
+and horner_cmul pol1 (Term.Fn("+",[d, Term.Fn("*",[p, q])])) =
+      horner_add (horner_mul pol1 d)
 	       (Term.Fn("+",[Term.Fn("0", []),
-			     Term.Fn("*", [p, metis_poly_mul pol1 q])]));
+			     Term.Fn("*", [p, horner_mul pol1 q])]));
 
-fun metis_poly_pow p n = funpow n (metis_poly_mul p) (Term.Fn("1",[]));
+fun horner_pow p n = funpow n (horner_mul p) (Term.Fn("1",[]));
 
 (* ------------------------------------------------------------------------- *)
 (* Convert Metis term into canonical polynomial representative.              *)
@@ -116,19 +118,21 @@ fun metis_poly_pow p n = funpow n (metis_poly_mul p) (Term.Fn("1",[]));
 fun metis_polynate tm =
   case tm of
     Term.Fn(ns,[]) => (*It is a number, or it is a variable like u, v*)
-      (case IntInf.fromString ns of
-	  SOME n => tm 
-	| _ => Term.Fn("+",[Term.Fn("0",[]), Term.Fn("*",[tm, Term.Fn("1",[])])])) 
+      (case IntInf.fromString ns of SOME n => tm | _ => horner_atom tm)
   | Term.Fn("rational",_) => tm
   | Term.Fn("^",[p,Term.Fn(ns,[])]) =>
       (case IntInf.fromString ns of
-	  SOME n => metis_poly_pow (metis_polynate p) n
+	  SOME n => horner_pow (metis_polynate p) n
 	| _ => Lib.failwith ("polynate: not a constant integer exponent : " ^ ns))
-  | Term.Fn("*",[s,t]) => metis_poly_mul (metis_polynate s) (metis_polynate t)
-  | Term.Fn("+",[s,t]) => metis_poly_add (metis_polynate s) (metis_polynate t)
-  | Term.Fn("-",[s,t]) => metis_poly_sub (metis_polynate s) (metis_polynate t)
-  | Term.Fn("-",[t]) => metis_poly_neg (metis_polynate t)
-  | _ => Term.Fn("+",[Term.Fn("0",[]), Term.Fn("*",[tm, Term.Fn("1",[])])]); 
+  | Term.Fn("/",[s,t]) => 
+     (case dest_numeric t of
+          SOME n => horner_mul (metis_polynate s) (mk_rational (Rat.inv (Rat.rat_of_intinf n)))
+        | NONE => horner_atom tm)
+  | Term.Fn("*",[s,t]) => horner_mul (metis_polynate s) (metis_polynate t)
+  | Term.Fn("+",[s,t]) => horner_add (metis_polynate s) (metis_polynate t)
+  | Term.Fn("-",[s,t]) => horner_sub (metis_polynate s) (metis_polynate t)
+  | Term.Fn("-",[t]) => horner_neg (metis_polynate t)
+  | _ => horner_atom tm; 
 (*
 open Poly;
 fun printTm t = print (Term.toString t ^ "\n");
@@ -265,7 +269,9 @@ printTm (arith_simplify_term (Term.fromString "1 + u * (0 + u * 1) + v * 0"));
 *)
 
 fun is_algebraic (Term.Fn (_,[])) = true 
-  | is_algebraic (Term.Fn (f,args)) = mem f ["*","+","-","^"] andalso List.all is_algebraic args
+  | is_algebraic (Term.Fn ("/",args)) = List.all is_numeric args
+  | is_algebraic (Term.Fn (f,args)) = mem f ["*","+","-","rational","^"] andalso 
+                                      List.all is_algebraic args
   | is_algebraic _ = false;
 
 fun simp_mk_neg (Term.Fn ("+",[s,t])) = Term.Fn ("+",[simp_mk_neg s, simp_mk_neg t])
