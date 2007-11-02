@@ -94,9 +94,6 @@ fun trans_term (Term.Var s) = Fol.Var s
   | trans_term (Term.Fn (s,[])) = 
        (case (IntInf.fromString s) of NONE => Fol.Var s
 	  | SOME n => Fol.Rat (Rat.rat_of_intinf n))
-  | trans_term (Term.Fn ("-",[(Term.Fn (s,[]))])) = 
-       (case (IntInf.fromString s) of NONE => (Fol.Var ("~"^s))       (*???????*)
-	  | (SOME n) => (Fol.Rat (Rat.neg (Rat.rat_of_intinf n)))) 
   | trans_term (Term.Fn ("power",ts)) = Fol.Fn ("^", map trans_term ts)
   | trans_term (Term.Fn (s,ts)) = Fol.Fn (s, map trans_term ts);
 
