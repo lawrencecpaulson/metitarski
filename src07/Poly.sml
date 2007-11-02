@@ -6,7 +6,7 @@
 app load ["Useful", "Term", "Formula"];
 *)
 
-structure Poly (*:> Poly*) =
+structure Poly :> Poly =
 struct
 
 open Useful Term Formula;
@@ -31,15 +31,23 @@ fun metis_numeral2 f m n = mk_numeric(f (Option.valOf (dest_numeric m)) (Option.
 
 (**** Function "rational" expresses rational numbers to represent coefficients. Its two
   operands MUST BE INTEGER LITERALS.  The alternative would be to include rationals in our 
-  actual data structres.*)
+  actual data structures. Integers are represented as before, by constants.*)
 
-fun mk_rational (m,n) = 
-  let val (m',n') = Rat.quotient_of_rat (Rat.rat_of_quotient (m,n)) 
-  in  Term.Fn("rational",[mk_numeric m, mk_numeric n])  end;
+fun mk_rational r = 
+  case Rat.quotient_of_rat r of
+      (m',1) => mk_numeric m'
+    | (m',n') => Term.Fn("rational",[mk_numeric m', mk_numeric n']);
 
 fun dest_rational (Term.Fn("rational",[s,t])) = 
-      SOME (Option.valOf (dest_numeric s), Option.valOf (dest_numeric t))
+      SOME (Rat.rat_of_quotient (Option.valOf (dest_numeric s), Option.valOf (dest_numeric t)))
+  | dest_rational (Fn (fname,[])) = Option.map Rat.rat_of_intinf (IntInf.fromString fname)
   | dest_rational _ = NONE;
+
+fun metis_rational1 f t =
+  mk_rational (f (Option.valOf (dest_rational t)));
+
+fun metis_rational2 f m n =
+  mk_rational (f (Option.valOf (dest_rational m), Option.valOf (dest_rational n)));
 
 fun mk_sum (s,t) = Term.Fn("+",[s,t]);
 fun mk_prod (s,t) = Term.Fn("*",[s,t]);
@@ -71,16 +79,14 @@ fun metis_poly_add pol1 pol2 =
       | (Term.Fn("0",[]),_) => pol2
       | (_,Term.Fn("+",_)) => metis_poly_cadd pol1 pol2
       | (Term.Fn("+",_),pol2) => metis_poly_cadd pol2 pol1
-      | _ => metis_numeral2 ( curry op IntInf.+ ) pol1 pol2
+      | _ => metis_rational2 Rat.add pol1 pol2
 and metis_poly_cadd pol1 (Term.Fn("+",[d, e])) =
       Term.Fn("+",[metis_poly_add pol1 d, e]);
 
 fun metis_poly_neg (Term.Fn("+", [c, Term.Fn("*",[d, p])])) =
       Term.Fn("+", [metis_poly_neg c, Term.Fn("*",[d, metis_poly_neg p])])
-  | metis_poly_neg (Term.Fn(ns,[])) = 
-     (case IntInf.fromString ns of
-	  SOME n => metis_numeral1 IntInf.~ (Term.Fn(ns,[]))
-	| _      => mk_prod (Term.Fn(ns,[]), Term.Fn("~1",[]))); 
+  | metis_poly_neg t = (metis_rational1 Rat.neg t 
+                        handle Option => mk_prod (t, Term.Fn("~1",[]))); 
 
 fun metis_poly_sub p q = metis_poly_add p (metis_poly_neg q);
 
@@ -95,7 +101,7 @@ fun metis_poly_mul pol1 pol2 =
     | (_,Term.Fn("0",[])) => Term.Fn("0",[])
     | (_,Term.Fn("+",_)) => metis_poly_cmul pol1 pol2
     | (Term.Fn("+",_),_) => metis_poly_cmul pol2 pol1
-    | _ => metis_numeral2 ( curry op IntInf.* ) pol1 pol2
+    | _ => metis_rational2 Rat.mult pol1 pol2
 and metis_poly_cmul pol1 (Term.Fn("+",[d, Term.Fn("*",[p, q])])) =
       metis_poly_add (metis_poly_mul pol1 d)
 	       (Term.Fn("+",[Term.Fn("0", []),
@@ -113,10 +119,11 @@ fun metis_polynate tm =
       (case IntInf.fromString ns of
 	  SOME n => tm 
 	| _ => Term.Fn("+",[Term.Fn("0",[]), Term.Fn("*",[tm, Term.Fn("1",[])])])) 
+  | Term.Fn("rational",_) => tm
   | Term.Fn("^",[p,Term.Fn(ns,[])]) =>
       (case IntInf.fromString ns of
 	  SOME n => metis_poly_pow (metis_polynate p) n
-	| _ => Lib.failwith ("polynate: not a numerical exponent : " ^ ns))
+	| _ => Lib.failwith ("polynate: not a constant integer exponent : " ^ ns))
   | Term.Fn("*",[s,t]) => metis_poly_mul (metis_polynate s) (metis_polynate t)
   | Term.Fn("+",[s,t]) => metis_poly_add (metis_polynate s) (metis_polynate t)
   | Term.Fn("-",[s,t]) => metis_poly_sub (metis_polynate s) (metis_polynate t)
@@ -142,20 +149,24 @@ printTm (metis_polynate (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"
 *)
 
 (*Extract the positive terms*)
-fun positive_poly (Term.Fn(ns,[])) = if String.isPrefix "~" ns then Term.Fn("0",[]) 
-                                     else Term.Fn(ns,[])
-  | positive_poly (Term.Fn ("-", [Term.Fn (ns, [])])) = Term.Fn("0",[])
+fun positive_poly (Term.Fn ("-", [Term.Fn (ns, [])])) = Term.Fn("0",[])
   | positive_poly (Term.Fn("*",[s,t])) = Term.Fn("*",[s, positive_poly t])
-  | positive_poly (Term.Fn("+",[s,t])) = Term.Fn("+",[positive_poly s, positive_poly t]);
+  | positive_poly (Term.Fn("+",[s,t])) = Term.Fn("+",[positive_poly s, positive_poly t])
+  | positive_poly t = 
+     (case dest_rational t of
+          SOME r => if Rat.ge0 r then t else Term.Fn("0",[]) 
+        | NONE => t);
 
 (*printTm (arith_simplify_term (positive_poly (Term.fromString "~1 + u * (4 + u * (~5 + u * 2))")));*)
 
 (*Extract the negative terms, while making them positive*)
-fun negative_poly (Term.Fn(ns,[])) = if String.isPrefix "~" ns then metis_numeral1 IntInf.~ (Term.Fn(ns,[]))
-                                     else Term.Fn("0",[])
-  | negative_poly (Term.Fn ("-", [Term.Fn (ns, [])])) = Term.Fn (ns, [])
+fun negative_poly (Term.Fn ("-", [Term.Fn (ns, [])])) = Term.Fn (ns, [])
   | negative_poly (Term.Fn("*",[s,t])) = Term.Fn("*",[s, negative_poly t])
-  | negative_poly (Term.Fn("+",[s,t])) = Term.Fn("+",[negative_poly s, negative_poly t]);
+  | negative_poly (Term.Fn("+",[s,t])) = Term.Fn("+",[negative_poly s, negative_poly t])
+  | negative_poly t = 
+     (case dest_rational t of
+          SOME r => if Rat.ge0 r then Term.Fn("0",[])  else metis_rational1 Rat.neg t
+        | NONE => Term.Fn("0",[]));
 
 (*printTm ((negative_poly (Term.fromString "~1 + u * (4 + u * (~5 + u * 2))")));
 printTm (arith_simplify_term (negative_poly (Term.fromString "~1 + u * (4 + u * (~5 + u * 2))")));*)
@@ -187,26 +198,27 @@ printTm (flat_sum (metis_polynate (Term.fromString "exp(u)*2 - (ln(u) + v)")));
 fun truthOf true = True
   | truthOf false = False;
 
-local open IntInf in
-fun numeric_simp_apply "*" [x,y] = mk_numeric (x*y)
-  | numeric_simp_apply "/" [x,y] = 
-      if y <> 0 andalso x mod y = 0 then mk_numeric (x div y)
-      else Fn("/", map mk_numeric [x,y])
-  | numeric_simp_apply "+" [x,y] = mk_numeric (x+y)
-  | numeric_simp_apply "-" [x,y] = mk_numeric (x-y)
-  | numeric_simp_apply "-" [x] = mk_numeric (~x);
+fun numeric_simp_apply "*" [x,y] = metis_rational2 Rat.mult x y
+  | numeric_simp_apply "/" [x,y] = metis_rational2 Rat.mult x (metis_rational1 Rat.inv y)
+  | numeric_simp_apply "rational" [x,y] = metis_rational2 Rat.mult x (metis_rational1 Rat.inv y)
+  | numeric_simp_apply "+" [x,y] = metis_rational2 Rat.add x y
+  | numeric_simp_apply "-" [x,y] = metis_rational2 Rat.add x (metis_rational1 Rat.neg y)
+  | numeric_simp_apply "-" [x] = metis_rational1 Rat.neg x;
 
-fun numeric_simp_apply_lit "=" [x,y] = truthOf (x=y)
-  | numeric_simp_apply_lit "<" [x,y] = truthOf (x<y)
-  | numeric_simp_apply_lit "<=" [x,y] = truthOf (x<=y)
-end;
+(*We remove "rational" again (?) *)
+fun norat (Term.Fn ("rational",[s,t])) = Term.Fn ("/",[s,t])
+  | norat t = t;
 
 fun simp_Fn (fname, args) =
-  numeric_simp_apply fname (map (valOf o dest_numeric) args) 
+  norat (numeric_simp_apply fname args)
   handle Option => Fn (fname, args);
 
+fun numeric_simp_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
+  | numeric_simp_apply_lit "<" [x,y] = truthOf (Rat.lt(x,y))
+  | numeric_simp_apply_lit "<=" [x,y] = truthOf (Rat.le(x,y))
+
 fun simp_Atom (fname, args) =
-  numeric_simp_apply_lit fname (map (valOf o dest_numeric) args) 
+  numeric_simp_apply_lit fname (map (valOf o dest_rational) args) 
   handle Option => Atom (fname, args);
 
 fun simp_Not Formula.True = Formula.False
@@ -302,6 +314,7 @@ fun metis_polyformula fm =
 
 (*
 open Poly;
+open PolyML.Debug;
 fun printFm t = print (Formula.toString t ^ "\n");
 printFm (metis_polyformula (Formula.fromString "$u - 1 = $u^2"));
 printFm (metis_polyformula (Formula.fromString "$X <= $Y / $U * $Z"));
@@ -309,6 +322,7 @@ printTm (metis_polynate (Term.fromString "$X - ($Y / $U * $Z)"));
 val fm = (Formula.fromString "$X <= $Y / $U * $Z");
 val Formula.Atom (a,[s,t])=fm;
 metis_polynate (Term.Fn("-",[s,t]));
+printFm (metis_polyformula (Formula.fromString "1/2 <= 1 + u"));
 printFm (metis_polyformula (Formula.fromString "u - 1 = u^2"));
 printFm (metis_polyformula (Formula.fromString "v - 1 <= u^2"));
 printFm (metis_polyformula (Formula.fromString "v - 1 <= u^2"));

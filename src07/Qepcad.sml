@@ -134,12 +134,12 @@ fun qv fm =
   | True => []
   | Atom(Fol.R(p,args)) => Lib.itlist ((Lib.curry op Lib.union) o qvt) args []
   | Not(p) => qv p
-  | And(p,q) => Lib.union ((qv p),(qv q))
-  | Or(p,q) => Lib.union ((qv p),(qv q))
-  | Imp(p,q) => Lib.union ((qv p),(qv q))
-  | Iff(p,q) => Lib.union ((qv p),(qv q))
-  | Forall(x,p) => [x] @ Lib.remove1 (x,(qv p))
-  | Exists(x,p) => [x] @ Lib.remove1 (x,(qv p));
+  | And(p,q) => Lib.union (qv p, qv q)
+  | Or(p,q) => Lib.union (qv p, qv q)
+  | Imp(p,q) => Lib.union (qv p, qv q)
+  | Iff(p,q) => Lib.union (qv p, qv q)
+  | Forall(x,p) => [x] @ Lib.remove1 (x, qv p)
+  | Exists(x,p) => [x] @ Lib.remove1 (x, qv p);
 
 (*qv (parse"exists x y z. y < z /\\ x < z");
 qv (parse"z < x /\\ y < z");

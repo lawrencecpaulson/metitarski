@@ -89,19 +89,20 @@ val pp =
 (* Transforming terms between Metis and RCF.                                 *)
 (* ------------------------------------------------------------------------- *)
 
-fun trans_term (Term.Var s) = (Fol.Var s) 
+fun trans_term (Term.Var s) = Fol.Var s
+  | trans_term (t as Term.Fn("rational",_)) = Fol.Rat (Option.valOf (Poly.dest_rational t))
   | trans_term (Term.Fn (s,[])) = 
-       (case (IntInf.fromString s) of NONE => (Fol.Var s)
-	  | (SOME n) => (Fol.Rat (Rat.rat_of_intinf n)))
+       (case (IntInf.fromString s) of NONE => Fol.Var s
+	  | SOME n => Fol.Rat (Rat.rat_of_intinf n))
   | trans_term (Term.Fn ("-",[(Term.Fn (s,[]))])) = 
-       (case (IntInf.fromString s) of NONE => (Fol.Var ("~"^s))
+       (case (IntInf.fromString s) of NONE => (Fol.Var ("~"^s))       (*???????*)
 	  | (SOME n) => (Fol.Rat (Rat.neg (Rat.rat_of_intinf n)))) 
-  | trans_term (Term.Fn ("power",ts)) = (Fol.Fn ("^",(map trans_term ts)))
-  | trans_term (Term.Fn (s,ts)) = (Fol.Fn (s,(map trans_term ts)));
+  | trans_term (Term.Fn ("power",ts)) = Fol.Fn ("^", map trans_term ts)
+  | trans_term (Term.Fn (s,ts)) = Fol.Fn (s, map trans_term ts);
 
 fun trans_form Formula.False = Formulas.False
   | trans_form Formula.True = Formulas.True
-  | trans_form (Formula.Atom (s,t)) = Formulas.Atom (Fol.R (s,(map trans_term t))) 
+  | trans_form (Formula.Atom (s,t)) = Formulas.Atom (Fol.R (s, map trans_term t)) 
   | trans_form (Formula.Not p) = Formulas.Not (trans_form p) 
   | trans_form (Formula.And (p,q)) = Formulas.And (trans_form p, trans_form q)
   | trans_form (Formula.Or (p,q)) = Formulas.Or (trans_form p, trans_form q)
@@ -109,22 +110,6 @@ fun trans_form Formula.False = Formulas.False
   | trans_form (Formula.Iff (p,q)) = Formulas.Iff (trans_form p, trans_form q)
   | trans_form (Formula.Forall (x,p)) = Formulas.Forall (x, trans_form p)
   | trans_form (Formula.Exists (x,p)) = Formulas.Exists (x, trans_form p);
-
-fun to_term (Fol.Var s) = (Term.Var s)
-  | to_term (Fol.Rat n) = (Term.Fn (Rat.string_of_rat n,[]))
-  | to_term (Fol.Fn ("^",ts)) = (Term.Fn ("^",(map to_term ts))) 
-  | to_term (Fol.Fn (s,ts)) = (Term.Fn (s,(map to_term ts)));
-
-fun to_form Formulas.False = Formula.False
-  | to_form Formulas.True = Formula.True
-  | to_form (Formulas.Atom (Fol.R (s,t))) = Formula.Atom (s,(map to_term t))
-  | to_form (Formulas.Not p) = Formula.Not (to_form p)
-  | to_form (Formulas.And (p,q)) = Formula.And (to_form p, to_form q) 
-  | to_form (Formulas.Or (p,q)) = Formula.Or (to_form p, to_form q) 
-  | to_form (Formulas.Imp (p,q)) = Formula.Imp (to_form p, to_form q) 
-  | to_form (Formulas.Iff (p,q)) = Formula.Iff (to_form p, to_form q) 
-  | to_form (Formulas.Forall (x,p)) = Formula.Forall (x, to_form p)
-  | to_form (Formulas.Exists (x,p)) = Formula.Exists (x, to_form p); 
 
 (* ---------------------------------------------------------------------- *)
 (* Conjunction and Disjunction of fol Formulas.                           *)
@@ -271,7 +256,9 @@ fun qepcad_arith_simplify_clause cl =
   in
     if Lib.exists (fn l => l = Formula.True) literals then NONE
      else 
-     SOME (Clause.mk {parameters = parm, id = (Clause.id cl), thm = (Thm.axiom (LiteralSet.fromList (map Literal.fromFormula (qepcad_simp_lits literals))))}) 
+     SOME (Clause.mk {parameters = parm, id = (Clause.id cl), 
+           thm = Thm.axiom (LiteralSet.fromList 
+                            (map Literal.fromFormula (qepcad_simp_lits literals)))}) 
   end)); 
 
 (* ------------------------------------------------------------------------- *)
