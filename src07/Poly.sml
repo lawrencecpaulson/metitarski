@@ -217,14 +217,6 @@ fun simp_Fn (fname, args) =
   norat (numeric_simp_apply fname args)
   handle Option => Fn (fname, args);
 
-fun numeric_simp_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
-  | numeric_simp_apply_lit "<" [x,y] = truthOf (Rat.lt(x,y))
-  | numeric_simp_apply_lit "<=" [x,y] = truthOf (Rat.le(x,y))
-
-fun simp_Atom (fname, args) =
-  numeric_simp_apply_lit fname (map (valOf o dest_rational) args) 
-  handle Option => Atom (fname, args);
-
 fun simp_Not Formula.True = Formula.False
   | simp_Not Formula.False = Formula.True
   | simp_Not p = Formula.Not p;
@@ -255,6 +247,16 @@ fun arith_simplify_term (Term.Fn ("+",[s,t])) =
         | (s', t') => simp_Fn ("/",[s',t']))
   | arith_simplify_term t = t;
 
+fun numeric_simp_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
+  | numeric_simp_apply_lit "<" [x,y] = truthOf (Rat.lt(x,y))
+  | numeric_simp_apply_lit "<=" [x,y] = truthOf (Rat.le(x,y))
+
+fun simp_Atom (fname, args) =
+  numeric_simp_apply_lit fname (map (valOf o dest_rational) args) 
+  handle Option => Atom (fname, args);
+
+fun simplify_Atom (fname, args) = simp_Atom (fname, map arith_simplify_term args);
+
 
 (*printTm (arith_simplify_term (Term.fromString "~1+u*(u*(6+0))"));
 printTm (arith_simplify_term (Term.fromString "(6+u*0)"));
@@ -274,28 +276,36 @@ fun is_algebraic (Term.Fn (_,[])) = true
                                       List.all is_algebraic args
   | is_algebraic _ = false;
 
-fun simp_mk_neg (Term.Fn ("+",[s,t])) = Term.Fn ("+",[simp_mk_neg s, simp_mk_neg t])
-  | simp_mk_neg (Term.Fn ("*",[s,t])) = Term.Fn ("*",[simp_mk_neg s, t])  (*coeff is in s*)
+fun simp_mk_neg (Term.Fn ("+",[s,t])) = simp_Fn ("+",[simp_mk_neg s, simp_mk_neg t])
+  | simp_mk_neg (Term.Fn ("*",[s,t])) = simp_Fn ("*",[simp_mk_neg s, t])  (*coeff is in s*)
   | simp_mk_neg t = simp_Fn ("-",[t])   
 
+fun simp_mk_quo (Term.Fn ("+",[s,t]), r) = simp_Fn ("+",[simp_mk_quo (s,r), simp_mk_quo (t,r)])
+  | simp_mk_quo (Term.Fn ("*",[s,t]), r) = simp_Fn ("*",[simp_mk_quo (s,r), t])  (*coeff is in s*)
+  | simp_mk_quo (Term.Fn ("-",[t]), r) = simp_Fn ("-",[simp_mk_quo (t,r)])   
+  | simp_mk_quo (t,r) = 
+	(case dest_rational t of
+	    SOME r' => mk_rational (Rat.mult (r', Rat.inv r))
+	  | _ => mk_quo (t, mk_rational r));
+
+(*distribute the divisor*)
 fun divide_coeff (a, t, u) = 
- (*distribute the divisor??
  case t of
-     Term.Fn("*", [d,p]) =>
-	(case dest_numeric p of
-	    SOME n => if n>0 
-	              then simp_Atom(a, [d, arith_simplify_term (mk_quo (mk_neg u, mk_numeric n))])
-	              else simp_Atom(a, [arith_simplify_term (mk_quo (u, mk_numeric (~n))), d])
-	  | _ => simp_Atom(a, [t, simp_mk_neg u]))
-   | _ => ***)  simp_Atom(a, [arith_simplify_term t, arith_simplify_term (simp_mk_neg u)]);
+     Term.Fn("*", [p,d]) =>
+	(case dest_rational p of
+	    SOME r => if Rat.gt0 r
+	              then simplify_Atom(a, [d, simp_mk_quo (simp_mk_neg u, r)])
+	              else simplify_Atom(a, [simp_mk_quo (u, Rat.neg r), d])
+	  | _ => simplify_Atom(a, [t, simp_mk_neg u]))
+   | _ => simplify_Atom(a, [t, simp_mk_neg u]);
 
 fun mk_relation (a,t) =
   if is_algebraic t then
-      let val pos = arith_simplify_term (flat_sum (positive_poly t)) 
-	  and neg = arith_simplify_term (flat_sum (negative_poly t))
+      let val pos = flat_sum (positive_poly t)
+	  and neg = flat_sum (negative_poly t)
       in
-	  if a="=" andalso is_numeric pos then simp_Atom(a,[neg,pos])
-	  else simp_Atom(a,[pos,neg])
+	  if a="=" andalso is_numeric pos then simplify_Atom(a,[neg,pos])
+	  else simplify_Atom(a,[pos,neg])
       end
   else
     case monomials t [] of
