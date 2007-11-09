@@ -59,6 +59,7 @@ in
 end;
 
 fun trace message = !tracePrint message;
+fun chat s = (trace s; true);
 
 (* ------------------------------------------------------------------------- *)
 (* Combinators                                                               *)

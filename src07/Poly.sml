@@ -2,11 +2,7 @@
 (* POLYNOMIAL OPERATIONS *)
 (* ========================================================================= *)
 
-(*
-app load ["Useful", "Term", "Formula"];
-*)
-
-structure Poly :> Poly =
+structure Poly (*:> Poly*) =
 struct
 
 open Useful Term Formula;
@@ -140,11 +136,12 @@ printTm (metis_polynate (Term.fromString "-1"));
 printTm (metis_polynate (Term.fromString "(-1+u)^2"));
 printTm (metis_polynate (Term.fromString "(u + v)^6"));
 printTm (metis_polynate (Term.fromString "-6 * ((u + (v^2))^2)"));
-printTm (metis_polynate ["v", "u"] (Term.fromString "-6 * ((u + (v^2))^2)"));
-printTm (metis_polynate ["x", "y"] (Term.fromString "6 * ((x^2 + (y^2))^2)"));
-printTm (metis_polynate ["w", "x", "y", "z"] (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
-printTm (metis_polynate ["u", "v"] (Term.fromString "(u + v)^3 + ln(u)"));
-printTm (metis_polynate ["u", "v"] (Term.fromString "(u + ln(u))^6"));
+printTm (metis_polynate (Term.fromString "-6 * ((u + (v^2))^2)"));
+printTm (metis_polynate (Term.fromString "6 * ((x^2 + (y^2))^2)"));
+printTm (metis_polynate (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
+printTm (metis_polynate (Term.fromString "(u + v)^3 + ln(u)"));
+printTm (metis_polynate (Term.fromString "exp(u) + u + v + v + ln(u)"));
+printTm (metis_polynate (Term.fromString "(u + ln(u))^6"));
 
 printTm (metis_polynate (Term.fromString "(1+x)^2"));
 printTm (metis_polynate (Term.fromString "6 * ((x + (y^2))^2)"));
@@ -175,15 +172,16 @@ fun negative_poly (Term.Fn ("-", [Term.Fn (ns, [])])) = Term.Fn (ns, [])
 (*printTm ((negative_poly (Term.fromString "~1 + u * (4 + u * (~5 + u * 2))")));
 printTm (arith_simplify_term (negative_poly (Term.fromString "~1 + u * (4 + u * (~5 + u * 2))")));*)
 
-(*Reverse the Horner transformation, producing a sum of products*)
+(*Reverse the Horner transformation, producing a sum of products [UNUSED]*)
 fun monomials (Term.Fn ("+",[s,t])) ms = monomials s (monomials t ms)
   | monomials (Term.Fn ("*",[s,t])) ms =
-      let val ns = monomials s []
-          fun times x = Term.Fn ("*",[t,x])
+      let val ns = monomials t []              (*the second factor is likely to be a sum*)
+          fun times x = Term.Fn ("*",[s,x])
       in map times ns @ ms end
   | monomials (Term.Fn("0",[])) ms = ms
   | monomials t ms = t::ms;
 
+(*Currently unused: not clear it is helpful*)
 fun flat_sum t = 
   case monomials t [] of
       [] => mk_numeric 0
@@ -209,18 +207,30 @@ fun numeric_simp_apply "*" [x,y] = metis_rational2 Rat.mult x y
   | numeric_simp_apply "-" [x,y] = metis_rational2 Rat.add x (metis_rational1 Rat.neg y)
   | numeric_simp_apply "-" [x] = metis_rational1 Rat.neg x;
 
-(*We remove "rational" again (?) *)
-fun norat (Term.Fn ("rational",[s,t])) = Term.Fn ("/",[s,t])
-  | norat t = t;
+(*We remove "rational" again (because they are only used internally) *)
+fun no_rational (Term.Fn ("rational",[s,t])) = Term.Fn ("/",[s,t])
+  | no_rational t = t;
 
 fun simp_Fn (fname, args) =
-  norat (numeric_simp_apply fname args)
+  no_rational (numeric_simp_apply fname args)
   handle Option => Fn (fname, args);
 
 fun simp_Not Formula.True = Formula.False
   | simp_Not Formula.False = Formula.True
   | simp_Not p = Formula.Not p;
 
+
+(*Combines all numberic factors and puts them at the front*)
+fun arith_simplify_product (c,[]) = mk_rational c
+  | arith_simplify_product (c,s::ts) = 
+      let val t = List.foldl mk_prod s ts
+      in
+        if Rat.eq (c, Rat.zero) then Term.Fn("0",[])
+        else if Rat.eq (c, Rat.one) then t
+        else if Rat.eq (c, Rat.neg Rat.one) then Term.Fn ("-",[t])
+        else mk_prod (mk_rational c, t)
+      end;
+      
 (*Simplify 0+t = t, s+0 = s, s*0 = 0, s*1 = s, etc. [Couldn't we just use demodulators?]
   Also, constant folding for terms.*)
 fun arith_simplify_term (Term.Fn ("+",[s,t])) =
@@ -228,24 +238,20 @@ fun arith_simplify_term (Term.Fn ("+",[s,t])) =
           (Term.Fn("0",[]), t') => t'
         | (s', Term.Fn("0",[])) => s'
         | (s', t') => simp_Fn ("+",[s',t']))
-  | arith_simplify_term (Term.Fn ("-",[s])) =
-     (case (arith_simplify_term s) of
-          (Term.Fn ("-",[s''])) => s''
-        | s' => simp_Fn ("-",[s']))
-  | arith_simplify_term (Term.Fn ("*",[s,t])) =
-     (case (arith_simplify_term s, arith_simplify_term t) of
-          (s', Term.Fn("0",[])) => Term.Fn("0",[])
-        | (s', Term.Fn("1",[])) => s'
-        | (s', Term.Fn("~1",[])) => Term.Fn ("-",[s'])
-        | (Term.Fn("0",[]), s') => Term.Fn("0",[])
-        | (Term.Fn("1",[]), s') => s'
-        | (Term.Fn("~1",[]), s') => Term.Fn ("-",[s'])
-        | (s', t') => simp_Fn ("*",[s',t']))
   | arith_simplify_term (Term.Fn ("/",[s,t])) =
      (case (arith_simplify_term s, arith_simplify_term t) of
           (s', Term.Fn("1",[])) => s'
         | (s', t') => simp_Fn ("/",[s',t']))
-  | arith_simplify_term t = t;
+  | arith_simplify_term (Term.Fn ("rational",[s,t])) = Term.Fn ("/",[s,t])
+  | arith_simplify_term t = arith_simplify_product (factors t (Rat.one, []))
+and factors (Term.Fn ("*",[s,t])) (c,ts) =
+      factors (arith_simplify_term s) (factors (arith_simplify_term t) (c,ts))
+  | factors (Term.Fn ("-",[s])) (c,ts) =
+      factors (arith_simplify_term s) (Rat.neg c, ts)
+  | factors t (c,ts) = 
+     (case dest_rational t of
+	       SOME r => (Rat.mult (r,c), ts) 
+	     | NONE => (c, t::ts));
 
 fun numeric_simp_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
   | numeric_simp_apply_lit "<" [x,y] = truthOf (Rat.lt(x,y))
@@ -277,44 +283,41 @@ fun is_algebraic (Term.Fn (_,[])) = true
   | is_algebraic _ = false;
 
 fun simp_mk_neg (Term.Fn ("+",[s,t])) = simp_Fn ("+",[simp_mk_neg s, simp_mk_neg t])
-  | simp_mk_neg (Term.Fn ("*",[s,t])) = simp_Fn ("*",[simp_mk_neg s, t])  (*coeff is in s*)
+  | simp_mk_neg (Term.Fn ("*",[s,t])) = simp_Fn ("*",[s, simp_mk_neg t])  (*coeff is in t*)
   | simp_mk_neg t = simp_Fn ("-",[t])   
 
 fun simp_mk_quo (Term.Fn ("+",[s,t]), r) = simp_Fn ("+",[simp_mk_quo (s,r), simp_mk_quo (t,r)])
-  | simp_mk_quo (Term.Fn ("*",[s,t]), r) = simp_Fn ("*",[simp_mk_quo (s,r), t])  (*coeff is in s*)
+  | simp_mk_quo (Term.Fn ("*",[s,t]), r) = simp_Fn ("*",[s, simp_mk_quo (t,r)])  (*coeff is in t*)
   | simp_mk_quo (Term.Fn ("-",[t]), r) = simp_Fn ("-",[simp_mk_quo (t,r)])   
   | simp_mk_quo (t,r) = 
 	(case dest_rational t of
 	    SOME r' => mk_rational (Rat.mult (r', Rat.inv r))
-	  | _ => mk_quo (t, mk_rational r));
+	  | _ => mk_prod (t, mk_rational (Rat.inv r)));
 
-(*distribute the divisor*)
+(*Trying to isolate the biggest term, t. Divide both sides by any constant coefficient it carries.*)
 fun divide_coeff (a, t, u) = 
  case t of
-     Term.Fn("*", [p,d]) =>
-	(case dest_rational p of
+     Term.Fn("*", [t',c]) =>
+	(case dest_rational c of
 	    SOME r => if Rat.gt0 r
-	              then simplify_Atom(a, [d, simp_mk_quo (simp_mk_neg u, r)])
-	              else simplify_Atom(a, [simp_mk_quo (u, Rat.neg r), d])
+	              then simplify_Atom(a, [t', simp_mk_quo (simp_mk_neg u, r)])
+	              else simplify_Atom(a, [simp_mk_quo (u, Rat.neg r), t'])
 	  | _ => simplify_Atom(a, [t, simp_mk_neg u]))
    | _ => simplify_Atom(a, [t, simp_mk_neg u]);
 
 fun mk_relation (a,t) =
   if is_algebraic t then
-      let val pos = flat_sum (positive_poly t)
-	  and neg = flat_sum (negative_poly t)
+      let val pos = positive_poly t
+	  and neg = negative_poly t
       in
 	  if a="=" andalso is_numeric pos then simplify_Atom(a,[neg,pos])
 	  else simplify_Atom(a,[pos,neg])
       end
   else
-    case monomials t [] of
-       [] => Formula.True  (*zero, thus both sides are equal*)
-     | ts =>
-	 let val (maxt,us) = Useful.maximum kbOrder ts
-	     val u = List.foldl mk_sum (mk_numeric 0) us
-	 in  divide_coeff (a, maxt, u)	 end; 
-
+    case t of
+       Term.Fn ("+",[t1,t2]) => divide_coeff (a, t2, t1)  (*t2 is "biggest" term in hnf*)
+     | _ => simplify_Atom(a,[t, Term.Fn("0",[])]);     
+     
 fun metis_polyformula fm =
   case fm of
     Formula.False => Formula.False

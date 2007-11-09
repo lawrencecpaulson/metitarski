@@ -31,8 +31,8 @@ type kbo =
 val uniformWeight : Term.function -> int = K 1;
 
 (*LCP: Metis-RCF requires high weights for some functions.*)
-fun non_uniformWeight ("ln",1)  = 500000
-  | non_uniformWeight ("exp",1) = 500000
+fun non_uniformWeight ("ln",1)  = 500
+  | non_uniformWeight ("exp",1) = 500
   | non_uniformWeight ("/",2) = 50
   | non_uniformWeight ("<",2) = 20
   | non_uniformWeight _ = 1; 

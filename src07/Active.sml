@@ -9,6 +9,12 @@ struct
 open Useful;
 
 (* ------------------------------------------------------------------------- *)
+(* Chatting.                                                                 *)
+(* ------------------------------------------------------------------------- *)
+
+fun chatting l = tracing {module = "Active", level = l};
+
+(* ------------------------------------------------------------------------- *)
 (* Helper functions.                                                         *)
 (* ------------------------------------------------------------------------- *)
 
@@ -492,6 +498,10 @@ fun deduce active cl =
       val Active {parameters,literals,equations,subterms,...} = active
 
       val lits = Clause.largestLiterals cl
+      val _ = chatting 2 andalso 
+              (Thm.isUnit (Clause.thm cl) orelse
+	       chat ("Largest literals (" ^ Int.toString (LiteralSet.size lits) ^ "):\n" ^
+		     join ", " (map Literal.toString (LiteralSet.toList lits))))
       val eqns = Clause.largestEquations cl
       val subtms =
           if TermNet.null equations then [] else Clause.largestSubterms cl

@@ -15,9 +15,7 @@ val existential_variables : string list ref = ref [];
 (* Chatting.                                                                 *)
 (* ------------------------------------------------------------------------- *)
 
-val module = "Resolution";
-fun chatting l = tracing {module = module, level = l};
-fun chat s = (trace s; true)
+fun chatting l = tracing {module = "Resolution", level = l};
 
 fun clause_to_string cl =
   PP.pp_to_string 72 Clause.pp cl;
