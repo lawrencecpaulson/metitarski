@@ -13,11 +13,11 @@ nonfix inter;
 
 cd "src07";
 
+use"Random.sig"; use"Random.sml"; 
 use "Portable.sig";
 if poly then use "PortablePolyML.sml"
         else use "PortableSmlNJ.sml";
 use"PP.sig"; use"PP.sml"; 
-use"Random.sig"; use"Random.sml"; 
 use"Useful.sig"; use"Useful.sml"; 
 use"Lazy.sig"; use"Lazy.sml"; 
 use"Set.sig"; use"RandomSet.sml"; use"Set.sml"; 
