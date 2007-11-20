@@ -118,9 +118,6 @@ val basicOptions : opt list =
    {switches = ["--verbose"], arguments = ["0..10"],
     description = "the degree of verbosity",
     processor = intOpt (SOME 0, SOME 10) endOpt (fn i => traceLevel := i)},
-   {switches = ["--secret"], arguments = [],
-    description = "process then hide the next option",
-    processor = fn _ => raise Fail "basicOptions: --secret"},
    {switches = ["-?","-h","--help"], arguments = [],
     description = "display all options and exit",
     processor = fn _ => raise OptionExit
@@ -145,7 +142,6 @@ fun versionInformation ({version, ...} : allOptions) = version;
 fun usageInformation ({name,version,header,footer,options} : allOptions) =
   let
     fun filt ["--verbose"] = false
-      | filt ["--secret"] = false
       | filt _ = true
 
     fun listOpts {switches = n, arguments = r, description = s,
@@ -227,7 +223,6 @@ fun processOptions (allopts : allOptions) =
 
     fun process [] = ([], [])
       | process ("--" :: xs) = ([("--",[])], xs)
-      | process ("--secret" :: xs) = (tl ## I) (process xs)
       | process ("-v" :: _) = version allopts
       | process ("--version" :: _) = version allopts
       | process (x :: xs) =

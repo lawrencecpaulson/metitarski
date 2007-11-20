@@ -16,16 +16,25 @@ type problem =
 (* Helper functions.                                                         *)
 (* ========================================================================= *)
 
-fun mkProblem description (problem : problem) : problem =
-    let
-      val {name,comments,goal} = problem
-      val comments = if null comments then [] else "" :: comments
-      val comments = "Collection: " ^ description :: comments
-    in
-      {name = name, comments = comments, goal = goal}
-    end;
+local
+  fun mkCollection collection = "Collection: " ^ collection;
 
-fun mkProblems description problems = map (mkProblem description) problems;
+  fun mkProblem collection description (problem : problem) : problem =
+      let
+        val {name,comments,goal} = problem
+        val comments = if null comments then [] else "" :: comments
+        val comments = "Description: " ^ description :: comments
+        val comments = mkCollection collection :: comments
+      in
+        {name = name, comments = comments, goal = goal}
+      end;
+in
+  fun isCollection collection {name = _, comments, goal = _} =
+      Useful.mem (mkCollection collection) comments;
+
+  fun mkProblems collection description problems =
+      map (mkProblem collection description) problems;
+end;
 
 (* ========================================================================= *)
 (* The collection of problems.                                               *)
@@ -37,7 +46,7 @@ val problems : problem list =
 (* Problems without equality.                                                *)
 (* ========================================================================= *)
 
-mkProblems "Problems without equality from various sources" [
+mkProblems "nonequality" "Problems without equality from various sources" [
 
 (* ------------------------------------------------------------------------- *)
 (* Trivia (some of which demonstrate ex-bugs in provers).                    *)
@@ -68,6 +77,12 @@ T`},
  goal = `
 (!x. ?y. p x y) /\ (!x. ?y. q x y) /\
 (!x y z. p x y /\ q y z ==> r x z) ==> !x. ?y. r x y`},
+
+{name = "TOBIAS_NIPKOW",
+ comments = [],
+ goal = `
+(!x y. p x y ==> f x = f y) /\ (!x. f (g x) = f x) /\ p (g a) (g b) ==>
+f a = f b`},
 
 (* ------------------------------------------------------------------------- *)
 (* Propositional Logic.                                                      *)
@@ -562,7 +577,7 @@ p (f a b) (f b c) /\ p (f b c) (f a c) /\
 (* Problems with equality.                                                   *)
 (* ========================================================================= *)
 
-mkProblems "Equality problems from various sources" [
+mkProblems "equality" "Equality problems from various sources" [
 
 (* ------------------------------------------------------------------------- *)
 (* Trivia (some of which demonstrate ex-bugs in the prover).                 *)
@@ -637,6 +652,15 @@ p a /\ p b /\ ~(a = b) /\ ~p c /\ (!x. x = a \/ x = d) ==> F`},
  comments = [],
  goal = `
 f (g (h c)) = h c /\ g (h c) = b /\ f b = a /\ (!x. ~(a = h x)) ==> F`},
+
+{name = "EQUALITY_ORDERING",
+ comments =
+["Positive resolution saturates if equality literals are ordered like other",
+ "literals, instead of considering their left and right sides."],
+ goal = `
+p a /\ q a /\ q b /\ r b /\ (~p c \/ c = a) /\ (~r c \/ c = b) /\
+(!x. ~q x \/ p x \/ r x) /\ (~p c \/ ~q c) /\ (~q c \/ ~r c) /\
+(c = b \/ p c \/ q c) /\ (~p b \/ c = a \/ q c) ==> F`},
 
 (* ------------------------------------------------------------------------- *)
 (* Simple equality problems.                                                 *)
@@ -727,6 +751,24 @@ killed agatha agatha /\ ~killed butler agatha /\ ~killed charles agatha`},
 (!x y. divides x y <=> ?z. z * x = y) ==>
 !x y z. divides x y ==> divides x (z * y)`},
 
+{name = "XOR_COUNT_COMMUTATIVE",
+ comments = ["The xor literal counting function in Normalize is commutative."],
+ goal = `
+(!x y. x + y = y + x) /\ (!x y z. x + (y + z) = x + y + z) /\
+(!x y. x * y = y * x) /\ (!x y z. x * (y * z) = x * y * z) /\
+pl = p1 * p2 + n1 * n2 /\ nl = p1 * n2 + n1 * p2 /\
+pr = p2 * p1 + n2 * n1 /\ nr = p2 * n1 + n2 * p1 ==> pl = pr /\ nl = nr`},
+
+{name = "XOR_COUNT_ASSOCIATIVE",
+ comments = ["The xor literal counting function in Normalize is associative."],
+ goal = `
+(!x y. x + y = y + x) /\ (!x y z. x + (y + z) = x + y + z) /\
+(!x y. x * y = y * x) /\ (!x y z. x * (y * z) = x * y * z) /\
+px = p1 * p2 + n1 * n2 /\ nx = p1 * n2 + n1 * p2 /\
+pl = px * p3 + nx * n3 /\ nl = px * n3 + nx * p3 /\
+py = p2 * p3 + n2 * n3 /\ ny = p2 * n3 + n2 * p3 /\
+pr = p1 * py + n1 * ny /\ nr = p1 * ny + n1 * py ==> pl = pr /\ nl = nr`},
+
 (* ------------------------------------------------------------------------- *)
 (* Group theory examples.                                                    *)
 (* ------------------------------------------------------------------------- *)
@@ -792,7 +834,7 @@ killed agatha agatha /\ ~killed butler agatha /\ ~killed charles agatha`},
 (* Note: for brevity some relation/function names have been shortened.       *)
 (* ========================================================================= *)
 
-mkProblems "Sample problems from the TPTP collection"
+mkProblems "tptp" "Sample problems from the TPTP collection"
 
 [
 
@@ -1210,7 +1252,7 @@ person wife /\ ~(husband = wife) /\ says husband (statement_by husband) /\
 (* Some problems from HOL.                                                   *)
 (* ========================================================================= *)
 
-mkProblems "HOL subgoals sent to MESON_TAC" [
+mkProblems "hol" "HOL subgoals sent to MESON_TAC" [
 
 {name = "Coder_4_0",
  comments = [],

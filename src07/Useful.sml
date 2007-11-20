@@ -6,8 +6,6 @@
 structure Useful :> Useful =
 struct
 
-infixr 0 oo ## |->
-
 (* ------------------------------------------------------------------------- *)
 (* Exceptions                                                                *)
 (* ------------------------------------------------------------------------- *)
@@ -264,6 +262,11 @@ fun lexCompare cmp =
     in
       lex
     end;
+
+fun optionCompare _ (NONE,NONE) = EQUAL
+  | optionCompare _ (NONE,_) = LESS
+  | optionCompare _ (_,NONE) = GREATER
+  | optionCompare cmp (SOME x, SOME y) = cmp (x,y);
 
 fun boolCompare (true,false) = LESS
   | boolCompare (false,true) = GREATER
@@ -546,7 +549,11 @@ fun percentToString x = Int.toString (Real.round (100.0 * x)) ^ "%";
 
 fun pos r = Real.max (r,0.0);
 
-local val ln2 = Math.ln 2.0 in fun log2 x = Math.ln x / ln2 end;
+local
+  val invLn2 = 1.0 / Math.ln 2.0;
+in
+  fun log2 x = invLn2 * Math.ln x;
+end;
 
 (* ------------------------------------------------------------------------- *)
 (* Sums.                                                                     *)
@@ -591,16 +598,6 @@ in
       end;
 end;
 
-local
-  val gen = Random.newgenseed 1.0;
-in
-  fun random max = Random.range (0,max) gen;
-
-  fun uniform () = Random.random gen;
-
-  fun coinFlip () = Random.range (0,2) gen = 0;
-end;
-
 fun withRef (r,new) f x =
   let
     val old = !r
@@ -610,6 +607,13 @@ fun withRef (r,new) f x =
   in
     y
   end;
+
+fun cloneArray a =
+    let
+      fun index i = Array.sub (a,i)
+    in
+      Array.tabulate (Array.length a, index)
+    end;
 
 (* ------------------------------------------------------------------------- *)
 (* Environment.                                                              *)

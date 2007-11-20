@@ -343,23 +343,6 @@ in
   fun freeVars fm = fv NameSet.empty [(NameSet.empty,fm)];
 end;
 
-local
-  fun fv vs [] = vs
-    | fv vs ((_,True) :: fms) = fv vs fms
-    | fv vs ((_,False) :: fms) = fv vs fms
-    | fv vs ((bv, Atom atm) :: fms) =
-      fv (NameSet.union vs (NameSet.difference (Atom.consts atm) bv)) fms
-    | fv vs ((bv, Not p) :: fms) = fv vs ((bv,p) :: fms)
-    | fv vs ((bv, And (p,q)) :: fms) = fv vs ((bv,p) :: (bv,q) :: fms)
-    | fv vs ((bv, Or (p,q)) :: fms) = fv vs ((bv,p) :: (bv,q) :: fms)
-    | fv vs ((bv, Imp (p,q)) :: fms) = fv vs ((bv,p) :: (bv,q) :: fms)
-    | fv vs ((bv, Iff (p,q)) :: fms) = fv vs ((bv,p) :: (bv,q) :: fms)
-    | fv vs ((bv, Forall (v,p)) :: fms) = fv vs ((NameSet.add bv v, p) :: fms)
-    | fv vs ((bv, Exists (v,p)) :: fms) = fv vs ((NameSet.add bv v, p) :: fms);
-in
-  fun consts fm = fv NameSet.empty [(NameSet.empty,fm)];
-end;
-
 fun specialize fm = snd (stripForall fm);
 
 fun generalize fm = listMkForall (NameSet.toList (freeVars fm), fm);

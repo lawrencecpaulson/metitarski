@@ -53,6 +53,57 @@ fun is_algebraic_clause cl =
   end; 
 
 (* ------------------------------------------------------------------------- *)
+(* Constants in a clause.                                                    *)
+(* ------------------------------------------------------------------------- *)
+
+local
+  fun free vs [] = vs
+    | free vs (Term.Var _ :: tms) = free vs tms
+    | free vs (Term.Fn(c,[]) :: tms) = 
+        let val vs' = case IntInf.fromString c of 
+                          SOME _ => vs              (*number*)
+                        | NONE => NameSet.add vs c  (*other constant*)
+        in  free vs' tms  end
+    | free vs (Term.Fn (_,args) :: tms) = free vs (args @ tms)
+in
+  fun term_consts tm = free NameSet.empty [tm];
+end;
+
+val atom_consts =
+    let fun add_arg (tm,acc) = NameSet.union (term_consts tm) acc
+    in
+      fn atm => foldl add_arg NameSet.empty (Atom.arguments atm)
+    end;
+
+local
+  fun fv vs [] = vs
+    | fv vs ((_,True) :: fms) = fv vs fms
+    | fv vs ((_,False) :: fms) = fv vs fms
+    | fv vs ((bv, Atom atm) :: fms) =
+      fv (NameSet.union vs (NameSet.difference (atom_consts atm) bv)) fms
+    | fv vs ((bv, Not p) :: fms) = fv vs ((bv,p) :: fms)
+    | fv vs ((bv, And (p,q)) :: fms) = fv vs ((bv,p) :: (bv,q) :: fms)
+    | fv vs ((bv, Or (p,q)) :: fms) = fv vs ((bv,p) :: (bv,q) :: fms)
+    | fv vs ((bv, Imp (p,q)) :: fms) = fv vs ((bv,p) :: (bv,q) :: fms)
+    | fv vs ((bv, Iff (p,q)) :: fms) = fv vs ((bv,p) :: (bv,q) :: fms)
+    | fv vs ((bv, Forall (v,p)) :: fms) = fv vs ((NameSet.add bv v, p) :: fms)
+    | fv vs ((bv, Exists (v,p)) :: fms) = fv vs ((NameSet.add bv v, p) :: fms);
+in
+  fun formula_consts fm = fv NameSet.empty [(NameSet.empty,fm)];
+end;
+
+fun literal_consts lit = atom_consts (Literal.atom lit);
+
+local
+  fun free (lit,set) = NameSet.union (literal_consts lit) set;
+in
+  fun thm_consts th = LiteralSet.foldl free NameSet.empty (Thm.clause th);
+end;
+
+fun clause_consts cl = (thm_consts o Clause.thm) cl;
+
+
+(* ------------------------------------------------------------------------- *)
 (* Basic operations.                                                         *)
 (* ------------------------------------------------------------------------- *)
 
@@ -63,10 +114,11 @@ val default : parameters =
 fun new parameters ths =
     let
       val {active = activeParm, waiting = waitingParm} = parameters
-      val (active,cls) = Active.new activeParm ths
+      val (active,cls) = Active.new activeParm ths  (* cls = factored ths *)
       val waiting = Waiting.new waitingParm cls
     in
-      existential_variables := (Useful.setify o List.concat) (map (NameSet.toList o Clause.consts) cls);
+      existential_variables := 
+        Useful.setify (List.concat (map (NameSet.toList o clause_consts) cls));
       List.app (fn x => print ("\nexistential variables " ^ x ^ "\n")) (!existential_variables); 
       interesting_clauses := List.filter is_algebraic_clause cls;
       Resolution {parameters = parameters, active = active, waiting = waiting}

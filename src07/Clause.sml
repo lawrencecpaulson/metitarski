@@ -81,13 +81,6 @@ fun isTautology (Clause {thm,...}) = Thm.isTautology thm;
 fun isContradiction (Clause {thm,...}) = Thm.isContradiction thm;
 
 (* ------------------------------------------------------------------------- *)
-(* Free variables.                                                           *)
-(* ------------------------------------------------------------------------- *)
-
-(*Added by Behzad*)
-fun consts cl = (Thm.consts o thm) cl;
-
-(* ------------------------------------------------------------------------- *)
 (* The term ordering is used to cut down inferences.                         *)
 (* ------------------------------------------------------------------------- *)
 
@@ -101,8 +94,9 @@ fun isLargerTerm ({ordering,orderTerms,...} : parameters) l_r =
 
 local
   fun atomToTerms atm =
-      Term.Fn atm ::
-      (case total Atom.sym atm of NONE => [] | SOME atm => [Term.Fn atm]);
+      case total Atom.destEq atm of
+        NONE => [Term.Fn atm]
+      | SOME (l,r) => [l,r];
 
   fun notStrictlyLess ordering (xs,ys) =
       let

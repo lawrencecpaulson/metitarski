@@ -22,7 +22,7 @@ val ml = "PolyML";
 fun pointerEqual (x : 'a, y : 'a) = Address.wordEq(x,y);
 
 (* ------------------------------------------------------------------------- *)
-(* Timing function applications a la Mosml.time.                             *)
+(* Timing function applications.                                             *)
 (* ------------------------------------------------------------------------- *)
 
 fun time f x =
@@ -36,22 +36,49 @@ fun time f x =
         | 1 => s ^ "00"
         | _ => raise Fail "Portable.time"
       end
+
     val c = Timer.startCPUTimer ()
+
     val r = Timer.startRealTimer ()
+
     fun pt () =
-      let
-        val {sys, usr} = Timer.checkCPUTimer c
-        val real = Timer.checkRealTimer r
+          let
+            val {usr,sys} = Timer.checkCPUTimer c
+            val real = Timer.checkRealTimer r
       in
         print
         ("User: " ^ p usr ^ "  System: " ^ p sys ^
          "  Real: " ^ p real ^ "\n")
       end
+
     val y = f x handle e => (pt (); raise e)
-    val _ = pt ()
+
+    val () = pt ()
   in
     y
   end;
+
+(* ------------------------------------------------------------------------- *)
+(* Generating random values.                                                 *)
+(* ------------------------------------------------------------------------- *)
+
+local
+  val gen = Random.newgenseed 1.0;
+in
+  fun randomInt max = Random.range (0,max) gen;
+
+  fun randomReal () = Random.random gen;
+end;
+
+fun randomBool () = randomInt 2 = 0;
+
+fun randomWord () =
+    let
+      val h = Word.fromInt (randomInt 65536)
+      and l = Word.fromInt (randomInt 65536)
+    in
+      Word.orb (Word.<< (h,0w16), l)
+end;
 
 end
 

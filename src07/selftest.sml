@@ -7,12 +7,13 @@
 (* Dummy versions of Moscow ML declarations to stop MLton barfing.           *)
 (* ------------------------------------------------------------------------- *)
 
-(*mlton*)
+(*mlton
 val quotation = ref true;
 val quietdec  = ref true;
 val loadPath  = ref ([] : string list);
 val load = fn (_ : string) => ();
 val installPP = fn (_ : 'a Parser.pp) => ();
+*)
 
 (* ------------------------------------------------------------------------- *)
 (* Load and open some useful modules                                         *)
@@ -43,7 +44,7 @@ val time = Portable.time;
 val ref oldquietdec = quietdec;
 val () = quietdec := true;
 val () = quotation := true;
-(*use "../src/problems.sml";*)
+use "../src/problems.sml";
 val () = quietdec := oldquietdec;
 
 (* ------------------------------------------------------------------------- *)
@@ -61,6 +62,8 @@ fun SAY s =
    "-------------------------------------\n" ^ s ^ "\n\n");
 
 fun printval p x = (print (PP.pp_to_string 79 p x ^ "\n\n"); x);
+
+fun mkCl p th = Clause.mk {parameters = p, id = Clause.newId (), thm = th};
 
 val pvBool = printval Parser.ppBool
 and pvPo = printval (Parser.ppMap partialOrderToString Parser.ppString)
@@ -81,8 +84,7 @@ and L = Literal.parse
 and F = Formula.parse
 and S = Subst.fromList;
 val AX = Thm.axiom o LiteralSet.fromList o map L;
-fun CL q =
-    Clause.mk {parameters = Clause.default, id = Clause.newId (), thm = AX q};
+val CL = mkCl Clause.default o AX;
 val Q = (fn th => (Thm.destUnitEq th, th)) o AX o singleton
 and U = (fn th => (Thm.destUnit th, th)) o AX o singleton;
 
@@ -672,10 +674,27 @@ val () = check_syntax problems;
 val () = SAY "Parsing TPTP problems";
 (* ------------------------------------------------------------------------- *)
 
-fun tptp f =
-    pvFm (Tptp.toGoal (Tptp.read {filename = "../data/problems/all/" ^ f}));
+val TPTP_DIR = "../data/problems/all";
 
-val Agatha = tptp "PUZ001-1.tptp";
+fun tptp d f =
+    let
+      val () = print ("parsing " ^ f ^ "... ")
+      val goal =
+          case Tptp.toGoal (Tptp.read {filename = d ^ "/" ^ f}) of
+            Tptp.Fof goal => goal
+          | Tptp.Cnf prob => Problem.toClauses prob
+      val () = print "ok\n"
+    in
+      pvFm goal
+    end;
+
+val Agatha = tptp TPTP_DIR "PUZ001-1.tptp";
+val _ = tptp "tptp" "NUMBERED_FORMULAS.tptp";
+val _ = tptp "tptp" "DEFINED_TERMS.tptp";
+val _ = tptp "tptp" "SYSTEM_TERMS.tptp";
+val _ = tptp "tptp" "QUOTED_TERMS.tptp";
+val _ = tptp "tptp" "QUOTED_TERMS_IDENTITY.tptp";
+val _ = tptp "tptp" "QUOTED_TERMS_SPECIAL.tptp";
 
 (* ------------------------------------------------------------------------- *)
 val () = SAY "Clauses";
@@ -693,54 +712,29 @@ val _ = pvLits (Clause.largestLiterals cl);
 val cl = pvCl (CL[`a = a`,`a = b`,`h b c`]);
 val _ = pvLits (Clause.largestLiterals cl);
 
-(* ------------------------------------------------------------------------- *)
-(* Exporting problems to an external FOL datatype.                           *)
-(* ------------------------------------------------------------------------- *)
+(* Test cases contributed by Larry Paulson *)
 
-(*
-printDepth := 10000000;
+local
+  fun weight ("ln",1)  = 500
+    | weight ("exp",1) = 500
+    | weight ("/",2) = 50
+    | weight ("<",2) = 20
+    | weight _ = 1;
 
-datatype xterm =
-  Fun of string * xterm list
-| Var of string;
+  val ordering =
+      {weight = weight, precedence = #precedence KnuthBendixOrder.default};
 
-datatype xformula =
-  All of xterm list * xformula
-| Exi of xterm list * xformula
-| Iff of xformula * xformula
-| Imp of xformula * xformula
-| And of xformula * xformula
-| Or of xformula * xformula
-| Not of xformula
-| Tm of xterm
-| BoolT
-| BoolF
-| Box; (*which can be ignored entirely*)
+  val clauseParameters =
+      {ordering = ordering,
+       orderLiterals = Clause.UnsignedLiteralOrder,
+       orderTerms = true};
+in
+  val LcpCL = mkCl clauseParameters o AX;
+end;
 
-fun xterm (Term.Var v) = Var v
-  | xterm (Term.Fn (f,a)) = Fun (f, map xterm a);
-
-fun xformula Term.True = BoolT
-  | xformula Term.False = BoolF
-  | xformula (Term.Atom tm) = Tm (xterm tm)
-  | xformula (Term.Not p) = Not (xformula p)
-  | xformula (Term.And (p,q)) = And (xformula p, xformula q)
-  | xformula (Term.Or (p,q)) = Or (xformula p, xformula q)
-  | xformula (Term.Imp (p,q)) = Imp (xformula p, xformula q)
-  | xformula (Term.Iff (p,q)) = Iff (xformula p, xformula q)
-  | xformula fm =
-  (case strip_exists fm of ([],_) =>
-    (case strip_forall fm of ([],_) => raise Fail "xformula: can't identify"
-     | (vs,p) => All (map Var vs, xformula p))
-   | (vs,p) => Exi (map Var vs, xformula p));
-
-fun xproblem {name, goal : thing quotation} =
-  {name = name, goal = xformula (Syntax.parseFormula goal)};
-
-val xset = map xproblem;
-
-val xnonequality = xset Problem.nonequality;
-*)
+val cl = pvCl (LcpCL[`~($y <= (2 + (2 * $x + pow $x 2)) / 2)`, `~(0 <= $x)`,
+                     `$y <= exp $x`]);
+val _ = pvLits (Clause.largestLiterals cl);
 
 (***
 (* ------------------------------------------------------------------------- *)

@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* INTERFACE TO TPTP PROBLEM FILES                                           *)
+(* THE TPTP PROBLEM FILE FORMAT (TPTP v2)                                    *)
 (* Copyright (c) 2001-2007 Joe Hurd, distributed under the GNU GPL version 2 *)
 (* ========================================================================= *)
 
@@ -46,14 +46,6 @@ val formulaFreeVars : formula -> NameSet.set
 
 val formulaIsConjecture : formula -> bool
 
-val ppFormula : formula Parser.pp
-
-val parseFormula : char Stream.stream -> formula Stream.stream
-
-val formulaToString : formula -> string
-
-val formulaFromString : string -> formula
-
 (* ------------------------------------------------------------------------- *)
 (* TPTP problems.                                                            *)
 (* ------------------------------------------------------------------------- *)
@@ -75,5 +67,11 @@ val toGoal : problem -> goal
 val fromProblem : Problem.problem -> problem
 
 val prove : {filename : string} -> bool
+
+(* ------------------------------------------------------------------------- *)
+(* TSTP proofs.                                                              *)
+(* ------------------------------------------------------------------------- *)
+
+val writeProof : {filename : string} -> Proof.proof -> unit
 
 end

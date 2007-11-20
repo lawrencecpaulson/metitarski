@@ -99,8 +99,6 @@ fun freeIn v lit = Atom.freeIn v (atom lit);
 
 fun freeVars lit = Atom.freeVars (atom lit);
 
-fun consts lit = Atom.consts (atom lit);
-
 (* ------------------------------------------------------------------------- *)
 (* Substitutions.                                                            *)
 (* ------------------------------------------------------------------------- *)
@@ -228,6 +226,8 @@ struct
       in
         foldl f NameAritySet.empty
       end;
+
+  fun freeIn v = exists (Literal.freeIn v);
 
   val freeVars =
       let

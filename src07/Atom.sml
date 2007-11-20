@@ -121,14 +121,6 @@ val freeVars =
       fn atm => foldl f NameSet.empty (arguments atm)
     end;
 
-(*Added by Behzad*)
-val consts =
-    let
-      fun f (tm,acc) = NameSet.union (Term.consts tm) acc
-    in
-      fn atm => foldl f NameSet.empty (arguments atm)
-    end;
-
 (* ------------------------------------------------------------------------- *)
 (* Substitutions.                                                            *)
 (* ------------------------------------------------------------------------- *)

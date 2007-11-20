@@ -60,7 +60,7 @@ val ppTriple : 'a pp -> 'b pp -> 'c pp -> ('a * 'b * 'c) pp
 
 val toString : 'a pp -> 'a -> string  (* Uses !lineLength *)
 
-val fromString : ('a -> string) -> 'a pp
+val toStream : 'a pp -> 'a -> string Stream.stream
 
 val ppTrace : 'a pp -> string -> 'a -> unit
 
