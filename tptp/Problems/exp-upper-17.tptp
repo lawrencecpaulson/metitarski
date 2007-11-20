@@ -1,7 +1,7 @@
 
 %----  Exp Upper Bound Problem Conjectures
 
-%----  17   0 <= X < 4 ==> exp (X) <= (16+X)^16/16^15(16-X^2) 
+%----  17   0 <= X < 4 ==> exp (X) <= (16+X)^16 / (16^15 (16-X^2))
 
 cnf(exp_upper_bound_problem_17_1,negated_conjecture,( less_equal(0,u))).
 cnf(exp_upper_bound_problem_17_2,negated_conjecture,( less_than(u,4))).

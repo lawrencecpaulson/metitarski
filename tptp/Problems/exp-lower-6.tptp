@@ -1,7 +1,7 @@
 
 % Exp Lower Bound Problem conjectures
 
-%---- 6    1 <= X <= 4 ==> (2X^3+3X^2+6X+6)/6 <= exp (X) 
+%---- 6    1 <= X <= 4 ==> (2X^3 + 3X^2 + 6X + 6)/6 <= exp (X) 
 % Needs QEPCAD and exp-lower-bounds-extended?
 % exists u. (~(u<=2) /\(~((64+(u*(u*(32+(u*u)))))<=(u*(64+(u*(u*8))))) /\(~((u*(u*(u*(4+(u*(u*2))))))<=(u*(u*(u*u)))) /\(~((u*(u*(u*4)))<=0) /\(~((u*(6+(u*(3+(u*2)))))<=0) /\(~((u*(u*(3+(u*2))))<=0) /\((1<=u) /\(u<=4))))))))
 

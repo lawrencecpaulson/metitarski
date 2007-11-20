@@ -65,10 +65,7 @@ cnf(exp_lower_bound_case_5_2,axiom,
 
 %---- More Looser Exp Lower Bounds
 
-cnf(exp_lower_bound_case_6,axiom,
-    ( ~ less_equal(0,X)
-    | ~ less_equal(Y,1)
-    | less_equal(Y,exp(X)) )).
+% deleted exp_lower_bound_case_6: it seemed to be redundant
 
 cnf(exp_lower_bound_case_7,axiom,
     ( ~ less_equal(0,X)
