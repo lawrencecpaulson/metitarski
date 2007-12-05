@@ -28,6 +28,8 @@ if (@ARGV == 1) {  #precisely one filename? Then show all output.
   $fullout = 1;
 }  
 
+my $switches = $fullout == 1 ? "--verbose 2" : "";
+
 @ARGV = glob "*.tptp" if (@ARGV == 0); #no filenames given?  Default is all .tptp files
 @ARGV = sort {lc $a cmp lc $b} @ARGV;  #ignore case
 
@@ -46,7 +48,7 @@ my $starttime = time;
 foreach my $file (@ARGV) {
   my ($probname)=split(/\./, $file);   #problem name is filename minus extension
   my $outcome = "timed out";  my $cputime;
-  open RCF, "(ulimit -t $timelim; metisrcf $file) 2>&1 |" or die "unable to launch metisrcf: $!";
+  open RCF, "(ulimit -t $timelim; metisrcf $switches $file) 2>&1 |" or die "unable to launch metisrcf: $!";
   while (<RCF>) {
       print if ($fullout || /ERROR/);
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
