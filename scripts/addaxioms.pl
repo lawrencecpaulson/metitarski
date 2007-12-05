@@ -36,6 +36,7 @@ mkdir "$outdir", 0755 or $replace or die "Can't make directory $outdir: $!\n";
 foreach my $file (readdir INDIR) {
   my $filepath = "$indir/$file";
   next unless (-f $filepath and ($file =~ /\.p/ or $file =~ /\.tptp/));
+  next if (substr($file,0,1) eq ".");
   print "Processing problem file $filepath\n";
   open INFILE, "$filepath" or die "unable to open the input file $filepath: $!";
   open OUTFILE, ">$outdir/$file";
