@@ -10,7 +10,7 @@ cnf(exp_lower_bound_problem_14_1,negated_conjecture,( less_equal(0,u))).
 cnf(exp_lower_bound_problem_14_2,negated_conjecture,( less_equal(u,4))).
 cnf(exp_lower_bound_problem_14_3,negated_conjecture,( less_equal(0,v))).
 cnf(exp_lower_bound_problem_14_4,negated_conjecture,( power(v,2) = add(9,power(u,2)))).
-cnf(exp_lower_bound_problem_14_5,negated_conjecture,( ~ less_equal(divide(add(6,add(mulyiply(6,u),add(power(u,3),multiply(power(u,2),v)))),6),exp(u)))).
+cnf(exp_lower_bound_problem_14_5,negated_conjecture,( ~ less_equal(divide(add(6,add(multiply(6,u),add(power(u,3),multiply(power(u,2),v)))),6),exp(u)))).
 
 
 

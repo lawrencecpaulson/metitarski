@@ -8,5 +8,4 @@
 cnf(log_upper_bound_problem_20_1,negated_conjecture,(less_equal(1,u))).
 cnf(log_upper_bound_problem_20_2,negated_conjecture,(less_equal(u,4))).
 cnf(log_upper_bound_problem_20_3,negated_conjecture,(power(v,3) = u)).
-cnf(log_upper_bound_problem_20_4,negated_conjecture,(~ less_equal(ln(u),divide(add(multiply(u,v),add(u,add(neg(v),neg(1)),add(u,v))))))).
-
+cnf(log_upper_bound_problem_20_4,negated_conjecture,(~ less_equal(ln(u),divide(add(multiply(u,v),add(u,add(neg(v),neg(1)))),add(u,v))))).
