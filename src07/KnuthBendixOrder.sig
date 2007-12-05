@@ -12,7 +12,8 @@ sig
 (* ------------------------------------------------------------------------- *)
 
 type kbo =
-     {weight : Term.function -> int,
+     {weight : Name.name -> int,
+      subterm_coeff : Name.name -> int,
       precedence : Term.function * Term.function -> order}
 
 val default : kbo
