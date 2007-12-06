@@ -412,8 +412,10 @@ in
 
         fun varName bv = ppMap (checkVarName bv) ppString
 
-        fun checkFunctionName bv s =
+        fun checkFunctionName bv s = s
+           (*LCP: deleted because it displays -x as (-) x. Only useful for HOL anyway.
             if mem s specialTokens orelse vName bv s then "(" ^ s ^ ")" else s
+           *)
 
         fun functionName bv = ppMap (checkFunctionName bv) ppString
 

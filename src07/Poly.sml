@@ -56,7 +56,7 @@ fun kbOrder (x,y) = Option.getOpt (kboCmp (x,y), EQUAL);
 
 fun priority x y = 
   case kboCmp (x,y) of
-      NONE => raise Error ("priority: " ^ Term.toString x ^ " <?> " ^ Term.toString y)
+      NONE => Term.compare (x,y)  (*Why first KBO? To isolate log and exp, with their big weights*)
     | SOME c => c;
 
 fun horner_atom x = Term.Fn ("+",[Term.Fn("0",[]), Term.Fn("*",[x, Term.Fn("1",[])])]);
@@ -122,7 +122,8 @@ fun metis_polynate tm =
 	| _ => Lib.failwith ("polynate: not a constant integer exponent : " ^ ns))
   | Term.Fn("/",[s,t]) => 
      (case dest_numeric t of
-          SOME n => horner_mul (metis_polynate s) (mk_rational (Rat.inv (Rat.rat_of_intinf n)))
+          SOME 0 => horner_atom tm  (*leave division by zero as-is*)
+        | SOME n => horner_mul (metis_polynate s) (mk_rational (Rat.inv (Rat.rat_of_intinf n)))
         | NONE => horner_atom tm)
   | Term.Fn("*",[s,t]) => horner_mul (metis_polynate s) (metis_polynate t)
   | Term.Fn("+",[s,t]) => horner_add (metis_polynate s) (metis_polynate t)
@@ -213,7 +214,8 @@ fun no_rational (Term.Fn ("rational",[s,t])) = Term.Fn ("/",[s,t])
 
 fun simp_Fn (fname, args) =
   no_rational (numeric_simp_apply fname args)
-  handle Option => Fn (fname, args);
+  handle Option      => Fn (fname, args)
+       | Rat.DIVZERO => Fn (fname, args);
 
 fun simp_Not Formula.True = Formula.False
   | simp_Not Formula.False = Formula.True
@@ -335,6 +337,8 @@ fun metis_polyformula fm =
 open Poly;
 open PolyML.Debug;
 fun printFm t = print (Formula.toString t ^ "\n");
+printFm (metis_polyformula (Formula.fromString "($X <= $_12 / $_13 * $Z)"));
+printFm (metis_polyformula (Formula.fromString "0 / 0 <= 0"));
 printFm (metis_polyformula (Formula.fromString "$u - 1 = $u^2"));
 printFm (metis_polyformula (Formula.fromString "$X <= $Y / $U * $Z"));
 printTm (metis_polynate (Term.fromString "$X - ($Y / $U * $Z)"));

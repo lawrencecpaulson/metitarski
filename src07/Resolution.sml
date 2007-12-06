@@ -205,12 +205,10 @@ fun is_ground_lit (Formula.Atom (fname,args)) = List.all is_ground_term args
   | is_ground_lit _ = false;
 
 fun arith_normalize_literal fm = 
- if is_ground_lit fm then (*???should we only consider ground literals??*)
-  let val _ = chatting 2 andalso chat ("\nBefore normalization: " ^ Formula.toString fm ^ "\n")
+  let val _ = chatting 2 andalso chat ("\nNormalizing " ^ Formula.toString fm ^ "\n")
       val fm' = Poly.metis_polyformula fm
-      val _ = chatting 2 andalso chat ("\nAfter normalization:  " ^ Formula.toString fm' ^ "\n")
-  in fm' end
- else (is_algebraic_literal fm andalso chatting 2 andalso chat ("\n**Algebraic but not ground: " ^ Formula.toString fm ^ "\n"); fm);
+      val _ = chatting 2 andalso fm'<>fm andalso chat ("After normalization:  " ^ Formula.toString fm' ^ "\n")
+  in fm' end;
 
 fun clause_fol_formula_list cl =   
   let
@@ -267,7 +265,7 @@ fun simp_lits l =
         | simp_lits_helper c (e::l) = 
 	    if is_algebraic_literal e then                        
 	       if rcf_out c e l = Formulas.False then 
-		   (chatting 2 andalso chat ("\ndeleted literals " ^ Formula.toString e ^ "\n");
+		   (chatting 2 andalso chat ("\nDELETED literals " ^ Formula.toString e ^ "\n");
 		    simp_lits_helper c l)
 		else e :: (simp_lits_helper (e::c) l)
 	    else e :: (simp_lits_helper c l)
@@ -278,7 +276,7 @@ fun qepcad_simp_lits l =
         | qepcad_simp_lits_helper c (e::l) = 
 	    if is_algebraic_literal e then                        
 	       if (qepcad_out c e l) then 
-		   (chatting 2 andalso chat ("\ndeleted literals " ^ Formula.toString e ^ "\n");
+		   (chatting 2 andalso chat ("\nDELETED literals " ^ Formula.toString e ^ "\n");
 		    qepcad_simp_lits_helper c l)
 		else e :: (qepcad_simp_lits_helper (e::c) l)
 	    else e :: (qepcad_simp_lits_helper c l)
