@@ -188,9 +188,13 @@ fun string_in_stream s is =
         (if print_qepcad_calls then print ("QEPCAD: " ^ line) else ();
          String.isSubstring s line orelse string_in_stream s is);  (*keep looking*)
 
+exception Crash;
+
+(*Returns true (for success) iff QEPCAD returns FALSE*)
 fun call_qepcad vars fml =
    let
-     val (qe_out,qe_in) = Unix.streamsOf (Unix.execute("qepcad",[]));
+     val proc = Unix.execute("qepcad",[]) : (TextIO.instream, TextIO.outstream) Unix.proc;
+     val (qe_out,qe_in) = Unix.streamsOf proc;
      fun respond_to_prompt p s = 
 	  (if print_qepcad_calls 
 	   then print ("Prompt: " ^ p ^ "\n  sending to QEPCAD: " ^ s ^ "\n")
@@ -204,8 +208,11 @@ fun call_qepcad vars fml =
      val _ = respond_to_prompt "Enter a prenex formula" (fml ^ ".");
      val _ = respond_to_prompt "Before Normalization" "finish";
      val result = string_in_stream "FALSE" qe_out
+     val status = Unix.fromStatus (Unix.reap proc)
    in
-     TextIO.closeOut qe_in; TextIO.closeIn qe_out; result
+     TextIO.closeOut qe_in; TextIO.closeIn qe_out; 
+     if status = Unix.W_EXITED then () else raise Crash;
+     result
    end;
 
 (*<<(exists u. (~~(u<=1) /\(((2+(u*u))=(u*2)) /\(~(u<=0) /\(~((u*(u*(u*u)))<=0) /\((1<=u) /\(u<=4)))))))>>

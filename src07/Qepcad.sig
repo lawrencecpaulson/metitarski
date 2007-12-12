@@ -54,5 +54,6 @@ val var_list : Fol.fol Formulas.formula -> string
 val string_in_stream : String.string -> TextIO.instream -> bool
 
 val call_qepcad : string -> string -> bool
+exception Crash
 
 end
