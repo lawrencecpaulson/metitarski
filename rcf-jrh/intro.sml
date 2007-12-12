@@ -148,9 +148,11 @@ fun string_of_exp e =
 (* Examples.                                                                 *)
 (* ------------------------------------------------------------------------- *)
 
+(*
 string_of_exp(parsee "x + 3 * y");
 val e = parsee "3 * (y + z) + 7 * 4";
 parsee(string_of_exp e) = e;
+*)
 
 (* ------------------------------------------------------------------------- *)
 (* Somewhat better attempt.                                                  *)
@@ -171,10 +173,12 @@ fun string_of_exp pr e =
 (* Examples.                                                                 *)
 (* ------------------------------------------------------------------------- *)
 
+(*
 string_of_exp 0 (parsee "x + 3 * y");
 string_of_exp 0 (parsee "(x + 3) * y");
 string_of_exp 0 (parsee "1 + 2 + 3");
 string_of_exp 0 (parsee "((1 + 2) + 3) + 4");
+*)
 
 (* ------------------------------------------------------------------------- *)
 (* Example shows the problem.                                                *)
@@ -209,9 +213,8 @@ val default_parser = parsee;
 (* Examples.                                                                 *)
 (* ------------------------------------------------------------------------- *)
 
+(*
 print_expression(Mul(Const 3,Add(Mul(e,e),Mul(e,e))));
 
 print_exp (parsee "3 + x * y");
-
-
-
+*)
