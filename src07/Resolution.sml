@@ -41,15 +41,15 @@ datatype resolution =
 (* Selecting algebraic clauses.                                              *)
 (* ------------------------------------------------------------------------- *)
 
-fun is_algebraic_literal (Formula.Atom t) = 
-      mem (Atom.name t) ["=","<=","<"] andalso List.all Poly.is_algebraic (Atom.arguments t) 
-  | is_algebraic_literal (Formula.Not f) = is_algebraic_literal f;
+fun is_ground_algebraic_literal (Formula.Atom t) = 
+      mem (Atom.name t) ["=","<=","<"] andalso List.all Poly.is_ground_algebraic (Atom.arguments t) 
+  | is_ground_algebraic_literal (Formula.Not f) = is_ground_algebraic_literal f;
 
-fun is_algebraic_clause cl =
+fun is_ground_algebraic_clause cl =
   let
     val literals = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl;
   in
-    List.all is_algebraic_literal literals
+    List.all is_ground_algebraic_literal literals
   end; 
 
 (* ------------------------------------------------------------------------- *)
@@ -120,7 +120,7 @@ fun new parameters ths =
       existential_variables := 
         Useful.setify (List.concat (map (NameSet.toList o clause_consts) cls));
       List.app (fn x => print ("\nexistential variables " ^ x ^ "\n")) (!existential_variables); 
-      interesting_clauses := List.filter is_algebraic_clause cls;
+      interesting_clauses := List.filter is_ground_algebraic_clause cls;
       Resolution {parameters = parameters, active = active, waiting = waiting}
     end;
 
@@ -239,7 +239,7 @@ fun extract x s = Lib.filter (fn y => not (equal_cl y x)) s;
 fun rcf_out c e l = 
   let val body = Formulas.And (negated_conjunction c,
                            Formulas.And (trans_form e,
-                             Formulas.And (negated_conjunction (Lib.filter is_algebraic_literal l),
+                             Formulas.And (negated_conjunction (Lib.filter is_ground_algebraic_literal l),
                                conj_of_clauses (!interesting_clauses))))
       val fm = foldr Formulas.Exists (simp_fm body) (!existential_variables)
   in
@@ -250,22 +250,25 @@ fun rcf_out c e l =
 fun qepcad_out c e l = 
   let val body = Formulas.And (negated_conjunction c,
                            Formulas.And (trans_form e,
-                             Formulas.And (negated_conjunction (Lib.filter is_algebraic_literal l),
+                             Formulas.And (negated_conjunction (Lib.filter is_ground_algebraic_literal l),
                                conj_of_clauses (!interesting_clauses))))
       val fm = foldr Formulas.Exists (simp_fm body) (!existential_variables)
       val qepfm = Qepcad.qepcad_fol_formula_printer fm
   in
     chatting 1 andalso 
-      (print ("\nCalling QEPCAD\n"); Fol.fol_formula_printer fm; print ("\n" ^ qepfm); true);
+      (print ("Calling QEPCAD\n"); Fol.fol_formula_printer fm; 
+       print ("\n" ^ qepfm ^ "\n"); true);
     Qepcad.call_qepcad (Qepcad.var_list fm) qepfm
+    handle Qepcad.Crash =>
+     (print "****ERROR: QEPCAD crashed!*****\n"; REAL.real_qelim fm = Formulas.False)
   end;
 
 fun simp_lits l =  
   let fun simp_lits_helper c [] = []
         | simp_lits_helper c (e::l) = 
-	    if is_algebraic_literal e then                        
+	    if is_ground_algebraic_literal e then                        
 	       if rcf_out c e l = Formulas.False then 
-		   (chatting 2 andalso chat ("\nDELETED literals " ^ Formula.toString e ^ "\n");
+		   (chatting 2 andalso chat ("\nDELETED literal " ^ Formula.toString e ^ "\n");
 		    simp_lits_helper c l)
 		else e :: (simp_lits_helper (e::c) l)
 	    else e :: (simp_lits_helper c l)
@@ -274,9 +277,9 @@ fun simp_lits l =
 fun qepcad_simp_lits l =  
   let fun qepcad_simp_lits_helper c [] = []
         | qepcad_simp_lits_helper c (e::l) = 
-	    if is_algebraic_literal e then                        
-	       if (qepcad_out c e l) then 
-		   (chatting 2 andalso chat ("\nDELETED literals " ^ Formula.toString e ^ "\n");
+	    if is_ground_algebraic_literal e then                        
+	       if qepcad_out c e l then 
+		   (chatting 2 andalso chat ("\nDELETED literal " ^ Formula.toString e ^ "\n");
 		    qepcad_simp_lits_helper c l)
 		else e :: (qepcad_simp_lits_helper (e::c) l)
 	    else e :: (qepcad_simp_lits_helper c l)
@@ -295,9 +298,10 @@ fun arith_simplify_clause cl =
 
 fun qepcad_arith_simplify_clause cl =
 ((*print ("\nsimplifying clause  " ^ clause_to_string cl ^ "\n");*) 
-  (let  val literals = Lib.filter (fn l => l <> Formula.False) 
-                     (map arith_normalize_literal ((map Literal.toFormula o LiteralSet.toList o Clause.literals) cl));
-    val parm = #parameters (Clause.dest cl);
+  (let
+    val lits = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl
+    val literals = Lib.filter (fn l => l <> Formula.False) (map arith_normalize_literal lits)
+    val parm = #parameters (Clause.dest cl)
   in
     if Lib.exists (fn l => l = Formula.True) literals then NONE
      else 
@@ -338,9 +342,8 @@ fun iterate resolution =
             val (active,cls) = Active.add active cl
             val _ = chatting 2 andalso not (null cls) andalso
                     chat ("\nunsimplified clauses\n" ^ clauses_to_string cls ^ "\n") ; 
-(*            val cls = List.mapPartial qepcad_arith_simplify_clause cls *)
             val cls = List.mapPartial qepcad_arith_simplify_clause cls
-            val algebraic_cls = List.filter is_algebraic_clause cls
+            val algebraic_cls = List.filter is_ground_algebraic_clause cls
             val _ = interesting_clauses := union_cl algebraic_cls (!interesting_clauses);
             val _ = chatting 2 andalso not (null cls) andalso
                     chat ("\nnew clauses\n" ^ clauses_to_string cls ^ "\n") ; 

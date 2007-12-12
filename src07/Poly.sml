@@ -278,11 +278,19 @@ printTm (arith_simplify_term (Term.fromString "u * 0 + v"));
 printTm (arith_simplify_term (Term.fromString "1 + u * (0 + u * 1) + v * 0"));
 *)
 
-fun is_algebraic (Term.Fn (_,[])) = true 
+val alg_ops = ["*","+","-","rational","^"];
+
+fun is_algebraic (Term.Var _) = true 
+  | is_algebraic (Term.Fn (_,[])) = true 
   | is_algebraic (Term.Fn ("/",args)) = List.all is_numeric args
-  | is_algebraic (Term.Fn (f,args)) = mem f ["*","+","-","rational","^"] andalso 
+  | is_algebraic (Term.Fn (f,args)) = mem f alg_ops andalso 
                                       List.all is_algebraic args
   | is_algebraic _ = false;
+
+fun is_ground_algebraic (Term.Fn (_,[])) = true 
+  | is_ground_algebraic (Term.Fn ("/",args)) = List.all is_numeric args
+  | is_ground_algebraic (Term.Fn (f,args)) = mem f alg_ops andalso List.all is_ground_algebraic args
+  | is_ground_algebraic _ = false;
 
 fun simp_mk_neg (Term.Fn ("+",[s,t])) = simp_Fn ("+",[simp_mk_neg s, simp_mk_neg t])
   | simp_mk_neg (Term.Fn ("*",[s,t])) = simp_Fn ("*",[s, simp_mk_neg t])  (*coeff is in t*)
