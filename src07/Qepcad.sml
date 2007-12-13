@@ -31,7 +31,7 @@ fun qepcad_print_term fm =
 and qepcad_print_fargs f [] = f
   | qepcad_print_fargs f (t::ts) =
       f ^ "(" ^ qepcad_print_term t 
-	^ do_string_list (fn t => (", " ^ (qepcad_print_term t))) ts ^ ")"
+	^ do_string_list (fn t => ", " ^ qepcad_print_term t) ts ^ ")"
 and qepcad_print_infix_term sym p q =
   "(" ^ qepcad_print_term p ^ sym ^ qepcad_print_term q ^ ")";
 
@@ -71,47 +71,33 @@ qepcad_print_atom (Fol.R ("<", [Fol.Var "1", Fol.Var "1"]));
 (* Printing of RCF fol formulas to qepcad.                                   *)
 (* ------------------------------------------------------------------------- *)
 
-fun qepcad_strip_fol_quant isforall fm =
-  case (fm,isforall) of
-    (Forall(x,p),true) => papply (fn l => x::l) (qepcad_strip_fol_quant isforall p)
-  | (Exists(x,p),false) => papply (fn l => x::l) (qepcad_strip_fol_quant isforall p)
-  | _ => ([],fm);
-
-fun qepcad_print_fol_formula fm =
-  case fm of
-    False => "FALSE"
-  | True => "TRUE"
-  | Atom(Fol.R(p,args)) => qepcad_print_atom (Fol.R(p,args))
-  | Not(p) => "[" ^ "~" ^ qepcad_print_fol_formula p ^ "]"
-  | And(p,q) => qepcad_print_infix_fol_formula "/\\ " p q
-  | Or(p,q) => qepcad_print_infix_fol_formula "\\/ " p q
-  | Imp(p,q) => qepcad_print_infix_fol_formula "==> " p q
-  | Iff(p,q) => qepcad_print_infix_fol_formula "<=> " p q
-  | Forall(x,p) => qepcad_print_fol_quant "A" (qepcad_strip_fol_quant true fm)
-  | Exists(x,p) => qepcad_print_fol_quant "F" (qepcad_strip_fol_quant false fm)
-
- and qepcad_print_infix_fol_formula sym p q =
-  ("[" ^ qepcad_print_fol_formula p ^ " "^sym ^ (qepcad_print_fol_formula q) ^ "]")
-
- and qepcad_print_fol_quant qname (bvs,bod) =
-  ((do_string_list (fn v => ("(" ^ qname ^ " " ^ v ^ ")")) bvs) ^ " " ^ "[" ^ (qepcad_print_fol_formula bod) ^ "]");
-
-fun qepcad_fol_formula_printer fm = (qepcad_print_fol_formula fm); 
+fun toString False = "FALSE"
+  | toString True = "TRUE"
+  | toString (Atom(Fol.R pa)) = qepcad_print_atom (Fol.R pa)
+  | toString (Not p) = "[" ^ "~" ^ toString p ^ "]"
+  | toString (And(p,q)) = qinfix "/\\ " p q
+  | toString (Or(p,q)) = qinfix "\\/ " p q
+  | toString (Imp(p,q)) = qinfix "==> " p q
+  | toString (Iff(p,q)) = qinfix "<=> " p q
+  | toString (Forall(x,p)) = qquant "A" (x,p)
+  | toString (Exists(x,p)) = qquant "E" (x,p)
+and qinfix sym p q = "[" ^ toString p ^ " "^sym ^ toString q ^ "]"
+and qquant qname (x,p) = "(" ^ qname ^ " " ^ x ^ ") " ^ toString p;
 
 (* ------------------------------------------------------------------------- *)
 (* Example.                                                                  *)
 (* ------------------------------------------------------------------------- *)
 (*
-qepcad_fol_formula_printer (Atom (Fol.R ("<", [Fol.Var "1", Fol.Var "1"])));
-qepcad_fol_formula_printer (Fol.parse"~(forall x. P(x)) <=> exists y. ~P(y)");
+toString (Atom (Fol.R ("<", [Fol.Var "1", Fol.Var "1"])));
+toString (Fol.parse"~(forall x. P(x)) <=> exists y. ~P(y)");
 *)
 (* ------------------------------------------------------------------------- *)
 (* Examples in the main text.                                                *)
 (* ------------------------------------------------------------------------- *)
 
-(*qepcad_fol_formula_printer (Fol.parse"forall x y. exists z. x < z /\\ y < z");
-qepcad_fol_formula_printer (Fol.parse"exists x. exists y. exists z. y < z /\\ y < z");
-qepcad_fol_formula_printer (Fol.parse"~(forall x. P(x)) <=> exists y. ~P(y)");
+(*toString (Fol.parse"forall x y. exists z. x < z /\\ y < z");
+toString (Fol.parse"exists x. exists y. exists z. y < z /\\ y < z");
+toString (Fol.parse"~(forall x. P(x)) <=> exists y. ~P(y)");
 *)
 
 (* ------------------------------------------------------------------------- *)
@@ -167,10 +153,10 @@ fun var_list fm = string_tuple (qv fm);
 var_list (Fol.parse"~(forall x. P(x)) <=> exists y. ~P(y)");
 var_list (Fol.parse"forall x y z. exists z. x < z /\\ y < z");
 Fol.qv (Fol.parse"forall x y z. exists z. x < z /\\ y < z");
-qepcad_fol_formula_printer (Fol.parse"forall x y z. exists z. x < z /\\ y < z");
+toString (Fol.parse"forall x y z. exists z. x < z /\\ y < z");
 var_list (Fol.parse"exists x y z. y < z /\\ x < z");
 Fol.qv (Fol.parse"exists x y z. y < z /\\ x < z");
-qepcad_fol_formula_printer (Fol.parse"exists x y z. y < z /\\ x < z");
+toString (Fol.parse"exists x y z. y < z /\\ x < z");
 Fol.qv (Fol.parse"z < x /\\ y < z");
 var_list (Fol.parse"exists x z y. x < y /\\ x < z");
 *)
@@ -179,13 +165,13 @@ var_list (Fol.parse"exists x z y. x < y /\\ x < z");
 (* Calling qepcad from ML.                                                *)
 (* ---------------------------------------------------------------------- *)
 
-val print_qepcad_calls = false;
+val print_qepcad_calls = ref false;
 
 fun string_in_stream s is =
    case TextIO.inputLine is of
        NONE => false
      | SOME line => 
-        (if print_qepcad_calls then print ("QEPCAD: " ^ line) else ();
+        (if !print_qepcad_calls then print ("QEPCAD: " ^ line) else ();
          String.isSubstring s line orelse string_in_stream s is);  (*keep looking*)
 
 exception Crash;
@@ -196,7 +182,7 @@ fun call_qepcad vars fml =
      val proc = Unix.execute("qepcad",[]) : (TextIO.instream, TextIO.outstream) Unix.proc;
      val (qe_out,qe_in) = Unix.streamsOf proc;
      fun respond_to_prompt p s = 
-	  (if print_qepcad_calls 
+	  (if !print_qepcad_calls 
 	   then print ("Prompt: " ^ p ^ "\n  sending to QEPCAD: " ^ s ^ "\n")
 	   else ();
 	   if string_in_stream p qe_out 

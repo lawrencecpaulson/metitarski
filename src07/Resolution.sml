@@ -243,7 +243,7 @@ fun rcf_out c e l =
                                conj_of_clauses (!interesting_clauses))))
       val fm = foldr Formulas.Exists (simp_fm body) (!existential_variables)
   in
-    print ("\nCalling RCF\n"); Qepcad.qepcad_fol_formula_printer fm;
+    print ("\nCalling RCF\n"); Fol.fol_formula_printer fm; 
     REAL.real_qelim fm
   end;
 
@@ -253,12 +253,11 @@ fun qepcad_out c e l =
                              Formulas.And (negated_conjunction (Lib.filter is_ground_algebraic_literal l),
                                conj_of_clauses (!interesting_clauses))))
       val fm = foldr Formulas.Exists (simp_fm body) (!existential_variables)
-      val qepfm = Qepcad.qepcad_fol_formula_printer fm
   in
     chatting 1 andalso 
       (print ("Calling QEPCAD\n"); Fol.fol_formula_printer fm; 
-       print ("\n" ^ qepfm ^ "\n"); true);
-    Qepcad.call_qepcad (Qepcad.var_list fm) qepfm
+       print "\n"; true);
+    Qepcad.call_qepcad (Qepcad.var_list fm) (Qepcad.toString fm)
     handle Qepcad.Crash =>
      (print "****ERROR: QEPCAD crashed!*****\n"; REAL.real_qelim fm = Formulas.False)
   end;

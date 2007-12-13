@@ -10,6 +10,8 @@ sig
 (* Printing of RCF terms to qepcad.                                          *)
 (* ------------------------------------------------------------------------- *)
 
+val print_qepcad_calls : bool ref
+
 val do_string_list : ('a -> string) -> 'a list -> string
 
 val qepcad_print_fargs : string -> Fol.term list -> string
@@ -29,15 +31,7 @@ val qepcad_print_atom : Fol.fol -> string
 (* Printing of RCF fol formulas to qepcad.                                   *)
 (* ------------------------------------------------------------------------- *)
 
-val qepcad_strip_fol_quant : bool -> 'a Formulas.formula -> string list * 'a Formulas.formula
-
-val qepcad_print_fol_formula : Fol.fol Formulas.formula -> string
-
-val qepcad_print_fol_quant : string -> string list * Fol.fol Formulas.formula -> string
-
-val qepcad_print_infix_fol_formula : string -> Fol.fol Formulas.formula -> Fol.fol Formulas.formula -> string
-
-val qepcad_fol_formula_printer : Fol.fol Formulas.formula -> string
+val toString : Fol.fol Formulas.formula -> string
 
 (* ------------------------------------------------------------------------- *)
 (* Variable list.                                                            *)
