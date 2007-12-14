@@ -33,6 +33,13 @@ fun isHdTlString hp tp s =
 (* Mapping TPTP functions and relations to different names.                  *)
 (* ------------------------------------------------------------------------- *)
 
+val infixes : Parser.infixities = 
+  [{token = " / ", precedence = 7, leftAssoc = true},
+   {token = " * ", precedence = 7, leftAssoc = true},
+   {token = " + ", precedence = 6, leftAssoc = true},
+   {token = " - ", precedence = 6, leftAssoc = true},
+   {token = " ^ ", precedence = 6, leftAssoc = true}];
+
 val functionMapping = ref
     [(* Mapping TPTP functions to infix symbols *)
      {name = "*", arity = 2, tptp = "multiply"},
@@ -391,6 +398,10 @@ local
     | Punct of char
     | Quote of string;
 
+  fun stringOfToken (AlphaNum s) = s
+    | stringOfToken (Punct c) = str c
+    | stringOfToken (Quote s) = "\"" ^ s ^ "\"";
+  
   fun isAlphaNum #"_" = true
     | isAlphaNum c = Char.isAlphaNum c;
 
@@ -456,6 +467,11 @@ local
         maybe (fn Quote s => SOME (q s) | _ => NONE)
       end;
 
+  fun stringOfPunct (Punct c) = str c
+    | stringOfPunct _ = "";
+
+  val iParser = Parser.parseInfixes stringOfPunct infixes (fn (f,a,b) => Term.Fn (stringOfPunct f,[a,b]));
+
   local
     fun f [] = raise Bug "symbolParser"
       | f [x] = x
@@ -510,8 +526,14 @@ local
       (fn ((),(h,(t,()))) => h :: t);
 
   fun termParser input =
+      iParser basicTermParser input
+
+  and basicTermParser input =
       ((functionArgumentsParser >> Term.Fn) ||
-       nonFunctionArgumentsTermParser) input
+       ((optional (punctParser #"-") ++ nonFunctionArgumentsTermParser) >>
+	(fn (SOME _, t) => Term.Fn("-",[t])
+          | (NONE, t) => t))
+      ) input
 
   and functionArgumentsParser input =
       ((functionParser ++ punctParser #"(" ++ termParser ++
@@ -521,13 +543,22 @@ local
 
   and nonFunctionArgumentsTermParser input =
       ((varParser >> Term.Var) ||
-       (constantParser >> (fn n => Term.Fn (n,[])))) input
+       (constantParser >> (fn n => Term.Fn (n,[]))) ||
+       ((punctParser #"(" ++ termParser ++ punctParser #")") >> (fn ((),(t,())) => t)) ) input
 
   val binaryAtomParser =
       ((punctParser #"=" ++ termParser) >>
        (fn ((),r) => fn l => Literal.mkEq (l,r))) ||
       ((symbolParser "!=" ++ termParser) >>
-       (fn ((),r) => fn l => Literal.mkNeq (l,r)));
+       (fn ((),r) => fn l => Literal.mkNeq (l,r))) ||
+      ((symbolParser "<" ++ termParser) >>
+       (fn ((),r) => fn l => Literal.mkBinop "<" (true,l,r))) ||
+      ((symbolParser ">" ++ termParser) >>
+       (fn ((),r) => fn l => Literal.mkBinop "<" (true,r,l))) ||
+      ((symbolParser "<=" ++ termParser) >>
+       (fn ((),r) => fn l => Literal.mkBinop "<=" (true,l,r))) ||
+      ((symbolParser ">=" ++ termParser) >>
+       (fn ((),r) => fn l => Literal.mkBinop "<=" (true,r,l)));
 
   val maybeBinaryAtomParser =
       optional binaryAtomParser >>
@@ -537,7 +568,7 @@ local
   val literalAtomParser =
       ((functionArgumentsParser ++ maybeBinaryAtomParser) >>
        (fn (a,f) => f a)) ||
-      ((nonFunctionArgumentsTermParser ++ binaryAtomParser) >>
+      ((termParser ++ binaryAtomParser) >>
        (fn (a,f) => f a)) ||
       (propositionParser >>
        (fn n => (true,(n,[]))));
@@ -707,9 +738,9 @@ local
 
   fun parseChars parser chars =
       let
-        val tokens = Parser.everything (lexer >> singleton) chars
+        val tokens = Parser.everything (String.implode o Stream.toList) (lexer >> singleton) chars
       in
-        Parser.everything (parser >> singleton) tokens
+        Parser.everything (String.concat o map stringOfToken o Stream.toList) (parser >> singleton) tokens
       end;
 
   fun canParseString parser s =

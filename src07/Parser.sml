@@ -143,6 +143,7 @@ fun ppTrace ppX nameX x =
 (* ------------------------------------------------------------------------- *)
 
 exception NoParse;
+exception ParseError of string;  (*NoParse would need a polymorphic exn*)
 
 val error : 'a -> 'b * 'a = fn _ => raise NoParse;
 
@@ -201,7 +202,7 @@ fun optional p = (p >> SOME) || (nothing >> K NONE);
 
 type ('a,'b) parser = 'a Stream.stream -> 'b * 'a Stream.stream
 
-fun everything parser =
+fun everything stringify parser =
     let
       fun f input =
           let
@@ -210,7 +211,7 @@ fun everything parser =
             Stream.append (Stream.fromList result) (fn () => f input)
           end
           handle NoParse =>
-            if Stream.null input then Stream.NIL else raise NoParse
+            if Stream.null input then Stream.NIL else raise ParseError (stringify input)
     in
       f
     end;
@@ -284,28 +285,29 @@ end;
 val infixTokens : infixities -> string list =
     List.map (fn {token,...} => opClean token);
 
-fun parseGenInfix update sof toks parse inp =
+
+fun parseInfixes toStr ops =
     let
-      val (e, rest) = parse inp
-                      
-      val continue =
-          case rest of
-            Stream.NIL => NONE
-          | Stream.CONS (h, t) => if mem h toks then SOME (h, t) else NONE
-    in
-      case continue of
-        NONE => (sof e, rest)
-      | SOME (h,t) => parseGenInfix update (update sof h e) toks parse (t ())
-    end;
+      fun parseGenInfix update sof toks parse inp =
+	  let
+	    val (e, rest) = parse inp
+			    
+	    val continue =
+		case rest of
+		  Stream.NIL => NONE
+		| Stream.CONS (h, t) => if mem (toStr h) toks then SOME (h, t) else NONE
+	  in
+	    case continue of
+	      NONE => (sof e, rest)
+	    | SOME (h,t) => parseGenInfix update (update sof h e) toks parse (t ())
+	  end;
+      
+      fun parseLeftInfix toks con =
+	  parseGenInfix (fn f => fn t => fn a => fn b => con (t, f a, b)) I toks;
+      
+      fun parseRightInfix toks con =
+	  parseGenInfix (fn f => fn t => fn a => fn b => f (con (t, a, b))) I toks;
 
-fun parseLeftInfix toks con =
-    parseGenInfix (fn f => fn t => fn a => fn b => con (t, f a, b)) I toks;
-
-fun parseRightInfix toks con =
-    parseGenInfix (fn f => fn t => fn a => fn b => f (con (t, a, b))) I toks;
-
-fun parseInfixes ops =
-    let
       fun layeredOp (x,y) = (x, List.map opClean y)
 
       val layeredOps = List.map layeredOp (layerOps ops)

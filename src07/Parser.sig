@@ -78,8 +78,7 @@ Recommended fixities:
 *)
 
 exception NoParse
-
-val error : 'a -> 'b * 'a
+exception ParseError of string
 
 val ++ : ('a -> 'b * 'a) * ('a -> 'c * 'a) -> 'a -> ('b * 'c) * 'a
 
@@ -105,7 +104,7 @@ val optional : ('a -> 'b * 'a) -> 'a -> 'b option * 'a
 
 type ('a,'b) parser = 'a Stream.stream -> 'b * 'a Stream.stream
 
-val everything : ('a, 'b list) parser -> 'a Stream.stream -> 'b Stream.stream
+val everything : ('a Stream.stream -> string) -> ('a, 'b list) parser -> 'a Stream.stream -> 'b Stream.stream
 
 val maybe : ('a -> 'b option) -> ('a,'b) parser
 
@@ -126,8 +125,8 @@ type infixities = {token : string, precedence : int, leftAssoc : bool} list
 val infixTokens : infixities -> string list
 
 val parseInfixes :
-    infixities -> (string * 'a * 'a -> 'a) -> (string,'a) parser ->
-    (string,'a) parser
+    ('b -> string) -> infixities -> ('b * 'a * 'a -> 'a) -> ('b,'a) parser ->
+    ('b,'a) parser
 
 val ppInfixes :
     infixities -> ('a -> (string * 'a * 'a) option) -> ('a * bool) pp ->

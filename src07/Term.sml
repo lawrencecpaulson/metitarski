@@ -578,7 +578,7 @@ local
 
         val iTokens = infixTokens iOps
 
-        val iParser = parseInfixes iOps (fn (f,a,b) => Fn (f,[a,b]))
+        val iParser = parseInfixes (fn s=>s) iOps (fn (f,a,b) => Fn (f,[a,b]))
 
         val specialTokens = neg :: quants @ ["$"] @ bTokens @ iTokens
 
@@ -639,9 +639,9 @@ in
       let
         val chars = Stream.fromList (explode input)
 
-        val tokens = everything (lexer >> singleton) chars
+        val tokens = everything (String.implode o Stream.toList) (lexer >> singleton) chars
 
-        val terms = everything (termParser >> singleton) tokens
+        val terms = everything (String.concat o Stream.toList) (termParser >> singleton) tokens
       in
         case Stream.toList terms of
           [tm] => tm

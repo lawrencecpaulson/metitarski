@@ -245,7 +245,9 @@ in
           end
       end
       handle IO.Io _ => (print ("ERROR: can't read file " ^ filename ^ "!\n"); false)  (*LCP*)
-           | Parser.NoParse => (print ("ERROR: can't parse file " ^ filename ^ "!\n"); false)
+           | Parser.ParseError s => (print ("ERROR: can't parse file " ^ filename ^ 
+                                            "!\nRemaining text:\n" ^ s); 
+                                     false)
 end;
 
 (* ------------------------------------------------------------------------- *)
