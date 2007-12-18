@@ -5,8 +5,8 @@
 % Needs QEPCAD? 
 % RCF cannot prove this theorem: exists u. (~((u*(u*(u*(u*(1+(u*(u*2)))))))<=(u*(u*(3+(u*(2+(u*(u*(3+(u*u)))))))))) /\(~((6+(u*(u*(9+(u*(u*(6+(u*u))))))))<=(u*(6+(u*(u*(7+(u*(u*3)))))))) /\(~(u<=(u*u)) /\((0<=u) /\(u<=1))))).
 
-cnf(exp_upper_bound_problem_7_3,negated_conjecture,( less_equal(0,u))).
-cnf(exp_upper_bound_problem_7_4,negated_conjecture,( less_equal(u,1))).
-cnf(exp_upper_bound_problem_7_5,negated_conjecture,( ~ less_equal(exp(subtract(u,power(u,2))),add(1,u)))).
+cnf(exp_upper_bound_problem_7_3,negated_conjecture,( 0 <= u)).
+cnf(exp_upper_bound_problem_7_4,negated_conjecture,( u <= 1)).
+cnf(exp_upper_bound_problem_7_5,negated_conjecture,( ~ exp(u-u^2) <= 1+u)).
 
 

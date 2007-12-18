@@ -1,39 +1,39 @@
  
 cnf(exp_monotone,axiom,
-    ( ~ less_than(X,Y)
+    ( ~ X < Y
     | less_than(exp(X),exp(Y)) )).
 
 %cnf(exp_add_multiply,axiom,
-%    (exp(add(X,Y)) = multiply(exp(X),exp(Y)))).
+%    (exp((X+Y)) = multiply(exp(X),exp(Y)))).
 
 cnf(log_exp,axiom,
     (ln(exp(X)) = X)).
 
 cnf(log_monotone,axiom,
-    ( ~ less_than(X,Y)
-    | less_equal(X,0)
+    ( ~ X < Y
+    | X <= 0
     | less_than(ln(X),ln(Y)) )).
 
 %cnf(log_multiply_add,axiom,
-%(ln(multiply(X,Y)) = add(ln(X),ln(Y)))).
+%(ln((X*Y)) = add(ln(X),ln(Y)))).
 
 % cnf(log_divide_sub,axiom,
-%     (ln(divide(X,Y)) = subtract(ln(X),ln(Y)))).
+%     (ln((X/Y)) = subtract(ln(X),ln(Y)))).
 % 
 % cnf(exp_log,axiom,
-%     (exp(ln(X)) = X | less_equal(X,0))).
+%     (exp(ln(X)) = X | X <= 0)).
 % 
 % cnf(leq_sub,axiom,
-%     ( ~ less_equal(X,Y)
-%     | ~ less_equal(Z,W)
-%     | less_equal(subtract(X,W),subtract(Y,Z)) )).
+%     ( ~ X <= Y
+%     | ~ Z <= W
+%     | less_equal((X-W),(Y-Z)) )).
 % 
 % cnf(leq_add,axiom,
-%     ( ~ less_equal(X,Y)
-%     | ~ less_equal(Z,W)
-%     | less_equal(add(X,Z),add(Y,W)) )).
+%     ( ~ X <= Y
+%     | ~ Z <= W
+%     | less_equal((X+Z),(Y+W)) )).
 % 
 % cnf(leq_mul,axiom,
-%     ( ~ less_equal(X,Y)
-%     | ~ less_equal(0,W)
-%     | less_equal(multiply(X,W),multiply(Y,W)) )).
+%     ( ~ X <= Y
+%     | ~ 0 <= W
+%     | less_equal((X*W),(Y*W)) )).

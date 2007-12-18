@@ -5,8 +5,8 @@
 %---- 22   0 <= Y /\ Y^2 = X /\ 1/2 <= X <= 4 ==> ln (X) <= 2(Y-1) 
 
 
-cnf(log_upper_bound_problem_22_1,negated_conjecture,(less_equal(divide(1,2),u))).
-cnf(log_upper_bound_problem_22_2,negated_conjecture,(less_equal(u,4))).
-cnf(log_upper_bound_problem_22_2,negated_conjecture,(less_equal(0,v))).
-cnf(log_upper_bound_problem_22_3,negated_conjecture,(power(v,2) = u)).
-cnf(log_upper_bound_problem_22_4,negated_conjecture,(~ less_equal(ln(u),multiply(2,add(v,neg(1)))))).
+cnf(log_upper_bound_problem_22_1,negated_conjecture,(1/2 <= u)).
+cnf(log_upper_bound_problem_22_2,negated_conjecture,(u <= 4)).
+cnf(log_upper_bound_problem_22_2,negated_conjecture,(0 <= v)).
+cnf(log_upper_bound_problem_22_3,negated_conjecture,(v^2 = u)).
+cnf(log_upper_bound_problem_22_4,negated_conjecture,(~ ln(u) <= 2*(v-1))).

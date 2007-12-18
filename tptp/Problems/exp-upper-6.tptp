@@ -7,7 +7,7 @@
 % /\((~((120+(u*(u*(60+(u*(u*5))))))<=(u*(120+(u*(u*(20+(u*u))))))) /\true) /\((~(u<=0) \/false) 
 % /\(((0<=u) \/false) /\(((u<=1) \/false) /\true)))))))>>
 
-cnf(exp_upper_bound_problem_4_1,negated_conjecture,( less_equal(0,u))).
-cnf(exp_upper_bound_problem_4_2,negated_conjecture,( less_equal(u,1))).
-cnf(exp_upper_bound_problem_4_3,negated_conjecture,( ~ less_equal(exp(u),divide(add(4,multiply(7,u)),4)))).
+cnf(exp_upper_bound_problem_4_1,negated_conjecture,( 0 <= u)).
+cnf(exp_upper_bound_problem_4_2,negated_conjecture,( u <= 1)).
+cnf(exp_upper_bound_problem_4_3,negated_conjecture,( ~ exp(u) <= (4 + 7*u)/4)).
 

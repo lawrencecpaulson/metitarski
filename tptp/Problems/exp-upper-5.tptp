@@ -6,7 +6,7 @@
 % With antisym and the first axiom only User: 17.627  System: 0.019  Real: 17.657
 %User: 0.794  System: 0.005  Real: 0.800
 
-cnf(exp_upper_bound_problem_1_1,negated_conjecture,( less_equal(neg(1),u) )).
-cnf(exp_upper_bound_problem_1_2,negated_conjecture,( less_than(u,1) )).
-cnf(exp_upper_bound_problem_1_3,negated_conjecture,( ~ less_equal(exp(u),divide(1,subtract(1,u))) )).
+cnf(exp_upper_bound_problem_1_1,negated_conjecture,( -1 <= u )).
+cnf(exp_upper_bound_problem_1_2,negated_conjecture,( u < 1 )).
+cnf(exp_upper_bound_problem_1_3,negated_conjecture,( ~ exp(u) <= 1/(1-u))).
 

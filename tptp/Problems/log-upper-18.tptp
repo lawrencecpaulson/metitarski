@@ -7,9 +7,9 @@
 % Needs QEPCAD? RCF appears to loop:
 % exists v u. (~((u*((v*2)+(u*(v*3))))<=(u*(2+(u*(4+(u*2)))))) /\((~~(u<=0) /\(~((2+(u*(4+(u*2))))<=0) /\~(v<=0))) /\(~((v+(u*v))<=(u*2)) /\(~((u*v)<=u) /\(((v*v)=(1+u)) /\((0<=u) /\((u<=3) /\(0<=v))))))))
 
-cnf(log_upper_bound_problem_18_1,negated_conjecture,(less_equal(0,u))).
-cnf(log_upper_bound_problem_18_2,negated_conjecture,(less_equal(u,3))).
-cnf(log_upper_bound_problem_18_3,negated_conjecture,(less_equal(0,v))).
-cnf(log_upper_bound_problem_18_4,negated_conjecture,(power(v,2) = add(1,u))).
-cnf(log_upper_bound_problem_18_5,negated_conjecture,(~ less_equal(ln(add(1,u)),divide(u,v)))).
+cnf(log_upper_bound_problem_18_1,negated_conjecture,(0 <= u)).
+cnf(log_upper_bound_problem_18_2,negated_conjecture,(u <= 3)).
+cnf(log_upper_bound_problem_18_3,negated_conjecture,(0 <= v)).
+cnf(log_upper_bound_problem_18_4,negated_conjecture,(v^2 = (1+u))).
+cnf(log_upper_bound_problem_18_5,negated_conjecture,(~ ln(1+u) <= u/v)).
 

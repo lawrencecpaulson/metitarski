@@ -5,8 +5,8 @@
 % User: 6.150  System: 0.004  Real: 6.161
 % User: 0.833  System: 0.002  Real: 0.836
 
-cnf(log_lower_bound_problem_9_1,negated_conjecture,(less_equal(neg(3),u))).
-cnf(log_lower_bound_problem_9_2,negated_conjecture,(less_equal(u,divide(1,2)))).
-cnf(log_lower_bound_problem_9_3,negated_conjecture,(~ less_equal(divide(neg(u),subtract(1,u)),ln(subtract(1,u))))).
+cnf(log_lower_bound_problem_9_1,negated_conjecture,(-3 <= u)).
+cnf(log_lower_bound_problem_9_2,negated_conjecture,(u <= 1/2)).
+cnf(log_lower_bound_problem_9_3,negated_conjecture,(~ -u/(1-u) <= ln(1-u))).
 
 

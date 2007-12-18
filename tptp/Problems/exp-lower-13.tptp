@@ -4,11 +4,11 @@
 %---- 13    0 <= X <= 4 ==> 1+X^2/2+X(1+X^2/4)^(1/2) <= exp (X) 
 %---- 13    0 <= Y /\ Y^2 = 4 + X^2 /\ 0 <= X <= 4 ==> 1+X^2/2+X(1+X^2/4)^(1/2) <= exp (X) 
 % User: 0.988  System: 0.004  Real: 0.993
-cnf(exp_lower_bound_problem_13_1,negated_conjecture,( less_equal(0,u))).
-cnf(exp_lower_bound_problem_13_2,negated_conjecture,( less_equal(u,4))).
-cnf(exp_lower_bound_problem_13_3,negated_conjecture,( less_equal(0,v))).
-cnf(exp_lower_bound_problem_13_4,negated_conjecture,( power(v,2) = add(4,power(u,2)))).
-cnf(exp_lower_bound_problem_13_5,negated_conjecture,( ~ less_equal(divide(add(2,add(power(u,2),multiply(u,v))),2),exp(u)))).
+cnf(exp_lower_bound_problem_13_1,negated_conjecture,( 0 <= u)).
+cnf(exp_lower_bound_problem_13_2,negated_conjecture,( u <= 4)).
+cnf(exp_lower_bound_problem_13_3,negated_conjecture,( 0 <= v)).
+cnf(exp_lower_bound_problem_13_4,negated_conjecture,( v^2 = (4+u^2))).
+cnf(exp_lower_bound_problem_13_5,negated_conjecture,( ~ ((2 + u^2 + u*v) / 2) <= exp(u))).
 
 
 

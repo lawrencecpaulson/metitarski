@@ -3,7 +3,7 @@
 
 %----  18   0 <= X < 2 ==> exp (X) <= (X^2+2X+2)/(2-X)
 
-cnf(exp_upper_bound_problem_18_1,negated_conjecture,( less_equal(0,u))).
-cnf(exp_upper_bound_problem_18_2,negated_conjecture,( less_than(u,2))).
-cnf(exp_upper_bound_problem_18_3,negated_conjecture,( ~ less_equal(exp(u),divide(add(power(u,2),add(multiply(2,u),2)),add(2,neg(u)))))).
+cnf(exp_upper_bound_problem_18_1,negated_conjecture,( 0 <= u)).
+cnf(exp_upper_bound_problem_18_2,negated_conjecture,( u < 2)).
+cnf(exp_upper_bound_problem_18_3,negated_conjecture,( ~ exp(u) <= (u^2 + 2*u + 2) / (2-u))).
 

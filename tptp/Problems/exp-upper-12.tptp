@@ -5,7 +5,7 @@
 %Appears to need QEPCAD
 %exists u. (~((u*(u*(12+(u*(u*(5+(u*(u*(6+(u*u))))))))))<=(u*(6+(u*(u*(9+(u*(u*(6+(u*(u*3))))))))))) /\((~~(u<=1) /\(~(6<=(u*2)) /\~((6+(u*(u*3)))<=(u*(6+(u*u)))))) /\(~(u<=0) /\((0<=u) /\(u<3)))))
 
-cnf(exp_upper_bound_problem_12_1,negated_conjecture,( less_equal(0,u))).
-cnf(exp_upper_bound_problem_12_2,negated_conjecture,( less_than(u,3))).
-cnf(exp_upper_bound_problem_12_3,negated_conjecture,( ~ less_equal(exp(u),divide(add(power(u,2),add(multiply(5,u),6)),add(6,multiply(neg(2),u)))))).
+cnf(exp_upper_bound_problem_12_1,negated_conjecture,( 0 <= u)).
+cnf(exp_upper_bound_problem_12_2,negated_conjecture,( u < 3)).
+cnf(exp_upper_bound_problem_12_3,negated_conjecture,( ~ exp(u) <= (u^2 + 5*u + 6) / (6-2*u))).
 

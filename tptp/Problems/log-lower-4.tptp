@@ -6,8 +6,8 @@
 % prob/log-lower-4; proved;   0.6 seconds
 % Needs the add log lower bounds with n = 1 for 1/2 <= X <= 1. 
 
-cnf(log_lower_bound_problem_4_1,negated_conjecture,(less_equal(divide(1,2),u))).
-cnf(log_lower_bound_problem_4_2,negated_conjecture,(less_equal(u,1))).
-cnf(log_lower_bound_problem_4_3,negated_conjecture,(~ less_equal(divide(add(multiply(3,u),neg(3)),2),ln(u)))).
+cnf(log_lower_bound_problem_4_1,negated_conjecture,(1/2 <= u)).
+cnf(log_lower_bound_problem_4_2,negated_conjecture,(u <= 1)).
+cnf(log_lower_bound_problem_4_3,negated_conjecture,(~ (3*u-3)/2 <= ln(u))).
 
 

@@ -6,10 +6,9 @@
 % If X>e,  ln X > 1.
 
 %Corrected as:
-%---- 13  1 <= X <= 4 ==> ln X <= 2X^3+12X^2-3X-11/6X^2+15X+6
+%---- 13  1 <= X <= 4 ==> ln X <= (2X^3 + 12X^2 - 3X - 11) / (6X^2 + 15X + 6)
 
-cnf(log_upper_bound_problem_13_1,negated_conjecture,(less_equal(1,u) )).
-cnf(log_upper_bound_problem_13_2,negated_conjecture,(less_equal(u,4) )).
-%cnf(log_upper_bound_problem_13_3,negated_conjecture,(~ less_equal(ln(u),divide(add(u,neg(1)),add(multiply(2,u),1))) )).
-cnf(log_upper_bound_problem_13_3,negated_conjecture,(~ less_equal(ln(u),divide(add(multiply(2,power(u,3)),add(multiply(12,power(u,2)),add(multiply(neg(3),u),neg(11)))),add(multiply(6,power(u,2)),add(multiply(15,u),6)))) )).
+cnf(log_upper_bound_problem_13_1,negated_conjecture,(1 <= u )).
+cnf(log_upper_bound_problem_13_2,negated_conjecture,(u <= 4 )).
+cnf(log_upper_bound_problem_13_3,negated_conjecture,(~ ln(u) <= (2*u^3 + 12*u^2 - 3*u - 11) / (6*u^2 + 15*u + 6))).
 

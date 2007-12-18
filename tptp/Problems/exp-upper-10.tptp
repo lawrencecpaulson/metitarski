@@ -4,7 +4,7 @@
 %----  10   X <= 1/2 ==> exp (-X/(1-X)) <= (1-X) 
 % Easy if we eliminate the quotient in the problem presentation itself!
 
-cnf(exp_upper_bound_problem_10_1,negated_conjecture,( less_equal(u,divide(1,2)))).
-cnf(exp_upper_bound_problem_10_2,negated_conjecture,( ~ less_equal(exp(v),subtract(1,u)))).
-cnf(exp_upper_bound_problem_10_3,negated_conjecture,(multiply(subtract(u,1),v) = u)).
+cnf(exp_upper_bound_problem_10_1,negated_conjecture,( u <= 1/2)).
+cnf(exp_upper_bound_problem_10_2,negated_conjecture,( ~ exp(v) <= 1-u)).
+cnf(exp_upper_bound_problem_10_3,negated_conjecture,((u-1)*v = u)).
 

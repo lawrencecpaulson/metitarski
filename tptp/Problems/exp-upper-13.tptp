@@ -5,7 +5,7 @@
 %Appears to need QEPCAD
 %exists u. (~(3<=u) /\(~((21743271936+(u*(u*(10871635968+(u*(u*(891813888+(u*(u*(25657344+(u*(u*(297216+(u*(u*(1248+(u*u)))))))))))))))))<=(u*(21743271936+(u*(u*(3623878656+(u*(u*(169869312+(u*(u*(3096576+(u*(u*(22272+(u*(u*48))))))))))))))))) /\(~((u*(u*(u*(u*(6+(u*(3+u)))))))<=0) /\(~(u<=0) /\((0<=u) /\(u<4))))))
 
-cnf(exp_upper_bound_problem_13_1,negated_conjecture,( less_equal(0,u))).
-cnf(exp_upper_bound_problem_13_2,negated_conjecture,( less_than(u,4))).
-cnf(exp_upper_bound_problem_13_3,negated_conjecture,( ~ less_equal(exp(u),divide(add(power(u,3),add(multiply(6,power(u,2)),add(multiply(18,u),24))),add(24,multiply(neg(6),u)))))).
+cnf(exp_upper_bound_problem_13_1,negated_conjecture,( 0 <= u)).
+cnf(exp_upper_bound_problem_13_2,negated_conjecture,( u < 4)).
+cnf(exp_upper_bound_problem_13_3,negated_conjecture,( ~ exp(u) <= (u^3 + 6*u^2 + 18*u + 24) / (24-6*u))).
 

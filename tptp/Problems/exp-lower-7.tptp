@@ -5,9 +5,9 @@
 % User: 0.094  System: 0.028  Real: 0.145
 % EASY with exp-lower-bounds-extended (otherwise apparently impossible)
 
-cnf(exp_lower_bound_problem_7_1,negated_conjecture,( less_equal(0,u))).
-cnf(exp_lower_bound_problem_7_2,negated_conjecture,( less_equal(u,2))).
-cnf(exp_lower_bound_problem_7_3,negated_conjecture,( ~ less_equal(divide(power(add(u,2),2),4),exp(u)))).
+cnf(exp_lower_bound_problem_7_1,negated_conjecture,( 0 <= u)).
+cnf(exp_lower_bound_problem_7_2,negated_conjecture,( u <= 2)).
+cnf(exp_lower_bound_problem_7_3,negated_conjecture,( ~ (u+2)^2 / 4 <= exp(u))).
 
 
 

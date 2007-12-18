@@ -2,9 +2,9 @@
 
 %---- 1  0 <= Y <= X  ==> 1/2 ln (X / Y) >= X - Y / X + Y
 
-cnf(two_variable_problem_1_1,negated_conjecture,(less_equal(0,u) )).
-cnf(two_variable_problem_1_2,negated_conjecture,(less_equal(u,4) )).
-cnf(two_variable_problem_1_3,negated_conjecture,(less_equal(0,v) )).
-cnf(two_variable_problem_1_4,negated_conjecture,(less_equal(v,4) )).
-cnf(two_variable_problem_1_5,negated_conjecture,(~ less_equal(divide(subtract(u,v),add(u,v)),divide(ln(divide(u,v)),2)) )).
+cnf(two_variable_problem_1_1,negated_conjecture,(0 <= u)).
+cnf(two_variable_problem_1_2,negated_conjecture,(u <= 4)).
+cnf(two_variable_problem_1_3,negated_conjecture,(0 <= v)).
+cnf(two_variable_problem_1_4,negated_conjecture,(v <= 4)).
+cnf(two_variable_problem_1_5,negated_conjecture,(~ (u-v)/(u+v) <= ln(u/v)/2)).
 

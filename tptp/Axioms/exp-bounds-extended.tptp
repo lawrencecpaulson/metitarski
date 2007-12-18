@@ -2,65 +2,65 @@
 %----  Exp Upper Bounds Extended
 
 cnf(exp_upper_bound_case_1_2,axiom,
-    ( ~ less_equal(neg(1),X)
-    | ~ less_equal(X,0)
-    | ~ less_equal(divide(add(power(X,4),add(multiply(4,power(X,3)),add(multiply(12,power(X,2)),add(multiply(24,X),24)))),24),Y)
+    ( ~ -1 <= X
+    | ~ X <= 0
+    | ~ less_equal(divide(add(X^4,add((4*X^3),add((12*X^2),add((24*X),24)))),24),Y)
     | less_equal(exp(X),Y) )).
 
 cnf(exp_upper_bound_case_2_2,axiom,
-    ( ~ less_equal(0,X)
-    | ~ less_equal(X,1)
-    | ~ less_equal(divide(120,add(multiply(neg(1),power(X,5)),add(multiply(5,power(X,4)),add(multiply(neg(20),power(X,3)),add(multiply(60,power(X,2)),add(multiply(neg(120),X),120)))))),Y)
+    ( ~ 0 <= X
+    | ~ X <= 1
+    | ~ less_equal(divide(120,add((-1*X^5),add((5*X^4),add((-20*X^3),add((60*X^2),add((-120*X),120)))))),Y)
     | less_equal(exp(X),Y) )).
 
 cnf(exp_upper_bound_case_3_2,axiom,
-    ( ~ less_equal(1,X)
-    | ~ less_equal(X,2)
-    | ~ less_equal(divide(power(3840,2),power(add(multiply(neg(1),power(X,5)),add(multiply(10,power(X,4)),add(multiply(neg(80),power(X,3)),add(multiply(480,power(X,2)),add(multiply(neg(1920),X),3840))))),2)),Y)
+    ( ~ 1 <= X
+    | ~ X <= 2
+    | ~ less_equal(divide(3840^2,power(add((-1*X^5),add((10*X^4),add((-80*X^3),add((480*X^2),add((-1920*X),3840))))),2)),Y)
     | less_equal(exp(X),Y) )).
 
 cnf(exp_upper_bound_case_4_2,axiom,
-    ( ~ less_equal(2,X)
-    | ~ less_equal(X,3)
-    | ~ less_equal(divide(power(29160,3),power(add(multiply(neg(1),power(X,5)),add(multiply(15,power(X,4)),add(multiply(neg(180),power(X,3)),add(multiply(1620,power(X,2)),add(multiply(neg(9720),X),29160))))),3)),Y)
+    ( ~ 2 <= X
+    | ~ X <= 3
+    | ~ less_equal(divide(29160^3,power(add((-1*X^5),add((15*X^4),add((-180*X^3),add((1620*X^2),add((-9720*X),29160))))),3)),Y)
     | less_equal(exp(X),Y) )).
 
 cnf(exp_upper_bound_case_5_2,axiom,
-    ( ~ less_equal(3,X)
-    | ~ less_equal(X,4)
-    | ~ less_equal(divide(power(122880,4),power(add(multiply(neg(1),power(X,5)),add(multiply(20,power(X,4)),add(multiply(neg(320),power(X,3)),add(multiply(3840,power(X,2)),add(multiply(neg(30720),X),122880))))),4)),Y)
+    ( ~ 3 <= X
+    | ~ X <= 4
+    | ~ less_equal(divide(122880^4,power(add((-1*X^5),add((20*X^4),add((-320*X^3),add((3840*X^2),add((-30720*X),122880))))),4)),Y)
     | less_equal(exp(X),Y) )).
 
 %----  Exp Lower Bounds Extended
 
 cnf(exp_lower_bound_case_1_2,axiom,
-    ( ~ less_equal(neg(1),X)
-    | ~ less_equal(X,0)
-    | ~ less_equal(Y,divide(add(power(X,5),add(multiply(5,power(X,4)),add(multiply(20,power(X,3)),add(multiply(60,power(X,2)),add(multiply(120,X),120))))),24))
+    ( ~ -1 <= X
+    | ~ X <= 0
+    | ~ less_equal(Y,divide(add(X^5,add((5*X^4),add((20*X^3),add((60*X^2),add((120*X),120))))),24))
     | less_equal(Y,exp(X)) )).
 
 cnf(exp_lower_bound_case_2_2,axiom,
-    ( ~ less_equal(0,X)
-    | ~ less_equal(X,1)
-    | ~ less_equal(Y,divide(24,add(power(X,4),add(multiply(neg(4),power(X,3)),add(multiply(12,power(X,2)),add(multiply(neg(24),X),24))))))
+    ( ~ 0 <= X
+    | ~ X <= 1
+    | ~ less_equal(Y,divide(24,add(X^4,add((-4*X^3),add((12*X^2),add((-24*X),24))))))
     | less_equal(Y,exp(X)) )).
 
 cnf(exp_lower_bound_case_3_2,axiom,
-    ( ~ less_equal(1,X)
-    | ~ less_equal(X,2)
-    | ~ less_equal(Y,divide(power(384,2),power(add(power(X,4),add(multiply(neg(8),power(X,3)),add(multiply(48,power(X,2)),add(multiply(neg(192),X),384)))),2)))
+    ( ~ 1 <= X
+    | ~ X <= 2
+    | ~ less_equal(Y,divide(384^2,power(add(X^4,add((-8*X^3),add((48*X^2),add((-192*X),384)))),2)))
     | less_equal(Y,exp(X)) )).
 
 cnf(exp_lower_bound_case_4_2,axiom,
-    ( ~ less_equal(2,X)
-    | ~ less_equal(X,3)
-    | ~ less_equal(Y,divide(power(1944,3),power(add(power(X,4),add(multiply(neg(12),power(X,3)),add(multiply(108,power(X,2)),add(multiply(neg(648),X),1944)))),3)))
+    ( ~ 2 <= X
+    | ~ X <= 3
+    | ~ less_equal(Y,divide(1944^3,power(add(X^4,add((-12*X^3),add((108*X^2),add((-648*X),1944)))),3)))
     | less_equal(Y,exp(X)) )).
 
 cnf(exp_lower_bound_case_5_2,axiom,
-    ( ~ less_equal(3,X)
-    | ~ less_equal(X,4)
-    | ~ less_equal(Y,divide(power(6144,4),power(add(power(X,4),add(multiply(neg(16),power(X,3)),add(multiply(192,power(X,2)),add(multiply(neg(1536),X),6144)))),4)))
+    ( ~ 3 <= X
+    | ~ X <= 4
+    | ~ less_equal(Y,divide(6144^4,power(add(X^4,add((-16*X^3),add((192*X^2),add((-1536*X),6144)))),4)))
     | less_equal(Y,exp(X)) )).
 
 %---- More Looser Exp Lower Bounds
@@ -68,11 +68,11 @@ cnf(exp_lower_bound_case_5_2,axiom,
 % deleted exp_lower_bound_case_6: it seemed to be redundant
 
 cnf(exp_lower_bound_case_7,axiom,
-    ( ~ less_equal(0,X)
-    | ~ less_equal(Y,add(1,X))
+    ( ~ 0 <= X
+    | ~ less_equal(Y,(1+X))
     | less_equal(Y,exp(X)) )).
 
 cnf(exp_lower_bound_case_8,axiom,
-    ( ~ less_equal(0,X)
-    | ~ less_equal(Y,divide(add(2,add(multiply(2,X),power(X,2))),2))
+    ( ~ 0 <= X
+    | ~ less_equal(Y,divide(add(2,add((2*X),X^2)),2))
     | less_equal(Y,exp(X)) )).

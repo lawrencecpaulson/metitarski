@@ -5,8 +5,8 @@
 %---- 20   Y^3 = X /\ 0 < X <= 1 ==> (X-1)(1+Y)/(X+Y) <= ln X 
 % User: 74.302  System: 0.060  Real: 74.383
 
-cnf(log_lower_bound_problem_20_1,negated_conjecture,(less_than(0,u))).
-cnf(log_lower_bound_problem_20_2,negated_conjecture,(less_equal(u,1))).
-cnf(log_lower_bound_problem_20_3,negated_conjecture,(power(v,3) = u)).
-cnf(log_lower_bound_problem_20_4,negated_conjecture,(~ less_equal(divide(add(multiply(u,v),add(u,add(neg(v),neg(1)),add(u,v)))),ln(u)))).
+cnf(log_lower_bound_problem_20_1,negated_conjecture,(0 < u)).
+cnf(log_lower_bound_problem_20_2,negated_conjecture,(u <= 1)).
+cnf(log_lower_bound_problem_20_3,negated_conjecture,(v^3 = u)).
+cnf(log_lower_bound_problem_20_4,negated_conjecture,(~ (u*v + u - v - 1) / (u+v) <= ln(u))).
 

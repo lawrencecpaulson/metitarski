@@ -5,9 +5,9 @@
 % Needs QEPCAD and exp-lower-bounds-extended?
 % exists u. (~(u<=2) /\(~((64+(u*(u*(32+(u*u)))))<=(u*(64+(u*(u*8))))) /\(~((u*(u*(u*(4+(u*(u*2))))))<=(u*(u*(u*u)))) /\(~((u*(u*(u*4)))<=0) /\(~((u*(6+(u*(3+(u*2)))))<=0) /\(~((u*(u*(3+(u*2))))<=0) /\((1<=u) /\(u<=4))))))))
 
-cnf(exp_lower_bound_problem_6_1,negated_conjecture,( less_equal(1,u))).
-cnf(exp_lower_bound_problem_6_2,negated_conjecture,( less_equal(u,4))).
-cnf(exp_lower_bound_problem_6_3,negated_conjecture,( ~ less_equal(divide(add(power(u,3),add(multiply(3,power(u,2)),add(multiply(6,u),6))),6),exp(u)))).
+cnf(exp_lower_bound_problem_6_1,negated_conjecture,( 1 <= u)).
+cnf(exp_lower_bound_problem_6_2,negated_conjecture,( u <= 4)).
+cnf(exp_lower_bound_problem_6_3,negated_conjecture,( ~ (u^3 + 3*u^2 + 6*u + 6) / 6 <= exp(u))).
 
 
 

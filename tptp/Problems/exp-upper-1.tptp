@@ -5,7 +5,7 @@
 % With transitivity User: 27.796  System: 0.072  Real: 27.886
 %User: 0.304  System: 0.002  Real: 0.307
 
-cnf(exp_upper_bound_problem_2_1,negated_conjecture,( less_equal(neg(1),u) )).
-cnf(exp_upper_bound_problem_2_2,negated_conjecture,( less_equal(u,0) )).
-cnf(exp_upper_bound_problem_2_3,negated_conjecture,( ~ less_equal(exp(u),divide(add(2,u),2)) )).
+cnf(exp_upper_bound_problem_2_1,negated_conjecture,( -1 <= u )).
+cnf(exp_upper_bound_problem_2_2,negated_conjecture,( u <= 0 )).
+cnf(exp_upper_bound_problem_2_3,negated_conjecture,( ~ exp(u) <= (2+u)/2)).
 

@@ -4,6 +4,6 @@
 %----  9   -1/2 <= X ==> exp (X/(1+X)) <= (1+ X) 
 % Easy if we eliminate the quotient in the problem presentation itself!
 
-cnf(exp_upper_bound_problem_8_3,negated_conjecture,( less_equal(divide(neg(1),2),u))).
-cnf(exp_upper_bound_problem_8_4,negated_conjecture,( ~ less_equal(exp(v),add(1,u)))).
-cnf(exp_upper_bound_problem_8_5,negated_conjecture,(multiply(add(1,u),v) = u)).
+cnf(exp_upper_bound_problem_8_3,negated_conjecture,( (-1/2) <= u)).
+cnf(exp_upper_bound_problem_8_4,negated_conjecture,( ~ exp(v) <= 1+u)).
+cnf(exp_upper_bound_problem_8_5,negated_conjecture,((1+u)*v = u)).

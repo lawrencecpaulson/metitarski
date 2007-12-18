@@ -5,7 +5,7 @@
 % Doesn't terminate for -1 < X <= 1
 %User: 0.607  System: 0.005  Real: 0.614
 
-cnf(exp_upper_bound_problem_5_3,negated_conjecture,( less_than(neg(1),u))).
-cnf(exp_upper_bound_problem_5_4,negated_conjecture,( less_equal(u,1))).
-cnf(exp_upper_bound_problem_5_5,negated_conjecture,( ~ less_equal(exp(neg(u)),divide(1,add(1,u))))).
+cnf(exp_upper_bound_problem_5_3,negated_conjecture,( -1 < u)).
+cnf(exp_upper_bound_problem_5_4,negated_conjecture,( u <= 1)).
+cnf(exp_upper_bound_problem_5_5,negated_conjecture,( ~ exp(-u) <= 1/(1+u))).
 
