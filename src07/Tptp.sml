@@ -34,11 +34,11 @@ fun isHdTlString hp tp s =
 (* ------------------------------------------------------------------------- *)
 
 val infixes : Parser.infixities = 
-  [{token = " / ", precedence = 7, leftAssoc = true},
+  [{token = " ^ ", precedence = 8, leftAssoc = false},
+   {token = " / ", precedence = 7, leftAssoc = true},
    {token = " * ", precedence = 7, leftAssoc = true},
    {token = " + ", precedence = 6, leftAssoc = true},
-   {token = " - ", precedence = 6, leftAssoc = true},
-   {token = " ^ ", precedence = 6, leftAssoc = true}];
+   {token = " - ", precedence = 6, leftAssoc = true}];
 
 val functionMapping = ref
     [(* Mapping TPTP functions to infix symbols *)
