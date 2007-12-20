@@ -267,7 +267,7 @@ fun simp_lits l =
         | simp_lits_helper c (e::l) = 
 	    if is_ground_algebraic_literal e then                        
 	       if rcf_out c e l = Formulas.False then 
-		   (chatting 2 andalso chat ("\nDELETED literal " ^ Formula.toString e ^ "\n");
+		   (chatting 1 andalso chat ("\nDELETED literal " ^ Formula.toString e ^ "\n");
 		    simp_lits_helper c l)
 		else e :: (simp_lits_helper (e::c) l)
 	    else e :: (simp_lits_helper c l)
@@ -278,7 +278,7 @@ fun qepcad_simp_lits l =
         | qepcad_simp_lits_helper c (e::l) = 
 	    if is_ground_algebraic_literal e then                        
 	       if qepcad_out c e l then 
-		   (chatting 2 andalso chat ("\nDELETED literal " ^ Formula.toString e ^ "\n");
+		   (chatting 1 andalso chat ("\nDELETED literal " ^ Formula.toString e ^ "\n");
 		    qepcad_simp_lits_helper c l)
 		else e :: (qepcad_simp_lits_helper (e::c) l)
 	    else e :: (qepcad_simp_lits_helper c l)
@@ -337,7 +337,7 @@ fun iterate resolution =
           Decided (Contradiction (Clause.thm cl))
         else
           let
-	    val _ = chatting 2 andalso chat ("\ngiven clause:\n" ^ clause_to_string cl ^ "\n")
+	    val _ = chatting 1 andalso chat ("\ngiven clause:\n" ^ clause_to_string cl ^ "\n")
             val (active,cls) = Active.add active cl
             val _ = chatting 2 andalso not (null cls) andalso
                     chat ("\nunsimplified clauses\n" ^ clauses_to_string cls ^ "\n") ; 

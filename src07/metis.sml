@@ -270,4 +270,5 @@ in
   exit {message = NONE, usage = false, success = return}
 end
 handle Error s => die (PROGRAM^" failed:\n" ^ s)
-     | Bug s => die ("BUG found in "^PROGRAM^" program:\n" ^ s);
+     | Bug s => die ("BUG found in "^PROGRAM^" program:\n" ^ s)
+     | _ => die ("Exception raised by "^PROGRAM^" program.\n");
