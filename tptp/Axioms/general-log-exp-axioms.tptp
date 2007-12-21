@@ -1,7 +1,11 @@
  
-cnf(exp_monotone,axiom,
-    ( ~ X < Y
-    | less_than(exp(X),exp(Y)) )).
+cnf(exp_monotone1,axiom,
+    ( ~ X <= Y
+    | exp(X) <= exp(Y) )).
+
+cnf(exp_monotone2,axiom,
+    ( X <= Y
+    | ~ exp(X) <= exp(Y) )).
 
 %cnf(exp_add_multiply,axiom,
 %    (exp((X+Y)) = multiply(exp(X),exp(Y)))).

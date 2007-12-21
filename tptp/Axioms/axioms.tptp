@@ -46,6 +46,26 @@ cnf(leq_double_mul_divide,axiom,
     | less_equal((W/Z),(X/Y)) )).
 
 
+%---- Monotonicity
+
+cnf(exp_monotone1,axiom,
+    ( ~ X <= Y
+    | exp(X) <= exp(Y) )).
+
+cnf(exp_monotone2,axiom,
+    ( X <= Y
+    | ~ exp(X) <= exp(Y) )).
+
+cnf(log_monotone1,axiom,
+    ( ~ X <= Y
+    | X <= 0
+    | ln(X) <= ln(Y) )).
+
+cnf(log_monotone2,axiom,
+    ( X <= Y
+    | Y <= 0
+    | ~ ln(X) <= ln(Y) )).
+
 %---- Log Upper Bound Definitions (n=0)
 
 cnf(log_upper_bound_case_1,axiom,

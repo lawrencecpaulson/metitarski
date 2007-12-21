@@ -1,9 +1,12 @@
 
 %----  Exp Upper Bound Problem Conjectures
 
-%----  13   0 <= X < 4 ==> exp (X) <= (X^3+6X^2+18X+24)/(24-6X) 
+%----  13   0 <= X < 4 ==> exp (X) <= (X^3 + 6X^2 + 18X + 24)/(24-6X) 
 %Appears to need QEPCAD
 %exists u. (~(3<=u) /\(~((21743271936+(u*(u*(10871635968+(u*(u*(891813888+(u*(u*(25657344+(u*(u*(297216+(u*(u*(1248+(u*u)))))))))))))))))<=(u*(21743271936+(u*(u*(3623878656+(u*(u*(169869312+(u*(u*(3096576+(u*(u*(22272+(u*(u*48))))))))))))))))) /\(~((u*(u*(u*(u*(6+(u*(3+u)))))))<=0) /\(~(u<=0) /\((0<=u) /\(u<4))))))
+
+% Checked via gnuplot, 19-12-2007. Graphs suggest it may be provable with n>=2.
+% Provable (in under 3 seconds) with 1 <= u.
 
 cnf(exp_upper_bound_problem_13_1,negated_conjecture,( 0 <= u)).
 cnf(exp_upper_bound_problem_13_2,negated_conjecture,( u < 4)).

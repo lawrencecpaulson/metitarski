@@ -3,7 +3,9 @@
 %---- 2  0 < Y, 0 < X  ==> exp (X) >= exp ((X*Y)/(X+Y))
 
 cnf(two_variable_problem_1_1,negated_conjecture,(0 < u)).
-cnf(two_variable_problem_1_2,negated_conjecture,(u <= 4 )).
 cnf(two_variable_problem_1_3,negated_conjecture,(0 < v )).
-cnf(two_variable_problem_1_4,negated_conjecture,(v <= 4 )).
 cnf(two_variable_problem_1_5,negated_conjecture,(~ exp((u*v)/(u+v)) <= exp(u))).
+
+% Trivial by monotonicity of exp. Otherwise not provable. 21-12-2007
+
+

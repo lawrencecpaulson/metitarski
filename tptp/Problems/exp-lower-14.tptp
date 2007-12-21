@@ -1,15 +1,19 @@
 
 % Exp Lower Bound Problem conjectures
 
-%---- 14    0 <= X <= 4 ==> 1 + X + X^3/6 + X^2/2(1+X^2/9)^(1/2) <= exp (X) 
+%---- 14    0 <= X <= 4 ==> 1 + X + X^3/6 + X^2 sqrt(1 + X^2/9)/2 <= exp (X) 
+%---- 14    0 <= X <= 4 ==> (6 + 6X + X^3 + X^2 sqrt(9 + X^2)) / 6 <= exp (X) 
 %---- 14    0 <= Y /\ Y^2 = 9 + X^2 /\ 0 <= X <= 4 ==> (6 + 6X + X^3 + X^2 Y)/6 <= exp (X) 
 %Appears to need QEPCAD
 %exists v u. (~(3<=u) /\(~((1048576+(u*(u*(524288+(u*(u*(34816+(u*(u*(512+(u*u)))))))))))<=(u*(1048576+(u*(u*(163840+(u*(u*(5120+(u*(u*32))))))))))) /\(((v*v)=(9+(u*u))) /\((0<=u) /\((u<=4) /\(0<=v))))))
 
-cnf(exp_lower_bound_problem_14_1,negated_conjecture,( 0 <= u)).
-cnf(exp_lower_bound_problem_14_2,negated_conjecture,( u <= 4)).
-cnf(exp_lower_bound_problem_14_3,negated_conjecture,( 0 <= v)).
-cnf(exp_lower_bound_problem_14_4,negated_conjecture,( v^2 = (9+u^2))).
+% Checked via gnuplot, 18-12-2007. Graphs suggest it may be provable with n>=2.
+% NOT PROVED. But provable (in under 3 seconds) with 1 <= u.
+
+cnf(exp_lower_bound_problem_14_1,negated_conjecture,(0 <= u)).
+cnf(exp_lower_bound_problem_14_2,negated_conjecture,(u <= 4)).
+cnf(exp_lower_bound_problem_14_3,negated_conjecture,(0 <= v)).
+cnf(exp_lower_bound_problem_14_4,negated_conjecture,(v^2 = 9+u^2)).
 cnf(exp_lower_bound_problem_14_5,negated_conjecture,( ~ (6 + 6*u + u^3 + u^2*v) / 6 <= exp(u))).
 
 

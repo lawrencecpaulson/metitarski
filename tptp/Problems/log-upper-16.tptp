@@ -3,10 +3,16 @@
 
 %---- 16  1/3 <= X ==> ln(1+X/X) <= (12X^2 + 12X + 1) / (12X^3 + 18X^2 + 6X)
 
-% Needs QEPCAD? RCF loops here:
-% exists w u. (~((u*((w*6)+(u*((w*18)+(u*(w*12))))))<=(1+(u*(18+(u*(30+(u*12))))))) /\((~~(w<=2) /\~((u*(6+(u*(18+(u*12)))))<=0)) /\((1<=(u*3)) /\((u*w)=(1+u)))))
+% Related to log-lower-14
+
+% Via a change of variables, it gives an upper bound on y, where y = (1+X)/X.
+% [And thus X = 1/(y-1).]
+
+% Checked via gnuplot, 20-12-2007. Graphs show that even with n=3 our bounds are too loose!
+% Easily proved (0.4 seconds) if we relax the problem to
+%   ln(w) <= 1/6 + (12*u^2 + 12*u + 1) / (12*u^3 + 18*u^2 + 6*u)
+% Also proved if we assume 3 <= u.
 
 cnf(log_upper_bound_problem_16_1,negated_conjecture,(1/3 <= u)).
-cnf(log_upper_bound_problem_16_2,negated_conjecture,(w*u = 1+u)).
-cnf(log_upper_bound_problem_16_3,negated_conjecture,(~ ln(w) <= (12*u^2 + 12*u + 1) / (12*u^3 + 18*u^2 + 6*u))).
+cnf(log_upper_bound_problem_16_3,negated_conjecture,(~ ln((1+u)/u) <= (12*u^2 + 12*u + 1) / (12*u^3 + 18*u^2 + 6*u))).
 

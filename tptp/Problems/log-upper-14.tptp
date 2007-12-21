@@ -4,8 +4,15 @@
 %---- 14  -1 < X <= 0 ==> ln(1+X) <= 2X/(2+X)
 % Careful: must not have X = -1 because ln(0) is undefined!
 
+% Related to log-lower-16
+
 % log-upper-14 does not appear to be provable with our bounds. It needs 
 %   an upper bound for ln(Y) for 0 < Y <= 1.
+
+% By a change of variables, equivalent to 0 < Y <= 1 ==> ln Y <= (2Y-2)/(1+Y)
+% Checked via gnuplot, 20-12-2007. Graphs suggest that none of our lower bounds
+%   will be tight enough.
+% Proved in 1 second after adding -2/5 < u.
 
 cnf(log_upper_bound_problem_14_1,negated_conjecture,(-1 < u )).
 cnf(log_upper_bound_problem_14_2,negated_conjecture,(u <= 0 )).

@@ -1,0 +1,18 @@
+
+%---- Log Upper Bound Problem Conjectures
+
+%---- 21w   1/3 <= X ==> ln (X+1/X) <= 1/sqrt(X^2+X)
+%---- 21w   0 <= Y /\ Y^2 = X^2+X /\ 1/3 <= X ==> ln (X+1/X) <= 1/Y 
+
+% Via a change of variables, it gives an upper bound on y, where y = (1+X)/X.
+% [And thus X = 1/(y-1).]
+
+% Checked via gnuplot, 21-12-2007. Graphs show that even with n=3 our bounds are too loose!
+% Provable in 0.1 seconds if we weaken the conclusion to ~ ln(w) <= 1/3 + 1/v
+% But NOT PROVABLE if we replace w by (u+1)/u.
+
+cnf(log_upper_bound_problem_21_1,negated_conjecture,(1/3 <= u)).
+cnf(log_upper_bound_problem_21_2,negated_conjecture,(0 <= v)).
+cnf(log_upper_bound_problem_21_3,negated_conjecture,(v^2 = u^2 + u)).
+cnf(log_upper_bound_problem_21_4,negated_conjecture,(w*u = 1+u)).
+cnf(log_upper_bound_problem_21_5,negated_conjecture,(~ ln(w) <= 1/3 + 1/v)).

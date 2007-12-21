@@ -2,11 +2,12 @@
 %---- Log Lower Bound Problem Conjectures
 
 %---- 12   0 <= X <= 1/2 ==> -3/2 X <= ln (1-X) 
-% User: 3.322  System: 0.393  Real: 3.721
-% prob/log-lower-12; proved;   3.3 seconds
-% Needs the add log lower bounds with n = 1 for 1/2 <= X <= 1. 
+
+% Identical to log-lower-4 modulo a change of variable.
+% Graphs for that problem suggest that we need a lower bound with n=4.
+% NOT PROVED. But provable in 2.5 seconds with u <= 48/100 instead of u <= 1/2.
 
 cnf(log_lower_bound_problem_12_1,negated_conjecture,(0 <= u)).
 cnf(log_lower_bound_problem_12_2,negated_conjecture,(u <= 1/2)).
-cnf(log_lower_bound_problem_12_3,negated_conjecture,(~ (-3*u)/2 <= ln(1+-u))).
+cnf(log_lower_bound_problem_12_3,negated_conjecture,(~ (-3*u)/2 <= ln(1-u))).
 

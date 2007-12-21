@@ -1,0 +1,10 @@
+
+%----  Exp Upper Bound Problem Conjectures
+
+%----  13w   0 <= X < 4 ==> exp (X) <= (X^3 + 6X^2 + 18X + 24)/(24-6X) 
+
+% Checked via gnuplot, 19-12-2007. Graphs suggest it may be provable with n>=2.
+
+cnf(exp_upper_bound_problem_13_1,negated_conjecture,( 1 <= u)).
+cnf(exp_upper_bound_problem_13_2,negated_conjecture,( u < 4)).
+cnf(exp_upper_bound_problem_13_3,negated_conjecture,( ~ exp(u) <= (u^3 + 6*u^2 + 18*u + 24) / (24-6*u))).

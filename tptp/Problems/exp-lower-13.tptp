@@ -1,14 +1,19 @@
 
 % Exp Lower Bound Problem conjectures
 
-%---- 13    0 <= X <= 4 ==> 1+X^2/2+X(1+X^2/4)^(1/2) <= exp (X) 
-%---- 13    0 <= Y /\ Y^2 = 4 + X^2 /\ 0 <= X <= 4 ==> 1+X^2/2+X(1+X^2/4)^(1/2) <= exp (X) 
-% User: 0.988  System: 0.004  Real: 0.993
+%---- 13    0 <= X <= 4 ==> 1 + X^2/2 + X sqrt(1 + X^2/4) <= exp (X) 
+%---- 13    0 <= X <= 4 ==> (2 + X^2 + X sqrt(4 + X^2)) / 2 <= exp (X) 
+%---- 13    0 <= Y /\ Y^2 = 4 + X^2 /\ 0 <= X <= 4 ==> (2 + X^2 + XY) / 2 <= exp (X) 
+
+% Checked via gnuplot, 19-12-2007. Graphs suggest it is provable with n>=2.
+% Provable in 2.3 seconds
+
+
 cnf(exp_lower_bound_problem_13_1,negated_conjecture,( 0 <= u)).
 cnf(exp_lower_bound_problem_13_2,negated_conjecture,( u <= 4)).
 cnf(exp_lower_bound_problem_13_3,negated_conjecture,( 0 <= v)).
-cnf(exp_lower_bound_problem_13_4,negated_conjecture,( v^2 = (4+u^2))).
-cnf(exp_lower_bound_problem_13_5,negated_conjecture,( ~ ((2 + u^2 + u*v) / 2) <= exp(u))).
+cnf(exp_lower_bound_problem_13_4,negated_conjecture,( v^2 = 4+u^2)).
+cnf(exp_lower_bound_problem_13_5,negated_conjecture,( ~ (2 + u^2 + u*v) / 2 <= exp(u))).
 
 
 

@@ -2,9 +2,15 @@
 %---- Log Lower Bound Problem Conjectures
 
 %---- 16   0 <= X <= 3 ==> 2X/(2+X) <= ln (1+X) 
-% User: 74.302  System: 0.060  Real: 74.383
+
+% Related to log-upper-16
+
+% By a change of variables, equivalent to 1 <= Y <= 4 ==> (2Y-2)/(1+Y) <= ln Y 
+% Checked via gnuplot, 19-12-2007. Graphs suggest that it none of our lower bounds
+%   will be tight enough.
+% Proved in 3 seconds after adding u <= 3/5.
 
 cnf(log_lower_bound_problem_16_1,negated_conjecture,(0 <= u)).
 cnf(log_lower_bound_problem_16_2,negated_conjecture,(u <= 3)).
-cnf(log_lower_bound_problem_16_3,negated_conjecture,(~ (2*u)/(2+u) <= ln((1+u)))).
+cnf(log_lower_bound_problem_16_3,negated_conjecture,(~ (2*u)/(2+u) <= ln(1+u))).
 
