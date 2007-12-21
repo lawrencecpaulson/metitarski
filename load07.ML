@@ -13,7 +13,7 @@ nonfix inter;
 
 cd "src07";
 
-use"Random.sig"; use"Random.sml"; 
+use"random_word.ML"; 
 use "Portable.sig";
 if poly then use "PortablePolyML.sml"
         else use "PortableSmlNJ.sml";

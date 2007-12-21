@@ -27,7 +27,7 @@ RCFSRC = rcf-jrh/lib.sml	\
 #The Metis files
 MSRC = src07/Portable.sig  src07/PortablePolyML.sml  src07/PortableSmlNJ.sml	\
        src07/PP.sig src07/PP.sml	\
-       src07/Random.sig src07/Random.sml	\
+       src07/random_word.ML	\
        src07/Useful.sig src07/Useful.sml	\
        src07/Lazy.sig src07/Lazy.sml	\
        src07/Set.sig src07/RandomSet.sml src07/Set.sml	\
