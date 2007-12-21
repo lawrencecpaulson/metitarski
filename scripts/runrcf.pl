@@ -11,7 +11,7 @@ $SIG{'HUP'} = 'IGNORE';
 my $timelim=60;  #processor time limit
 my $stdout = 0;
 my $fullout = 0;
-GetOptions ('time=i' => \$timelim, 'stdout' => \$stdout)
+GetOptions ('time=i' => \$timelim, 'stdout' => \$stdout, 'fullout' => \$fullout)
   or die "usage: [--time=i] [--stdout] <files>\n";
 
 my $options=$ENV{'OPTS'};
