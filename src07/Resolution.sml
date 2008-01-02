@@ -119,7 +119,7 @@ fun new parameters ths =
     in
       existential_variables := 
         Useful.setify (List.concat (map (NameSet.toList o clause_consts) cls));
-      List.app (fn x => print ("\nexistential variables " ^ x ^ "\n")) (!existential_variables); 
+      List.map (fn x => chatting 1 andalso chat ("existential variable " ^ x ^ "\n")) (!existential_variables); 
       interesting_clauses := List.filter is_ground_algebraic_clause cls;
       Resolution {parameters = parameters, active = active, waiting = waiting}
     end;
