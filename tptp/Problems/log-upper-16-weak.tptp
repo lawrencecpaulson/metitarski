@@ -11,5 +11,5 @@
 % Checked via gnuplot, 20-12-2007. Graphs show that even with n=3 our bounds are too loose!
 
 cnf(log_upper_bound_problem_16_1,negated_conjecture,(1/3 <= u)).
-cnf(log_upper_bound_problem_16_3,negated_conjecture,(~ ln((1+u)/u) <= 1/6 + (12*u^2 + 12*u + 1) / (12*u^3 + 18*u^2 + 6*u))).
+cnf(log_upper_bound_problem_16_3,negated_conjecture,(~ ln((1+u)/u) <= 2/3 + (12*u^2 + 12*u + 1) / (12*u^3 + 18*u^2 + 6*u))).
 
