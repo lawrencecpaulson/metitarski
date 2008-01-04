@@ -1,12 +1,11 @@
 
 %---- Log Upper Bound Problem Conjectures
 
-%---- 10  -3 <= X <= 0 ==> ln (1-X) <= X^2 - X
-% User: 0.202  System: 0.004  Real: 0.211
-% User: 0.195  System: 0.004  Real: 0.200
-% User: 0.214  System: 0.005  Real: 0.219
+%---- 10  -3 <= X <= 0 ==> ln (1-X) <= X^2 - X   (original)
+%---- 10  X < 1 ==> ln (1-X) <= X^2 - X
 
-cnf(log_upper_bound_problem_10_1,negated_conjecture,(-3 <= u)).
-cnf(log_upper_bound_problem_10_2,negated_conjecture,(u <= 0)).
+% bounds relaxed 2007-01-04; easy, because ln(1+u) <= u.
+
+cnf(log_upper_bound_problem_10_2,negated_conjecture,(u < 1)).
 cnf(log_upper_bound_problem_10_3,negated_conjecture,(~ ln(1-u) <= u^2 - u)).
 

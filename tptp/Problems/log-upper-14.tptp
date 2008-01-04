@@ -6,12 +6,12 @@
 
 % Related to log-lower-16
 
-% log-upper-14 does not appear to be provable with our bounds. It needs 
-%   an upper bound for ln(Y) for 0 < Y <= 1.
+% log-upper-14 needs an upper bound for ln(Y) for 0 < Y <= 1.
+%   proved 03-01-2008 with the help of the unrestricted upper bounds.
 
 % By a change of variables, equivalent to 0 < Y <= 1 ==> ln Y <= (2Y-2)/(1+Y)
-% Checked via gnuplot, 20-12-2007. Graphs suggest that none of our lower bounds
-%   will be tight enough.
+% Checked via gnuplot, 20-12-2007. Graphs suggest that none of the Munoz-Lester lower bounds
+%   will be tight enough. But OK with our unrestricted upper bounds, even with n=2.
 % Proved in 1 second after adding -2/5 < u.
 
 cnf(log_upper_bound_problem_14_1,negated_conjecture,(-1 < u )).

@@ -1,10 +1,10 @@
 
 %---- Log Upper Bound Problem Conjectures
 
-%---- 2   1 <= X <= 4 ==> ln (X) <= X^2 - X
-% User: 0.043  System: 0.001  Real: 0.051
-% User: 0.045  System: 0.002  Real: 0.047
-% User: 0.058  System: 0.000  Real: 0.060
+%---- 2   1 <= X <= 4 ==> ln (X) <= X^2 - X   (original)
+%---- 2   0 < X ==> ln (X) <= X^2 - X   (original)
+
+% bounds relaxed 2007-01-03: in fact u-1 <= u^2 - u.
 
 cnf(log_upper_bound_problem_2_1,negated_conjecture,(1 <= u )).
 cnf(log_upper_bound_problem_2_2,negated_conjecture,(u <= 4 )).

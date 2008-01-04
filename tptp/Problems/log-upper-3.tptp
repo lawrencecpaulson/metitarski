@@ -1,12 +1,11 @@
 
 %---- Log Upper Bound Problem Conjectures
 
-%---- 3  1/2 <= X <= 3/2 ==> ln (X) <= 2 X^2 -3 x + 1 
-% User: 0.416  System: 0.008  Real: 0.429
-% User: 0.404  System: 0.002  Real: 0.407
-% User: 0.641  System: 0.001  Real: 0.643
+%---- 3  1/2 <= X <= 3/2 ==> ln (X) <= 2 X^2 -3 x + 1   (original)
+%---- 3  0 < X ==> ln (X) <= 2 X^2 -3 x + 1 
 
-cnf(log_upper_bound_problem_3_1,negated_conjecture,(1/2 <= u)).
-cnf(log_upper_bound_problem_3_2,negated_conjecture,(u <= 3/2)).
+% bounds relaxed 2007-01-03: in fact u-1 <= 2*u^2 - 3*u + 1.
+
+cnf(log_upper_bound_problem_3_1,negated_conjecture,(0 < u)).
 cnf(log_upper_bound_problem_3_3,negated_conjecture,(~ ln(u) <= 2*u^2 - 3*u + 1)).
 

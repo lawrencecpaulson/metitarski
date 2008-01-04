@@ -1,11 +1,15 @@
 
 %---- Log Upper Bound Problem Conjectures
 
-%---- 22   1/2 <= X <= 4 ==> ln (X) <= 2(sqrt(X)-1)
-%---- 22   0 <= Y /\ Y^2 = X /\ 1/2 <= X <= 4 ==> ln (X) <= 2(Y-1) 
+%---- 22   1/2 <= X <= 4 ==> ln (X) <= 2(sqrt(X)-1)   (original)
+%---- 22   0 < X <= 4 ==> ln (X) <= 2(sqrt(X)-1)
 
+% bounds relaxed 2007-01-04
 
-cnf(log_upper_bound_problem_22_1,negated_conjecture,(1/2 <= u)).
+% eliminating the square root:
+%---- 22   0 <= Y /\ Y^2 = X /\ 0 < X <= 4 ==> ln (X) <= 2(Y-1) 
+
+cnf(log_upper_bound_problem_22_1,negated_conjecture,(0 < u)).
 cnf(log_upper_bound_problem_22_2,negated_conjecture,(u <= 4)).
 cnf(log_upper_bound_problem_22_2,negated_conjecture,(0 <= v)).
 cnf(log_upper_bound_problem_22_3,negated_conjecture,(v^2 = u)).

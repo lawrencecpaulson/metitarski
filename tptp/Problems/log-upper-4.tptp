@@ -1,11 +1,11 @@
 
 %---- Log Upper Bound Problem Conjectures
 
-%---- 4  1/2 <= X <= 1 ==> ln (X) <= (3 - 3 X) / 2
-% User: 0.791  System: 0.005  Real: 0.798
-% User: 0.774  System: 0.005  Real: 0.779
+%---- 4  1/2 <= X <= 1 ==> ln (X) <= (3 - 3 X) / 2   (original)
+%---- 4  0 < X <= 1 ==> ln (X) <= (3 - 3 X) / 2
 
-cnf(log_upper_bound_problem_4_1,negated_conjecture,(1/2 <= u)).
+% bounds relaxed 2007-01-03
+cnf(log_upper_bound_problem_4_1,negated_conjecture,(0 < u)).
 cnf(log_upper_bound_problem_4_2,negated_conjecture,(u <= 1 )).
 cnf(log_upper_bound_problem_4_3,negated_conjecture,(~ ln(u) <= (3 - 3*u)/2)).
 
