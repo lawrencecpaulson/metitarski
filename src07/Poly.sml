@@ -34,8 +34,12 @@ fun mk_rational r =
       (m',1) => mk_numeric m'
     | (m',n') => Term.Fn("rational",[mk_numeric m', mk_numeric n']);
 
-fun dest_rational (Term.Fn("rational",[s,t])) = 
+fun dest_ratquo (s,t) =
       SOME (Rat.rat_of_quotient (Option.valOf (dest_numeric s), Option.valOf (dest_numeric t)))
+      handle Option => NONE;
+
+fun dest_rational (Term.Fn("rational",[s,t])) = dest_ratquo (s,t)
+  | dest_rational (Term.Fn("/",[s,t])) = dest_ratquo (s,t)
   | dest_rational (Fn (fname,[])) = Option.map Rat.rat_of_intinf (IntInf.fromString fname)
   | dest_rational _ = NONE;
 
