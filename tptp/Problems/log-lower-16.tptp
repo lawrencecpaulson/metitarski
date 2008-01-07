@@ -9,6 +9,7 @@
 % Checked via gnuplot, 19-12-2007. Graphs suggest that it none of our lower bounds
 %   will be tight enough.
 % Proved in 3 seconds after adding u <= 3/5.
+% Proved 2008-01-07 using new lower bounds.
 
 cnf(log_lower_bound_problem_16_1,negated_conjecture,(0 <= u)).
 cnf(log_lower_bound_problem_16_2,negated_conjecture,(u <= 3)).
