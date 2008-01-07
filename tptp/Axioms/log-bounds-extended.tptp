@@ -4,12 +4,7 @@
 
 %-- Log Upper Bound Definitions (n=1)
 
-% LCP, 4-1-2007: this axiom was previously in axioms.tptp.
-cnf(log_upper_bound_case_11,axiom,
-    ( ~ (1/2) <= X
-    | ~ X <= 1
-    | ~ ((3*X^2 - 4*X + 1) / (2*X^2)) <= Y 
-    | ln(X) <= Y )).
+% 2008-01-07: deleted special upper bounds for the interval [1/2,1], as they were poor!
 
 % Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
 cnf(log_upper_bound_case_12,axiom,
@@ -25,12 +20,6 @@ cnf(log_upper_bound_case_13,axiom,
 
 %-- Log Upper Bound Definitions (n=2)
 
-cnf(log_upper_bound_case_21,axiom,
-    ( ~ (1/2) <= X
-    | ~ X <= 1
-    | ~ ((25*X^4 - 48*X^3 + 36*X^2 - 16*X + 3) / (12*X^4)) <= Y 
-    | ln(X) <= Y )).
-
 % Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
 cnf(log_upper_bound_case_22,axiom,
     ( ~ 0 < X
@@ -44,12 +33,6 @@ cnf(log_upper_bound_case_23,axiom,
     | ln(X) <= Y )).
 
 %-- Log Upper Bound Definitions (n=3)
-
-cnf(log_upper_bound_case_31,axiom,
-    ( ~ (1/2) <= X
-    | ~ X <= 1
-    | ~ ((147*X^6 - 360*X^5 + 450*X^4 - 400*X^3 + 225*X^2 - 72*X + 10) / (60*X^6)) <= Y 
-    | ln(X) <= Y )).
 
 % Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
 cnf(log_upper_bound_case_32,axiom,
