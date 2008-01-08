@@ -61,14 +61,16 @@ cnf(log_lower_bound_case_31,axiom,
 %---- Log Lower Bounds Extended
 %---- 2008-01-07 we now use the new lower bounds for [1,inf).
 
+% Formerly restricted to [1/2,1], but it holds in fact for (0,1].
+
 cnf(log_lower_bound_case_1_2,axiom,
-    ( ~ (1/2) <= X
+    ( ~ 0 < X
     | ~ X <= 1
     | ~ Y <= ((11*X^3 - 18*X^2 + 9*X - 2) / (6*X^3)) 
     | Y <= ln(X) )).
 
 cnf(log_lower_bound_case_1_3,axiom,
-    ( ~ (1/2) <= X
+    ( ~ 0 < X
     | ~ X <= 1
     | ~ Y <= ((137*X^5 - 300*X^4 + 300*X^3 - 200*X^2 + 75*X -12) / (60*X^5))
     | Y <= ln(X) )).
