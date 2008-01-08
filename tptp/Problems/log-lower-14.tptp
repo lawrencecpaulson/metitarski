@@ -5,11 +5,11 @@
 % Wrong
 % User: 74.302  System: 0.060  Real: 74.383
 %Corrected as:
-%---- 14   1 <= X <= 4 ==> (11X^3+3X^2-12X-2) / (6X^3+15X^2+6X) <= ln (X) 
+%---- 14   1 <= X <= 4 ==> (11X^3+3X^2-12X-2) / (6X^3+15X^2+6X) <= ln (X)    (original)
+%---- 14   1/2 <= X ==> (11X^3+3X^2-12X-2) / (6X^3+15X^2+6X) <= ln (X) 
 
+% bounds relaxed 2008-01-07
 
-cnf(log_lower_bound_problem_14_1,negated_conjecture,(1 <= u)).
-cnf(log_lower_bound_problem_14_2,negated_conjecture,(u <= 4)).
-% cnf(log_lower_bound_problem_14_3,negated_conjecture,(~ less_equal(divide((u+-1),add(u^2,(2*u))),ln(u)))).
+cnf(log_lower_bound_problem_14_1,negated_conjecture,(1/2 <= u)).
 cnf(log_lower_bound_problem_14_3,negated_conjecture,(~ (11*u^3 + 3*u^2 - 12*u - 2) / (6*u^3 + 15*u^2 + 6*u) <= ln(u))).
 

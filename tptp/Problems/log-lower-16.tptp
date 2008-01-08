@@ -1,7 +1,8 @@
 
 %---- Log Lower Bound Problem Conjectures
 
-%---- 16   0 <= X <= 3 ==> 2X/(2+X) <= ln (1+X) 
+%---- 16   0 <= X <= 3 ==> 2X/(2+X) <= ln (1+X)    (original)
+%---- 16   0 <= X ==> 2X/(2+X) <= ln (1+X) 
 
 % Related to log-upper-16
 
@@ -11,7 +12,8 @@
 % Proved in 3 seconds after adding u <= 3/5.
 % Proved 2008-01-07 using new lower bounds.
 
+% bounds relaxed 2008-01-07
+
 cnf(log_lower_bound_problem_16_1,negated_conjecture,(0 <= u)).
-cnf(log_lower_bound_problem_16_2,negated_conjecture,(u <= 3)).
 cnf(log_lower_bound_problem_16_3,negated_conjecture,(~ (2*u)/(2+u) <= ln(1+u))).
 

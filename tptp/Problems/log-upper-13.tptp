@@ -9,7 +9,7 @@
 %---- 13  1 <= X <= 4 ==> ln X <= (2X^3 + 12X^2 - 3X - 11) / (6X^2 + 15X + 6)   (original)
 %---- 13  0 < X <= 4 ==> ln X <= (2X^3 + 12X^2 - 3X - 11) / (6X^2 + 15X + 6)
 
-% bounds relaxed 2007-01-04
+% bounds relaxed 2008-01-04
 
 cnf(log_upper_bound_problem_13_1,negated_conjecture,(0 < u )).
 cnf(log_upper_bound_problem_13_2,negated_conjecture,(u <= 4 )).

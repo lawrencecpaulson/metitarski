@@ -4,7 +4,7 @@
 %---- 9  -3 <= X <= 1/2 ==> ln (1-X) <= - X   (original)
 %---- 9  X < 1 ==> ln (1-X) <= - X
 
-% bounds relaxed 2007-01-04; trivial, because ln u <= u-1.
+% bounds relaxed 2008-01-04; trivial, because ln u <= u-1.
 
 cnf(log_upper_bound_problem_9_2,negated_conjecture,(u < 1)).
 cnf(log_upper_bound_problem_9_3,negated_conjecture,(~ ln(1-u) <= -u)).

@@ -4,7 +4,7 @@
 %---- 8  -1/2 <= X <= 0 ==> ln (1+X) <= -3/2 X   (original)
 %---- 8  -1 < X <= 0 ==> ln (1+X) <= -3/2 X
 
-% bounds relaxed 2007-01-04
+% bounds relaxed 2008-01-04
 
 cnf(log_upper_bound_problem_8_1,negated_conjecture,(-1 < u)).
 cnf(log_upper_bound_problem_8_2,negated_conjecture,(u <= 0)).

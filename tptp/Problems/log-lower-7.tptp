@@ -1,11 +1,13 @@
 
 %---- Log Lower Bound Problem Conjectures
 
-%---- 7   -1/2 <= X <= 1/2 ==> X - 2 X^2 <= ln (1+X) 
+%---- 7   -1/2 <= X <= 1/2 ==> X - 2 X^2 <= ln (1+X)    (original)
+%---- 7   -1/2 <= X ==> X - 2 X^2 <= ln (1+X) 
 % User: 0.433  System: 0.003  Real: 0.445
 % User: 1.634  System: 0.007  Real: 1.643
 
+% bounds relaxed 2008-01-07
+
 cnf(log_lower_bound_problem_7_1,negated_conjecture,(-1/2 <= u)).
-cnf(log_lower_bound_problem_7_2,negated_conjecture,(u <= 1/2)).
 cnf(log_lower_bound_problem_7_3,negated_conjecture,(~ u - 2*u^2 <= ln(1+u))).
 
