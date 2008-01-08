@@ -1,17 +1,16 @@
 
 %---- Log Lower Bound Problem Conjectures
 
-%---- 2   1 <= X <= 4 ==> - X^2 + 3X - 2 <= ln (X) 
+%---- 2   1 <= X <= 4 ==> - X^2 + 3X - 2 <= ln (X)    (original)
+%---- 2   1 <= X ==> - X^2 + 3X - 2 <= ln (X) 
 
 % Source: Ln.thy
 % Author: Jeremy Avigad
 % lemma: abs_ln_one_plus_x_minus_x_bound_nonneg:
 % [0 <= x; x <= 1] ==> |ln(1+x) - x| <= x^2
 
-% User: 0.216  System: 0.004  Real: 0.228
-% User: 0.301  System: 0.003  Real: 0.305
+% bounds relaxed 2008-01-08
 
 cnf(log_lower_bound_problem_2_1,negated_conjecture,(1 <= u)).
-cnf(log_lower_bound_problem_2_2,negated_conjecture,(u <= 4)).
-cnf(log_lower_bound_problem_2_3,negated_conjecture,(~ - u^2 + 3*u - 2 <= ln(u))).
+cnf(log_lower_bound_problem_2_3,negated_conjecture,(~ - (u^2) + 3*u - 2 <= ln(u))).
 
