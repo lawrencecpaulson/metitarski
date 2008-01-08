@@ -227,14 +227,14 @@ fun simp_Not Formula.True = Formula.False
 
 
 (*Combines all numberic factors and puts them at the front*)
-fun arith_simplify_product (c,[]) = mk_rational c
+fun arith_simplify_product (c,[]) = no_rational (mk_rational c)
   | arith_simplify_product (c,s::ts) = 
       let val t = List.foldl mk_prod s ts
       in
         if Rat.eq (c, Rat.zero) then Term.Fn("0",[])
         else if Rat.eq (c, Rat.one) then t
         else if Rat.eq (c, Rat.neg Rat.one) then Term.Fn ("-",[t])
-        else mk_prod (mk_rational c, t)
+        else mk_prod (no_rational (mk_rational c), t)
       end;
       
 (*Simplify 0+t = t, s+0 = s, s*0 = 0, s*1 = s, etc. [Couldn't we just use demodulators?]
