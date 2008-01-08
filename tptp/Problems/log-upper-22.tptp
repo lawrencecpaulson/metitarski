@@ -4,6 +4,10 @@
 %---- 22   1/2 <= X <= 4 ==> ln (X) <= 2(sqrt(X)-1)   (original)
 %---- 22   0 < X <= 4 ==> ln (X) <= 2(sqrt(X)-1)
 
+% Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
+% 4.1.37 ln x <= n (x^1/n - 1) for any positive n (x > 0).
+% n = 2.
+
 % bounds relaxed 2008-01-04
 
 % eliminating the square root:

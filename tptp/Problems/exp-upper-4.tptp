@@ -2,6 +2,12 @@
 %----  Exp Upper Bound Problem Conjectures
 
 %----  4  0 <= X <= 1 ==> exp (X) <= 1 + X + X^2
+
+% Source: Ln.thy
+% Author: Jeremy Avigad
+% lemma: exp_bound
+% [0 <= x; x <= 1] ==> exp x <= 1 + x + x^2
+
 % With antisym and the second bound axiom only User: 14.320  System: 0.026  Real: 14.352
 %User: 0.775  System: 0.005  Real: 0.781
 

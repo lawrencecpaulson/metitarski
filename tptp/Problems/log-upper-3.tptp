@@ -4,6 +4,11 @@
 %---- 3  1/2 <= X <= 3/2 ==> ln (X) <= 2 X^2 -3 x + 1   (original)
 %---- 3  0 < X ==> ln (X) <= 2 X^2 -3 x + 1 
 
+% Source: Ln.thy
+% Author: Jeremy Avigad
+% lemma: abs_ln_one_plus_x_minus_x_bound:
+% |x| <= 1/2 ==> |ln (1+x) - x| <= 2 x^2
+
 % bounds relaxed 2008-01-03: in fact u-1 <= 2*u^2 - 3*u + 1.
 
 cnf(log_upper_bound_problem_3_1,negated_conjecture,(0 < u)).

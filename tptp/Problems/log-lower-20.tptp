@@ -4,6 +4,10 @@
 %---- 20   0 < X <= 1 ==> (X-1)(1+X^(1/3)) / (X+X^(1/3)) <= ln X 
 %---- 20   Y^3 = X /\ 0 < X <= 1 ==> (X-1)(1+Y)/(X+Y) <= ln X 
 
+% Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
+% Logarithmic Function Inequalities.
+% (c) If x > 0, x # 1, log x / x - 1 <= 1 + x^1/3 / x + x^1/3
+
 % Related to log-upper-20
 
 % Checked via gnuplot, 20-12-2007. Graphs show it to be MUCH too difficult for our bounds.

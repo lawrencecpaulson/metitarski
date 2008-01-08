@@ -3,6 +3,10 @@
 
 %----  20   0 <= X < 4 ==> exp (X) <= (X^4+4X^3+12X^2+24X+24)/(24-6X)
 
+% Source: Analytic Inequalities, D.S.Mitrinovic
+% 3.6.3-(2) Let S_n(x) = 1+x+x^2/2!+...+x^n/n!. If n is a natural number and x>=0, then: e^x - S_n(x) <= e^x x/n
+% n = 4
+
 cnf(exp_upper_bound_problem_20_1,negated_conjecture,( 0 <= u)).
 cnf(exp_upper_bound_problem_20_2,negated_conjecture,( u < 3)).
 cnf(exp_upper_bound_problem_20_3,negated_conjecture,( ~ exp(u) <= (u^4 + 4*u^3 + 12*u^2 + 24*u + 24) / (24 - 6*u))).

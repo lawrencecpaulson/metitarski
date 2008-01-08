@@ -2,6 +2,11 @@
 % Exp Lower Bound Problem conjectures
 
 %---- 5    1 <= X <= 4 ==> (X^2+2X+2)/2 <= exp (X) 
+
+% Source: Analytic Inequalities, D.S.Mitrinovic
+% 3.6.7: If n is a natural number, then sum (r=0 to n) x^r / r! < e^x for all x > 0
+% n=2
+
 % User: 0.045  System: 0.013  Real: 0.079
 % EASY with exp-lower-bounds-extended (otherwise apparently impossible)
 

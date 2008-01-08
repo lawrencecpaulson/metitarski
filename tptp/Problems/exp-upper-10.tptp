@@ -2,6 +2,10 @@
 %----  Exp Upper Bound Problem Conjectures
 
 %----  10   X <= 1/2 ==> exp (-X/(1-X)) <= (1-X) 
+
+% Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
+% 4.2.29 e^(-x/1-x) < 1-x < e^(-x) (x<1)
+
 % Easy if we eliminate the quotient in the problem presentation itself!
 
 cnf(exp_upper_bound_problem_10_1,negated_conjecture,( u <= 1/2)).

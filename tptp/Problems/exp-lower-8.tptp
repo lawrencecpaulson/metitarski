@@ -2,6 +2,11 @@
 % Exp Lower Bound Problem conjectures
 
 %---- 8    0 <= X <= 3 ==> (X+3)^3/27 <= exp (X) 
+
+% Source: Analytic Inequalities, D.S.Mitrinovic
+% 3.6.3-(3) 0 <= e^x - (1+x/n)^n <= e^x x^2/n, n>=1, 0<=x<=n
+% n=3
+
 % User: 0.096  System: 0.029  Real: 0.144
 % EASY with exp-lower-bounds-extended (otherwise apparently impossible)
 

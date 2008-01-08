@@ -4,6 +4,10 @@
 %---- 17   -1 < X <= 0 ==> X/sqrt(1+X) <= ln (1+X)
 %---- 17   0 <= Y /\ Y^2 = 1+X /\ -1 < X <= 0 ==> X/Y <= ln (1+X) 
 
+% Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
+% Logarithmic Function Inequalities.
+% (d) If x > -1, 2 |x| / 2 + x < |log (1+x)| < |x|/sqrt (1+x)
+
 % Related to log-upper-18
 
 % Not provable with our current bounds because the argument of ln approaches zero.

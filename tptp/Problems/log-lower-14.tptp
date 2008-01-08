@@ -8,6 +8,10 @@
 %---- 14   1 <= X <= 4 ==> (11X^3+3X^2-12X-2) / (6X^3+15X^2+6X) <= ln (X)    (original)
 %---- 14   1/2 <= X ==> (11X^3+3X^2-12X-2) / (6X^3+15X^2+6X) <= ln (X) 
 
+% Source: Analytic Inequalities, D.S.Mitrinovic
+% 3.6.23 If x > 1, then (x-1) sum (k=0 to n-1) 1 / n+(k+1)(x-1) < log x < (x-1) sum (k=0 to n-1) 1 / n+k(x-1)
+% n = 3
+
 % bounds relaxed 2008-01-07
 
 cnf(log_lower_bound_problem_14_1,negated_conjecture,(1/2 <= u)).

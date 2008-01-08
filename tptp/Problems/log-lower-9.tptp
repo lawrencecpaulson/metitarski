@@ -3,6 +3,10 @@
 
 %---- 9   -3 <= X <= 1/2 ==> -X / (1-X) <= ln (1-X)    (original)
 %---- 9   X <= 1/2 ==> -X / (1-X) <= ln (1-X) 
+
+% Source 1: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
+% 4.1.34 x < - ln (1-x) < x / (1-x) (x < 1, x # 0)
+
 % User: 6.150  System: 0.004  Real: 6.161
 % User: 0.833  System: 0.002  Real: 0.836
 

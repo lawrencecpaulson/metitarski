@@ -3,6 +3,12 @@
 
 %---- 6   0 <= X <= 3 ==> X - X^2 <= ln (1+X)    (original)
 %---- 6   0 <= X ==> X - X^2 <= ln (1+X) 
+
+% Source: Ln.thy
+% Author: Jeremy Avigad
+% lemma: abs_ln_one_plus_x_minus_x_bound_nonneg:
+% [0 <= x; x <= 1] ==> |ln(1+x) - x| <= x^2
+
 % User: 0.449  System: 0.004  Real: 0.461
 % User: 0.714  System: 0.008  Real: 0.723
 

@@ -3,6 +3,10 @@
 
 %----  13w   0 <= X < 4 ==> exp (X) <= (X^3 + 6X^2 + 18X + 24)/(24-6X) 
 
+% Source: Analytic Inequalities, D.S.Mitrinovic
+% 3.6.6: e^x <= n/n-x . x^n/n! + sum (v=0 to n-1) x^v/v! (0 <= x < n)
+% n=4
+
 % Checked via gnuplot, 19-12-2007. Graphs suggest it may be provable with n>=2.
 
 cnf(exp_upper_bound_problem_13_1,negated_conjecture,( 1 <= u)).

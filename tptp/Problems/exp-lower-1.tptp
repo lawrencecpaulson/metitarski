@@ -2,6 +2,11 @@
 % Exp Lower Bound Problem conjectures
 
 %---- 1   -1 <= X <= 1 ==> 1 + X <= exp (X) 
+
+% Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
+% 4.2.30 e^x > 1+x
+
+
 % User: 44.614  System: 0.065  Real: 44.692
 %User: 0.606  System: 0.003  Real: 0.611
 

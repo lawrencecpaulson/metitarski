@@ -3,6 +3,9 @@
 
 %---- 12w   0 <= X <= 1/2 ==> -3/2 X <= ln (1-X) 
 
+% Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
+% 4.1.35 |ln (1-x)| <= 3 x / 2 (0 < x <= 0.5828)
+
 % Identical to log-lower-4 modulo a change of variable.
 % Graphs for that problem suggest that we need a lower bound with n=4.
 

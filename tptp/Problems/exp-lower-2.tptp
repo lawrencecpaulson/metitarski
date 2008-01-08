@@ -2,6 +2,10 @@
 % Exp Lower Bound Problem conjectures
 
 %---- 2    0 <= X <= 1 ==> (4 + X) / 4 <= exp (X) 
+
+% Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
+% 4.2.38 1/4 |z| < |e^z-1| < 7/4 |z| (0 < |z| < 1)
+
 % User: 28.945  System: 0.068  Real: 29.029
 %User: 0.919  System: 0.005  Real: 0.926
 

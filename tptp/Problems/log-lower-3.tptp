@@ -3,6 +3,12 @@
 
 %---- 3   1/2 <= X <= 3/2 ==> -2 X^2 + 5X - 3 <= ln (X)    (original)
 %---- 3   1/2 <= X ==> -2 X^2 + 5X - 3 <= ln (X) 
+
+% Source: Ln.thy
+% Author: Jeremy Avigad
+% lemma: abs_ln_one_plus_x_minus_x_bound:
+% |x| <= 1/2 ==> |ln(1+x) - x| <= 2 x^2
+
 % User: 0.407  System: 0.001  Real: 0.411
 % User: 0.253  System: 0.002  Real: 0.258
 

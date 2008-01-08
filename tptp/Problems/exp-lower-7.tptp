@@ -2,6 +2,11 @@
 % Exp Lower Bound Problem conjectures
 
 %---- 7    0 <= X <= 2 ==> (X+2)^2/4 <= exp (X) 
+
+% Source: Analytic Inequalities, D.S.Mitrinovic
+% 3.6.3-(3) 0 <= e^x - (1+x/n)^n <= e^x x^2/n, n>=1, 0<=x<=n
+% n=2
+
 % User: 0.094  System: 0.028  Real: 0.145
 % EASY with exp-lower-bounds-extended (otherwise apparently impossible)
 

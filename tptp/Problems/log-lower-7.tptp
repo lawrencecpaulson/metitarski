@@ -3,6 +3,12 @@
 
 %---- 7   -1/2 <= X <= 1/2 ==> X - 2 X^2 <= ln (1+X)    (original)
 %---- 7   -1/2 <= X ==> X - 2 X^2 <= ln (1+X) 
+
+% Source: Ln.thy
+% Author: Jeremy Avigad
+% lemma: abs_ln_one_plus_x_minus_x_bound:
+% |x| <= 1/2 ==> |ln(1+x) - x| <= 2 x^2
+
 % User: 0.433  System: 0.003  Real: 0.445
 % User: 1.634  System: 0.007  Real: 1.643
 
