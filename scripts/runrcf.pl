@@ -12,7 +12,7 @@ my $timelim=60;  #processor time limit
 my $stdout = 0;
 my $fullout = 0;
 GetOptions ('time=i' => \$timelim, 'stdout' => \$stdout, 'fullout' => \$fullout)
-  or die "usage: [--time=i] [--stdout] <files>\n";
+  or die "usage: [--time=i] [--stdout] [--fullout] <files>\n";
 
 my $options=$ENV{'OPTS'};
 
@@ -38,8 +38,9 @@ unless ($stdout) {
   select LOGFILE;
 }
 
+chomp (my $hostname=`hostname -s`);
 chomp (my $version=`metisrcf -v`);
-print "$version called on $current_date with options $options\n";
+print "$version run on host $hostname ($current_date) with $options\n";
 
 my $nproblems=0;  #total number of problems
 my $nproved=0;    #number proved
@@ -48,7 +49,7 @@ my $starttime = time;
 foreach my $file (@ARGV) {
   my ($probname)=split(/\./, $file);   #problem name is filename minus extension
   my $outcome = "timed out";  my $cputime;
-  open RCF, "(ulimit -t $timelim; metisrcf $switches $file) 2>&1 |" or die "unable to launch metisrcf: $!";
+  open RCF, "(ulimit -S -t $timelim; metisrcf $switches $file) 2>&1 |" or die "unable to launch metisrcf: $!";
   while (<RCF>) {
       print if ($fullout || /ERROR/);
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
