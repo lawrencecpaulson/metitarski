@@ -2,7 +2,7 @@
 %---- Log Upper Bound Problem Conjectures
 
 %---- 2   1 <= X <= 4 ==> ln (X) <= X^2 - X   (original)
-%---- 2   0 < X ==> ln (X) <= X^2 - X   (original)
+%---- 2   0 < X ==> ln (X) <= X^2 - X
 
 % Source: Ln.thy
 % Author: Jeremy Avigad
@@ -11,7 +11,6 @@
 
 % bounds relaxed 2008-01-03: in fact u-1 <= u^2 - u.
 
-cnf(log_upper_bound_problem_2_1,negated_conjecture,(1 <= u )).
-cnf(log_upper_bound_problem_2_2,negated_conjecture,(u <= 4 )).
+cnf(log_upper_bound_problem_2_1,negated_conjecture,(0 < u)).
 cnf(log_upper_bound_problem_2_3,negated_conjecture,(~ ln(u) <= u^2 - u)).
 
