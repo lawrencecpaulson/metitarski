@@ -2,14 +2,6 @@
 val poly = String.isSubstring "poly" (CommandLine.name());
 
 val cd = OS.FileSys.chDir;
-cd "rcf-jrh";
-use "loadme.sml";
-cd "..";
-
-nonfix union;
-nonfix ins;
-nonfix subset;
-nonfix inter;
 
 cd "src07";
 
@@ -43,7 +35,7 @@ use"Normalize.sig"; use"Normalize.sml";
 use"Model.sig"; use"Model.sml"; 
 use"Problem.sig"; use"Problem.sml"; 
 use"KnuthBendixOrder.sig"; use"KnuthBendixOrder.sml"; 
-PolyML.Compiler.debug := true;
+use"rat.sml";  (*John Harrison's code*)
 use "Poly.sig"; use "Poly.sml";
 use"TermNet.sig"; use"TermNet.sml"; 
 use"AtomNet.sig"; use"AtomNet.sml"; 

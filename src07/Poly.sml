@@ -123,7 +123,7 @@ fun metis_polynate tm =
   | Term.Fn("^",[p,Term.Fn(ns,[])]) =>
       (case IntInf.fromString ns of
 	  SOME n => horner_pow (metis_polynate p) n
-	| _ => Lib.failwith ("polynate: not a constant integer exponent : " ^ ns))
+	| _ => raise Error ("polynate: not a constant integer exponent : " ^ ns))
   | Term.Fn("/",[s,t]) => 
      (case dest_numeric t of
           SOME 0 => horner_atom tm  (*leave division by zero as-is*)

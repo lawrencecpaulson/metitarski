@@ -76,6 +76,7 @@ val atom_consts =
     end;
 
 local
+  open Formula
   fun fv vs [] = vs
     | fv vs ((_,True) :: fms) = fv vs fms
     | fv vs ((_,False) :: fms) = fv vs fms
@@ -135,63 +136,32 @@ val pp =
           "<-" ^ Int.toString (Waiting.size waiting) ^ ")")
       Parser.ppString;
 
-(* ------------------------------------------------------------------------- *)
-(* Transforming terms between Metis and RCF.                                 *)
-(* ------------------------------------------------------------------------- *)
-
-fun trans_term (Term.Var s) = Fol.Var s
-  | trans_term (t as Term.Fn("rational",_)) = Fol.Rat (Option.valOf (Poly.dest_rational t))
-  | trans_term (Term.Fn (s,[])) = 
-       (case (IntInf.fromString s) of NONE => Fol.Var s
-	  | SOME n => Fol.Rat (Rat.rat_of_intinf n))
-  | trans_term (Term.Fn ("power",ts)) = Fol.Fn ("^", map trans_term ts)
-  | trans_term (Term.Fn (s,ts)) = Fol.Fn (s, map trans_term ts);
-
-fun trans_form Formula.False = Formulas.False
-  | trans_form Formula.True = Formulas.True
-  | trans_form (Formula.Atom (s,t)) = Formulas.Atom (Fol.R (s, map trans_term t)) 
-  | trans_form (Formula.Not p) = Formulas.Not (trans_form p) 
-  | trans_form (Formula.And (p,q)) = Formulas.And (trans_form p, trans_form q)
-  | trans_form (Formula.Or (p,q)) = Formulas.Or (trans_form p, trans_form q)
-  | trans_form (Formula.Imp (p,q)) = Formulas.Imp (trans_form p, trans_form q)
-  | trans_form (Formula.Iff (p,q)) = Formulas.Iff (trans_form p, trans_form q)
-  | trans_form (Formula.Forall (x,p)) = Formulas.Forall (x, trans_form p)
-  | trans_form (Formula.Exists (x,p)) = Formulas.Exists (x, trans_form p);
-
 (* ---------------------------------------------------------------------- *)
-(* Conjunction and Disjunction of fol Formulas.                           *)
+(* Negation Normal Form                       .                           *)
 (* ---------------------------------------------------------------------- *)
 
-fun disjunction [] = False
-  | disjunction [x] = x
-  | disjunction (x::t) = Formulas.Or (x, disjunction t);
+fun simp_conjunction (_, Formula.False) = Formula.False
+  | simp_conjunction (Formula.False, _) = Formula.False
+  | simp_conjunction (x, Formula.True) = x
+  | simp_conjunction (Formula.True, x) = x
+  | simp_conjunction (a,b) = Formula.And (a,b);
 
-fun conjunction [] = True
-  | conjunction [x] = x
-  | conjunction (x::t) = Formulas.And (x, conjunction t);
+fun simp_disjunction (_, Formula.True) = Formula.True
+  | simp_disjunction (Formula.True, _) = Formula.True
+  | simp_disjunction (x, Formula.False) = x
+  | simp_disjunction (Formula.False, x) = x
+  | simp_disjunction (a,b) = Formula.Or (a,b);
 
-fun simp_conjunction (_, Formulas.False) = Formulas.False
-  | simp_conjunction (Formulas.False, _) = Formulas.False
-  | simp_conjunction (x, Formulas.True) = x
-  | simp_conjunction (Formulas.True, x) = x
-  | simp_conjunction (a,b) = Formulas.And (a,b);
-
-fun simp_disjunction (_, Formulas.True) = Formulas.True
-  | simp_disjunction (Formulas.True, _) = Formulas.True
-  | simp_disjunction (x, Formulas.False) = x
-  | simp_disjunction (Formulas.False, x) = x
-  | simp_disjunction (a,b) = Formulas.Or (a,b);
-
-fun simp_fm (Formulas.Not p) = nnfneg p
-  | simp_fm (Formulas.And(p,q)) = simp_conjunction(simp_fm p, simp_fm q)
-  | simp_fm (Formulas.Or(p,q)) = simp_disjunction(simp_fm p, simp_fm q)
+fun simp_fm (Formula.Not p) = nnfneg p
+  | simp_fm (Formula.And(p,q)) = simp_conjunction(simp_fm p, simp_fm q)
+  | simp_fm (Formula.Or(p,q)) = simp_disjunction(simp_fm p, simp_fm q)
   | simp_fm p = p
-and nnfneg Formulas.False = Formulas.True
-  | nnfneg Formulas.True = Formulas.False
-  | nnfneg (Formulas.Not p) = simp_fm p
-  | nnfneg (Formulas.And(p,q)) = simp_disjunction(nnfneg p, nnfneg q)
-  | nnfneg (Formulas.Or(p,q)) = simp_conjunction(nnfneg p, nnfneg q)
-  | nnfneg p = Formulas.Not p;
+and nnfneg Formula.False = Formula.True
+  | nnfneg Formula.True = Formula.False
+  | nnfneg (Formula.Not p) = simp_fm p
+  | nnfneg (Formula.And(p,q)) = simp_disjunction(nnfneg p, nnfneg q)
+  | nnfneg (Formula.Or(p,q)) = simp_conjunction(nnfneg p, nnfneg q)
+  | nnfneg p = Formula.Not p;
 
 (* ------------------------------------------------------------------------- *)
 (* Simplification of clauses.                                                *)
@@ -214,15 +184,15 @@ fun clause_fol_formula_list cl =
   let
     val literals = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl;
   in
-    map (trans_form o arith_normalize_literal) literals
+    map arith_normalize_literal literals
   end; 
 
 fun negated_conjunction l = 
-  conjunction (map Formulas.Not (map (trans_form o arith_normalize_literal) l));
+  Formula.listMkConj (map (Formula.Not o arith_normalize_literal) l);
 
-fun disj_of_literals cl = disjunction (clause_fol_formula_list cl);
+fun disj_of_literals cl = Formula.listMkDisj (clause_fol_formula_list cl);
 
-fun conj_of_clauses cls = conjunction (map (disj_of_literals) cls);
+fun conj_of_clauses cls = Formula.listMkConj (map (disj_of_literals) cls);
 
 fun equal_cl cl1 cl2 = 
   (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl1 = 
@@ -234,44 +204,19 @@ fun insert_cl (x,s) = if mem_cl x s then s else x :: s;
 
 fun union_cl s t = foldl insert_cl t s;
 
-fun extract x s = Lib.filter (fn y => not (equal_cl y x)) s;
-
-fun rcf_out c e l = 
-  let val body = Formulas.And (negated_conjunction c,
-                           Formulas.And (trans_form e,
-                             Formulas.And (negated_conjunction (Lib.filter is_ground_algebraic_literal l),
-                               conj_of_clauses (!interesting_clauses))))
-      val fm = foldr Formulas.Exists (simp_fm body) (!existential_variables)
-  in
-    print ("\nCalling RCF\n"); Fol.fol_formula_printer fm; 
-    REAL.real_qelim fm
-  end;
+fun extract x s = List.filter (fn y => not (equal_cl y x)) s;
 
 fun qepcad_out c e l = 
-  let val body = Formulas.And (negated_conjunction c,
-                           Formulas.And (trans_form e,
-                             Formulas.And (negated_conjunction (Lib.filter is_ground_algebraic_literal l),
+  let val body = Formula.And (negated_conjunction c,
+                           Formula.And (e,
+                             Formula.And (negated_conjunction (List.filter is_ground_algebraic_literal l),
                                conj_of_clauses (!interesting_clauses))))
-      val fm = foldr Formulas.Exists (simp_fm body) (!existential_variables)
+      val fm = foldr Formula.Exists (simp_fm body) (!existential_variables)
   in
-    chatting 1 andalso 
-      (print ("Calling QEPCAD\n"); Fol.fol_formula_printer fm; 
-       print "\n"; true);
-    Qepcad.call_qepcad (Qepcad.var_list fm) (Qepcad.toString fm)
-    handle Qepcad.Crash =>
-     (print "****ERROR: QEPCAD crashed!*****\n"; REAL.real_qelim fm = Formulas.False)
+    chatting 1 andalso (print ("Calling QEPCAD\n" ^ Formula.toString fm ^ "\n"); true);
+    Qepcad.call_qepcad fm
+    handle Qepcad.Crash => (print "****ERROR: QEPCAD crashed!*****\n"; false)
   end;
-
-fun simp_lits l =  
-  let fun simp_lits_helper c [] = []
-        | simp_lits_helper c (e::l) = 
-	    if is_ground_algebraic_literal e then                        
-	       if rcf_out c e l = Formulas.False then 
-		   (chatting 1 andalso chat ("\nDELETED literal " ^ Formula.toString e ^ "\n");
-		    simp_lits_helper c l)
-		else e :: (simp_lits_helper (e::c) l)
-	    else e :: (simp_lits_helper c l)
-  in simp_lits_helper [] l end;
 
 fun qepcad_simp_lits l =  
   let fun qepcad_simp_lits_helper c [] = []
@@ -284,25 +229,14 @@ fun qepcad_simp_lits l =
 	    else e :: (qepcad_simp_lits_helper c l)
   in qepcad_simp_lits_helper [] l end;
 
-fun arith_simplify_clause cl =
-((*print ("\nsimplifying clause  " ^ clause_to_string cl ^ "\n");*) 
-  (let  val literals = Lib.filter (fn l => l <> Formula.False) 
-                     (map arith_normalize_literal ((map Literal.toFormula o LiteralSet.toList o Clause.literals) cl));
-    val parm = #parameters (Clause.dest cl);
-  in
-    if Lib.exists (fn l => l = Formula.True) literals then NONE
-     else 
-     SOME (Clause.mk {parameters = parm, id = (Clause.id cl), thm = (Thm.axiom (LiteralSet.fromList (map Literal.fromFormula (simp_lits literals))))}) 
-  end)); 
-
 fun qepcad_arith_simplify_clause cl =
 ((*print ("\nsimplifying clause  " ^ clause_to_string cl ^ "\n");*) 
   (let
     val lits = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl
-    val literals = Lib.filter (fn l => l <> Formula.False) (map arith_normalize_literal lits)
+    val literals = List.filter (fn l => l <> Formula.False) (map arith_normalize_literal lits)
     val parm = #parameters (Clause.dest cl)
   in
-    if Lib.exists (fn l => l = Formula.True) literals then NONE
+    if List.exists (fn l => l = Formula.True) literals then NONE
      else 
      SOME (Clause.mk {parameters = parm, id = (Clause.id cl), 
            thm = Thm.axiom (LiteralSet.fromList 
