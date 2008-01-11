@@ -6,8 +6,6 @@
 use strict;
 use Getopt::Long;
 
-$SIG{'HUP'} = 'IGNORE';
-
 my $timelim=60;  #processor time limit
 my $stdout = 0;
 my $fullout = 0;
@@ -49,7 +47,7 @@ my $starttime = time;
 foreach my $file (@ARGV) {
   my ($probname)=split(/\./, $file);   #problem name is filename minus extension
   my $outcome = "timed out";  my $cputime;
-  open RCF, "(ulimit -S -t $timelim; metisrcf $switches $file) 2>&1 |" or die "unable to launch metisrcf: $!";
+  open RCF, "(ulimit -S -t $timelim; metisrcf $switches $file) |" or die "unable to launch metisrcf: $!";
   while (<RCF>) {
       print if ($fullout || /ERROR/);
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
