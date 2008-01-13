@@ -1,0 +1,13 @@
+
+%---- ABS Problem Conjectures
+
+%---- 2  |X| <= 1/2 ==> |ln (1+X) - X| <= 2 X^2   (original)
+
+% Source: Ln.thy
+% Author: Jeremy Avigad
+% lemma: abs_ln_one_plus_x_minus_x_bound:
+% |x| <= 1/2 ==> |ln (1+x) - x| <= 2 x^2
+
+cnf(abs_problem_2_1,negated_conjecture,(2*(abs(u)) <= 1)).
+cnf(abs_problem_2_2,negated_conjecture,(~ abs(ln(1+u)-u) <= 2*u^2)).
+

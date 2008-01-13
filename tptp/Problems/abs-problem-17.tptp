@@ -1,0 +1,11 @@
+
+%---- Log Upper Bound Problem Conjectures
+
+%---- 17 |exp(X)(12-6X+X^2)-(12+6X+X^2)| <= 1/60 |X|^5 exp(|X|)
+
+% Source: Analytic Inequalities, D.S.Mitrinovic
+% 3.6.5 For all real x, the following inequality holds: |e^x (12-6x+x^2)-(12+6x+x^2)| <= 1/60 |x|^5 e^|x|
+
+
+cnf(abs_problem_17_1,negated_conjecture,(~ abs (exp(u)*(12-6*u+u^2)-(12+6*u+u^2)) < (abs(u))^5 * exp(abs(u)) / 60 )).
+

@@ -1,0 +1,11 @@
+
+%---- ABS Problem Conjectures
+
+%---- 10 |X| < 1 ==> |exp(X)-1| < 7|X|/4
+
+% Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
+% 4.2.38 1/4 |z| < |e^z-1| < 7/4 |z| (0 < |z| < 1)
+
+cnf(abs_problem_10_1,negated_conjecture,(abs(u) < 1 )).
+cnf(abs_problem_10_2,negated_conjecture,(~ abs(axp(u)-1) < 7 * abs(u) / 4  )).
+

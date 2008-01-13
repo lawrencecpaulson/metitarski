@@ -1,0 +1,13 @@
+
+%---- ABS Problem Conjectures
+
+%---- 13 |exp(X)-(1+X)| <= |exp(|X|)-(1+|X|)|
+
+% Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
+% Exponential Function Inequalities.
+% Complex Inequalities.
+% (d) If z in C then |e^z-(1+z/n)^n| < |e^|z|-(1+|z|/n)^n| < |z|^2 / 2n e^|z|
+% n = 1
+
+cnf(abs_problem_13_1,negated_conjecture,(~ abs(exp(u)-(1+u)) <= abs(exp(abs(u)-(1+abs(u))))  )).
+

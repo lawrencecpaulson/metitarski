@@ -1,0 +1,13 @@
+
+%---- Log Upper Bound Problem Conjectures
+
+%---- 16 |exp(|X|)-(1+|X|/2)^2| < |X|^2 / 4 exp(|X|)
+
+% Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
+% Exponential Function Inequalities.
+% Complex Inequalities.
+% (d) If z in C then |e^z-(1+z/n)^n| < |e^|z|-(1+|z|/n)^n| < |z|^2 / 2n e^|z|
+% n = 2
+
+cnf(abs_problem_16_1,negated_conjecture,(~ abs (exp(abs(u))-(1+(abs(u))/2)^2) < (abs(u))^2 * exp(abs(u)) / 4 )).
+

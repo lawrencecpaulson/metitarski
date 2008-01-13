@@ -1,0 +1,12 @@
+
+%---- Log Upper Bound Problem Conjectures
+
+%---- 3  0 <= X <= 1/2 ==> |ln (1-X)| <= (3 X) / 2   (original)
+
+% Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
+% 4.1.35 |ln (1-x)| <= 3 x / 2 (0 < x <= 0.5828)
+
+cnf(abs_problem_3_1,negated_conjecture,(0 < u)).
+cnf(abs_problem_3_2,negated_conjecture,(2*u <= 1 )).
+cnf(abs_problem_3_3,negated_conjecture,(~ abs(ln(1-u)) <= (3*u)/2)).
+

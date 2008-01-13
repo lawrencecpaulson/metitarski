@@ -1,0 +1,23 @@
+
+%---- ABS Problem Conjectures
+
+%---- 4  -1 < X ==> 2|X|/(2+X) <= |ln(1+X)| 
+% Careful: must not have X = -1 because ln(0) is undefined!
+
+% Source: A Dictionary of Inequalities, P. S. Bullen, University of British Columbia, 1998.
+% Logarithmic Function Inequalities:
+% (d) If x > -1, 2 |x| / 2 + x < |log (1+x)| < |x| / sqrt (1+x)
+
+% Related to log-lower-16
+
+% log-upper-14 needs an upper bound for ln(Y) for 0 < Y <= 1.
+% proved 03-01-2008 with the help of the unrestricted upper bounds.
+
+% By a change of variables, equivalent to 0 < Y <= 1 ==> ln Y <= (2Y-2)/(1+Y)
+% Checked via gnuplot, 20-12-2007. Graphs suggest that none of the Munoz-Lester lower bounds
+% will be tight enough. But OK with our unrestricted upper bounds, even with n=2.
+% Proved in 1 second after adding -2/5 < u.
+
+cnf(abs_problem_4_1,negated_conjecture,(-1 < u )).
+cnf(abs_problem_4_2,negated_conjecture,(~ (2*abs(u))/(2+u) < abs(ln(1+u)) )).
+

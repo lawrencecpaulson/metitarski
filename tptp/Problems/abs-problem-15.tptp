@@ -1,0 +1,13 @@
+
+%---- ABS Problem Conjectures
+
+%---- 15 |exp(X)-(1+X/2)^2| <= |exp(|X|)-(1+|X|/2)^2|
+
+% Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
+% Exponential Function Inequalities.
+% Complex Inequalities.
+% (d) If z in C then |e^z-(1+z/n)^n| < |e^|z|-(1+|z|/n)^n| < |z|^2 / 2n e^|z|
+% n = 2
+
+cnf(abs_problem_15_1,negated_conjecture,(~ abs(axp(u)-(1+u/2)^2) <= abs(exp(abs(u))-(1+(abs(u))/2)^2))  ).
+
