@@ -1,0 +1,11 @@
+
+%---- Ground Problem Conjectures
+
+%---- 8 exp(2) < 3^3/2    
+
+% Inequalities, P.P.Korovkin
+% Problem 12: n^n/n!<e^n<(n+1)^(n+1)/n!
+% n=2
+
+cnf(ground_problem_8,negated_conjecture,(~ exp(2) < 3^3/2)).
+

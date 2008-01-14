@@ -1,0 +1,11 @@
+
+%---- Ground Problem Conjectures
+
+%---- 1 2 < exp(1)    
+
+% Inequalities, P.P.Korovkin
+% Problem 11: (1+1/n)^n<e<(1+1/n)^(n+1)
+% n=1
+
+cnf(ground_problem_1,negated_conjecture,(~ 2 < exp(1))).
+

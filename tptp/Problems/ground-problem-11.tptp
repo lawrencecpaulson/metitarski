@@ -1,0 +1,11 @@
+
+%---- Ground Problem Conjectures
+
+%---- 11 1/2 < ln(2)    
+
+% Inequalities, P.P.Korovkin
+% Problem 3: 1/n+1 < ln(1+1/n) < 1/n
+% n=1
+
+cnf(ground_problem_11,negated_conjecture,(~ 1/2 < ln(2))).
+
