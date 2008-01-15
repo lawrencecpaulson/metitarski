@@ -529,10 +529,9 @@ local
       iParser basicTermParser input
 
   and basicTermParser input =
-      ((functionArgumentsParser >> Term.Fn) ||
-       ((optional (punctParser #"-") ++ nonFunctionArgumentsTermParser) >>
-	(fn (SOME _, t) => Term.Fn("-",[t])
-          | (NONE, t) => t))
+      (((punctParser #"-") ++ basicTermParser >> (fn ((), t) => Term.Fn("-",[t]))) ||
+       (functionArgumentsParser >> Term.Fn) ||
+       nonFunctionArgumentsTermParser
       ) input
 
   and functionArgumentsParser input =
@@ -566,9 +565,9 @@ local
         | NONE => (fn a => (true,a)));
 
   val literalAtomParser =
-      ((functionArgumentsParser ++ maybeBinaryAtomParser) >>
-       (fn (a,f) => f a)) ||
       ((termParser ++ binaryAtomParser) >>
+       (fn (a,f) => f a)) ||
+      ((functionArgumentsParser ++ maybeBinaryAtomParser) >>
        (fn (a,f) => f a)) ||
       (propositionParser >>
        (fn n => (true,(n,[]))));
