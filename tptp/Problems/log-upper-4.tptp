@@ -10,6 +10,6 @@
 % bounds relaxed 2008-01-03
 
 cnf(log_upper_bound_problem_4_1,negated_conjecture,(0 < u)).
-cnf(log_upper_bound_problem_4_2,negated_conjecture,(2*u <= 1 )).
-cnf(log_upper_bound_problem_4_3,negated_conjecture,(~ abs(ln(1-u)) <= (3*u)/2)).
+cnf(log_upper_bound_problem_4_2,negated_conjecture,(u <= 1 )).
+cnf(log_upper_bound_problem_4_3,negated_conjecture,(~ ln(u) <= (3 - 3*u)/2)).
 

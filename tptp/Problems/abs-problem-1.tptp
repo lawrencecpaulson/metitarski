@@ -8,7 +8,7 @@
 % lemma: abs_ln_one_plus_x_minus_x_bound_nonneg:
 % [0 <= x; x <= 1] ==> |ln (1+x) - x| <= x^2
 
-cnf(abs_problem_1_1,negated_conjecture,(0 <= u )).
-cnf(abs_problem_1_2,negated_conjecture,(u <= 1 )).
+cnf(abs_problem_1_1,negated_conjecture,(0 <= u)).
+cnf(abs_problem_1_2,negated_conjecture,(u <= 1)).
 cnf(abs_problem_1_3,negated_conjecture,(~ abs(ln(1+u) - u) <= u^2)).
 

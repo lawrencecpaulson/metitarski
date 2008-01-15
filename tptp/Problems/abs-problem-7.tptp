@@ -1,7 +1,7 @@
 
 %---- ABS Problem Conjectures
 
-%---- 7 |X| < 1 ==> |X|/1+|X| <= |ln (1+X)|
+%---- 7 |X| < 1 ==> |X|/(1+|X|) <= |ln (1+X)|
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.
