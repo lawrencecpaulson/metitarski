@@ -1,7 +1,6 @@
 %---- Less converted to less_equal
 
-cnf(less_less_equal_neg,axiom,(~ X < Y | ~ Y <= X)).
-cnf(less_less_equal_pos,axiom,(X < Y | Y <= X)).
+cnf(less_less_equal_neg,axiom,(~ X < Y | X <= Y)).
 
 %---- General Axioms
 
@@ -67,95 +66,13 @@ cnf(log_monotone2,axiom,
     | ~ ln(X) <= ln(Y) )).
 
 
-%---- Log Upper Bound Definitions (n=0)
+%---- Absolute Value
 
-% LCP, 4-1-2007: the former version of this axiom was actually for n=1.
-cnf(log_upper_bound_case_01,axiom,
-    ( ~ 0 < X
-    | ~ X <= 1
-    | ~ 0 <= Y 
-    | ln(X) <= Y )).
-
-% Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
-cnf(log_upper_bound_case_02,axiom,
-    ( ~ 0 < X
-    | ~ (X - 1) <= Y
-    | ln(X) <= Y )).
-
-% Formerly restricted to 2<=X<=4, but it holds in fact for 0<X.
-cnf(log_upper_bound_case_03,axiom,
-    ( ~ 0 < X
-    | ~ (X/2) <= Y
-    | ln(X) <= Y )).
-
-%---- Log Lower Bound Definitions
-
-cnf(log_lower_bound_case_1_1,axiom,
-    ( ~ (1/2) <= X
-    | ~ X <= 1
-    | ~ Y <= ((X-1) / X) 
-    | Y <= ln(X) )).
-
-%----  Exp Upper Bound Definitions
-
-cnf(exp_upper_bound_case_1,axiom,
-    ( ~ -1 <= X
-    | ~ X <= 0
-    | ~ ((X^2 + 2*X + 2) / 2) <= Y
-    | exp(X) <= Y )).
-
-cnf(exp_upper_bound_case_2,axiom,
+cnf(exp_monotone1,axiom,
     ( ~ 0 <= X
-    | ~ X <= 1
-    | ~ (6 / (-(X^3) + 3*X^2 - 6*X + 6)) <= Y
-    | exp(X) <= Y )).
+    | abs(X) = X )).
 
-cnf(exp_upper_bound_case_3,axiom,
-    ( ~ 1 <= X
-    | ~ X <= 2
-    | ~ (2304 / (-(X^3) + 6*X^2 - 24*X + 48)^2) <= Y
-    | exp(X) <= Y )).
+cnf(exp_monotone1,axiom,
+    ( 0 <= X
+    | abs(X) = (-X) )).
 
-cnf(exp_upper_bound_case_4,axiom,
-    ( ~ 2 <= X
-    | ~ X <= 3
-    | ~ (4251528 / (-(X^3) + 9*X^2 - 54*X + 162)^3) <= Y
-    | exp(X) <= Y )).
-
-cnf(exp_upper_bound_case_5,axiom,
-    ( ~ 3 <= X
-    | ~ X <= 4
-    | ~ (21743271936 / (-(X^3) + 12*X^2 - 96*X + 384)^4) <= Y
-    | exp(X) <= Y )).
-
-%----  Exp Lower Bound Definitions
-
-cnf(exp_lower_bound_case_1,axiom,
-    ( ~ -1 <= X
-    | ~ X <= 0
-    | ~ Y <= ((X^3 + 3*X^2 + 6*X + 6) / 6)
-    | Y <= exp(X) )).
-
-cnf(exp_lower_bound_case_2,axiom,
-    ( ~ 0 <= X
-    | ~ X <= 1
-    | ~ Y <= (2 / (X^2 - 2*X + 2))
-    | Y <= exp(X) )).
-
-cnf(exp_lower_bound_case_3,axiom,
-    ( ~ 1 <= X
-    | ~ X <= 2
-    | ~ Y <= (64 / (X^2 - 4*X + 8)^2)
-    | Y <= exp(X) )).
-
-cnf(exp_lower_bound_case_4,axiom,
-    ( ~ 2 <= X
-    | ~ X <= 3
-    | ~ Y <= (5832 / (X^2 - 6*X + 18)^3)
-    | Y <= exp(X) )).
-
-cnf(exp_lower_bound_case_5,axiom,
-    ( ~ 3 <= X
-    | ~ X <= 4
-    | ~ Y <= (1048576 / (X^2 - 8*X + 32)^4)
-    | Y <= exp(X) )).
