@@ -37,6 +37,8 @@ datatype resolution =
        active : Active.active,
        waiting : Waiting.waiting};
 
+val formulasOfClause = map Literal.toFormula o LiteralSet.toList o Clause.literals;
+
 (* ------------------------------------------------------------------------- *)
 (* Selecting algebraic clauses.                                              *)
 (* ------------------------------------------------------------------------- *)
@@ -45,12 +47,8 @@ fun is_ground_algebraic_literal (Formula.Atom t) =
       mem (Atom.name t) ["=","<=","<"] andalso List.all Poly.is_ground_algebraic (Atom.arguments t) 
   | is_ground_algebraic_literal (Formula.Not f) = is_ground_algebraic_literal f;
 
-fun is_ground_algebraic_clause cl =
-  let
-    val literals = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl;
-  in
-    List.all is_ground_algebraic_literal literals
-  end; 
+fun is_ground_algebraic_clause cl = 
+  List.all is_ground_algebraic_literal (formulasOfClause cl); 
 
 (* ------------------------------------------------------------------------- *)
 (* Constants in a clause.                                                    *)
@@ -180,23 +178,14 @@ fun arith_normalize_literal fm =
       val _ = chatting 2 andalso fm'<>fm andalso chat ("After normalization:  " ^ Formula.toString fm' ^ "\n")
   in fm' end;
 
-fun clause_fol_formula_list cl =   
-  let
-    val literals = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl;
-  in
-    map arith_normalize_literal literals
-  end; 
+fun negated_conjunction l = Formula.listMkConj (map Formula.Not l);
 
-fun negated_conjunction l = 
-  Formula.listMkConj (map (Formula.Not o arith_normalize_literal) l);
+fun fmlOfClause cl = Formula.listMkDisj (formulasOfClause cl);
 
-fun disj_of_literals cl = Formula.listMkDisj (clause_fol_formula_list cl);
+fun conj_of_clauses cls = Formula.listMkConj (map fmlOfClause cls);
 
-fun conj_of_clauses cls = Formula.listMkConj (map (disj_of_literals) cls);
-
-fun equal_cl cl1 cl2 = 
-  (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl1 = 
-  (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl2;
+(*??is there a better way to test clause equality??*)
+fun equal_cl cl1 cl2 = formulasOfClause cl1 = formulasOfClause cl2;
 
 fun mem_cl x = List.exists (equal_cl x);
 
@@ -206,7 +195,8 @@ fun union_cl s t = foldl insert_cl t s;
 
 fun extract x s = List.filter (fn y => not (equal_cl y x)) s;
 
-fun qepcad_out c e l = 
+(*Returns true if QEPCAD declares ~c /\ e /\ ~l to be inconsistent with (!interesting_clauses)*)
+fun qepcad_false c e l = 
   let val body = Formula.And (negated_conjunction c,
                            Formula.And (e,
                              Formula.And (negated_conjunction (List.filter is_ground_algebraic_literal l),
@@ -222,7 +212,7 @@ fun qepcad_simp_lits l =
   let fun qepcad_simp_lits_helper c [] = []
         | qepcad_simp_lits_helper c (e::l) = 
 	    if is_ground_algebraic_literal e then                        
-	       if qepcad_out c e l then 
+	       if qepcad_false c e l then 
 		   (chatting 1 andalso chat ("\nDELETED literal " ^ Formula.toString e ^ "\n");
 		    qepcad_simp_lits_helper c l)
 		else e :: (qepcad_simp_lits_helper (e::c) l)
@@ -232,7 +222,7 @@ fun qepcad_simp_lits l =
 fun qepcad_arith_simplify_clause cl =
 ((*print ("\nsimplifying clause  " ^ clause_to_string cl ^ "\n");*) 
   (let
-    val lits = (map Literal.toFormula o LiteralSet.toList o Clause.literals) cl
+    val lits = formulasOfClause cl
     val literals = List.filter (fn l => l <> Formula.False) (map arith_normalize_literal lits)
     val parm = #parameters (Clause.dest cl)
   in
@@ -242,6 +232,20 @@ fun qepcad_arith_simplify_clause cl =
            thm = Thm.axiom (LiteralSet.fromList 
                             (map Literal.fromFormula (qepcad_simp_lits literals)))}) 
   end)); 
+
+(*A ground algebraic clause whose negation is inconsistent with the other algebraic clauses
+  is a logical consequence of them and therefore redundant. Builds lists of new clauses and
+  new ground algebraic clauses.*)
+fun add_clause_if_new (cl, (cls,algs)) =
+  if is_ground_algebraic_clause cl 
+  then 
+    let val fm = fmlOfClause cl
+    in if qepcad_false [] (Formula.Not fm) []
+       then (chatting 1 andalso chat ("\nIGNORING clause " ^ Formula.toString fm ^ "\n");
+ 	     (cls,algs))
+       else (cl::cls, cl::algs)
+    end
+  else (cl::cls, algs);
 
 (* ------------------------------------------------------------------------- *)
 (* The main proof loop.                                                      *)
@@ -276,8 +280,8 @@ fun iterate resolution =
             val _ = chatting 2 andalso not (null cls) andalso
                     chat ("\nunsimplified clauses\n" ^ clauses_to_string cls ^ "\n") ; 
             val cls = List.mapPartial qepcad_arith_simplify_clause cls
-            val algebraic_cls = List.filter is_ground_algebraic_clause cls
-            val _ = interesting_clauses := union_cl algebraic_cls (!interesting_clauses);
+            val (cls,algebraic_cls) = foldl add_clause_if_new ([],[]) cls
+            val _ = interesting_clauses := algebraic_cls @ !interesting_clauses;
             val _ = chatting 2 andalso not (null cls) andalso
                     chat ("\nnew clauses\n" ^ clauses_to_string cls ^ "\n") ; 
             val _ = chatting 2 andalso not (null algebraic_cls) andalso
