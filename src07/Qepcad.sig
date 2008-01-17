@@ -10,8 +10,6 @@ sig
 (* Printing of RCF terms to qepcad.                                          *)
 (* ------------------------------------------------------------------------- *)
 
-val print_qepcad_calls : bool ref
-
 val do_string_list : ('a -> string) -> 'a list -> string
 
 

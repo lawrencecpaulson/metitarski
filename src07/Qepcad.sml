@@ -1,8 +1,15 @@
+(* ========================================================================= *)
+(* THE INTERFACE TO QEPCAD                                                   *)
+(* Copyright (c) 2008 University of Cambridge, distributed under the GNU GPL version 2 *)
+(* ========================================================================= *)
+
 
 structure Qepcad :> Qepcad =
 struct
 
 open Useful;
+
+fun chatting l = tracing {module = "Resolution", level = l};
 
 (* ---------------------------------------------------------------------- *)
 (* Generate the Textual Formula for qepcad.                               *)
@@ -24,7 +31,7 @@ fun qepcad_print_term t =
   | Term.Fn (s,[]) =>
        (case (IntInf.fromString s) of NONE => s   (*???Constants are mapped to vars?*)
 	  | SOME n => Rat.string_of_rat (Rat.rat_of_intinf n))
-  | Term.Fn("power",[tm1,tm2]) => qepcad_print_infix_term "^" tm1 tm2
+  | Term.Fn("^",[tm1,tm2]) => qepcad_print_infix_term "^" tm1 tm2
   | Term.Fn("/",[tm1,tm2]) => qepcad_print_infix_term "/" tm1 tm2
   | Term.Fn("*",[tm1,tm2]) => qepcad_print_infix_term " " tm1 tm2
   | Term.Fn("-",[tm1,tm2]) => qepcad_print_infix_term "-" tm1 tm2
@@ -146,13 +153,11 @@ fun string_tuple l =
 (* Calling qepcad from ML.                                                *)
 (* ---------------------------------------------------------------------- *)
 
-val print_qepcad_calls = ref false;
-
 fun string_in_stream s is =
    case TextIO.inputLine is of
        NONE => false
      | SOME line => 
-        (if !print_qepcad_calls then print ("QEPCAD: " ^ line) else ();
+        (chatting 3 andalso chat ("QEPCAD: " ^ line);
          if String.isSubstring "Error" line then print ("QEPCAD ERROR MSG: " ^ line) else ();
          String.isSubstring s line orelse string_in_stream s is);  (*keep looking*)
 
@@ -164,9 +169,7 @@ fun call_qepcad fm =
      val proc = Unix.execute("qepcad",[]) : (TextIO.instream, TextIO.outstream) Unix.proc;
      val (qe_out,qe_in) = Unix.streamsOf proc;
      fun respond_to_prompt p s = 
-	  (if !print_qepcad_calls 
-	   then print ("Prompt: " ^ p ^ "\n  sending to QEPCAD: " ^ s ^ "\n")
-	   else ();
+	  (chatting 3 andalso chat ("Prompt: " ^ p ^ "\n  sending to QEPCAD: " ^ s ^ "\n");
 	   if string_in_stream p qe_out 
 	   then (TextIO.output (qe_in, s ^ "\n"); TextIO.flushOut qe_in)
 	   else raise Error ("qepcad process: wanted " ^ p ^ " but got nothing"))
