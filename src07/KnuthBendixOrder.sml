@@ -25,6 +25,9 @@ val uniformWeight : Term.function -> int = K 1;
 (*LCP: Metis-RCF requires high weights for some functions.*)
 fun non_uniformWeight "ln"  = 500  (*or omega^2 ?*)
   | non_uniformWeight "exp" = 500  (*or omega^2 ?*)
+  | non_uniformWeight "sin" = 500  (*or omega^2 ?*)
+  | non_uniformWeight "cos" = 500  (*or omega^2 ?*)
+  | non_uniformWeight "abs" = 200  (*or omega^2 ?*)
   | non_uniformWeight "/" = 50     (*or omega?*)
   | non_uniformWeight "<" = 2
   | non_uniformWeight _ = 1; 
@@ -32,6 +35,8 @@ fun non_uniformWeight "ln"  = 500  (*or omega^2 ?*)
 (*LCP: Extended KBO has a subterm coefficient function.*)
 fun subterm_coeff "ln"  = 8
   | subterm_coeff "exp" = 8
+  | subterm_coeff "sin"  = 8
+  | subterm_coeff "cos" = 8
   | subterm_coeff _ = 1; 
 
 (* Default precedence = by arity *)
