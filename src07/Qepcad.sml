@@ -31,6 +31,7 @@ fun qepcad_print_term t =
   | Term.Fn (s,[]) =>
        (case (IntInf.fromString s) of NONE => s   (*???Constants are mapped to vars?*)
 	  | SOME n => Rat.string_of_rat (Rat.rat_of_intinf n))
+  | Term.Fn("-",[tm]) => "(-" ^ qepcad_print_term tm ^ ")"
   | Term.Fn("^",[tm1,tm2]) => qepcad_print_infix_term "^" tm1 tm2
   | Term.Fn("/",[tm1,tm2]) => qepcad_print_infix_term "/" tm1 tm2
   | Term.Fn("*",[tm1,tm2]) => qepcad_print_infix_term " " tm1 tm2
