@@ -75,8 +75,7 @@ cnf(log_upper_bound_case_32,axiom,
 %---- The formulas are identical to those of the log UPPER bounds for the interval (0,1].
 
 cnf(log_lower_bound_case_11,axiom,
-    ( ~ 1 <= X
-    |   X = 1
+    ( ~ 1 < X
     | ~ Y <= ((3*X^2 - 4*X + 1) / (2*X^2))
     | Y < ln(X) )).
 
