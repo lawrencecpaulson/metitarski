@@ -36,7 +36,7 @@ fun mk_rational r =
 
 fun dest_ratquo (s,t) =
       SOME (Rat.rat_of_quotient (Option.valOf (dest_numeric s), Option.valOf (dest_numeric t)))
-      handle Option => NONE;
+      handle Option => NONE | Rat.DIVZERO => NONE;
 
 fun dest_rational (Term.Fn("rational",[s,t])) = dest_ratquo (s,t)
   | dest_rational (Term.Fn("/",[s,t])) = dest_ratquo (s,t)
