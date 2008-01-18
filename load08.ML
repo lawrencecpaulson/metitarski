@@ -23,7 +23,5 @@ fun pr x = timeap Tptp.prove {filename="../prob/" ^ x ^ ".tptp"};
 
 Useful.traceLevel := 2;
 
-Qepcad.print_qepcad_calls := true;
-
-PolyML.exception_trace (fn () => pr "log-lower-17");  (*and , log-lower-13*)
+PolyML.exception_trace (fn () => pr "log-lower-1");  
 
