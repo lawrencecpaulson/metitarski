@@ -101,6 +101,32 @@ end;
 
 fun clause_consts cl = (thm_consts o Clause.thm) cl;
 
+fun is_ground_term (Term.Var _) = false 
+  | is_ground_term (Term.Fn (_,args)) = List.all is_ground_term args;
+  
+fun is_ground_lit (Formula.Atom (fname,args)) = List.all is_ground_term args
+  | is_ground_lit (Formula.Not fm) = is_ground_lit fm
+  | is_ground_lit _ = false;
+
+fun arith_normalize_literal fm = 
+  let val _ = chatting 2 andalso chat ("\nNormalizing " ^ Formula.toString fm ^ "\n")
+      val fm' = Poly.metis_polyformula fm
+      val _ = chatting 2 andalso fm'<>fm andalso chat ("After normalization:  " ^ Formula.toString fm' ^ "\n")
+  in fm' end;
+
+fun arith_normalize_ground_literal fm = 
+  if is_ground_lit fm then arith_normalize_literal fm else fm;
+
+(*For initial simplification of GROUND clauses. Needed e.g. to cope with -1/2, since (-1)/2
+  is not a legal rational.*)
+fun arith_normalize_clause cl =
+  let val literals = map arith_normalize_ground_literal (formulasOfClause cl)
+  in
+      Clause.mk {parameters = #parameters (Clause.dest cl), 
+		 id = Clause.id cl, 
+		 thm = Thm.axiom (LiteralSet.fromList 
+				  (map Literal.fromFormula literals))}
+  end; 
 
 (* ------------------------------------------------------------------------- *)
 (* Basic operations.                                                         *)
@@ -114,12 +140,15 @@ fun new parameters ths =
     let
       val {active = activeParm, waiting = waitingParm} = parameters
       val (active,cls) = Active.new activeParm ths  (* cls = factored ths *)
+      val cls = map arith_normalize_clause cls
       val waiting = Waiting.new waitingParm cls
     in
       existential_variables := 
         Useful.setify (List.concat (map (NameSet.toList o clause_consts) cls));
       List.map (fn x => chatting 1 andalso chat ("existential variable " ^ x ^ "\n")) (!existential_variables); 
       interesting_clauses := List.filter is_ground_algebraic_clause cls;
+      chatting 2 andalso not (null (!interesting_clauses)) andalso
+                  chat ("interesting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
       Resolution {parameters = parameters, active = active, waiting = waiting}
     end;
 
@@ -165,19 +194,6 @@ and nnfneg Formula.False = Formula.True
 (* Simplification of clauses.                                                *)
 (* ------------------------------------------------------------------------- *)
 
-fun is_ground_term (Term.Var _) = false 
-  | is_ground_term (Term.Fn (_,args)) = List.all is_ground_term args;
-  
-fun is_ground_lit (Formula.Atom (fname,args)) = List.all is_ground_term args
-  | is_ground_lit (Formula.Not fm) = is_ground_lit fm
-  | is_ground_lit _ = false;
-
-fun arith_normalize_literal fm = 
-  let val _ = chatting 2 andalso chat ("\nNormalizing " ^ Formula.toString fm ^ "\n")
-      val fm' = Poly.metis_polyformula fm
-      val _ = chatting 2 andalso fm'<>fm andalso chat ("After normalization:  " ^ Formula.toString fm' ^ "\n")
-  in fm' end;
-
 fun negated_conjunction l = Formula.listMkConj (map Formula.Not l);
 
 fun fmlOfClause cl = Formula.listMkDisj (formulasOfClause cl);
@@ -201,11 +217,13 @@ fun qepcad_false c e l =
                            Formula.And (e,
                              Formula.And (negated_conjunction (List.filter is_ground_algebraic_literal l),
                                conj_of_clauses (!interesting_clauses))))
-      val fm = foldr Formula.Exists (simp_fm body) (!existential_variables)
-  in
-    chatting 1 andalso (print ("Calling QEPCAD\n" ^ Formula.toString fm ^ "\n"); true);
-    Qepcad.call_qepcad fm
-    handle Qepcad.Crash => (print "****ERROR: QEPCAD crashed!*****\n"; false)
+  in case foldr Formula.Exists (simp_fm body) (!existential_variables) of
+         Formula.False => true
+       | Formula.True => false
+       | fm =>
+	   (chatting 1 andalso (print ("Calling QEPCAD\n" ^ Formula.toString fm ^ "\n"); true);
+	    Qepcad.call_qepcad fm
+	    handle Qepcad.Crash => (print "****ERROR: QEPCAD crashed!*****\n"; false))
   end;
 
 fun qepcad_simp_lits l =  
@@ -220,32 +238,27 @@ fun qepcad_simp_lits l =
   in qepcad_simp_lits_helper [] l end;
 
 fun qepcad_arith_simplify_clause cl =
-((*print ("\nsimplifying clause  " ^ clause_to_string cl ^ "\n");*) 
-  (let
+  let
     val lits = formulasOfClause cl
     val literals = List.filter (fn l => l <> Formula.False) (map arith_normalize_literal lits)
-    val parm = #parameters (Clause.dest cl)
   in
     if List.exists (fn l => l = Formula.True) literals then NONE
-     else 
-     SOME (Clause.mk {parameters = parm, id = (Clause.id cl), 
-           thm = Thm.axiom (LiteralSet.fromList 
-                            (map Literal.fromFormula (qepcad_simp_lits literals)))}) 
-  end)); 
+    else 
+    SOME (Clause.mk {parameters = #parameters (Clause.dest cl), 
+		     id = Clause.id cl, 
+		     thm = Thm.axiom (LiteralSet.fromList 
+				      (map Literal.fromFormula (qepcad_simp_lits literals)))}) 
+  end; 
 
-(*A ground algebraic clause whose negation is inconsistent with the other algebraic clauses
-  is a logical consequence of them and therefore redundant. Builds lists of new clauses and
-  new ground algebraic clauses.*)
-fun add_clause_if_new (cl, (cls,algs)) =
-  if is_ground_algebraic_clause cl 
-  then 
-    let val fm = fmlOfClause cl
-    in if qepcad_false [] (Formula.Not fm) []
-       then (chatting 1 andalso chat ("\nIGNORING clause " ^ Formula.toString fm ^ "\n");
- 	     (cls,algs))
-       else (cl::cls, cl::algs)
-    end
-  else (cl::cls, algs);
+(*A clause whose ground algebraic part, when negated, is inconsistent with the other algebraic 
+  clauses is a logical consequence of them and is therefore redundant.*)
+fun clause_is_new cl =
+  let val glits = List.filter is_ground_algebraic_literal (formulasOfClause cl)
+  in if not (null glits) andalso qepcad_false [] (negated_conjunction glits) []
+     then (chatting 1 andalso chat ("\nIGNORING clause " ^ Formula.toString (fmlOfClause cl) ^ "\n");
+	   false)
+     else true
+  end;
 
 (* ------------------------------------------------------------------------- *)
 (* The main proof loop.                                                      *)
@@ -278,15 +291,17 @@ fun iterate resolution =
 	    val _ = chatting 1 andalso chat ("\ngiven clause:\n" ^ clause_to_string cl ^ "\n")
             val (active,cls) = Active.add active cl
             val _ = chatting 2 andalso not (null cls) andalso
-                    chat ("\nunsimplified clauses\n" ^ clauses_to_string cls ^ "\n") ; 
+                    chat ("\nunsimplified clauses (" ^ Int.toString (length cls) ^ ")\n" ^
+                          clauses_to_string cls ^ "\n") ; 
             val cls = List.mapPartial qepcad_arith_simplify_clause cls
-            val (cls,algebraic_cls) = foldl add_clause_if_new ([],[]) cls
+            val cls = List.filter clause_is_new cls
+            val algebraic_cls = List.filter is_ground_algebraic_clause cls
             val _ = interesting_clauses := algebraic_cls @ !interesting_clauses;
             val _ = chatting 2 andalso not (null cls) andalso
                     chat ("\nnew clauses\n" ^ clauses_to_string cls ^ "\n") ; 
             val _ = chatting 2 andalso not (null algebraic_cls) andalso
                   chat ("interesting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
-            val _ = chatting 2 andalso not (null algebraic_cls) andalso
+            val _ = chatting 1 andalso not (null algebraic_cls) andalso
                   chat ("new algebraic clauses\n" ^ clauses_to_string algebraic_cls ^ "\n"); 
             val waiting = Waiting.add waiting (d,cls)
           in
