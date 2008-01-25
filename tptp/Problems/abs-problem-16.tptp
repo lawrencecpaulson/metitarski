@@ -11,3 +11,8 @@
 
 cnf(abs_problem_16_1,negated_conjecture,(~ abs (exp(abs(u))-(1+(abs(u))/2)^2) < (abs(u))^2 * exp(abs(u)) / 4 )).
 
+include('Axioms/general.ax').
+include('Axioms/exp-lower.ax').
+include('Axioms/exp-upper.ax').
+include('Axioms/abs.ax').
+include('Axioms/division.ax').

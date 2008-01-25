@@ -13,3 +13,5 @@
 cnf(log_upper_bound_problem_5_1,negated_conjecture,(-1 < u)).
 cnf(log_upper_bound_problem_5_3,negated_conjecture,(~ ln(1+u) <= u )).
 
+include('Axioms/general.ax').
+include('Axioms/ln-upper.ax').

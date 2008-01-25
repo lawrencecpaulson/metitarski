@@ -10,3 +10,7 @@
 cnf(abs_problem_6_1,negated_conjecture,(abs(u) < 1 )).
 cnf(abs_problem_6_2,negated_conjecture,(~ abs(ln(1+u)) <= - ln(1-abs(u)) )).
 
+include('Axioms/general.ax').
+include('Axioms/ln-lower.ax').
+include('Axioms/ln-upper.ax').
+include('Axioms/abs.ax').

@@ -15,4 +15,6 @@
 cnf(log_lower_bound_problem_9_2,negated_conjecture,(u <= 1/2)).
 cnf(log_lower_bound_problem_9_3,negated_conjecture,(~ -u/(1-u) <= ln(1-u))).
 
-
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/ln-lower.ax').

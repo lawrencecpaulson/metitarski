@@ -12,3 +12,7 @@ cnf(abs_problem_3_1,negated_conjecture,(0 < u)).
 cnf(abs_problem_3_2,negated_conjecture,(u <= 48/100)).
 cnf(abs_problem_3_3,negated_conjecture,(~ abs(ln(1-u)) <= (3*u)/2)).
 
+include('Axioms/general.ax').
+include('Axioms/ln-lower.ax').
+include('Axioms/ln-upper.ax').
+include('Axioms/abs.ax').

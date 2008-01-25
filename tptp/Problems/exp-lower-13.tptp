@@ -19,5 +19,5 @@ cnf(exp_lower_bound_problem_13_3,negated_conjecture,( 0 <= v)).
 cnf(exp_lower_bound_problem_13_4,negated_conjecture,( v^2 = 4+u^2)).
 cnf(exp_lower_bound_problem_13_5,negated_conjecture,( ~ (2 + u^2 + u*v) / 2 <= exp(u))).
 
-
-
+include('Axioms/general.ax').
+include('Axioms/exp-lower.ax').

@@ -9,3 +9,6 @@
 
 cnf(ground_problem_2,negated_conjecture,(~ exp(1) < 4)).
 
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/exp-upper.ax').

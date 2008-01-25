@@ -11,4 +11,6 @@ cnf(two_variable_problem_1_5,negated_conjecture,(~ exp((u*v)/(u+v)) <= exp(u))).
 
 % Trivial by monotonicity of exp. Otherwise not provable. 21-12-2007
 
-
+include('Axioms/general.ax').
+include('Axioms/exp-general.ax').
+include('Axioms/division.ax').

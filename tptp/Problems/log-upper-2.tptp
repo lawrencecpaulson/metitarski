@@ -14,3 +14,5 @@
 cnf(log_upper_bound_problem_2_1,negated_conjecture,(0 < u)).
 cnf(log_upper_bound_problem_2_3,negated_conjecture,(~ ln(u) <= u^2 - u)).
 
+include('Axioms/general.ax').
+include('Axioms/ln-upper.ax').

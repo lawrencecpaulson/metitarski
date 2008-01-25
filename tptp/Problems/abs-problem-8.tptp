@@ -5,8 +5,12 @@
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.
-% (h) If z in C with |z| < 1 with |z|/1+|z| <= |log (1+z)| <= |z| 1+|z|/|1+z|
+% (h) If z in C with |z| < 1 then |z|/(1+|z|) <= |log (1+z)| <= |z| (1+|z|)/|1+z|
 
 cnf(abs_problem_8_1,negated_conjecture,(abs(u) < 1 )).
 cnf(abs_problem_8_2,negated_conjecture,(~ abs(ln(1+u)) <= abs(u) * (1+abs(u)) / abs(1+u)  )).
 
+include('Axioms/general.ax').
+include('Axioms/ln-lower.ax').
+include('Axioms/ln-upper.ax').
+include('Axioms/abs.ax').

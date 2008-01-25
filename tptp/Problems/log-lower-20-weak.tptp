@@ -17,3 +17,6 @@ cnf(log_lower_bound_problem_20_2,negated_conjecture,(u <= 1)).
 cnf(log_lower_bound_problem_20_3,negated_conjecture,(v^3 = u)).
 cnf(log_lower_bound_problem_20_4,negated_conjecture,(~ (u*v + u - v - 4/3) / (u+v) <= ln(u))).
 
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/ln-lower.ax').

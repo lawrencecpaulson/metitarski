@@ -18,3 +18,6 @@ cnf(log_upper_bound_problem_18_3,negated_conjecture,(0 <= v)).
 cnf(log_upper_bound_problem_18_4,negated_conjecture,(v^2 = (1+u))).
 cnf(log_upper_bound_problem_18_5,negated_conjecture,(~ ln(1+u) <= 1/12 + u/v)).
 
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/ln-upper.ax').

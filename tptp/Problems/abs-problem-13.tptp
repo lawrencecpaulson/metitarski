@@ -11,3 +11,8 @@
 
 cnf(abs_problem_13_1,negated_conjecture,(~ abs(exp(u)-(1+u)) <= abs(exp(abs(u)-(1+abs(u))))  )).
 
+include('Axioms/general.ax').
+include('Axioms/exp-lower.ax').
+include('Axioms/exp-upper.ax').
+include('Axioms/abs.ax').
+include('Axioms/division.ax').

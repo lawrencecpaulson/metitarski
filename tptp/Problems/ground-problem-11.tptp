@@ -9,3 +9,5 @@
 
 cnf(ground_problem_11,negated_conjecture,(~ 1/2 < ln(2))).
 
+include('Axioms/general.ax').
+include('Axioms/ln-lower.ax').

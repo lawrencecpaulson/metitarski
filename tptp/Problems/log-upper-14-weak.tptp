@@ -21,3 +21,6 @@ cnf(log_upper_bound_problem_14_1,negated_conjecture,(-2/5 < u)).
 cnf(log_upper_bound_problem_14_2,negated_conjecture,(u <= 0)).
 cnf(log_upper_bound_problem_14_3,negated_conjecture,(~ ln(1+u) <= (2*u)/(2+u))).
 
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/ln-upper.ax').

@@ -14,3 +14,6 @@ cnf(log_upper_bound_problem_23_1,negated_conjecture,(21/10 <= u)).
 cnf(log_upper_bound_problem_23_2,negated_conjecture,(u <= 4)).
 cnf(log_upper_bound_problem_23_3,negated_conjecture,(v^3 = u)).
 cnf(log_upper_bound_problem_23_4,negated_conjecture,(~ ln(u) <= 3*(v-1))).
+
+include('Axioms/general.ax').
+include('Axioms/ln-upper.ax').

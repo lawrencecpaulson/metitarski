@@ -11,3 +11,7 @@
 cnf(abs_problem_2_1,negated_conjecture,(abs(u) <= 1/2)).
 cnf(abs_problem_2_2,negated_conjecture,(~ abs(ln(1+u)-u) <= 2*u^2)).
 
+include('Axioms/general.ax').
+include('Axioms/ln-lower.ax').
+include('Axioms/ln-upper.ax').
+include('Axioms/abs.ax').

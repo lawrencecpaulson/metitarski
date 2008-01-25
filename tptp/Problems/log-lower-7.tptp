@@ -17,3 +17,5 @@
 cnf(log_lower_bound_problem_7_1,negated_conjecture,(-1/2 <= u)).
 cnf(log_lower_bound_problem_7_3,negated_conjecture,(~ u - 2*u^2 <= ln(1+u))).
 
+include('Axioms/general.ax').
+include('Axioms/ln-lower.ax').

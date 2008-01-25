@@ -9,3 +9,5 @@
 
 cnf(ground_problem_9,negated_conjecture,(~ 3^3/6 < exp(3))).
 
+include('Axioms/general.ax').
+include('Axioms/exp-lower.ax').

@@ -11,3 +11,6 @@ cnf(exp_upper_bound_problem_16_1,negated_conjecture,( 0 <= u)).
 cnf(exp_upper_bound_problem_16_2,negated_conjecture,( u < 3)).
 cnf(exp_upper_bound_problem_16_3,negated_conjecture,( ~ exp(u) <= (9+u)^9 / (9^8 * (9-u^2)))).
 
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/exp-upper.ax').

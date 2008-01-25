@@ -15,3 +15,6 @@ cnf(exp_upper_bound_problem_0_1,negated_conjecture,( 0 <= u )).
 cnf(exp_upper_bound_problem_0_2,negated_conjecture,( u <= 1 )).
 cnf(exp_upper_bound_problem_0_3,negated_conjecture,( ~ exp(u) <= 1 + u + u^2)).
 
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/exp-upper.ax').

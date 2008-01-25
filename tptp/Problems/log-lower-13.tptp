@@ -15,3 +15,6 @@
 cnf(log_lower_bound_problem_13_1,negated_conjecture,(1/2 <= u)).
 cnf(log_lower_bound_problem_13_3,negated_conjecture,(~ (3*u^2 - 2*u - 1) / (2*u^2 + 2*u) <= ln(u))).
 
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/ln-lower.ax').

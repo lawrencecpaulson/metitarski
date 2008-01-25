@@ -1,13 +1,17 @@
 
 %----  Exp Upper Bound Problem Conjectures
 
-%----  9   -1/2 <= X ==> exp (X/(1+X)) <= (1+ X) 
+%----  9   -1/2 <= X ==> exp (X/(1+X)) <= 1+X 
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.2.34 1 + x > e^(x/1+x)
 
 % Easy if we eliminate the quotient in the problem presentation itself!
 
-cnf(exp_upper_bound_problem_8_3,negated_conjecture,( (-1/2) <= u)).
+cnf(exp_upper_bound_problem_8_3,negated_conjecture,( -1/2 <= u)).
 cnf(exp_upper_bound_problem_8_4,negated_conjecture,( ~ exp(v) <= 1+u)).
 cnf(exp_upper_bound_problem_8_5,negated_conjecture,((1+u)*v = u)).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/exp-upper.ax').

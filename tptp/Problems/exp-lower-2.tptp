@@ -13,5 +13,5 @@ cnf(exp_lower_bound_problem_2_1,negated_conjecture,( 0 <= u)).
 cnf(exp_lower_bound_problem_2_2,negated_conjecture,( u <= 1)).
 cnf(exp_lower_bound_problem_2_3,negated_conjecture,( ~ (4+u)/4 <= exp(u))).
 
-
-
+include('Axioms/general.ax').
+include('Axioms/exp-lower.ax').

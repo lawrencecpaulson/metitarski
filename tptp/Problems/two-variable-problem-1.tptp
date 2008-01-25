@@ -11,3 +11,6 @@ cnf(two_variable_problem_1_3,negated_conjecture,(0 <= v)).
 cnf(two_variable_problem_1_4,negated_conjecture,(v <= 4)).
 cnf(two_variable_problem_1_5,negated_conjecture,(~ (u-v)/(u+v) <= ln(u/v)/2)).
 
+include('Axioms/general.ax').
+include('Axioms/ln-lower.ax').
+include('Axioms/division.ax').

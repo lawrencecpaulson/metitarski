@@ -11,3 +11,6 @@ cnf(exp_upper_bound_problem_20_1,negated_conjecture,( 0 <= u)).
 cnf(exp_upper_bound_problem_20_2,negated_conjecture,( u < 3)).
 cnf(exp_upper_bound_problem_20_3,negated_conjecture,( ~ exp(u) <= (u^4 + 4*u^3 + 12*u^2 + 24*u + 24) / (24 - 6*u))).
 
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/exp-upper.ax').

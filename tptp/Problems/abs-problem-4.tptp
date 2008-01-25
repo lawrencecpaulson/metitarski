@@ -12,3 +12,8 @@
 cnf(abs_problem_4_1,negated_conjecture,(-1 < u )).
 cnf(abs_problem_4_2,negated_conjecture,(~ (2*abs(u))/(2+u) < abs(ln(1+u)) )).
 
+include('Axioms/general.ax').
+include('Axioms/ln-lower.ax').
+include('Axioms/ln-upper.ax').
+include('Axioms/abs.ax').
+include('Axioms/division.ax').

@@ -15,6 +15,11 @@
 
 cnf(abs_problem_5_1,negated_conjecture,(-1 < u)).
 cnf(abs_problem_5_2,negated_conjecture,(0 <= v)).
-cnf(abs_problem_5_3,negated_conjecture,(v^2 = (1+u))).
+cnf(abs_problem_5_3,negated_conjecture,(v^2 = 1+u)).
 cnf(abs_problem_5_4,negated_conjecture,(~ abs(ln(1+u)) < abs(u)/v)).
 
+include('Axioms/general.ax').
+include('Axioms/ln-lower.ax').
+include('Axioms/ln-upper.ax').
+include('Axioms/abs.ax').
+include('Axioms/division.ax').

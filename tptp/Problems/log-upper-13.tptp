@@ -19,3 +19,6 @@ cnf(log_upper_bound_problem_13_1,negated_conjecture,(0 < u )).
 cnf(log_upper_bound_problem_13_2,negated_conjecture,(u <= 4 )).
 cnf(log_upper_bound_problem_13_3,negated_conjecture,(~ ln(u) <= (2*u^3 + 12*u^2 - 3*u - 11) / (6*u^2 + 15*u + 6))).
 
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/ln-upper.ax').
