@@ -28,6 +28,7 @@ fun non_uniformWeight "ln"  = 500  (*or omega^2 ?*)
   | non_uniformWeight "sin" = 500  (*or omega^2 ?*)
   | non_uniformWeight "cos" = 500  (*or omega^2 ?*)
   | non_uniformWeight "abs" = 200  (*or omega^2 ?*)
+  | non_uniformWeight "lgen" = 200  (*or omega^2 ?*)
   | non_uniformWeight "/" = 50     (*or omega?*)
   | non_uniformWeight "<" = 2
   | non_uniformWeight _ = 1; 
