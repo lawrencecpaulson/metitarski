@@ -164,6 +164,17 @@ fun string_in_stream s is =
 
 exception Crash;
 
+local open Unix
+in
+fun stringOfStatus W_EXITED = "exited"
+  | stringOfStatus (W_EXITSTATUS w) = "exit " ^ Word8.toString w
+  | stringOfStatus (W_SIGNALED s) = "signalled " ^ SysWord.toString (Posix.Signal.toWord s)
+  | stringOfStatus (W_STOPPED w) = "stopped";
+end;
+
+(*Signal: subprocess cpu time limit exceeded*)
+val sigxcpu = Posix.Signal.fromWord (SysWord.fromInt 24);
+
 (*Returns true (for success) iff QEPCAD returns FALSE*)
 fun call_qepcad fm =
    let
@@ -183,7 +194,10 @@ fun call_qepcad fm =
      val status = Unix.fromStatus (Unix.reap proc)
    in
      TextIO.closeOut qe_in; TextIO.closeIn qe_out; 
-     if status = Unix.W_EXITED then () else raise Crash;
+     if status = Unix.W_EXITED then () 
+     else if status = Unix.W_SIGNALED sigxcpu
+     then (print ("CPU time limit exceeded\n"); OS.Process.exit OS.Process.failure)
+     else (print ("****ERROR: exit status = " ^ stringOfStatus status ^ "\n"); raise Crash);
      result
    end
 
