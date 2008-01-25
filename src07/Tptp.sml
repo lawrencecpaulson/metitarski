@@ -551,9 +551,9 @@ local
       ((symbolParser "!=" ++ termParser) >>
        (fn ((),r) => fn l => Literal.mkNeq (l,r))) ||
       ((symbolParser "<" ++ termParser) >>
-       (fn ((),r) => fn l => Literal.mkBinop "<" (true,l,r))) ||
+       (fn ((),r) => fn l => Literal.mkBinop "<=" (false,r,l))) ||
       ((symbolParser ">" ++ termParser) >>
-       (fn ((),r) => fn l => Literal.mkBinop "<" (true,r,l))) ||
+       (fn ((),r) => fn l => Literal.mkBinop "<=" (false,l,r))) ||
       ((symbolParser "<=" ++ termParser) >>
        (fn ((),r) => fn l => Literal.mkBinop "<=" (true,l,r))) ||
       ((symbolParser ">=" ++ termParser) >>
