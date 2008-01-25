@@ -10,7 +10,11 @@ use Getopt::Long;
 my ($indir, $outdir);
 my $replace = 0;
 
-my $command = "addaxioms.pl @ARGV";
+my $current_date = localtime;
+my ($sec,$min,$hour,$mday,$mon,$year) = localtime; 
+my $yyyymmdd = sprintf "%4d-%02d-%02d", $year+1900, $mon+1, $mday;
+
+my $command = "% $yyyymmdd: addaxioms.pl @ARGV";
 
 GetOptions ('indir=s' => \$indir, 'outdir=s' => \$outdir, 'replace' => \$replace) 
  and defined ($indir) and defined ($outdir)
@@ -36,19 +40,25 @@ mkdir "$outdir", 0755 or $replace or die "Can't make directory $outdir: $!\n";
 foreach my $file (readdir INDIR) {
   my $filepath = "$indir/$file";
   next unless (-f $filepath and ($file =~ /\.p/ or $file =~ /\.tptp/));
-  next if (substr($file,0,1) eq ".");
+  next if (substr($file,0,1) eq ".");   #ignore invisible files
   print "Processing problem file $filepath\n";
   open INFILE, "$filepath" or die "unable to open the input file $filepath: $!";
   open OUTFILE, ">$outdir/$file";
+  print OUTFILE $command, "\n";
+  my @localaxioms = ();
   foreach (<INFILE>) {
     last if /%%%%AXIOMS/;  #removes any existing axioms added by this script
-    print OUTFILE;
+    if (/^include *\( *'([^'()]*)' *\) *\.$/) {
+      print "INCLUDE directive: $1\n";
+      open AXFILE, "$1" or die "unable to open the input file $1: $!";
+      @localaxioms = (@localaxioms,"%%%%AXIOMS INCLUDED FROM $1\n",<AXFILE>, "\n");   
+      close AXFILE;
+    } else {
+      print OUTFILE;
+    }
   }
   close INFILE;
-  print OUTFILE "\n", @axioms;
+  print OUTFILE "\n", @axioms, @localaxioms;
   close OUTFILE;
 }
 
-open OUTFILE, ">$outdir/COMMAND.txt";
-print OUTFILE $command, "\n";
-close OUTFILE;
