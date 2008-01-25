@@ -1,0 +1,14 @@
+cnf(log_1,axiom,
+    ( ln(1) = 0 )).
+
+%redundant with linearity?
+cnf(log_monotone1,axiom,
+    ( ~ X <= Y
+    | X <= 0
+    | ln(X) <= ln(Y) )).
+
+cnf(log_monotone2,axiom,
+    ( X <= Y
+    | Y <= 0
+    | ~ ln(X) <= ln(Y) )).
+

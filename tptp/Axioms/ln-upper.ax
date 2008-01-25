@@ -1,0 +1,66 @@
+%---- Log Upper Bounds (Strict)
+
+%---- Log Upper Bound Definitions (n=0)
+
+% LCP, 4-1-2007: the former version of this axiom was actually for n=1.
+cnf(log_upper_bound_case_01,axiom,
+    ( ~ 0 < X
+    | ~ X <= 1
+    | ~ lgen(R, 0, Y) 
+    | lgen(R,ln(X),Y) )).
+
+% Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
+% Agrees with ln(X) when X=1.
+cnf(log_upper_bound_case_02,axiom,
+    ( ~ 0 < X
+    | ~ lgen(R, X - 1, Y)
+    | lgen(R,ln(X),Y) )).
+
+% Formerly restricted to 2<=X<=4, but it holds in fact for 0<X.
+cnf(log_upper_bound_case_03,axiom,
+    ( ~ 0 < X
+    | ~ X/2 <= Y
+    | lgen(R,ln(X),Y) )).
+
+%-- Log Upper Bound Definitions (n=1)
+
+% 2008-01-07: deleted special upper bounds for the interval [1/2,1], as they were poor!
+
+% Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
+% Agrees with ln(X) when X=1.
+cnf(log_upper_bound_case_12,axiom,
+    ( ~ 0 < X
+    | ~ lgen(R, ((2*X^3 - 9*X^2 + 18*X - 11) / 6), Y)
+    | lgen(R,ln(X),Y) )).
+
+% Formerly restricted to 2<=X<=4, but it holds in fact for 0<X.
+cnf(log_upper_bound_case_13,axiom,
+    ( ~ 0 < X
+    | ~ ((X^3 - 9*X^2 + 36*X - 24) / 24) <= Y
+    | lgen(R,ln(X),Y) )).
+
+%-- Log Upper Bound Definitions (n=2)
+
+% Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
+% Agrees with ln(X) when X=1.
+cnf(log_upper_bound_case_22,axiom,
+    ( ~ 0 < X
+    | ~ lgen(R, (12*X^5 - 75*X^4 + 200*X^3 - 300*X^2 + 300*X - 137) / 60, Y)
+    | lgen(R,ln(X),Y) )).
+
+% Formerly restricted to 2<=X<=4, but it holds in fact for 0<X.
+cnf(log_upper_bound_case_23,axiom,
+    ( ~ 0 < X
+    | ~ (6*X^5 - 75*X^4 + 400*X^3 - 1200*X^2 + 2400*X - 1440) / 960 <= Y
+    | lgen(R,ln(X),Y) )).
+
+%-- Log Upper Bound Definitions (n=3)
+
+% Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
+% Agrees with ln(X) when X=1.
+cnf(log_upper_bound_case_32,axiom,
+    ( ~ 0 < X
+    | ~ lgen(R, (60*X^7 - 490*X^6 + 1764*X^5 - 3675*X^4 + 4900*X^3 - 4410*X^2 + 2940*X - 1089) / 420, Y)
+    | lgen(R,ln(X),Y) )).
+
+

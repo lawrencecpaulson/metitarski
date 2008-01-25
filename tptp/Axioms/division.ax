@@ -1,0 +1,43 @@
+%---- Division Axioms
+
+cnf(leq_left_divide_mul,axiom,
+    ( ~ X <= Y*Z
+    | X/Z <= Y
+    | Z <= 0 )).
+
+cnf(leq_left_mul_divide,axiom,
+    ( ~ X <= Y/Z
+    | X*Z <= Y
+    | Z <= 0 )).
+
+cnf(leq_right_divide_mul,axiom,
+    ( ~ X*Z <= Y
+    | X <= Y/Z
+    | Z <= 0 )).
+
+cnf(leq_right_mul_divide,axiom,
+    ( ~ X/Z <= Y
+    | X <= Y*Z
+    | Z <= 0 )).
+
+cnf(eq_left_divide_mul,axiom,
+    ( ~ Y/Z = X
+    | Z = 0
+    | Y = X*Z )).
+
+% apparently redundant given eq_left_divide_mul, but deleting it doubles solution runtimes.
+cnf(eq_right_divide_mul,axiom,
+    ( ~ X = Y/Z
+    | Z = 0
+    | X*Z = Y )).
+
+% Deleting leq_double_divide_mul improves most runtimes (typically by a third)
+
+% Deleting leq_double_mul_divide improves most runtimes a little but loses 13 solutions!
+cnf(leq_double_mul_divide,axiom,
+    ( ~ Y*W <= X*Z
+    | Y <= 0
+    | Z <= 0 
+    | W/Z <= X/Y )).
+
+

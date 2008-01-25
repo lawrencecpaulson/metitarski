@@ -1,0 +1,47 @@
+%---- Log Lower Bound Definitions
+
+% Agrees with ln(X) when X=1.
+cnf(log_lower_bound_case_1_1,axiom,
+    ( ~ 1/2 <= X
+    | ~ X <= 1
+    | ~ lgen(R, X*Y, X-1)
+    | lgen(R,Y,ln(X)) )).
+
+%---- Log Lower Bounds valid for the interval [1,inf), by LCP, 2008-01-07
+%---- The formulas are identical to those of the log UPPER bounds for the interval (0,1].
+
+% Agrees with ln(X) when X=1.
+cnf(log_lower_bound_case_11,axiom,
+    ( ~ 1 <= X
+    | ~ lgen(R, (2*X^2) * Y, 3*X^2 - 4*X + 1)
+    | lgen(R,Y,ln(X)) )).
+
+% Agrees with ln(X) when X=1.
+cnf(log_lower_bound_case_21,axiom,
+    ( ~ 1 <= X
+    | ~ lgen(R, (12*X^4) * Y, 25*X^4 - 48*X^3 + 36*X^2 - 16*X + 3)
+    | lgen(R,Y,ln(X)) )).
+
+% Agrees with ln(X) when X=1.
+cnf(log_lower_bound_case_31,axiom,
+    ( ~ 1 <= X
+    | ~ lgen(R, 60*X^6 * Y, 147*X^6 - 360*X^5 + 450*X^4 - 400*X^3 + 225*X^2 - 72*X + 10)
+    | lgen(R,Y,ln(X)) )).
+
+%---- Log Lower Bounds Extended
+%---- 2008-01-07 we now use the new lower bounds for [1,inf).
+
+% Formerly restricted to [1/2,1], but it holds in fact for (0,1].
+
+cnf(log_lower_bound_case_1_2,axiom,
+    ( ~ 0 < X
+    | ~ X <= 1
+    | ~ lgen(R, (6*X^3) * Y, 11*X^3 - 18*X^2 + 9*X - 2)
+    | lgen(R,Y,ln(X)) )).
+
+cnf(log_lower_bound_case_1_3,axiom,
+    ( ~ 0 < X
+    | ~ X <= 1
+    | ~ lgen(R, (60*X^5) * Y, 137*X^5 - 300*X^4 + 300*X^3 - 200*X^2 + 75*X -12)
+    | lgen(R,Y,ln(X)) )).
+

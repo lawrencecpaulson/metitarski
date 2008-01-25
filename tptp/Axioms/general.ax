@@ -1,0 +1,16 @@
+cnf(lgen_le_pos,axiom,
+    ( ~ X <= Y
+    | lgen(0,X,Y) )).
+
+cnf(lgen_less_pos,axiom,
+    ( ~ X < Y
+    | lgen(1,X,Y) )).
+
+cnf(lgen_le_neg,axiom,
+    ( X <= Y
+    | ~ lgen(0,X,Y) )).
+
+cnf(lgen_less_neg,axiom,
+    ( X < Y
+    | ~ lgen(1,X,Y) )).
+
