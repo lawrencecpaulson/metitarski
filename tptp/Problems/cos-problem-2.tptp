@@ -1,0 +1,15 @@
+
+%---- COS Problem Conjectures
+
+%---- 2   1/2 < X < 1 ==> cos (pi X) < 1 - 2X
+
+% Source: Analytic Inequalities, D.S.Mitrinovic
+% 3.4.9 If 1/2 < r < 1, then cos pi r < 1 - 2r
+
+cnf(cos_problem_2_1,negated_conjecture,(1/2 < u)).
+cnf(cos_problem_2_2,negated_conjecture,(u < 1)).
+cnf(cos_problem_2_3,negated_conjecture,(~ cos (pi*u) < 1 - 2*u)).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/sin-cos-pi.ax').

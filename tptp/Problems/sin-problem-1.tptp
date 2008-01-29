@@ -1,0 +1,15 @@
+
+%---- SIN Problem Conjectures
+
+%---- 1   - pi/2 < X < pi/2 ==> sin (X) / X > 2 / pi
+
+% Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
+% 4.3.79 sin x/x > 2/pi (-pi/2 < x < pi/2)
+
+cnf(sin_problem_1_1,negated_conjecture,(- pi/2 < u)).
+cnf(sin_problem_1_2,negated_conjecture,(u < pi/2)).
+cnf(sin_problem_1_3,negated_conjecture,(~ 2 / pi < sin (u) / u)).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/sin-cos-pi.ax').

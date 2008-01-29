@@ -19,11 +19,9 @@ fun timeap f x =
         val result = f x
     in TextIO.print (end_timing start); result end;
 
-fun pr x = timeap Tptp.prove {filename="../prob4/" ^ x ^ ".tptp"};
+fun pr x = timeap Tptp.prove {filename="../prob6/" ^ x ^ ".tptp"};
 
 Useful.traceLevel := 2;
-
-Qepcad.print_qepcad_calls := true;
 
 PolyML.exception_trace (fn () => pr "log-lower-1");  
 
