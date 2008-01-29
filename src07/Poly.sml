@@ -259,6 +259,28 @@ and factors (Fn ("*",[s,t])) (c,ts) =
 	       SOME r => (Rat.mult (r,c), ts) 
 	     | NONE => (c, t::ts));
 
+(*Try to force any term into a rational form, i.e. with / above*)
+fun rational_fn (Fn (a,[t1,t2])) =
+      let val (nu1,de1) = rational_fn t1
+          and (nu2,de2) = rational_fn t2
+      in  case a of
+      	     "+" => (Fn ("+", [Fn ("*",[nu1,de2]), Fn ("*",[nu2,de1])]),
+      	             Fn ("*",[de1,de2]))
+      	   | "-" => (Fn ("-", [Fn ("*",[nu1,de2]), Fn ("*",[nu2,de1])]),
+      	             Fn ("*",[de1,de2]))
+      	   | "*" => (Fn ("*",[nu1,nu2]), Fn ("*",[de1,de2]))
+      	   | "/" => (Fn ("*",[nu1,de2]), Fn ("*",[de1,nu2]))
+      	   | _ => (Fn (a,[t1,t2]), Fn("1",[]))
+      end
+  | rational_fn (Fn ("-",[t])) = 
+      let val (nu,de) = rational_fn t
+      in  (Fn ("-",[nu]), de)  end
+  | rational_fn t = (t, Fn("1",[]));
+
+fun simp_rational t =
+      let val (nu,de) = rational_fn t
+      in  arith_simplify_term (Fn ("/",[nu,de]))  end;
+
 fun numeric_simp_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
   | numeric_simp_apply_lit "<" [x,y] = truthOf (Rat.lt(x,y))
   | numeric_simp_apply_lit "<=" [x,y] = truthOf (Rat.le(x,y))
@@ -269,7 +291,7 @@ fun simp_Atom (fname, [Fn("-",[s]),Fn("-",[t])]) = simp_Atom (fname, [t,s])
       numeric_simp_apply_lit fname (map (valOf o dest_rational) args) 
       handle Option => Atom (fname, args);
 
-fun simplify_Atom (fname, args) = simp_Atom (fname, map arith_simplify_term args);
+fun simplify_Atom (fname, args) = simp_Atom (fname, map simp_rational args);
 
 
 (*printTm (arith_simplify_term (Term.fromString "~1+u*(u*(6+0))"));

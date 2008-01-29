@@ -11,25 +11,25 @@ cnf(exp_upper_bound_case_1,axiom,
 cnf(exp_upper_bound_case_2,axiom,
     ( ~ 0 <= X
     | ~ X <= 1
-    | ~ lgen(R, 6/(-(X^3) + 3*X^2 - 6*X + 6), Y)
+    | ~ lgen(R, 6, Y * (-(X^3) + 3*X^2 - 6*X + 6))
     | lgen(R,exp(X),Y) )).
 
 cnf(exp_upper_bound_case_3,axiom,
     ( ~ 1 <= X
     | ~ X <= 2
-    | ~ 2304 / ((-(X^3) + 6*X^2 - 24*X + 48)^2) <= Y
+    | ~ 2304 <= Y * (-(X^3) + 6*X^2 - 24*X + 48)^2
     | lgen(R,exp(X),Y) )).
 
 cnf(exp_upper_bound_case_4,axiom,
     ( ~ 2 <= X
     | ~ X <= 3
-    | ~ 4251528 / ((-(X^3) + 9*X^2 - 54*X + 162)^3) <= Y
+    | ~ 4251528 <= Y * (-(X^3) + 9*X^2 - 54*X + 162)^3
     | lgen(R,exp(X),Y) )).
 
 cnf(exp_upper_bound_case_5,axiom,
     ( ~ 3 <= X
     | ~ X <= 4
-    | ~ 21743271936 / ((-(X^3) + 12*X^2 - 96*X + 384)^4) <= Y
+    | ~ 21743271936 <= Y * (-(X^3) + 12*X^2 - 96*X + 384)^4
     | lgen(R,exp(X),Y) )).
 
 %----  Exp Upper Bounds Extended
@@ -45,24 +45,24 @@ cnf(exp_upper_bound_case_1_2,axiom,
 cnf(exp_upper_bound_case_2_2,axiom,
     ( ~ 0 <= X
     | ~ X <= 1
-    | ~ lgen(R, 120 / (-1*X^5 + 5*X^4 - 20*X^3 + 60*X^2 - 120*X + 120), Y)
+    | ~ lgen(R, 120, Y * (-1*X^5 + 5*X^4 - 20*X^3 + 60*X^2 - 120*X + 120))
     | lgen(R,exp(X),Y) )).
 
 cnf(exp_upper_bound_case_3_2,axiom,
     ( ~ 1 <= X
     | ~ X <= 2
-    | ~ 3840^2 / (-1*X^5 + 10*X^4 - 80*X^3 + 480*X^2 - 1920*X + 3840)^2 <= Y
+    | ~ 3840^2 <= Y * (-1*X^5 + 10*X^4 - 80*X^3 + 480*X^2 - 1920*X + 3840)^2
     | lgen(R,exp(X),Y) )).
 
 cnf(exp_upper_bound_case_4_2,axiom,
     ( ~ 2 <= X
     | ~ X <= 3
-    | ~ 29160^3 / (-1*X^5 + 15*X^4 - 180*X^3 + 1620*X^2 - 9720*X + 29160)^3 <= Y
+    | ~ 29160^3 <= Y * (-1*X^5 + 15*X^4 - 180*X^3 + 1620*X^2 - 9720*X + 29160)^3
     | lgen(R,exp(X),Y) )).
 
 cnf(exp_upper_bound_case_5_2,axiom,
     ( ~ 3 <= X
     | ~ X <= 4
-    | ~ 122880^4 / (-1*X^5 + 20*X^4 - 320*X^3 + 3840*X^2 - 30720*X + 122880)^4 <= Y
+    | ~ 122880^4 <= Y * (-1*X^5 + 20*X^4 - 320*X^3 + 3840*X^2 - 30720*X + 122880)^4
     | lgen(R,exp(X),Y) )).
 

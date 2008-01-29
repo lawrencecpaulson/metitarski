@@ -1,17 +1,16 @@
 
 % Exp Lower Bound Problem conjectures
 
-%---- 5    1 <= X <= 4 ==> (X^2+2X+2)/2 <= exp (X) 
+%---- 5    1 <= X <= 4 ==> (X^2+2X+2)/2 <= exp(X) 	(original)
+%---- 5    (X^2+2X+2)/2 <= exp(X) 
+
+% bounds relaxed 2008-01-25
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.7: If n is a natural number, then sum (r=0 to n) x^r / r! < e^x for all x > 0
 % n=2
 
-% User: 0.045  System: 0.013  Real: 0.079
-% EASY with exp-lower-bounds-extended (otherwise apparently impossible)
-
-cnf(exp_lower_bound_problem_5_1,negated_conjecture,( 1 <= u)).
-cnf(exp_lower_bound_problem_5_2,negated_conjecture,( u <= 4)).
+cnf(exp_lower_bound_problem_5_1,negated_conjecture,( 0 <= u)).
 cnf(exp_lower_bound_problem_5_3,negated_conjecture,( ~ (u^2 + 2*u + 2) / 2 <= exp(u))).
 
 include('Axioms/general.ax').

@@ -1,25 +1,16 @@
 
 % Exp Lower Bound Problem conjectures
 
-%---- 1   -1 <= X <= 1 ==> 1 + X <= exp (X) 
+%---- 1   -1 <= X <= 1 ==> 1 + X <= exp (X) 	(original)
+%---- 1   -1 <= X ==> 1 + X <= exp (X) 
+
+%bounds relaxed 2008-01-25
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.2.30 e^x > 1+x
 
-
-% User: 44.614  System: 0.065  Real: 44.692
-%User: 0.606  System: 0.003  Real: 0.611
-
-%With additional lower bounds, it seems to need QEPCAD:
-% exists u. (~((u*(u*(u*(2052+(u*(u*(144+(u*u))))))))<=(u*(u*(2916+(u*(u*(702+(u*(u*17))))))))) /\((~~(2<=u) /\~((5832+(u*(u*(2916+(u*(u*(162+(u*u))))))))<=(u*(5832+(u*(u*(864+(u*(u*18))))))))) /\(~(1<=u) /\(~(0<=u) /\((~(0<=u) \/~(u<=0)) /\((0<=(1+u)) /\(u<=1)))))))
-
-%This particular one is trivial: it contains the conjunction of 2<=u and ~(0<=u).
-
 cnf(exp_lower_bound_problem_1_1,negated_conjecture,( -1 <= u )).
-cnf(exp_lower_bound_problem_1_2,negated_conjecture,( u <= 1 )).
 cnf(exp_lower_bound_problem_1_3,negated_conjecture,( ~ 1+u <= exp(u)) ).
-
-%fof(exp_lower_bound_problem_1,conjecture,(! [X] : ((-1 <= X & X <= 1) => less_equal((1+X),exp(X))) )).
 
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').

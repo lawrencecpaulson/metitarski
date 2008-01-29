@@ -16,5 +16,4 @@ cnf(exp_upper_bound_problem_4_2,negated_conjecture,( u <= 1)).
 cnf(exp_upper_bound_problem_4_3,negated_conjecture,( ~ exp(u) <= (4 + 7*u)/4)).
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/exp-upper.ax').
