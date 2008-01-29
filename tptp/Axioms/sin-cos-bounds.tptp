@@ -43,3 +43,19 @@ cnf(cos_upper_bound_case_1_1,axiom,
 cnf(cos_lower_bound_case_1_1,axiom,
     (~ Y <= (1 - (X^2)/2) 
     | Y <= cos(X) )).
+
+%---- PI Upper Bounds Definitions
+
+%-- PI Upper Bound Definitions (n=0)
+
+cnf(pi_upper_bound_case_1_1,axiom,
+    (~ 651864872 / 204778785 <= Y 
+    | pi <= Y )).
+
+%---- PI Lower Bounds Definitions
+
+%-- PI Lower Bound Definitions (n=0)
+
+cnf(pi_lower_bound_case_1_1,axiom,
+    (~ Y <= 281476/89625
+    | Y <= cos(X) )).
