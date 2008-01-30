@@ -1,40 +1,9 @@
-%---- Absolute Value
-
-cnf(abs_idem,axiom,
-   ( abs(abs(X)) = abs(X) )).
-
-cnf(abs_left_nonnegative_le1,axiom,
+cnf(abs_nonnegative,axiom,
    ( ~ 0 <= X
-   | ~ X <= Y
-   | abs(X) <= Y )).
+   | abs(X) = X )).
 
-cnf(abs_left_negative_le1,axiom,
+cnf(abs_negative,axiom,
    ( 0 <= X
-   | ~ -X <= Y
-   | abs(X) <= Y )).
+   | abs(X) = -X )).
 
-cnf(abs_left_nonnegative_le2,axiom,
-   ( ~ abs(X) <= Y
-   | X <= Y )).
 
-cnf(abs_left_negative_le2,axiom,
-   ( ~ abs(X) <= Y
-   | -X <= Y )).
-
-cnf(abs_right_nonnegative_le1,axiom,
-   ( ~ Y <= X
-   | Y <= abs(X) )).
-
-cnf(abs_right_negative_le1,axiom,
-   ( ~ Y <= -X
-   | Y <= abs(X) )).
-
-cnf(abs_right_nonnegative_le2,axiom,
-   ( ~ 0 <= X
-   | ~ Y <= abs(X)
-   | Y <= X )).
-
-cnf(abs_right_negative_le2,axiom,
-   ( 0 <= X
-   | ~ Y <= abs(X)
-   | Y <= -X )).
