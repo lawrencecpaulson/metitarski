@@ -34,8 +34,8 @@ fun non_uniformWeight "ln"  = 500  (*or omega^2 ?*)
   | non_uniformWeight _ = 1; 
 
 (*LCP: Extended KBO has a subterm coefficient function.*)
-fun subterm_coeff "ln"  = 8
-  | subterm_coeff "exp" = 8
+fun subterm_coeff "ln"  = 10
+  | subterm_coeff "exp" = 10
   | subterm_coeff "sin"  = 8
   | subterm_coeff "cos" = 8
   | subterm_coeff _ = 1; 
