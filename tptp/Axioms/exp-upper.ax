@@ -1,68 +1,54 @@
 %----  Exp Upper Bound Definitions
 
+% Taylor series up to term 2
 % Agrees with exp(X) when X=0.
-cnf(exp_upper_bound_case_1,axiom,
-    ( ~ -1 <= X
-    | ~ X <= 0
-    | ~ lgen(R, ((X^2 + 2*X + 2) / 2), Y)
+cnf(exp_upper_taylor_2,axiom,
+    ( ~ X <= 0
+    | ~ lgen(R, 1 + X + X^2/2, Y)
     | lgen(R,exp(X),Y) )).
 
+% Positive upper bounds hold because Taylor(n,-x) <= exp(-x) = 1/exp(x) for odd n and all x.
+% Therefore, exp(x) <= 1/Taylor(n,-x) provided the denominator is positive.
+% For n=3, the denominator goes to zero at 2 * sinh(asinh(1)/3) + 1 = 1.596 and is
+%   positive below this point.
+
+% Reciprocal Taylor series up to term 3
 % Agrees with exp(X) when X=0.
-cnf(exp_upper_bound_case_2,axiom,
-    ( ~ 0 <= X
-    | ~ X <= 1
+cnf(exp_upper_recip_taylor_3,axiom,
+    ( ~ X <= 3/2
     | ~ lgen(R, 6, Y * (-(X^3) + 3*X^2 - 6*X + 6))
     | lgen(R,exp(X),Y) )).
 
+% Square of reciprocal Taylor series up to term 3
 cnf(exp_upper_bound_case_3,axiom,
-    ( ~ 1 <= X
-    | ~ X <= 2
+    ( ~ X <= 3
     | ~ 2304 <= Y * (-(X^3) + 6*X^2 - 24*X + 48)^2
     | lgen(R,exp(X),Y) )).
 
+% Cube of reciprocal Taylor series up to term 3
 cnf(exp_upper_bound_case_4,axiom,
-    ( ~ 2 <= X
-    | ~ X <= 3
+    ( ~ X <= 3
     | ~ 4251528 <= Y * (-(X^3) + 9*X^2 - 54*X + 162)^3
     | lgen(R,exp(X),Y) )).
 
+% Fourth power of reciprocal Taylor series up to term 3
 cnf(exp_upper_bound_case_5,axiom,
-    ( ~ 3 <= X
-    | ~ X <= 4
+    ( ~ X <= 5
     | ~ 21743271936 <= Y * (-(X^3) + 12*X^2 - 96*X + 384)^4
     | lgen(R,exp(X),Y) )).
 
 %----  Exp Upper Bounds Extended
 
+% Taylor series up to term 4
 % Agrees with exp(X) when X=0.
-cnf(exp_upper_bound_case_1_2,axiom,
-    ( ~ -1 <= X
-    | ~ X <= 0
-    | ~ lgen(R, ((X^4 + 4*X^3 + 12*X^2 + 24*X + 24) / 24), Y)
+cnf(exp_upper_taylor_4,axiom,
+    ( ~ X <= 0
+    | ~ lgen(R, 1 + X + X^2/2 + X^3/6 + X^4/24, Y)
     | lgen(R,exp(X),Y) )).
 
 % Agrees with exp(X) when X=0.
 cnf(exp_upper_bound_case_2_2,axiom,
-    ( ~ 0 <= X
-    | ~ X <= 1
+    ( ~ X <= 2
     | ~ lgen(R, 120, Y * (-1*X^5 + 5*X^4 - 20*X^3 + 60*X^2 - 120*X + 120))
-    | lgen(R,exp(X),Y) )).
-
-cnf(exp_upper_bound_case_3_2,axiom,
-    ( ~ 1 <= X
-    | ~ X <= 2
-    | ~ 3840^2 <= Y * (-1*X^5 + 10*X^4 - 80*X^3 + 480*X^2 - 1920*X + 3840)^2
-    | lgen(R,exp(X),Y) )).
-
-cnf(exp_upper_bound_case_4_2,axiom,
-    ( ~ 2 <= X
-    | ~ X <= 3
-    | ~ 29160^3 <= Y * (-1*X^5 + 15*X^4 - 180*X^3 + 1620*X^2 - 9720*X + 29160)^3
-    | lgen(R,exp(X),Y) )).
-
-cnf(exp_upper_bound_case_5_2,axiom,
-    ( ~ 3 <= X
-    | ~ X <= 4
-    | ~ 122880^4 <= Y * (-1*X^5 + 20*X^4 - 320*X^3 + 3840*X^2 - 30720*X + 122880)^4
     | lgen(R,exp(X),Y) )).
 
