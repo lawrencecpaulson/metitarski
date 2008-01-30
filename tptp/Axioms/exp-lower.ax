@@ -1,112 +1,42 @@
 %----  Exp Lower Bound Definitions
 
-%NB the claims below have only been verified by plotting, NOT PROVED.
+%A Dictionary of Inequalities, P. S. Bullen, 1998, page 83:
+% exp(x) > 1 + x + ... + x^n/n!  provided n is odd and x <> 0.
 
-% Formerly restricted to -3<=X<=-2, but it holds in fact for all X.
-% Agrees with exp(X) when X=0.
-cnf(exp_lower_bound_case_1,axiom,
-    ( ~ lgen(R, Y, (1 + X/3 + (1/2)*(X/3)^2 + (1/6)*(X/3)^3)^3)
-    | lgen(R,Y,exp(X)) )).
+% Note also that x<=y implies x^k <= y^k for odd k.
 
-% Formerly restricted to -2<=X<=-1, but it holds in fact for -2<=X.
-% Agrees with exp(X) when X=0.
-cnf(exp_lower_bound_case_1,axiom,
-    ( ~ -2 <= X
-    | ~ lgen(R, Y, (1 + X/2 + (1/2)*(X/2)^2 + (1/6)*(X/2)^3)^2)
-    | lgen(R,Y,exp(X)) )).
-
-% Formerly restricted to -1<=X<=0, but it holds in fact for all X.
-% Agrees with exp(X) when X=0.
-cnf(exp_lower_bound_case_1,axiom,
-    ( ~ lgen(R, Y, (X^3 + 3*X^2 + 6*X + 6) / 6)
-    | lgen(R,Y,exp(X)) )).
-
-% Formerly restricted to 0<=X<=1, but it holds in fact for 0<=X.
-% Agrees with exp(X) when X=0. VERY POOR ABOVE 1: delete??
-cnf(exp_lower_bound_case_2,axiom,
-    ( ~ 0 <= X
-    | ~ lgen(R, Y * (X^2 - 2*X + 2), 2)
-    | lgen(R,Y,exp(X)) )).
-
-% Formerly restricted to 1<=X<=2, but it holds in fact for 0<=X.
-% Agrees with exp(X) when X=0. VERY POOR ABOVE 1.5: delete??
-cnf(exp_lower_bound_case_3,axiom,
-    ( ~ 0 <= X
-    | ~ lgen(R, Y * (X^2 - 4*X + 8)^2, 64)
-    | lgen(R,Y,exp(X)) )).
-
-% Formerly restricted to 2<=X<=3, but it holds in fact for 0<=X.
-% Agrees with exp(X) when X=0. VERY POOR ABOVE 2.5: delete??
-cnf(exp_lower_bound_case_4,axiom,
-    ( ~ 0 <= X
-    | ~ lgen(R, Y * (X^2 - 6*X + 18)^3, 5832)
-    | lgen(R,Y,exp(X)) )).
-
-% Formerly restricted to 3<=X<=4, but it holds in fact for 0<=X.
-% Agrees with exp(X) when X=0. VERY POOR ABOVE 3: delete??
-cnf(exp_lower_bound_case_5,axiom,
-    ( ~ 0 <= X
-    | ~ lgen(R, Y * (X^2 - 8*X + 32)^4, 1048576)
-    | lgen(R,Y,exp(X)) )).
-
-%----  Exp Lower Bounds Extended
-
-% ************THE BEST APPROXIMATION AMONG THE LIST************
-% Formerly restricted to -3<=X<=-2, but it holds in fact for -3<=X.
-cnf(exp_lower_bound_case_1,axiom,
-    ( ~ -3 <= X
-    | ~ lgen(R, Y, (1 + X/3 + (1/2)*(X/3)^2 + (1/6)*(X/3)^3 + (1/24)*(X/3)^4 + (1/120)*(X/3)^5)^3)
-    | lgen(R,Y,exp(X)) )).
-
-% Formerly restricted to -2<=X<=-1, but it holds in fact for -2<=X.
-cnf(exp_lower_bound_case_1,axiom,
-    ( ~ -2 <= X
-    | ~ lgen(R, Y, (1 + X/2 + (1/2)*(X/2)^2 + (1/6)*(X/2)^3 + (1/24)*(X/2)^4 + (1/120)*(X/2)^5)^2)
-    | lgen(R,Y,exp(X)) )).
-
-% Formerly restricted to -1<=X<=0, but it holds in fact for -1<=X.
-%  POOR ABOVE 0: delete??
-cnf(exp_lower_bound_case_1_2,axiom,
-    ( ~ -1 <= X
-    | ~ Y <= (X^5 + 5*X^4 + 20*X^3 + 60*X^2 + 120*X + 120) / 24
-    | lgen(R,Y,exp(X)) )).
-
-% Formerly restricted to 0<=X<=1, but it holds in fact for 0<=X.
-% Agrees with exp(X) when X=0. VERY POOR ABOVE 1.5: delete??
-cnf(exp_lower_bound_case_2_2,axiom,
-    ( ~ 0 <= X
-    | ~ lgen(R, Y * (X^4 - 4*X^3 + 12*X^2 - 24*X + 24), 24)
-    | lgen(R,Y,exp(X)) )).
-
-% Formerly restricted to 1<=X<=2, but it holds in fact for 0<=X.
-% Agrees with exp(X) when X=0. VERY POOR ABOVE 3: delete??
-cnf(exp_lower_bound_case_3_2,axiom,
-    ( ~ 0 <= X
-    | ~ lgen(R, Y * (X^4 - 8*X^3 + 48*X^2 - 192*X + 384)^2, 384^2)
-    | lgen(R,Y,exp(X)) )).
-
-% Formerly restricted to 2<=X<=3, but it holds in fact for 0<=X.
-% Agrees with exp(X) when X=0.
-cnf(exp_lower_bound_case_4_2,axiom,
-    ( ~ 0 <= X
-    | ~ lgen(R, Y * (X^4 - 12*X^3 + 108*X^2 - 648*X + 1944)^3, 1944^3)
-    | lgen(R,Y,exp(X)) )).
-
-% Formerly restricted to 3<=X<=4, but it holds in fact for 0<=X.
-cnf(exp_lower_bound_case_5_2,axiom,
-    ( ~ 0 <= X
-    | ~ lgen(R, Y * (X^4 - 16*X^3 + 192*X^2 - 1536*X + 6144)^4, 6144^4)
-    | lgen(R,Y,exp(X)) )).
-
-%---- More Looser Exp Lower Bounds
-
-% deleted exp_lower_bound_case_6: it seemed to be redundant
-
-cnf(exp_lower_bound_case_7,axiom,
+% Taylor series up to term 1
+cnf(exp_lower_taylor_1,axiom,
     ( ~ lgen(R,Y,1+X)
     | lgen(R,Y,exp(X)) )).
 
-cnf(exp_lower_bound_case_8,axiom,
-    ( ~ 0 <= X
-    | ~ lgen(R, Y, (2 + 2*X + X^2) / 2)
+% Taylor series up to term 3
+% Agrees with exp(X) when X=0.
+cnf(exp_lower_taylor_3,axiom,
+    ( ~ lgen(R, Y, 1 + X + X^2/2 + X^3/6)
+    | lgen(R,Y,exp(X)) )).
+
+% Taylor series up to term 5
+cnf(exp_lower_taylor_5,axiom,
+    ( ~ lgen (R, Y, 1 + X + X^2/2 + X^3/6 + X^4/24 + X^5/120)
+    | lgen(R,Y,exp(X)) )).
+
+% Taylor series up to term 7
+cnf(exp_lower_taylor_7,axiom,
+    ( ~ lgen (R, Y, 1 + X + X^2/2 + X^3/6 + X^4/24 + X^5/120 + X^6/720 + X^7/5040)
+    | lgen(R,Y,exp(X)) )).
+
+% Based on the Taylor series up to term 3
+% Formerly restricted to -3<=X<=-2, but it holds for all X since x<=y implies x^3 <= y^3.
+% Agrees with exp(X) when X=0.
+cnf(exp_lower_taylor_3_cubed,axiom,
+    ( ~ lgen(R, Y, (1 + X/3 + (1/2)*(X/3)^2 + (1/6)*(X/3)^3)^3)
+    | lgen(R,Y,exp(X)) )).
+
+% Based on the Taylor series up to term 5
+% ************THE BEST APPROXIMATION AMONG THE LIST************
+% Formerly restricted to -3<=X<=-2, but it holds for -3<=X.
+cnf(exp_lower_taylor_5_cubed,axiom,
+    ( ~ -3 <= X
+    | ~ lgen(R, Y, (1 + X/3 + (1/2)*(X/3)^2 + (1/6)*(X/3)^3 + (1/24)*(X/3)^4 + (1/120)*(X/3)^5)^3)
     | lgen(R,Y,exp(X)) )).
