@@ -1,13 +1,6 @@
-%---- Log Upper Bounds (Strict)
+%---- Log Upper Bounds
 
 %---- Log Upper Bound Definitions (n=0)
-
-% LCP, 4-1-2007: the former version of this axiom was actually for n=1.
-cnf(log_upper_bound_case_01,axiom,
-    ( ~ 0 < X
-    | ~ X <= 1
-    | ~ lgen(R, 0, Y) 
-    | lgen(R,ln(X),Y) )).
 
 % Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
 % Agrees with ln(X) when X=1.
