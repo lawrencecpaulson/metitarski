@@ -12,5 +12,5 @@ cnf(cos_upper_bound_case_1_1,axiom,
 %-- Cos Lower Bound Definitions (n=0)
 
 cnf(cos_lower_bound_case_1_1,axiom,
-    (~ lgen(R, Y, (1 - (X^2)/2)) 
+    (~ lgen(R, Y, 1 - (X^2)/2 + (X^4)/24 - (X^6/720)) 
     | lgen(R, Y, cos(X)) )).
