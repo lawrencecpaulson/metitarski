@@ -12,5 +12,7 @@ cnf(sin_problem_3_3,negated_conjecture,(~ sin (u) / u <= 1)).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
-include('Axioms/sin-cos-pi.ax').
+include('Axioms/sin.ax').
+include('Axioms/pi.ax').
+
 

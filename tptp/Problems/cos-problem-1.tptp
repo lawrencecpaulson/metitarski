@@ -11,5 +11,5 @@ cnf(cos_problem_1_2,negated_conjecture,(u < 1/2)).
 cnf(cos_problem_1_3,negated_conjecture,(~ cos (pi*u) > 1 - 2*u)).
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
-include('Axioms/sin-cos-pi.ax').
+include('Axioms/cos.ax').
+include('Axioms/pi.ax').
