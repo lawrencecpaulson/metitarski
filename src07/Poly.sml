@@ -249,6 +249,10 @@ fun arith_simplify_term (Fn ("+",[s,t])) =
           (s', Fn("1",[])) => s'
         | (s', t') => simp_Fn ("/",[s',t']))
   | arith_simplify_term (Fn ("rational",[s,t])) = Fn ("/",[s,t])
+  | arith_simplify_term (t as Fn(f,[u])) =  (*simplify function arguments*)
+      if mem f ["ln","exp","sin","cos","abs"]
+      then Fn(f, [arith_simplify_term (metis_polynate u)])
+      else arith_simplify_product (factors t (Rat.one, []))
   | arith_simplify_term t = arith_simplify_product (factors t (Rat.one, []))
 and factors (Fn ("*",[s,t])) (c,ts) =
       factors (arith_simplify_term s) (factors (arith_simplify_term t) (c,ts))
