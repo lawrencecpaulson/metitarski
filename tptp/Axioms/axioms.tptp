@@ -1,4 +1,0 @@
-cnf(le_linear,axiom,(Y <= X | X <= Y)).
-
-%---- Less converted to less_equal now handled by parsing: x<y parses to ~(y<=x).
-

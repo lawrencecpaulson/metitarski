@@ -1,0 +1,18 @@
+
+%---- PI Upper Bounds Definitions
+
+%-- PI Upper Bound Definitions (n=0)
+
+% 3.1416 as a fraction
+cnf(pi_upper_bound_case_1_1,axiom,
+    (~ 3927 / 1250 <= Y
+    | lgen(R,pi,Y) )).
+
+%---- PI Lower Bounds Definitions
+
+%-- PI Lower Bound Definitions (n=0)
+
+% 3.141592 as a fraction
+cnf(pi_lower_bound_case_1_1,axiom,
+    (~ Y <= 392699/125000
+    | lgen(R,Y,pi) )).
