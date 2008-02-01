@@ -8,6 +8,9 @@
 
 cnf(abs_problem_12_1,negated_conjecture,(~ exp(abs(u)) - 1 <= abs(u) * exp(abs(u))  )).
 
+% Not proved even for u>=1, when it is trivial. Some problem with multiple occurrences of exp.
+
+
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').
 include('Axioms/exp-upper.ax').

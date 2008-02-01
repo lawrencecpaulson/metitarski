@@ -1,0 +1,21 @@
+
+%---- ABS Problem Conjectures
+
+%---- 5   -1 < X ==> ln (1+X) <= |X| / sqrt(1+X)
+
+% Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
+% Logarithmic Function Inequalities.
+% (d) If x > -1, then 2 |x| / (2 + x) <= |log (1+x)| <= |x| / sqrt (1+x)
+
+% Related to log-lower-17 and log-upper-18
+
+cnf(abs_problem_5_1,negated_conjecture,(-1 < u)).
+cnf(abs_problem_5_2,negated_conjecture,(0 <= v)).
+cnf(abs_problem_5_3,negated_conjecture,(v^2 = 1+u)).
+cnf(abs_problem_5_4,negated_conjecture,(~ abs(ln(1+u)) <= 1 + abs(u)/v)).
+
+include('Axioms/general.ax').
+include('Axioms/ln-lower.ax').
+include('Axioms/ln-upper.ax').
+include('Axioms/abs.ax').
+include('Axioms/division.ax').
