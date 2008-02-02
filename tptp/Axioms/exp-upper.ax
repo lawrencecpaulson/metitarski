@@ -7,6 +7,13 @@ cnf(exp_upper_taylor_2,axiom,
     | ~ lgen(R, 1 + X + X^2/2, Y)
     | lgen(R,exp(X),Y) )).
 
+% Taylor series up to term 4
+% Agrees with exp(X) when X=0.
+cnf(exp_upper_taylor_4,axiom,
+    ( ~ X <= 0
+    | ~ lgen(R, 1 + X + X^2/2 + X^3/6 + X^4/24, Y)
+    | lgen(R,exp(X),Y) )).
+
 % Positive upper bounds hold because Taylor(n,-x) <= exp(-x) = 1/exp(x) for odd n and all x.
 % Therefore, exp(x) <= 1/Taylor(n,-x) provided the denominator is positive.
 % For n=3, the denominator goes to zero at 2 * sinh(asinh(1)/3) + 1 = 1.596 and is
@@ -38,13 +45,6 @@ cnf(exp_upper_bound_case_5,axiom,
     | lgen(R,exp(X),Y) )).
 
 %----  Exp Upper Bounds Extended
-
-% Taylor series up to term 4
-% Agrees with exp(X) when X=0.
-cnf(exp_upper_taylor_4,axiom,
-    ( ~ X <= 0
-    | ~ lgen(R, 1 + X + X^2/2 + X^3/6 + X^4/24, Y)
-    | lgen(R,exp(X),Y) )).
 
 % Agrees with exp(X) when X=0.
 cnf(exp_upper_bound_case_2_2,axiom,

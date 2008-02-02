@@ -10,6 +10,8 @@ cnf(cos_problem_2_1,negated_conjecture,(1/2 < u)).
 cnf(cos_problem_2_2,negated_conjecture,(u < 1)).
 cnf(cos_problem_2_3,negated_conjecture,(~ cos (pi*u) < 1 - 2*u)).
 
+%Seemingly not provable because our approximations violate the result at both endpoints.
+
 include('Axioms/general.ax').
 include('Axioms/cos.ax').
 include('Axioms/pi.ax').

@@ -6,7 +6,7 @@
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.3.81 sin x / x <= 1 (0 <= x <= pi)
 
-cnf(sin_problem_3_1,negated_conjecture,(0 <= u)).
+cnf(sin_problem_3_1,negated_conjecture,(0 < u)).
 cnf(sin_problem_3_2,negated_conjecture,(u <= pi)).
 cnf(sin_problem_3_3,negated_conjecture,(~ sin (u) / u <= 1)).
 

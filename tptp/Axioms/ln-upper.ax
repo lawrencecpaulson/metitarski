@@ -1,5 +1,7 @@
 %---- Log Upper Bounds
 
+% Can input the [1,2] ones to REDUCE by   for i := 1 step 1 until 2*N+1  sum (-(1-x)^i / i);
+
 %---- Log Upper Bound Definitions (n=0)
 
 % Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
