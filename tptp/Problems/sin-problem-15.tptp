@@ -1,0 +1,22 @@
+
+%---- SIN Problem Conjectures
+
+%---- 15 0 < X < Y < (6)^(1/2) ==> (Y-Y^3/6)/(X-X^3/6) < sin Y/sin X
+
+% Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
+% Trigonometric Function Inequalities.
+% (o) Let us write S_(2n-1)(x) = sum(i=1 to n) (-1)^(i-1)x^(2i-1)/(2i-1)!, C_(2n)(x)=sum(i=0 to n) (-1)^(i-1)x^(2i)/(2i)!
+% then If 0 < x < y < (6)^(1/2) then, with the above notation, S_(4n-1)(y)/S_(4n-1)(x) < sin y/sin x < S_(4n+1)(y)/S_(4n+1)(x)
+
+cnf(sin_problem_15_1,negated_conjecture,(0 < u)).
+cnf(sin_problem_15_1,negated_conjecture,(u < v)).
+cnf(sin_problem_15_1,negated_conjecture,(w^2 = 6)).
+cnf(sin_problem_15_1,negated_conjecture,(0 < w)).
+cnf(sin_problem_15_1,negated_conjecture,(v < w)).
+cnf(sin_problem_15_1,negated_conjecture,(~ (v - v^3/6)/(u - u^3/6) < sin (v) / sin (u)).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/sin.ax').
+
+
