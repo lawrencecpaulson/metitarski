@@ -1,0 +1,15 @@
+
+%---- SQRT Problem Conjectures
+
+%---- 2   sqrt (2) + sqrt (3) < 315/100
+
+% Source: examples.pvs
+% Interval package
+% lemma: sqrt23
+
+cnf(atan_problem_2_1,negated_conjecture,(~ sqrt (2) + sqrt (3) < 315/100)).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/sqrt.ax').
+
