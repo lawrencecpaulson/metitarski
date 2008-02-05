@@ -16,5 +16,5 @@ cnf(atan_problem_1_6,negated_conjecture,(~ atan u > 8*u*v/(3*v+w))).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
-include('Axioms/atan.ax').
+include('Axioms/atan-lower.ax').
 

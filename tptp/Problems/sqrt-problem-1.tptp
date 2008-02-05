@@ -9,9 +9,9 @@
 
 cnf(sqrt_problem_1_1,negated_conjecture,(0 <= u)).
 cnf(sqrt_problem_1_2,negated_conjecture,(u <= 2)).
-cnf(atan_problem_1_3,negated_conjecture,(~ sqrt (u) + sqrt (3) < 315/100)).
+cnf(sqrt_problem_1_3,negated_conjecture,(~ sqrt (u) + sqrt (3) < 315/100)).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
-include('Axioms/sqrt.ax').
+include('Axioms/sqrt-upper.ax').
 

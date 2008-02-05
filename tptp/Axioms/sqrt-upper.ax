@@ -11,6 +11,6 @@ cnf(sqrt_upper_bound_case_0,axiom,
 
 cnf(sqrt_upper_bound_case_1,axiom,
     ( ~ 0 <= X
-    | ~ lgen(R, ((X+1)^2+X)/(2*(X+1)), Y)
-    | lgen(R,atan(X),Y) )).
+    | ~ lgen(R, ((X+1)^2+X), Y * 2 * (X+1))
+    | lgen(R,sqrt(X),Y) )).
 
