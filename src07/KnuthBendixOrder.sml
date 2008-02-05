@@ -27,6 +27,8 @@ fun non_uniformWeight "ln"  = 500  (*or omega^2 ?*)
   | non_uniformWeight "exp" = 500  (*or omega^2 ?*)
   | non_uniformWeight "sin" = 500  (*or omega^2 ?*)
   | non_uniformWeight "cos" = 500  (*or omega^2 ?*)
+  | non_uniformWeight "atan" = 500  (*or omega^2 ?*)
+  | non_uniformWeight "sqrt" = 500  (*or omega^2 ?*)
   | non_uniformWeight "abs" = 200  (*or omega^2 ?*)
   | non_uniformWeight "lgen" = 200  (*or omega^2 ?*)
   | non_uniformWeight "/" = 50     (*or omega?*)
@@ -38,6 +40,8 @@ fun subterm_coeff "ln"  = 25
   | subterm_coeff "exp" = 25
   | subterm_coeff "sin"  = 25
   | subterm_coeff "cos" = 25
+  | subterm_coeff "atan" = 25
+  | subterm_coeff "sqrt" = 10
   | subterm_coeff _ = 1; 
 
 (* Default precedence = by arity *)
