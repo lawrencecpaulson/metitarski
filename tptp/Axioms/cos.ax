@@ -7,6 +7,8 @@ cnf(cos_upper_bound_case_1,axiom,
     (~ lgen(R, (1 - (X^2)/2 + (X^4)/24), Y) 
     | lgen(R, cos(X), Y) )).
 
+%-- Cos Upper Bound Definitions (n=2)
+
 cnf(cos_upper_bound_case_2,axiom,
     (~ lgen(R, 1 - (X^2)/2 + (X^4)/24 - X^6/720 + X^8/40320, Y) 
     | lgen(R, cos(X), Y) )).
@@ -15,13 +17,17 @@ cnf(cos_upper_bound_case_2,axiom,
 
 %-- Cos Lower Bound Definitions (n=0)
 
-cnf(cos_lower_bound_case_1_1,axiom,
+cnf(cos_lower_bound_case_0,axiom,
     (~ Y <= (1 - (X^2)/2) 
     | Y <= cos(X) )).
+
+%-- Cos Lower Bound Definitions (n=1)
 
 cnf(cos_lower_bound_case_1,axiom,
     (~ lgen(R, Y, 1 - (X^2)/2 + (X^4)/24 - (X^6/720)) 
     | lgen(R, Y, cos(X)) )).
+
+%-- Cos Lower Bound Definitions (n=2)
 
 %cnf(cos_lower_bound_case_2,axiom,
 %    (~ lgen(R, Y, 1 - (X^2)/2 + (X^4)/24 - X^6/720 + X^8/40320 - X^10/3628800 )
