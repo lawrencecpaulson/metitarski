@@ -13,7 +13,7 @@ cnf(sin_problem_15_1,negated_conjecture,(u < v)).
 cnf(sin_problem_15_1,negated_conjecture,(w^2 = 6)).
 cnf(sin_problem_15_1,negated_conjecture,(0 < w)).
 cnf(sin_problem_15_1,negated_conjecture,(v < w)).
-cnf(sin_problem_15_1,negated_conjecture,(~ (v - v^3/6)/(u - u^3/6) < sin (v) / sin (u)).
+cnf(sin_problem_15_1,negated_conjecture,(~ (v - v^3/6)/(u - u^3/6) < sin (v) / sin (u))).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

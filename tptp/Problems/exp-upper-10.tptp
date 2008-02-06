@@ -14,4 +14,3 @@ cnf(exp_upper_bound_problem_10_3,negated_conjecture,((u-1)*v = u)).
 
 include('Axioms/general.ax').
 include('Axioms/exp-upper.ax').
-include('Axioms/division.ax').
