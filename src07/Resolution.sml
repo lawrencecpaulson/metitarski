@@ -110,17 +110,23 @@ fun is_ground_lit (Formula.Atom (fname,args)) = List.all is_ground_term args
 
 fun arith_normalize_literal fm = 
   let val _ = chatting 2 andalso chat ("\nNormalizing " ^ Formula.toString fm ^ "\n")
-      val fm' = Poly.metis_polyformula fm
-      val _ = chatting 2 andalso fm'<>fm andalso chat ("After normalization:  " ^ Formula.toString fm' ^ "\n")
-  in fm' end;
+      val (fm',zlits) = Poly.metis_polyformula fm
+      val _ = chatting 2 andalso fm'<>fm andalso 
+              chat ("After normalization:  " ^ Formula.toString fm' ^ "\n")
+      val _ = chatting 2 andalso not (null zlits) andalso 
+              chat ("Division literals:  " ^ join ", " (map Formula.toString zlits) ^ "\n")
+  in  (fm',zlits)  end;
 
 fun arith_normalize_ground_literal fm = 
-  if is_ground_lit fm then arith_normalize_literal fm else fm;
+  if is_ground_lit fm then arith_normalize_literal fm
+  else (fm,[]);
 
 (*For initial simplification of GROUND clauses. Needed e.g. to cope with -1/2, since (-1)/2
-  is not a legal rational.*)
+  is not a legal rational. This in turn allows us to avoid using the division axioms if the
+  conjecture involves rational constants.*)
 fun arith_normalize_clause cl =
-  let val literals = map arith_normalize_ground_literal (formulasOfClause cl)
+  let val (lits,zlits) = Poly.map_accum arith_normalize_ground_literal (formulasOfClause cl)
+      val literals = List.filter (fn l => l <> Formula.False) (lits@zlits)
   in
       Clause.mk {parameters = #parameters (Clause.dest cl), 
 		 id = Clause.id cl, 
@@ -238,9 +244,8 @@ fun qepcad_simp_lits l =
   in qepcad_simp_lits_helper [] l end;
 
 fun qepcad_arith_simplify_clause cl =
-  let
-    val lits = formulasOfClause cl
-    val literals = List.filter (fn l => l <> Formula.False) (map arith_normalize_literal lits)
+  let val (lits,zlits) = Poly.map_accum arith_normalize_literal (formulasOfClause cl)
+      val literals = List.filter (fn l => l <> Formula.False) (lits@zlits)
   in
     if List.exists (fn l => l = Formula.True) literals then NONE
     else 

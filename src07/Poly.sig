@@ -1,6 +1,8 @@
 signature Poly =
 sig
 
+val map_accum: ('a -> 'b * 'c list) -> 'a list -> 'b list * 'c list
+
 val mk_numeric : Int.int -> Term.term
 val dest_numeric : Term.term -> Int.int option
 val mk_rational : Rat.rat -> Term.term

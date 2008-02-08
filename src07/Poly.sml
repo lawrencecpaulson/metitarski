@@ -134,25 +134,6 @@ fun metis_polynate tm =
   | Fn("-",[s,t]) => horner_sub (metis_polynate s) (metis_polynate t)
   | Fn("-",[t]) => horner_neg (metis_polynate t)
   | _ => horner_atom tm; 
-(*
-open Poly;
-fun printTm t = print (Term.toString t ^ "\n");
-printTm (metis_polynate (Term.fromString "-1"));
-printTm (metis_polynate (Term.fromString "(-1+u)^2"));
-printTm (metis_polynate (Term.fromString "(u + v)^6"));
-printTm (metis_polynate (Term.fromString "-6 * ((u + (v^2))^2)"));
-printTm (metis_polynate (Term.fromString "-6 * ((u + (v^2))^2)"));
-printTm (metis_polynate (Term.fromString "6 * ((x^2 + (y^2))^2)"));
-printTm (metis_polynate (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
-printTm (metis_polynate (Term.fromString "(u + v)^3 + ln(u)"));
-printTm (metis_polynate (Term.fromString "exp(u) + u + v + v + ln(u)"));
-printTm (metis_polynate (Term.fromString "(u + ln(u))^6"));
-
-printTm (metis_polynate (Term.fromString "(1+x)^2"));
-printTm (metis_polynate (Term.fromString "6 * ((x + (y^2))^2)"));
-printTm (metis_polynate (Term.fromString "6 * ((x^2 + (y^2))^2)"));
-printTm (metis_polynate (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
-*)
 
 (*Extract the positive terms*)
 fun positive_poly (Fn ("-", [Fn (ns, [])])) = Fn("0",[])
@@ -163,8 +144,6 @@ fun positive_poly (Fn ("-", [Fn (ns, [])])) = Fn("0",[])
           SOME r => if Rat.ge0 r then t else Fn("0",[]) 
         | NONE => t);
 
-(*printTm (arith_simplify_term (positive_poly (Term.fromString "~1 + u * (4 + u * (~5 + u * 2))")));*)
-
 (*Extract the negative terms, while making them positive*)
 fun negative_poly (Fn ("-", [Fn (ns, [])])) = Fn (ns, [])
   | negative_poly (Fn("*",[s,t])) = Fn("*",[s, negative_poly t])
@@ -173,9 +152,6 @@ fun negative_poly (Fn ("-", [Fn (ns, [])])) = Fn (ns, [])
      (case dest_rational t of
           SOME r => if Rat.ge0 r then Fn("0",[])  else metis_rational1 Rat.neg t
         | NONE => Fn("0",[]));
-
-(*printTm ((negative_poly (Term.fromString "~1 + u * (4 + u * (~5 + u * 2))")));
-printTm (arith_simplify_term (negative_poly (Term.fromString "~1 + u * (4 + u * (~5 + u * 2))")));*)
 
 (*Reverse the Horner transformation, producing a sum of products [UNUSED]*)
 fun monomials (Fn ("+",[s,t])) ms = monomials s (monomials t ms)
@@ -191,12 +167,6 @@ fun flat_sum t =
   case monomials t [] of
       [] => mk_numeric 0
     | m::ms => List.foldl mk_sum m ms;
-
-(*
-printTm (flat_sum (metis_polynate (Term.fromString "u + ln(u) + v")));
-printTm (flat_sum (metis_polynate (Term.fromString "exp(u) + ln(u) + v")));
-printTm (flat_sum (metis_polynate (Term.fromString "exp(u)*2 - (ln(u) + v)")));
-*)
 
 (* ------------------------------------------------------------------------- *)
 (* Do likewise for Metis atom so the RHS is zero.                                  *)
@@ -244,6 +214,11 @@ fun arith_simplify_term (Fn ("+",[s,t])) =
           (Fn("0",[]), t') => t'
         | (s', Fn("0",[])) => s'
         | (s', t') => simp_Fn ("+",[s',t']))
+  | arith_simplify_term (Fn ("-",[s,t])) =
+     (case (arith_simplify_term s, arith_simplify_term t) of
+          (Fn("0",[]), t') => Fn ("-",[t'])
+        | (s', Fn("0",[])) => s'
+        | (s', t') => simp_Fn ("-",[s',t']))
   | arith_simplify_term (Fn ("/",[s,t])) =
      (case (arith_simplify_term s, arith_simplify_term t) of
           (s', Fn("1",[])) => s'
@@ -263,27 +238,43 @@ and factors (Fn ("*",[s,t])) (c,ts) =
 	       SOME r => (Rat.mult (r,c), ts) 
 	     | NONE => (c, t::ts));
 
-(*Try to force any term into a rational form, i.e. with / above*)
-fun rational_fn (Fn (a,[t1,t2])) =
-      let val (nu1,de1) = rational_fn t1
-          and (nu2,de2) = rational_fn t2
+(*Try to force any term into a rational form, i.e. with / above. Result is a list of
+  numerator terms, a list of denominator terms and a list of terms that must not be zero.
+  The latter are not all denominator terms but just those involve in cross-multiplication.*)
+fun rational_fn (Fn ("+",[Fn("0",[]), t])) = rational_fn t 
+      (*Catch degenerate cases to avoid getting spurious denominator terms*)
+  | rational_fn (Fn ("+",[t, Fn("0",[])])) = rational_fn t
+  | rational_fn (Fn ("-",[Fn("0",[]), t])) = rational_fn (Fn ("-",[t]))
+  | rational_fn (Fn ("-",[t, Fn("0",[])])) = rational_fn t
+  | rational_fn (Fn (a,[t1,t2])) =
+      let val (nu1,de1,divs1) = rational_fn t1
+          and (nu2,de2,divs2) = rational_fn t2
       in  case a of
       	     "+" => (Fn ("+", [Fn ("*",[nu1,de2]), Fn ("*",[nu2,de1])]),
-      	             Fn ("*",[de1,de2]))
+      	             Fn ("*",[de1,de2]),
+      	             [de1,de2]@divs1@divs2)
       	   | "-" => (Fn ("-", [Fn ("*",[nu1,de2]), Fn ("*",[nu2,de1])]),
-      	             Fn ("*",[de1,de2]))
-      	   | "*" => (Fn ("*",[nu1,nu2]), Fn ("*",[de1,de2]))
-      	   | "/" => (Fn ("*",[nu1,de2]), Fn ("*",[de1,nu2]))
-      	   | _ => (Fn (a,[t1,t2]), Fn("1",[]))
+      	             Fn ("*",[de1,de2]),
+      	             [de1,de2]@divs1@divs2)
+      	   | "*" => (Fn ("*",[nu1,nu2]), Fn ("*",[de1,de2]), divs1@divs2)
+      	   | "/" => (Fn ("*",[nu1,de2]), Fn ("*",[de1,nu2]), divs1@divs2)
+      	   | _ => (Fn (a,[t1,t2]), Fn("1",[]), [])
       end
   | rational_fn (Fn ("-",[t])) = 
-      let val (nu,de) = rational_fn t
-      in  (Fn ("-",[nu]), de)  end
-  | rational_fn t = (t, Fn("1",[]));
+      let val (nu,de,divs) = rational_fn t
+      in  (Fn ("-",[nu]), de, divs)  end
+  | rational_fn t = (t, Fn("1",[]), []);
+
+fun map_accum f [] = ([], [])
+  | map_accum f (t::ts) =
+      let val (ys,zs1) = map_accum f ts
+          val (y,zs2) = f t
+      in  (y::ys, zs1@zs2)
+      end;
 
 fun simp_rational t =
-      let val (nu,de) = rational_fn t
-      in  arith_simplify_term (Fn ("/",[nu,de]))  end;
+      let val (nu,de,divs) = rational_fn t
+      in  (arith_simplify_term (Fn ("/",[nu,de])), divs)  end;
 
 fun numeric_simp_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
   | numeric_simp_apply_lit "<" [x,y] = truthOf (Rat.lt(x,y))
@@ -295,20 +286,13 @@ fun simp_Atom (fname, [Fn("-",[s]),Fn("-",[t])]) = simp_Atom (fname, [t,s])
       numeric_simp_apply_lit fname (map (valOf o dest_rational) args) 
       handle Option => Atom (fname, args);
 
-fun simplify_Atom (fname, args) = simp_Atom (fname, map simp_rational args);
+fun make_eqzero_literal t = simp_Atom ("=", [t, Fn("0",[])]);
 
-
-(*printTm (arith_simplify_term (Term.fromString "~1+u*(u*(6+0))"));
-printTm (arith_simplify_term (Term.fromString "(6+u*0)"));
-printTm (arith_simplify_term (Term.fromString "(6+u*~1)"));
-printTm (arith_simplify_term (Term.fromString "(0+u*~1+v)"));
-printTm (arith_simplify_term (Term.fromString "0 + v * 1 + u * (0 + u * 0)"));
-printTm (arith_simplify_term (Term.fromString "1 + v * 0 + u * (0 + u * 1)"));
-printTm (arith_simplify_term (Term.fromString "0 + u * (0 + u * 0) + v * 1"));
-printTm (arith_simplify_term (Term.fromString "u * (0 + u * 0) + v * 1"));
-printTm (arith_simplify_term (Term.fromString "u * 0 + v"));
-printTm (arith_simplify_term (Term.fromString "1 + u * (0 + u * 1) + v * 0"));
-*)
+fun simplify_Atom (fname, args) = 
+      let val (rats,divs) = map_accum simp_rational args
+          val divs = List.filter (fn l => l <> Formula.False)
+                                 (map (make_eqzero_literal o arith_simplify_term) divs)
+      in  (simp_Atom (fname, rats), divs)  end;
 
 val alg_ops = ["*","+","-","rational"];
 
@@ -322,7 +306,7 @@ fun is_algebraic (Term.Var _) = true
 
 fun is_ground_algebraic (Fn (_,[])) = true 
   | is_ground_algebraic (Fn ("/",args)) = List.all is_numeric args
-  | is_ground_algebraic (Fn ("^",[t,u])) = is_numeric u andalso is_algebraic t
+  | is_ground_algebraic (Fn ("^",[t,u])) = is_numeric u andalso is_ground_algebraic t
   | is_ground_algebraic (Fn (f,args)) = mem f alg_ops andalso List.all is_ground_algebraic args
   | is_ground_algebraic _ = false;
 
@@ -364,22 +348,57 @@ fun mk_relation (a,t) =
      
 fun metis_polyformula fm =
   case fm of
-    Formula.False => Formula.False
-  | Formula.True => Formula.True
+    Formula.False => (Formula.False, [])
+  | Formula.True => (Formula.True, [])
   | Formula.Atom (a,[s,t]) => mk_relation (a, metis_polynate (Fn("-",[s,t])))
   | Formula.Atom (a,ts) => simplify_Atom (a, map metis_polynate ts)  (*SOME OTHER PREDICATE?*)
-  | Formula.Not p => simp_Not (metis_polyformula p) 
-  | Formula.And (p,q) => Formula.And (metis_polyformula p, metis_polyformula q)
-  | Formula.Or (p,q) => Formula.Or (metis_polyformula p, metis_polyformula q)
-  | Formula.Imp (p,q) => Formula.Imp (metis_polyformula p, metis_polyformula q)
-  | Formula.Iff (p,q) => Formula.Iff (metis_polyformula p, metis_polyformula q)
-  | Formula.Forall (x,p) => Formula.Forall (x, metis_polyformula p)
-  | Formula.Exists (x,p) => Formula.Exists (x, metis_polyformula p);
+  | Formula.Not p => 
+      let val (p',divs) = metis_polyformula p
+      in (simp_Not p',divs) end 
+  | _ => raise Bug "metis_polyformula";
+
+end;
 
 (*
+PolyML.Compiler.debug := true;  
 open Poly;
 open PolyML.Debug;
+fun printTm t = print (Term.toString t ^ "\n");
+printTm (metis_polynate (Term.fromString "-1"));
+printTm (metis_polynate (Term.fromString "(-1+u)^2"));
+printTm (metis_polynate (Term.fromString "(u + v)^6"));
+printTm (metis_polynate (Term.fromString "-6 * ((u + (v^2))^2)"));
+printTm (metis_polynate (Term.fromString "-6 * ((u + (v^2))^2)"));
+printTm (metis_polynate (Term.fromString "6 * ((x^2 + (y^2))^2)"));
+printTm (metis_polynate (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
+printTm (metis_polynate (Term.fromString "(u + v)^3 + ln(u)"));
+printTm (metis_polynate (Term.fromString "exp(u) + u + v + v + ln(u)"));
+printTm (metis_polynate (Term.fromString "(u + ln(u))^6"));
+
+printTm (metis_polynate (Term.fromString "(1+x)^2"));
+printTm (metis_polynate (Term.fromString "6 * ((x + (y^2))^2)"));
+printTm (metis_polynate (Term.fromString "6 * ((x^2 + (y^2))^2)"));
+printTm (metis_polynate (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
+
+printTm (arith_simplify_term (Term.fromString "~1+u*(u*(6+0))"));
+printTm (arith_simplify_term (Term.fromString "(6+u*0)"));
+printTm (arith_simplify_term (Term.fromString "(6+u*~1)"));
+printTm (arith_simplify_term (Term.fromString "(0+u*~1+v)"));
+printTm (arith_simplify_term (Term.fromString "0 + v * 1 + u * (0 + u * 0)"));
+printTm (arith_simplify_term (Term.fromString "1 + v * 0 + u * (0 + u * 1)"));
+printTm (arith_simplify_term (Term.fromString "0 + u * (0 + u * 0) + v * 1"));
+printTm (arith_simplify_term (Term.fromString "u * (0 + u * 0) + v * 1"));
+printTm (arith_simplify_term (Term.fromString "u * 0 + v"));
+printTm (arith_simplify_term (Term.fromString "1 + u * (0 + u * 1) + v * 0"));
+
+printTm (flat_sum (metis_polynate (Term.fromString "u + ln(u) + v")));
+printTm (flat_sum (metis_polynate (Term.fromString "exp(u) + ln(u) + v")));
+printTm (flat_sum (metis_polynate (Term.fromString "exp(u)*2 - (ln(u) + v)")));
+
 fun printFm t = print (Formula.toString t ^ "\n");
+fun printFm2 (t,xs) = (printFm t, xs);
+printFm2 (metis_polyformula (Formula.fromString "~(abs u / (1 + abs u) <= abs (ln (1 + u)))"));
+
 printFm (metis_polyformula (Formula.fromString "($X <= $_12 / $_13 * $Z)"));
 printFm (metis_polyformula (Formula.fromString "0 / 0 <= 0"));
 printFm (metis_polyformula (Formula.fromString "$u - 1 = $u^2"));
@@ -406,6 +425,3 @@ printFm (metis_polyformula (Formula.fromString "- ln(x) < v^2 + exp(ln(v))"));
 metis_polyformula (Formula.fromString "~4 <= 0");
 metis_polyformula (Formula.fromString "-4 <= 0");
 *)
-
-
-end
