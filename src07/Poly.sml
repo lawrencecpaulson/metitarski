@@ -125,7 +125,10 @@ fun metis_polynate tm =
 	  SOME n => horner_pow (metis_polynate p) n
 	| _ => raise Error ("polynate: not a constant integer exponent : " ^ ns))
   | Fn("/",[s,t]) => 
-     (case dest_numeric t of
+     (case dest_numeric s of
+          SOME 0 => s  (*zero!*)
+        | _ => 
+      case dest_numeric t of
           SOME 0 => horner_atom tm  (*leave division by zero as-is*)
         | SOME n => horner_mul (metis_polynate s) (mk_rational (Rat.inv (Rat.rat_of_intinf n)))
         | NONE => horner_atom tm)
@@ -281,7 +284,10 @@ fun numeric_simp_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
   | numeric_simp_apply_lit "<=" [x,y] = truthOf (Rat.le(x,y))
   | numeric_simp_apply_lit _ _ = raise Option;
 
-fun simp_Atom (fname, [Fn("-",[s]),Fn("-",[t])]) = simp_Atom (fname, [t,s])
+(*Simplify an atomic expression, which can only be = or <=.  Negate both sides to simplify.*)
+fun simp_Atom (fname, [Fn("-",[s]), Fn("-",[t])]) = simp_Atom (fname, [t,s])
+  | simp_Atom (fname, [s as Fn(_,[]), Fn("-",[t])]) = simp_Atom (fname, [t, simp_Fn("-",[s])])
+  | simp_Atom (fname, [Fn("-",[s]), t as Fn(_,[])]) = simp_Atom (fname, [simp_Fn("-",[t]), s])
   | simp_Atom (fname, args) =
       numeric_simp_apply_lit fname (map (valOf o dest_rational) args) 
       handle Option => Atom (fname, args);
