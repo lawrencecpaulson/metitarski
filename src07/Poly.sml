@@ -118,12 +118,12 @@ fun horner_pow p n = funpow n (horner_mul p) (Fn("1",[]));
 fun metis_polynate tm =
   case tm of
     Fn(ns,[]) => (*It is a number, or it is a variable like u, v*)
-      (case IntInf.fromString ns of SOME n => tm | _ => horner_atom tm)
+      (case IntInf.fromString ns of SOME n => tm | NONE => horner_atom tm)
   | Fn("rational",_) => tm
   | Fn("^",[p,Fn(ns,[])]) =>
       (case IntInf.fromString ns of
 	  SOME n => horner_pow (metis_polynate p) n
-	| _ => raise Error ("polynate: not a constant integer exponent : " ^ ns))
+	| NONE => raise Error ("polynate: not a constant integer exponent : " ^ ns))
   | Fn("/",[s,t]) => 
      (case dest_numeric s of
           SOME 0 => s  (*zero!*)
@@ -275,9 +275,24 @@ fun map_accum f [] = ([], [])
       in  (y::ys, zs1@zs2)
       end;
 
+fun simp_mk_neg (Fn ("+",[s,t])) = simp_Fn ("+",[simp_mk_neg s, simp_mk_neg t])
+  | simp_mk_neg (Fn ("*",[s,t])) = simp_Fn ("*",[s, simp_mk_neg t])  (*coeff is in t*)
+  | simp_mk_neg t = simp_Fn ("-",[t])   
+
+fun simp_mk_quo (Fn ("+",[s,t]), r) = simp_Fn ("+",[simp_mk_quo (s,r), simp_mk_quo (t,r)])
+  | simp_mk_quo (Fn ("*",[s,t]), r) = simp_Fn ("*",[s, simp_mk_quo (t,r)])  (*coeff is in t*)
+  | simp_mk_quo (Fn ("-",[t]), r) = simp_Fn ("-",[simp_mk_quo (t,r)])   
+  | simp_mk_quo (t,r) = 
+	(case dest_rational t of
+	    SOME r' => mk_rational (Rat.mult (r', Rat.inv r))
+	  | NONE => mk_prod (t, mk_rational (Rat.inv r)));
+
 fun simp_rational t =
       let val (nu,de,divs) = rational_fn t
-      in  (arith_simplify_term (Fn ("/",[nu,de])), divs)  end;
+          val u = (case dest_rational de of
+		      SOME r => simp_mk_quo (nu,r)
+		    | NONE => Fn ("/",[nu,de]))
+      in  (arith_simplify_term u, divs)  end;
 
 fun numeric_simp_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
   | numeric_simp_apply_lit "<" [x,y] = truthOf (Rat.lt(x,y))
@@ -316,18 +331,6 @@ fun is_ground_algebraic (Fn (_,[])) = true
   | is_ground_algebraic (Fn (f,args)) = mem f alg_ops andalso List.all is_ground_algebraic args
   | is_ground_algebraic _ = false;
 
-fun simp_mk_neg (Fn ("+",[s,t])) = simp_Fn ("+",[simp_mk_neg s, simp_mk_neg t])
-  | simp_mk_neg (Fn ("*",[s,t])) = simp_Fn ("*",[s, simp_mk_neg t])  (*coeff is in t*)
-  | simp_mk_neg t = simp_Fn ("-",[t])   
-
-fun simp_mk_quo (Fn ("+",[s,t]), r) = simp_Fn ("+",[simp_mk_quo (s,r), simp_mk_quo (t,r)])
-  | simp_mk_quo (Fn ("*",[s,t]), r) = simp_Fn ("*",[s, simp_mk_quo (t,r)])  (*coeff is in t*)
-  | simp_mk_quo (Fn ("-",[t]), r) = simp_Fn ("-",[simp_mk_quo (t,r)])   
-  | simp_mk_quo (t,r) = 
-	(case dest_rational t of
-	    SOME r' => mk_rational (Rat.mult (r', Rat.inv r))
-	  | _ => mk_prod (t, mk_rational (Rat.inv r)));
-
 (*Trying to isolate the biggest term, t. Divide both sides by any constant coefficient it carries.*)
 fun divide_coeff (a, t, u) = 
  case t of
@@ -336,7 +339,7 @@ fun divide_coeff (a, t, u) =
 	    SOME r => if Rat.gt0 r
 	              then simplify_Atom(a, [t', simp_mk_quo (simp_mk_neg u, r)])
 	              else simplify_Atom(a, [simp_mk_quo (u, Rat.neg r), t'])
-	  | _ => simplify_Atom(a, [t, simp_mk_neg u]))
+	  | NONE => simplify_Atom(a, [t, simp_mk_neg u]))
    | _ => simplify_Atom(a, [t, simp_mk_neg u]);
 
 fun mk_relation (a,t) =
