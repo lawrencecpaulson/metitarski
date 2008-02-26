@@ -1,7 +1,7 @@
 
 %---- COS Problem Conjectures
 
-%---- 2   1/2 < X < 1 ==> cos (pi X) < 1 - 2X
+%---- 2w   101/200 < X < 98/100 ==> cos (pi X) < 1 - 2X
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.4.9 If 1/2 < r < 1, then cos pi r < 1 - 2r

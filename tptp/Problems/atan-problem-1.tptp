@@ -1,7 +1,7 @@
 
 %---- ATAN Problem Conjectures
 
-%---- 1   0 < X ==> atan (X) > 8sqrt(3)X/(3*sqrt(3)+sqrt(75+80X^2))
+%---- 1   0 < X ==> atan (X) > 8(3)^(1/2)X/(3*(3)^(1/2)+(75+80X^2)^(1/2))
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities.

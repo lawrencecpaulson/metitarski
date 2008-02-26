@@ -1,7 +1,7 @@
 
 %---- Log Lower Bound Problem Conjectures
 
-%---- 12w   0 <= X <= 1/2 ==> -3/2 X <= ln (1-X) 
+%---- 12w   0 <= X <= 12/25 ==> -3/2 X <= ln (1-X) 
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.1.35 |ln (1-x)| <= 3 x / 2 (0 < x <= 0.5828)

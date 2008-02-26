@@ -1,7 +1,7 @@
 
 %----  Exp Upper Bound Problem Conjectures
 
-%----  13w   0 <= X < 4 ==> exp (X) <= (X^3 + 6X^2 + 18X + 24)/(24-6X) 
+%----  13w   1 <= X < 4 ==> exp (X) <= (X^3 + 6X^2 + 18X + 24)/(24-6X) 
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.6: e^x <= n/n-x . x^n/n! + sum (v=0 to n-1) x^v/v! (0 <= x < n)

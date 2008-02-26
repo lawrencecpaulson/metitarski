@@ -1,17 +1,20 @@
 
 %----  Exp Upper Bound Problem Conjectures
 
-%----  3   0 <= X <= 1 ==> exp (-X) <= (2 - X) / 2
+%----  3  0 <= X <= 1 ==> exp (X) <= 1 + X + X^2
 
-% Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
-% 4.2.37 e^(-x) < 1-x/2 (0 < x <= 1.5936)
+% Source: Ln.thy
+% Author: Jeremy Avigad
+% lemma: exp_bound
+% [0 <= x; x <= 1] ==> exp x <= 1 + x + x^2
 
-% Without transitivity User: 6.048  System: 0.008  Real: 6.064
-%User: 0.313  System: 0.004  Real: 0.319
+% With antisym and the second bound axiom only User: 14.320  System: 0.026  Real: 14.352
+%User: 0.775  System: 0.005  Real: 0.781
 
-cnf(exp_upper_bound_problem_6_3,negated_conjecture,( 0 <= u)).
-cnf(exp_upper_bound_problem_6_4,negated_conjecture,( u <= 1)).
-cnf(exp_upper_bound_problem_6_5,negated_conjecture,( ~ exp(-u) <= (2-u)/2)).
+cnf(exp_upper_bound_problem_3_1,negated_conjecture,( 0 <= u )).
+cnf(exp_upper_bound_problem_3_2,negated_conjecture,( u <= 1 )).
+cnf(exp_upper_bound_problem_3_3,negated_conjecture,( ~ exp(u) <= 1 + u + u^2)).
 
 include('Axioms/general.ax').
+include('Axioms/division.ax').
 include('Axioms/exp-upper.ax').

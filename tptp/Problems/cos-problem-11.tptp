@@ -9,7 +9,7 @@
 % then for all x,n, (-1)^(n+1)(cos x - C_2n(x)) >= 0; (-1)^(n+1) x (sin x - S_(2n+1)(x)) >=0
 % n=1
 
-cnf(sin_problem_11_1,negated_conjecture,(~ (cos (u) - 1 + u^2/2) >= 0)).
+cnf(cos_problem_11_1,negated_conjecture,(~ (cos (u) + 1 - u^2/2) >= 0)).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

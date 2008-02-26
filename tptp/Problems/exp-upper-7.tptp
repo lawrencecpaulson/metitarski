@@ -1,7 +1,7 @@
 
 %----  Exp Upper Bound Problem Conjectures
 
-%----  7  0 <= X <= 1 ==> exp (-X) <= 1 / (1 + X)
+%----  7  -1 < X <= 1 ==> exp (-X) <= 1 / (1 + X)
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.2.31 e^x < 1/1-x (x < 1)
@@ -9,9 +9,9 @@
 % Doesn't terminate for -1 < X <= 1
 %User: 0.607  System: 0.005  Real: 0.614
 
-cnf(exp_upper_bound_problem_5_3,negated_conjecture,( -1 < u)).
-cnf(exp_upper_bound_problem_5_4,negated_conjecture,( u <= 1)).
-cnf(exp_upper_bound_problem_5_5,negated_conjecture,( ~ exp(-u) <= 1/(1+u))).
+cnf(exp_upper_bound_problem_7_3,negated_conjecture,( -1 < u)).
+cnf(exp_upper_bound_problem_7_4,negated_conjecture,( u <= 1)).
+cnf(exp_upper_bound_problem_7_5,negated_conjecture,( ~ exp(-u) <= 1/(1+u))).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
