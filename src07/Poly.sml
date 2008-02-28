@@ -228,7 +228,7 @@ fun arith_simplify_term (Fn ("+",[s,t])) =
         | (s', t') => simp_Fn ("/",[s',t']))
   | arith_simplify_term (Fn ("rational",[s,t])) = Fn ("/",[s,t])
   | arith_simplify_term (t as Fn(f,[u])) =  (*simplify function arguments*)
-      if mem f ["ln","exp","sin","cos","abs"]
+      if mem f ["ln","exp","sin","cos","atan","abs","sqrt"]
       then Fn(f, [arith_simplify_term (metis_polynate u)])
       else arith_simplify_product (factors t (Rat.one, []))
   | arith_simplify_term t = arith_simplify_product (factors t (Rat.one, []))
@@ -339,6 +339,7 @@ fun divide_coeff (a, t, u) =
 	    SOME r => if Rat.gt0 r
 	              then simplify_Atom(a, [t', simp_mk_quo (simp_mk_neg u, r)])
 	              else simplify_Atom(a, [simp_mk_quo (u, Rat.neg r), t'])
+(*??	  | NONE => simplify_Atom(a, [Fn("x", [t',arith_simplify_term c]), simp_mk_neg u]))*)
 	  | NONE => simplify_Atom(a, [t, simp_mk_neg u]))
    | _ => simplify_Atom(a, [t, simp_mk_neg u]);
 
