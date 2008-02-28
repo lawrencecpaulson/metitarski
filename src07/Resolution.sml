@@ -124,14 +124,12 @@ fun arith_normalize_ground_literal fm =
 (*For initial simplification of GROUND clauses. Needed e.g. to cope with -1/2, since (-1)/2
   is not a legal rational. This in turn allows us to avoid using the division axioms if the
   conjecture involves rational constants.*)
-fun arith_normalize_clause cl =
-  let val (lits,zlits) = Poly.map_accum arith_normalize_ground_literal (formulasOfClause cl)
+fun arith_normalize_clause th =
+  let val lits0 = (map Literal.toFormula o LiteralSet.toList o Thm.clause) th
+      val (lits,zlits) = Poly.map_accum arith_normalize_ground_literal lits0
       val literals = List.filter (fn l => l <> Formula.False) (lits@zlits)
   in
-      Clause.mk {parameters = #parameters (Clause.dest cl), 
-		 id = Clause.id cl, 
-		 thm = Thm.axiom (LiteralSet.fromList 
-				  (map Literal.fromFormula literals))}
+      Thm.axiom (LiteralSet.fromList (map Literal.fromFormula literals))
   end; 
 
 (* ------------------------------------------------------------------------- *)
@@ -145,8 +143,8 @@ val default : parameters =
 fun new parameters ths =
     let
       val {active = activeParm, waiting = waitingParm} = parameters
+      val ths = map arith_normalize_clause ths
       val (active,cls) = Active.new activeParm ths  (* cls = factored ths *)
-      val cls = map arith_normalize_clause cls
       val waiting = Waiting.new waitingParm cls
     in
       existential_variables := 
@@ -260,10 +258,32 @@ fun qepcad_arith_simplify_clause cl =
 fun clause_is_new cl =
   let val glits = List.filter is_ground_algebraic_literal (formulasOfClause cl)
   in if not (null glits) andalso qepcad_false [] (negated_conjunction glits) []
-     then (chatting 1 andalso chat ("\nIGNORING clause " ^ Formula.toString (fmlOfClause cl) ^ "\n");
+     then (chatting 1 andalso chat ("\nIGNORING clause " ^ clause_to_string cl ^ "\n");
 	   false)
      else true
   end;
+
+(*Print a line in the trace for each ground algebraic literal and each ground instance
+  of an elementary function.*)
+fun is_ground_term (Term.Fn (f,args)) = List.all is_ground_term args
+  | is_ground_term _ = false;
+
+fun has_groundfun (Term.Fn (f,args)) = 
+      if mem f ["ln","exp","sin","cos","atan","abs","sqrt"] then List.exists is_ground_term args
+      else List.exists has_groundfun args
+  | has_groundfun _ = false;
+
+fun is_groundfun_literal (Formula.Atom t) = 
+      mem (Atom.name t) ["=","<=","<"] andalso List.exists has_groundfun (Atom.arguments t) 
+  | is_groundfun_literal (Formula.Not f) = is_groundfun_literal f;
+
+fun is_ground_lit l = is_ground_algebraic_literal l orelse is_groundfun_literal l;
+
+fun chat_ground cl =
+  if List.exists is_ground_lit (formulasOfClause cl) 
+  then (chat ("GROUND: " ^ clause_to_string cl ^ "\n"); ())
+  else ();
+    
 
 (* ------------------------------------------------------------------------- *)
 (* The main proof loop.                                                      *)
@@ -299,8 +319,15 @@ fun iterate resolution =
                     chat ("\nunsimplified clauses (" ^ Int.toString (length cls) ^ ")\n" ^
                           clauses_to_string cls ^ "\n") ; 
             val cls = List.mapPartial qepcad_arith_simplify_clause cls
+            val _ = chatting 1 andalso (List.app chat_ground cls; true)
             val cls = List.filter clause_is_new cls
             val algebraic_cls = List.filter is_ground_algebraic_clause cls
+(*The alternative to the two lines above is to leave "cls" as-is and to restrict
+  algebraic_cls to "new" clauses:
+            val algebraic_cls = List.filter is_ground_algebraic_clause (List.filter clause_is_new cls)
+  This option seems to yield slightly worse performance, e.g. for log-upper-21-weak, 
+  sqrt-problem-3, abs-problem-8, but faster runtimes for a few other problems.
+*)
             val _ = interesting_clauses := algebraic_cls @ !interesting_clauses;
             val _ = chatting 2 andalso not (null cls) andalso
                     chat ("\nnew clauses\n" ^ clauses_to_string cls ^ "\n") ; 
