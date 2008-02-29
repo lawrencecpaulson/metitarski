@@ -1,5 +1,4 @@
-
-%----  Exp Upper Bound Problem Conjectures
+%----  Exp Upper Bound Problem
 
 %----  13w   1 <= X < 4 ==> exp (X) <= (X^3 + 6X^2 + 18X + 24)/(24-6X) 
 

@@ -1,5 +1,4 @@
-
-% Exp Lower Bound Problem conjectures
+% Exp Lower Bound Problem
 
 %---- 5    1 <= X <= 4 ==> (X^2+2X+2)/2 <= exp(X) 	(original)
 %---- 5    0 <= X ==> (X^2+2X+2)/2 <= exp(X) 

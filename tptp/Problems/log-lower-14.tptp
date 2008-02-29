@@ -1,5 +1,4 @@
-
-%---- Log Lower Bound Problem Conjectures
+%---- Log Lower Bound Problem
 
 %---- 14   1 <= X <= 4 ==> X-1/X^2+2X <= ln (X) 
 % Wrong

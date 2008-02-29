@@ -1,5 +1,4 @@
-
-%---- SIN-COS Problem Conjectures
+%---- Sine-Cosine Problem
 
 %---- 1   0 < X <= pi ==> cos (X) <= sin (X) / X 
 % Wrong: Clearly the point is division by zero. Might work with 0 < X.

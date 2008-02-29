@@ -1,5 +1,4 @@
-
-% Exp Lower Bound Problem conjectures
+% Exp Lower Bound Problem
 
 %---- 13s    0 <= X <= 4 ==> 1 + X^2/2 + X sqrt(1 + X^2/4) <= exp (X) 
 %---- 13s    0 <= X <= 4 ==> (2 + X^2 + X sqrt(4 + X^2)) / 2 <= exp (X) 

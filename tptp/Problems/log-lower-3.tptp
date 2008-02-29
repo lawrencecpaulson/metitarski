@@ -1,5 +1,4 @@
-
-%---- Log Lower Bound Problem Conjectures
+%---- Log Lower Bound Problem
 
 %---- 3   1/2 <= X <= 3/2 ==> -2 X^2 + 5X - 3 <= ln (X)    (original)
 %---- 3   1/2 <= X ==> -2 X^2 + 5X - 3 <= ln (X) 

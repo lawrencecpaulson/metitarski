@@ -1,5 +1,4 @@
-
-%---- Log Upper Bound Problem Conjectures
+%---- Log Upper Bound Problem
 
 %---- 22   1/2 <= X <= 4 ==> ln (X) <= 2((X)^(1/2)-1)   (original)
 %---- 22   0 < X <= 4 ==> ln (X) <= 2((X)^(1/2)-1)

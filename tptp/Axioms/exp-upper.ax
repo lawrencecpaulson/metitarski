@@ -1,46 +1,63 @@
 %----  Exp Upper Bound Definitions
 
-% Taylor series up to term 2
+% Can input the Taylor series to REDUCE by 
+%   operator exptay;
+%   for all x,n let exptay(x,n) = for i := 0:n sum x^i / factorial(i);
+
+%A Dictionary of Inequalities, P. S. Bullen, 1998, page 83:
+% exp(x) < 1 + x + ... + x^n/n!  provided n is even and x < 0.
+
+% Taylor series up to term 2. Poor if x < -1.
 % Agrees with exp(X) when X=0.
+% REDUCE: exptay(x,2);
 cnf(exp_upper_taylor_2,axiom,
     ( ~ X <= 0
     | ~ lgen(R, 1 + X + X^2/2, Y)
     | lgen(R,exp(X),Y) )).
 
-% Taylor series up to term 4
+% Taylor series up to term 4. Poor if x < -2.
 % Agrees with exp(X) when X=0.
+% REDUCE: exptay(x,4);
 cnf(exp_upper_taylor_4,axiom,
     ( ~ X <= 0
     | ~ lgen(R, 1 + X + X^2/2 + X^3/6 + X^4/24, Y)
     | lgen(R,exp(X),Y) )).
 
-% Positive upper bounds hold because Taylor(n,-x) <= exp(-x) = 1/exp(x) for odd n and all x.
-% Therefore, exp(x) <= 1/Taylor(n,-x) provided the denominator is positive.
+% Positive upper bounds hold because exptay(-x,n) <= exp(-x) = 1/exp(x) for odd n and all x.
+% Therefore, exp(x) <= 1/exptay(-x,n) provided the denominator is positive.
 % For n=3, the denominator goes to zero at 2 * sinh(asinh(1)/3) + 1 = 1.596 and is
 %   positive below this point.
+% For n=5, the denominator goes to zero at 2.18
+
+%   operator expupper;
+%   for all x,n let expupper(x,n) = 1/exptay(-x,n);
 
 % Reciprocal Taylor series up to term 3
 % Agrees with exp(X) when X=0.
+% REDUCE: expupper(x,3);
 cnf(exp_upper_recip_taylor_3,axiom,
     ( ~ X <= 3/2
     | ~ lgen(R, 6, Y * (-(X^3) + 3*X^2 - 6*X + 6))
     | lgen(R,exp(X),Y) )).
 
 % Square of reciprocal Taylor series up to term 3
+% REDUCE: expupper(x/2,3)^2;
 cnf(exp_upper_bound_case_3,axiom,
     ( ~ X <= 3
     | ~ 2304 <= Y * (-(X^3) + 6*X^2 - 24*X + 48)^2
     | lgen(R,exp(X),Y) )).
 
 % Cube of reciprocal Taylor series up to term 3
+% REDUCE: expupper(x/3,3)^3;
 cnf(exp_upper_bound_case_4,axiom,
-    ( ~ X <= 3
+    ( ~ X <= 9/2
     | ~ 4251528 <= Y * (-(X^3) + 9*X^2 - 54*X + 162)^3
     | lgen(R,exp(X),Y) )).
 
 % Fourth power of reciprocal Taylor series up to term 3
+% REDUCE: expupper(x/4,3)^4;
 cnf(exp_upper_bound_case_5,axiom,
-    ( ~ X <= 5
+    ( ~ X <= 6
     | ~ 21743271936 <= Y * (-(X^3) + 12*X^2 - 96*X + 384)^4
     | lgen(R,exp(X),Y) )).
 

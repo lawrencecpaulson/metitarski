@@ -1,5 +1,4 @@
-
-%---- ATAN Problem Conjectures
+%---- Inverse Tangent Problem
 
 %---- 3   129/32 <= X \/ X <= 157/128 ==> -pi <= atan (22X^5 + 650X^3 -1029X) / (73X^4 + 2307X^2 + 98) \/ atan (22X^5 + 650X^3 -1029X) / (73X^4 + 2307X^2 + 98) <= -5/4 pi
 

@@ -1,5 +1,4 @@
-
-%---- Log Lower Bound Problem Conjectures
+%---- Log Lower Bound Problem
 
 %---- 16w   0 <= X <= 3 ==> 2X/(2+X) <= ln (1+X)    (original)
 %---- 16w   0 <= X ==> 2X/(3+X) <= ln (1+X) 

@@ -1,5 +1,4 @@
-
-%---- Log Upper Bound Problem Conjectures
+%---- Log Upper Bound Problem
 
 %---- 4  1/2 <= X <= 1 ==> ln (X) <= (3 - 3 X) / 2   (original)
 %---- 4  0 < X <= 1 ==> ln (X) <= (3 - 3 X) / 2

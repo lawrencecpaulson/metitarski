@@ -1,5 +1,4 @@
-
-%---- Log Upper Bound Problem Conjectures
+%---- Log Upper Bound Problem
 
 %---- 22s   1/2 <= X <= 4 ==> ln (X) <= 2(sqrt(X)-1)   (original)
 %---- 22s   0 < X <= 4 ==> ln (X) <= 2(sqrt(X)-1)

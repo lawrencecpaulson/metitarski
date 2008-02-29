@@ -1,5 +1,4 @@
-
-%---- Log Upper Bound Problem Conjectures
+%---- Log Upper Bound Problem
 
 %---- 23w   21/10 <= X <= 4 ==> ln (X) <= 3(X^(1/3) - 1)
 %---- 23w   Y^3 = X /\ 21/10 <= X <= 4 ==> ln (X) <= 3(Y-1) 

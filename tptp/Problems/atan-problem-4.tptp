@@ -1,5 +1,4 @@
-
-%---- ATAN Problem Conjectures
+%---- Inverse Tangent Problem
 
 %---- 4   629/512 <= X \/ X <= 57/128 ==> -3/4 pi <= atan (22X^5 + 650X^3 -1029X) / (73X^4 + 2307X^2 + 98) \/ atan (22X^5 + 650X^3 -1029X) / (73X^4 + 2307X^2 + 98) <= -pi
 

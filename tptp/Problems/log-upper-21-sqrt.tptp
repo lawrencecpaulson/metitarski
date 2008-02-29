@@ -1,5 +1,4 @@
-
-%---- Log Upper Bound Problem Conjectures
+%---- Log Upper Bound Problem
 
 %---- 21s   1/3 <= X ==> ln (X+1/X) <= 1/sqrt(X^2+X)
 

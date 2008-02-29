@@ -1,5 +1,4 @@
-
-%----  Exp Upper Bound Problem Conjectures
+%----  Exp Upper Bound Problem
 
 %----  19   0 <= X < 3 ==> exp (X) <= (X^3+3X^2+6X+6)/(6-2X)
 

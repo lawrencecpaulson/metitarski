@@ -1,5 +1,4 @@
-
-%---- Log Lower Bound Problem Conjectures
+%---- Log Lower Bound Problem
 
 %---- 6   0 <= X <= 3 ==> X - X^2 <= ln (1+X)    (original)
 %---- 6   0 <= X ==> X - X^2 <= ln (1+X) 

@@ -1,5 +1,4 @@
-
-%---- Log Lower Bound Problem Conjectures
+%---- Log Lower Bound Problem
 
 %---- 2   1 <= X <= 4 ==> - X^2 + 3X - 2 <= ln (X)    (original)
 %---- 2   1 <= X ==> - X^2 + 3X - 2 <= ln (X) 

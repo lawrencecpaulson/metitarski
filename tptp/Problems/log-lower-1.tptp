@@ -1,5 +1,4 @@
-
-%---- Log Lower Bound Problem Conjectures
+%---- Log Lower Bound Problem
 
 %---- 1  1/2 <= X <= 4 ==> (X - 1) / X <= ln (X)      (original)
 %---- 1  1/2 <= X ==> (X - 1) / X <= ln (X) 

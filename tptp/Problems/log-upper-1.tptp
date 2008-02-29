@@ -1,5 +1,4 @@
-
-%---- Log Upper Bound Problem Conjectures
+%---- Log Upper Bound Problem
 
 %---- 1   1 <= X <= 4 ==> ln (X) <= X - 1 (original)
 %---- 1   1/20 <= X ==> ln (X) <= X - 1

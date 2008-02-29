@@ -1,5 +1,4 @@
-
-%----  Exp Upper Bound Problem Conjectures
+%----  Exp Upper Bound Problem
 
 %----  20   0 <= X < 3 ==> exp (X) <= (X^4+4X^3+12X^2+24X+24)/(24-6X)
 

@@ -1,5 +1,9 @@
 %----  Exp Lower Bound Definitions
 
+% Can input the Taylor series to REDUCE by 
+%   operator exptay;
+%   for all x,n let exptay(x,n) = for i := 0:n sum x^i / factorial(i);
+
 %A Dictionary of Inequalities, P. S. Bullen, 1998, page 83:
 % exp(x) > 1 + x + ... + x^n/n!  provided n is odd and x <> 0.
 
@@ -35,8 +39,7 @@ cnf(exp_lower_taylor_3_cubed,axiom,
 
 % Based on the Taylor series up to term 5
 % ************THE BEST APPROXIMATION AMONG THE LIST************
-% Formerly restricted to -3<=X<=-2, but it holds for -3<=X.
+% Formerly restricted to -3<=X<=-2, but it holds for all X. Excellent from -8 to 8.
 cnf(exp_lower_taylor_5_cubed,axiom,
-    ( ~ -3 <= X
-    | ~ lgen(R, Y, (1 + X/3 + (1/2)*(X/3)^2 + (1/6)*(X/3)^3 + (1/24)*(X/3)^4 + (1/120)*(X/3)^5)^3)
+    ( ~ lgen(R, Y, (1 + X/3 + (1/2)*(X/3)^2 + (1/6)*(X/3)^3 + (1/24)*(X/3)^4 + (1/120)*(X/3)^5)^3)
     | lgen(R,Y,exp(X)) )).

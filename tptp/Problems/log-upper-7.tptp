@@ -1,5 +1,4 @@
-
-%---- Log Upper Bound Problem Conjectures
+%---- Log Upper Bound Problem
 
 %---- 7  -1/2 <= X <= 1/2 ==> ln (1+X) <= X + 2 X^2   (original)
 %---- 7  -1 < X ==> ln (1+X) <= X + 2 X^2

@@ -1,5 +1,4 @@
-
-%---- Log Lower Bound Problem Conjectures
+%---- Log Lower Bound Problem
 
 %---- 8w   -12/25 <= X <= 0 ==> 3/2 X <= ln (1+X) 
 
@@ -9,7 +8,7 @@
 % Identical to log-lower-4 modulo a change of variable.
 % Graphs for that problem suggest that we need a lower bound with n=4.
 
-cnf(log_lower_bound_problem_8_1,negated_conjecture,(-12/25 <= u)).
+cnf(log_lower_bound_problem_8_1,negated_conjecture,(-(12/25) <= u)).
 cnf(log_lower_bound_problem_8_2,negated_conjecture,(u <= 0)).
 cnf(log_lower_bound_problem_8_3,negated_conjecture,(~ (3*u)/2 <= ln(1+u))).
 

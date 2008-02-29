@@ -1,5 +1,4 @@
-
-%---- SIN-COS Problem Conjectures
+%---- Sine-Cosine Problem
 
 %---- 3   0 < X < pi/2 ==> X / (pi - 2X) < pi/4 sin (X) / cos (X)
 
@@ -12,6 +11,7 @@ cnf(sin_cos_problem_3_2,negated_conjecture,(u < pi/2)).
 cnf(sin_cos_problem_3_3,negated_conjecture,(~ u / (pi-2*u) <= pi/4 * sin (u) / cos (u))).
 
 include('Axioms/general.ax').
+include('Axioms/division.ax').
 include('Axioms/sin.ax').
 include('Axioms/cos.ax').
 include('Axioms/pi.ax').

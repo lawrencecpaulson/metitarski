@@ -1,8 +1,9 @@
+% Exp Lower Bound Problem
 
-% Exp Lower Bound Problem conjectures
+%---- 13    0 <= X <= 4 ==> 1 + X^2/2 + X sqrt(1 + X^2/4) <= exp (X) 
+%---- 13    0 <= X <= 4 ==> (2 + X^2 + X sqrt(4 + X^2)) / 2 <= exp (X) 
 
-%---- 13    0 <= X <= 4 ==> 1 + X^2/2 + X (1 + X^2/4)^(1/2) <= exp (X) 
-%---- 13    0 <= X <= 4 ==> (2 + X^2 + X (4 + X^2)^(1/2)) / 2 <= exp (X) 
+% eliminating the square root:
 %---- 13    0 <= Y /\ Y^2 = 4 + X^2 /\ 0 <= X <= 4 ==> (2 + X^2 + XY) / 2 <= exp (X) 
 
 % Source: Analytic Inequalities, D.S.Mitrinovic

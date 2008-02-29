@@ -1,5 +1,4 @@
-
-%---- Log Upper Bound Problem Conjectures
+%---- Log Upper Bound Problem
 
 %---- 9  -3 <= X <= 1/2 ==> ln (1-X) <= - X   (original)
 %---- 9  X < 1 ==> ln (1-X) <= - X

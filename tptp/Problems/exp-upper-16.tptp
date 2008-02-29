@@ -1,5 +1,4 @@
-
-%----  Exp Upper Bound Problem Conjectures
+%----  Exp Upper Bound Problem
 
 %----  16   0 <= X < 3 ==> exp (X) <= (9+X)^9/9^8(9-X^2) 
 

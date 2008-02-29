@@ -1,4 +1,16 @@
-%---- Log Upper Bounds (Strict)
+%---- Log Upper Bounds
+
+% These are close around 1 (or for the scaled versions, 2 or 4) but then they rise steeply.
+% As an alternative, we might consider
+% 3.6.23 If x > 1, then (x-1) sum (k=0 to n-1) (1 / (n+(k+1)(x-1))) < log x 
+%                     < (x-1) sum (k=0 to n-1) (1 / (n+k(x-1)))
+% Source: Analytic Inequalities, D.S.Mitrinovic
+
+% Can input to REDUCE by (lnu is for [1,2]; lnv is for [2,4]) 
+%   operator lnu, lnv;
+%   for all x,n let lnu(x,n) = for i := 1:2*n+1 sum -((1-x)^i / i);
+%   for all x,n let lnv(x,n) = lnu(2,n) + lnu(x/2,n);
+
 
 %---- Log Upper Bound Definitions (n=0)
 
@@ -11,12 +23,14 @@ cnf(log_upper_bound_case_01,axiom,
 
 % Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
 % Agrees with ln(X) when X=1.
+% REDUCE: lnu(x,0);
 cnf(log_upper_bound_case_02,axiom,
     ( ~ 0 < X
     | ~ lgen(R, X - 1, Y)
     | lgen(R,ln(X),Y) )).
 
 % Formerly restricted to 2<=X<=4, but it holds in fact for 0<X.
+% REDUCE: lnv(x,0);
 cnf(log_upper_bound_case_03,axiom,
     ( ~ 0 < X
     | ~ X/2 <= Y
@@ -28,12 +42,14 @@ cnf(log_upper_bound_case_03,axiom,
 
 % Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
 % Agrees with ln(X) when X=1.
+% REDUCE: lnu(x,1);
 cnf(log_upper_bound_case_12,axiom,
     ( ~ 0 < X
-    | ~ lgen(R, ((2*X^3 - 9*X^2 + 18*X - 11) / 6), Y)
+    | ~ lgen(R, (2*X^3 - 9*X^2 + 18*X - 11) / 6, Y)
     | lgen(R,ln(X),Y) )).
 
 % Formerly restricted to 2<=X<=4, but it holds in fact for 0<X.
+% REDUCE: lnv(x,1);
 cnf(log_upper_bound_case_13,axiom,
     ( ~ 0 < X
     | ~ ((X^3 - 9*X^2 + 36*X - 24) / 24) <= Y
@@ -43,12 +59,14 @@ cnf(log_upper_bound_case_13,axiom,
 
 % Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
 % Agrees with ln(X) when X=1.
+% REDUCE: lnu(x,2);
 cnf(log_upper_bound_case_22,axiom,
     ( ~ 0 < X
     | ~ lgen(R, (12*X^5 - 75*X^4 + 200*X^3 - 300*X^2 + 300*X - 137) / 60, Y)
     | lgen(R,ln(X),Y) )).
 
 % Formerly restricted to 2<=X<=4, but it holds in fact for 0<X.
+% REDUCE: lnv(x,2);
 cnf(log_upper_bound_case_23,axiom,
     ( ~ 0 < X
     | ~ (6*X^5 - 75*X^4 + 400*X^3 - 1200*X^2 + 2400*X - 1440) / 960 <= Y
@@ -58,6 +76,7 @@ cnf(log_upper_bound_case_23,axiom,
 
 % Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
 % Agrees with ln(X) when X=1.
+% REDUCE: lnu(x,3);
 cnf(log_upper_bound_case_32,axiom,
     ( ~ 0 < X
     | ~ lgen(R, (60*X^7 - 490*X^6 + 1764*X^5 - 3675*X^4 + 4900*X^3 - 4410*X^2 + 2940*X - 1089) / 420, Y)

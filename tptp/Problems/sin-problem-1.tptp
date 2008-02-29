@@ -1,5 +1,4 @@
-
-%---- SIN Problem Conjectures
+%---- Sine Problem
 
 %---- 1   - pi/2 < X < pi/2 ==> sin (X) / X > 2 / pi
 % Wrong: Clearly the point is division by zero. Might work with X # 0.

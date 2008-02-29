@@ -1,5 +1,4 @@
-
-%---- SIN Problem Conjectures
+%---- Sine Problem
 
 %---- 3   0 <= X <= pi ==> sin (X) / X <= 1
 % Wrong: Clearly the point is division by zero. Might work with 0 < X.

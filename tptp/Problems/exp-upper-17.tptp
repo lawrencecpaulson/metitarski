@@ -1,5 +1,4 @@
-
-%----  Exp Upper Bound Problem Conjectures
+%----  Exp Upper Bound Problem
 
 %----  17   0 <= X < 4 ==> exp (X) <= (16+X)^16 / (16^15 (16-X^2))
 

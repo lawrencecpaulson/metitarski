@@ -1,5 +1,4 @@
-
-% Exp Lower Bound Problem conjectures
+% Exp Lower Bound Problem
 
 %---- 14s    0 <= X <= 4 ==> 1 + X + X^3/6 + X^2 sqrt(1 + X^2/9)/2 <= exp (X) 
 %---- 14s    0 <= X <= 4 ==> (6 + 6X + X^3 + X^2 sqrt(9 + X^2)) / 6 <= exp (X) 

@@ -1,5 +1,4 @@
-
-%----  Exp Upper Bound Problem Conjectures
+%----  Exp Upper Bound Problem
 
 %----  9   -1/2 <= X ==> exp (X/(1+X)) <= 1+X 
 
@@ -8,7 +7,7 @@
 
 % Easy if we eliminate the quotient in the problem presentation itself!
 
-cnf(exp_upper_bound_problem_8_3,negated_conjecture,( -1/2 <= u)).
+cnf(exp_upper_bound_problem_8_3,negated_conjecture,( -(1/2) <= u)).
 cnf(exp_upper_bound_problem_8_4,negated_conjecture,( ~ exp(u/(1+u)) <= 1+u)).
 
 include('Axioms/general.ax').

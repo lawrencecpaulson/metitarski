@@ -1,5 +1,4 @@
-
-%---- Log Lower Bound Problem Conjectures
+%---- Log Lower Bound Problem
 
 %---- 17s   -1 < X <= 0 ==> X/sqrt(1+X) <= ln (1+X)
 

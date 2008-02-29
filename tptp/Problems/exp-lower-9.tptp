@@ -1,5 +1,4 @@
-
-% Exp Lower Bound Problem conjectures
+% Exp Lower Bound Problem
 
 %---- 9    0 <= X <= 4 ==> (X+4)^4/256 <= exp (X) 
 

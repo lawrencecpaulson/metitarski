@@ -1,5 +1,4 @@
-
-%---- SIN Problem Conjectures
+%---- Sine Problem
 
 %---- 7   0 <= X < Y <= pi/2 ==> X / Y <= sin (X) / sin (Y)
 

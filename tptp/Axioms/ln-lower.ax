@@ -1,21 +1,28 @@
 %---- Log Lower Bound Definitions
 
 % These were formerly restricted to [1/2,1], but hold apparently for all X>0
-% NOT YET VERIFIED except graphically
+% Munoz and Lester define lnlower(x,n) = -lnupper(1/x,n). We have proved (November 2007)
+% that ln(y) <= lnupper(y,n) for all y>0. Thus -lnupper(1/x,n) <= -ln(1/x) for all x>0
+% and lnlower(x,n) = -lnupper(1/x,n) <= -ln(1/x) = ln(x).
 
-% Can input to REDUCE by   for i := 1 step 1 until 2*N+1  sum (((x-1)/x)^i / i);
+% Can input to REDUCE by 
+%   operator lnl;
+%   for all x,n let lnl(x,n) = for i := 1:2*n+1 sum (((x-1)/x)^i / i);
 
 % Agrees with ln(X) when X=1.
+% REDUCE: lnl(x,0);
 cnf(log_lower_bound_case_1_1,axiom,
     ( ~ 0 < X
     | ~ lgen(R, X*Y, X-1)
     | lgen(R,Y,ln(X)) )).
 
+% REDUCE: lnl(x,1);
 cnf(log_lower_bound_case_1_2,axiom,
     ( ~ 0 < X
     | ~ lgen(R, (6*X^3) * Y, 11*X^3 - 18*X^2 + 9*X - 2)
     | lgen(R,Y,ln(X)) )).
 
+% REDUCE: lnl(x,2);
 cnf(log_lower_bound_case_1_3,axiom,
     ( ~ 0 < X
     | ~ lgen(R, (60*X^5) * Y, 137*X^5 - 300*X^4 + 300*X^3 - 200*X^2 + 75*X - 12)
@@ -23,6 +30,7 @@ cnf(log_lower_bound_case_1_3,axiom,
 
 % Conceivably we could add the next bound in this series, of degree 7.
 
+% REDUCE: lnl(x,3 );
 %cnf(log_lower_bound_case_1_4,axiom,
 %    ( ~ 0 < X
 %    | ~ lgen(R, (420*X^7) * Y, 1089*X^7 - 2940*X^6 + 4410*X^5 - 4900*X^4 + 3675*X^3 - 1764*X^2 + 490*X - 60)

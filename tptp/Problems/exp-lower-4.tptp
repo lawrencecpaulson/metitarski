@@ -1,5 +1,4 @@
-
-% Exp Lower Bound Problem conjectures
+% Exp Lower Bound Problem
 
 %---- 4    -1 <= X <= 1 ==> 1 - X <= exp(-X) 	(original)
 %---- 4    X <= 1 ==> 1 - X <= exp(-X)

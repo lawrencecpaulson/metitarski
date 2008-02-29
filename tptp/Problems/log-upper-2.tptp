@@ -1,5 +1,4 @@
-
-%---- Log Upper Bound Problem Conjectures
+%---- Log Upper Bound Problem
 
 %---- 2   1 <= X <= 4 ==> ln (X) <= X^2 - X   (original)
 %---- 2   0 < X ==> ln (X) <= X^2 - X

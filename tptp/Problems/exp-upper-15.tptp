@@ -1,5 +1,4 @@
-
-%----  Exp Upper Bound Problem Conjectures
+%----  Exp Upper Bound Problem
 
 %----  15   0 <= X < 2 ==> exp (X) <= (4+X)^4/4^3(4-X^2) 
 
