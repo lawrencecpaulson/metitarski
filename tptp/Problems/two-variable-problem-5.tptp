@@ -1,0 +1,17 @@
+%---- Two Variable Problem
+
+%---- 5  0 <= a,b,X  ==> log (1+X/a) log (1+b/X) < a/b
+
+% Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
+% Logarithmic Function Inequalities.
+% (g) If a,b,x >= 0 then log (1+x/a) log (1+b/x) < a/b
+
+cnf(two_variable_problem_5_1,negated_conjecture,(0 <= u)).
+cnf(two_variable_problem_5_2,negated_conjecture,(0 <= v)).
+cnf(two_variable_problem_5_3,negated_conjecture,(0 <= w)).
+cnf(two_variable_problem_5_4,negated_conjecture,(~ ln (1+u/v) * ln (1+w/u) < v/w)).
+
+include('Axioms/general.ax').
+include('Axioms/ln-general.ax').
+include('Axioms/ln-upper.ax').
+include('Axioms/division.ax').

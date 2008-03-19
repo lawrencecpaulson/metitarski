@@ -1,0 +1,11 @@
+%---- Two Variable Problem
+
+%---- 6  X < Y ==> 1/(1 + exp (X)) > 1/(1 + exp (Y))
+
+
+cnf(two_variable_problem_6_1,negated_conjecture,(u < v)).
+cnf(two_variable_problem_6_2,negated_conjecture,(~ 1/(1+exp(u)) > 1/(1+exp(v)))).
+
+include('Axioms/general.ax').
+include('Axioms/exp-general.ax').
+include('Axioms/division.ax').

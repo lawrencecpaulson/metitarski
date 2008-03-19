@@ -1,0 +1,16 @@
+%---- Two Variable Problem
+
+%---- 3  0 < Y, 0 < X  ==> (1-exp (-X-Y))/(X+Y)(1-exp(-X))(1-exp(-Y))-1/XY <= 1/12
+
+% Source: Analytic Inequalities, D.S.Mitrinovic
+% 3.6.13: If 0 < x and 0 < y, then (1-e^(-x-y))/(x+y)(1-e^(-x))(1-e^(-y))-1/xy <= 1/12
+
+cnf(two_variable_problem_3_1,negated_conjecture,(0 < u)).
+cnf(two_variable_problem_3_2,negated_conjecture,(0 < v )).
+cnf(two_variable_problem_3_3,negated_conjecture,(~ (1-exp(-u-v))/((u+v)*(1-exp(-u))*(1-exp(-v)))-1/(u*v) <= 1/12)).
+
+include('Axioms/general.ax').
+include('Axioms/exp-general.ax').
+include('Axioms/exp-lower.ax').
+include('Axioms/exp-upper.ax').
+include('Axioms/division.ax').
