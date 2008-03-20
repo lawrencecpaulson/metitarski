@@ -226,8 +226,7 @@ fun qepcad_false c e l =
        | Formula.True => false
        | fm =>
 	   (chatting 1 andalso (print ("Calling QEPCAD\n" ^ Formula.toString fm ^ "\n"); true);
-	    Qepcad.call_qepcad fm
-	    handle Qepcad.Crash => (print "****ERROR: QEPCAD crashed!*****\n"; false))
+	    Qepcad.call_qepcad fm)
   end;
 
 fun qepcad_simp_lits l =  

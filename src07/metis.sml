@@ -204,6 +204,7 @@ in
         val () = display_sep ()
         val () = display_name filename
         val tptp = Tptp.read {filename = filename}
+                   handle IO.Io _ => die ("ERROR: can't read file " ^ filename ^ "!\n")
       in
         case Tptp.toGoal tptp of
           Tptp.Cnf prob =>
@@ -244,7 +245,10 @@ in
             result
           end
       end
-      handle IO.Io _ => (print ("ERROR: can't read file " ^ filename ^ "!\n"); false)  (*LCP*)
+      handle IO.Io {name,function,...} => 
+               (print ("ERROR: Exception IO raised: name = " ^ name ^ 
+                       " function = " ^ function ^ "  file = " ^ filename ^"\n");
+                false)  (*LCP*)
            | Parser.ParseError s => (print ("ERROR: can't parse file " ^ filename ^ 
                                             "!\nRemaining text:\n" ^ s); 
                                      false)
@@ -254,6 +258,25 @@ end;
 (* Top level.                                                                *)
 (* ------------------------------------------------------------------------- *)
 
+fun runtime_msg () =
+  let val {utime,cutime, ...} = Posix.ProcEnv.times()
+      val tot_utime = Time.+(utime,cutime);
+  in  "Processor time: " ^ 
+      Time.toString tot_utime ^ " = " ^ 
+      Time.toString utime ^ " (Metis) + " ^ Time.toString cutime ^ " (QEPCAD)\n"
+  end;
+
+(*Close, print runtime, quit.*)
+fun cleanup() =
+  (print ("Terminating...\n"); 
+   Qepcad.close_qepcad true;  
+   print (runtime_msg());
+   OS.Process.exit OS.Process.failure);
+
+(*For the Poly/ML signal structure, not the SML/NJ one. It will run AS A SEPARATE THREAD*)
+fun sig_xcpu_handler i = (print ("Processor time limit exceeded...\n"); Thread.Thread.broadcastInterrupt());
+fun sig_int_handler i = (print ("Interrupt signal received...\n"); Thread.Thread.broadcastInterrupt());
+
 (*LCP: export from Poly/ML requires these declarations to be made within a function!*)
 fun metis () =
 let
@@ -262,13 +285,19 @@ let
 *)
   val (opts,work) =
     Options.processOptions programOptions (CommandLine.arguments ());
-
+  val _ = Signal.signal (Qepcad.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
+  val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
   val () = if null work then usage "no input problem files" else ();
-  val success = Portable.time (List.all prove) work
+  val success = List.all prove work
   val return = not (!QUIET) orelse success
 in
+  Qepcad.close_qepcad false;  
+  print (runtime_msg());
   exit {message = NONE, usage = false, success = return}
 end
 handle Error s => die (PROGRAM^" failed:\n" ^ s)
      | Bug s => die ("BUG found in "^PROGRAM^" program:\n" ^ s)
+     | Qepcad.Crash => die "****ERROR: QEPCAD crashed!*****\n"
+     | Qepcad.CPU_Exceeded => die ("Processor time limit exceeded (QEPCAD)\n")
+     | Thread.Thread.Interrupt => cleanup()
      | _ => die ("Exception raised by "^PROGRAM^" program.\n");
