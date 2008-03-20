@@ -28,12 +28,12 @@ fun qepcad_print_term t =
   case t of
     Term.Var x => x
   | Term.Fn("rational",_) => Rat.string_of_rat (Option.valOf (Poly.dest_rational t))
+  | Term.Fn("/", _) =>       Rat.string_of_rat (Option.valOf (Poly.dest_rational t))
   | Term.Fn (s,[]) =>
        (case (IntInf.fromString s) of NONE => s   (*???Constants are mapped to vars?*)
 	  | SOME n => Rat.string_of_rat (Rat.rat_of_intinf n))
   | Term.Fn("-",[tm]) => "(-" ^ qepcad_print_term tm ^ ")"
   | Term.Fn("^",[tm1,tm2]) => qepcad_print_infix_term "^" tm1 tm2
-  | Term.Fn("/",[tm1,tm2]) => qepcad_print_infix_term "/" tm1 tm2
   | Term.Fn("*",[tm1,tm2]) => qepcad_print_infix_term " " tm1 tm2
   | Term.Fn("-",[tm1,tm2]) => qepcad_print_infix_term "-" tm1 tm2
   | Term.Fn("+",[tm1,tm2]) => qepcad_print_infix_term "+" tm1 tm2
@@ -154,15 +154,7 @@ fun string_tuple l =
 (* Calling qepcad from ML.                                                *)
 (* ---------------------------------------------------------------------- *)
 
-fun string_in_stream s is =
-   case TextIO.inputLine is of
-       NONE => false
-     | SOME line => 
-        (chatting 3 andalso chat ("QEPCAD: " ^ line);
-         if String.isSubstring "Error" line then print ("QEPCAD ERROR MSG: " ^ line) else ();
-         String.isSubstring s line orelse string_in_stream s is);  (*keep looking*)
-
-exception Crash;
+exception Crash and CPU_Exceeded;
 
 local open Unix
 in
@@ -175,31 +167,75 @@ end;
 (*Signal: subprocess cpu time limit exceeded*)
 val sigxcpu = Posix.Signal.fromWord (SysWord.fromInt 24);
 
+val qe_proc = ref (NONE : ((TextIO.instream, TextIO.outstream) Unix.proc * TextIO.instream * TextIO.outstream) option);
+
+fun open_qepcad() = case !qe_proc of
+    SOME pio => pio
+  | NONE =>
+      let
+	val proc = Unix.execute("qepcadd",[]) : (TextIO.instream, TextIO.outstream) Unix.proc
+	val (instr,outstr) = Unix.streamsOf proc
+      in 
+      	qe_proc := SOME (proc,instr,outstr); (proc,instr,outstr)
+      end;
+
+fun close_qepcad ignore_outcome = case !qe_proc of
+    SOME (proc,instr,outstr) =>
+      let
+	val _ = Unix.kill (proc, Posix.Signal.kill)
+	val status = Unix.fromStatus (Unix.reap proc)
+      in 
+        TextIO.closeOut outstr; TextIO.closeIn instr; 
+	if ignore_outcome orelse mem status [Unix.W_EXITED, Unix.W_SIGNALED 9] then () 
+	else if status = Unix.W_SIGNALED sigxcpu
+	then (print ("Processor time limit exceeded for QEPCAD\n"); 
+	      OS.Process.exit OS.Process.failure)
+	else (print ("****ERROR: exit status = " ^ stringOfStatus status ^ "\n"); raise Crash)
+      end
+  | NONE => ();
+
+fun first_substring [] line = NONE
+  | first_substring (s::ss) line = 
+      if String.isSubstring s line then SOME s 
+      else first_substring ss line;
+
+(*Return the first matched string in QEPCAD's output*)
+fun strings_in_stream ss is =
+   case TextIO.inputLine is of
+       NONE => (print "QEPCAD has terminated\n"; 
+                close_qepcad false; OS.Process.exit OS.Process.failure)
+     | SOME line => 
+        (chatting 3 andalso chat ("QEPCAD: " ^ line);
+         if String.isSubstring "Error" line then print ("QEPCAD ERROR MSG: " ^ line) else ();
+         case first_substring ss line of
+             SOME s => s
+           | NONE => strings_in_stream ss is);  (*keep looking*)
+
+fun await_string_in_stream s is = ignore (strings_in_stream [s] is);
+
 (*Returns true (for success) iff QEPCAD returns FALSE*)
 fun call_qepcad fm =
    let
-     val proc = Unix.execute("qepcad",[]) : (TextIO.instream, TextIO.outstream) Unix.proc;
-     val (qe_out,qe_in) = Unix.streamsOf proc;
+     val (proc,from_qep,to_qep) = open_qepcad();
      fun respond_to_prompt p s = 
 	  (chatting 3 andalso chat ("Prompt: " ^ p ^ "\n  sending to QEPCAD: " ^ s ^ "\n");
-	   if string_in_stream p qe_out 
-	   then (TextIO.output (qe_in, s ^ "\n"); TextIO.flushOut qe_in)
-	   else raise Error ("qepcad process: wanted " ^ p ^ " but got nothing"))
+	   await_string_in_stream p from_qep;
+	   TextIO.output (to_qep, s ^ "\n"); TextIO.flushOut to_qep)
      val result = (respond_to_prompt "Enter an informal description  between" "[]";
                    respond_to_prompt "Enter a variable list" (string_tuple (qvars fm));
                    respond_to_prompt "Enter the number of free variables" "0";
                    respond_to_prompt "Enter a prenex formula" (toString fm ^ ".");
-                   respond_to_prompt "Before Normalization" "finish";
-                   string_in_stream "FALSE" qe_out)
-     val status = Unix.fromStatus (Unix.reap proc)
+                   respond_to_prompt "Before Normalization" "go";
+                   respond_to_prompt "rojection" "go";
+                   	(*covers "At the end of projection phase" and ""Before Projection""*)
+                   respond_to_prompt "Before Choice" "go";
+                   respond_to_prompt "Before Solution" "solution T";
+                   strings_in_stream ["FALSE","TRUE"] from_qep)
    in
-     TextIO.closeOut qe_in; TextIO.closeIn qe_out; 
-     if status = Unix.W_EXITED then () 
-     else if status = Unix.W_SIGNALED sigxcpu
-     then (print ("CPU time limit exceeded\n"); OS.Process.exit OS.Process.failure)
-     else (print ("****ERROR: exit status = " ^ stringOfStatus status ^ "\n"); raise Crash);
-     result
+      respond_to_prompt "Before Solution" "continue";  result = "FALSE"
    end
+   handle IO.Io {name,function,...} => 
+     (print "IO error in QEPCAD call\n"; close_qepcad false; OS.Process.exit OS.Process.failure)
 
 (*<<(exists u. (~~(u<=1) /\(((2+(u*u))=(u*2)) /\(~(u<=0) /\(~((u*(u*(u*u)))<=0) /\((1<=u) /\(u<=4)))))))>>
 <<(exists v u. (~~(u<=1) /\(((2+(u*u))<=(u*2)) /\(((v*v)=(4+(u*u))) /\((0<=u) /\((u<=4) /\(0<=v)))))))>>

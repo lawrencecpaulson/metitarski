@@ -17,7 +17,9 @@ val do_string_list : ('a -> string) -> 'a list -> string
 (* Calling qepcad from ML.                                                *)
 (* ---------------------------------------------------------------------- *)
 
+val sigxcpu : Posix.Process.signal
 val call_qepcad : Formula.formula -> bool
-exception Crash
+val close_qepcad : bool -> unit
+exception Crash and CPU_Exceeded
 
 end
