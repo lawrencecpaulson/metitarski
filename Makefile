@@ -67,13 +67,17 @@ MSRC = src07/Portable.sig  src07/PortablePolyML.sml  src07/PortableSmlNJ.sml	\
        src07/Tptp.sig src07/Tptp.sml	\
        src07/metis.sml load07.ML
 
-#Location of Poly/ML on a Lab-managed Linux machine
-POLYDIR=/usr/groups/theory/isabelle/polyml/`arch -bin`
+ifeq ($(shell hostname),russet.cl.cam.ac.uk)
+  POLYDIR=
+else
+  #Location of Poly/ML on a Lab-managed Linux machine
+  POLYDIR=-L/usr/groups/theory/isabelle/polyml/`arch -bin`
+endif
 
 #Note that "poly" must be on the search path!!
 build: $(RCFSRC) $(SRC)
 	echo 'use"load07.ML"; cd".."; PolyML.export("metisrcf",metis);' | poly
-	cc -o metisrcf metisrcf.o -L$(POLYDIR) -lpolymain -lpolyml
+	cc -o metisrcf metisrcf.o $(POLYDIR) -lpolymain -lpolyml
 	mv metisrcf $(HOME)/bin
 
 clean:
