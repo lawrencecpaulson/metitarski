@@ -70,20 +70,14 @@ fun rat_of_quotient (p, 0) =
 fun quotient_of_rat (Rat (a, p, q)) = (if a then p else ~p, q);
 
 fun string_of_int n = 
-  if n<0 then "(-" ^ Int.toString (~n) ^ ")" else Int.toString n;
+  if n<0 then "(-" ^ IntInf.toString (~n) ^ ")" else IntInf.toString n;
 
-fun string_of_rat r =
-  let val (p, q) = quotient_of_rat r
-  in  
-     if q = 1 then string_of_int p else 
-     "(" ^ string_of_int p ^ "/" ^ string_of_int q ^ ")"
-  end;
+fun string_of_rat_aux (p,1) = string_of_int p
+  | string_of_rat_aux (p,q) =
+     if p<0 then "(" ^ IntInf.toString (~p) ^ "/" ^ string_of_int q ^ ")"
+     else "(" ^ string_of_int p ^ "/" ^ string_of_int q ^ ")";
 
-(*
-fun string_of_rat r =
-  let val (p, q) = quotient_of_rat r
-  in IntInf.toString p ^ "/" ^ IntInf.toString q end;
-*)
+fun string_of_rat r = string_of_rat_aux (quotient_of_rat r);
 
 fun eq (Rat (false, _, _), Rat (true, _, _)) = false
   | eq (Rat (true, _, _), Rat (false, _, _)) = false
