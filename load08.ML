@@ -1,3 +1,4 @@
+PolyML.Compiler.debug := true;  
 use"load07.ML"; 
 
 fun start_timing () =
@@ -19,9 +20,7 @@ fun timeap f x =
         val result = f x
     in TextIO.print (end_timing start); result end;
 
-fun pr x = timeap Tptp.prove {filename="../prob6/" ^ x ^ ".tptp"};
+fun pr x = timeap Tptp.prove {filename=x};
 
 Useful.traceLevel := 2;
-
 PolyML.exception_trace (fn () => pr "log-lower-1");  
-

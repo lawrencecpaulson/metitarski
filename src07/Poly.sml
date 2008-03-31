@@ -53,6 +53,12 @@ fun mk_sum (s,t) = Fn("+",[s,t]);
 fun mk_prod (s,t) = Fn("*",[s,t]);
 fun mk_quo (s,t) = Fn("/",[s,t]);
 
+(*Preserves the order of the factors*)
+fun list_prod [] = Fn("1",[])
+  | list_prod ts = 
+      let val x::xs = rev ts
+      in  List.foldl mk_prod x xs  end;
+
 val kboCmp = KnuthBendixOrder.compare KnuthBendixOrder.default;
 
 (*A "total" K-B ordering. NB I don't know what it means for kboCmp to return NONE.*)
@@ -201,8 +207,8 @@ fun simp_Not Formula.True = Formula.False
 
 (*Combines all numberic factors and puts them at the front*)
 fun arith_simplify_product (c,[]) = no_rational (mk_rational c)
-  | arith_simplify_product (c,s::ts) = 
-      let val t = List.foldl mk_prod s ts
+  | arith_simplify_product (c,ts) = 
+      let val t = list_prod ts
       in
         if Rat.eq (c, Rat.zero) then Fn("0",[])
         else if Rat.eq (c, Rat.one) then t
@@ -339,7 +345,6 @@ fun divide_coeff (a, t, u) =
 	    SOME r => if Rat.gt0 r
 	              then simplify_Atom(a, [t', simp_mk_quo (simp_mk_neg u, r)])
 	              else simplify_Atom(a, [simp_mk_quo (u, Rat.neg r), t'])
-(*??	  | NONE => simplify_Atom(a, [Fn("x", [t',arith_simplify_term c]), simp_mk_neg u]))*)
 	  | NONE => simplify_Atom(a, [t, simp_mk_neg u]))
    | _ => simplify_Atom(a, [t, simp_mk_neg u]);
 

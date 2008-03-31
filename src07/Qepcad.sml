@@ -156,11 +156,20 @@ fun string_tuple l =
 
 exception Crash and CPU_Exceeded;
 
+fun string_of_signal s =
+  if s = Posix.Signal.hup then "Hangup"
+  else if s = Posix.Signal.ill then "Illegal instruction"
+  else if s = Posix.Signal.int then "Interrupt"
+  else if s = Posix.Signal.kill then "Kill"
+  else if s = Posix.Signal.segv then "Segmentation violation"
+  else if s = Posix.Signal.bus then "Bus error"
+  else "signalled " ^ SysWord.toString (Posix.Signal.toWord s);
+
 local open Unix
 in
 fun stringOfStatus W_EXITED = "exited"
   | stringOfStatus (W_EXITSTATUS w) = "exit " ^ Word8.toString w
-  | stringOfStatus (W_SIGNALED s) = "signalled " ^ SysWord.toString (Posix.Signal.toWord s)
+  | stringOfStatus (W_SIGNALED s) = string_of_signal s
   | stringOfStatus (W_STOPPED w) = "stopped";
 end;
 
