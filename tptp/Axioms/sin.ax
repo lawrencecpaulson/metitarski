@@ -1,7 +1,7 @@
 
 %---- Sin Upper Bounds Definitions
 
-%-- Sin Upper Bound Definitions (n=0,1)
+%-- Sin Upper Bound Definitions (n=0)
 
 cnf(sin_upper_bound_case_1_1,axiom,
     ( ~ X <= 0
@@ -10,19 +10,43 @@ cnf(sin_upper_bound_case_1_1,axiom,
 
 cnf(sin_upper_bound_case_2_1,axiom,
     ( ~ 0 <= X
+    | ~ lgen(R, X, Y)
+    | lgen(R, sin(X), Y) )).
+
+%-- Sin Upper Bound Definitions (n=1)
+
+cnf(sin_upper_bound_case_1_2,axiom,
+    ( ~ X <= 0
+    | ~ lgen(R, (X - (X^3)/6 + (X^5)/120 - (X^7)/5040), Y) 
+    | lgen(R, sin(X), Y) )).
+
+cnf(sin_upper_bound_case_2_2,axiom,
+    ( ~ 0 <= X
     | ~ lgen(R, (X - (X^3)/6 + (X^5)/120), Y)
     | lgen(R, sin(X), Y) )).
 
 %---- Sin Lower Bounds Definitions
 
-%-- Sin Lower Bound Definitions (n=0,1)
+%-- Sin Lower Bound Definitions (n=0)
 
 cnf(sin_lower_bound_case_1_1,axiom,
     ( ~ X <= 0
-    | ~ lgen(R, Y, (X - (X^3)/6 + (X^5)/120)) 
+    | ~ lgen(R, Y, X) 
     | lgen(R, Y, sin(X)) )).
 
 cnf(sin_lower_bound_case_2_1,axiom,
     ( ~ 0 <= X
     | ~ lgen(R, Y, (X - (X^3)/6))
+    | lgen(R, Y, sin(X)) )).
+
+%-- Sin Lower Bound Definitions (n=1)
+
+cnf(sin_lower_bound_case_1_2,axiom,
+    ( ~ X <= 0
+    | ~ lgen(R, Y, (X - (X^3)/6 + (X^5)/120)) 
+    | lgen(R, Y, sin(X)) )).
+
+cnf(sin_lower_bound_case_2_2,axiom,
+    ( ~ 0 <= X
+    | ~ lgen(R, Y, (X - (X^3)/6 + (X^5)/120 - (X^7)/5040))
     | lgen(R, Y, sin(X)) )).
