@@ -8,13 +8,14 @@ cnf(atan_upper_bound_case_01,axiom,
     | lgen(R,atan(X),Y) )).
 
 cnf(atan_upper_bound_case_02,axiom,
-    ( ~ 0 <= X
-    | ~ X <= 1
+    ( ~ 0 < X
     | ~ lgen(R, X, Y)
     | lgen(R,atan(X),Y) )).
 
+% Formerly restricted to 1<X, but it holds for all 0 < X. 
+
 cnf(atan_upper_bound_case_03,axiom,
-    ( ~ 1 < X
+    ( ~ 0 < X
     | ~ lgen(R, 325932436/204778788 - 1/X + 1/(3*X^3), Y)
     | lgen(R,atan(X),Y) )).
 
@@ -25,13 +26,16 @@ cnf(atan_upper_bound_case_11,axiom,
     | ~ lgen(R, X - X^3/3 + X^5/5 - X^7/7, Y)
     | lgen(R,atan(X),Y) )).
 
+% Formerly restricted to 0<X<=1, but it holds for all 0 < X. 
+
 cnf(atan_upper_bound_case_12,axiom,
-    ( ~ 0 <= X
-    | ~ X <= 1
+    ( ~ 0 < X
     | ~ lgen(R, X - X^3/3 + X^5/5, Y)
     | lgen(R,atan(X),Y) )).
 
+% Formerly restricted to 1<X, but it holds for all 0 < X. 
+
 cnf(atan_upper_bound_case_13,axiom,
-    ( ~ 1 < X
+    ( ~ 0 < X
     | ~ lgen(R, 7652919980676866345424/4871956171187883640625 - 1/X + 1/(3*X^3) - 1/(5*X^5) + 1/(7*X^7), Y)
     | lgen(R,atan(X),Y) )).
