@@ -1,0 +1,12 @@
+%---- Sqrt General Axioms
+
+cnf(sqrt_ge,axiom,
+    ( ~ lgen(R, Y^2, X)
+    | lgen(R,Y,sqrt(X)) )).
+
+cnf(sqrt_le,axiom,
+    ( ~ 0 <= Y
+    | ~ lgen(R, X, Y^2)
+    | lgen(R,sqrt(X),Y) )).
+
+
