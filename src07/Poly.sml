@@ -321,21 +321,38 @@ fun simplify_Atom (fname, args) =
                                  (map (make_eqzero_literal o arith_simplify_term) divs)
       in  (simp_Atom (fname, rats), divs)  end;
 
-val alg_ops = ["*","+","-","rational"];
+val algebraic_ops = ["*","+","-","rational"];
+
+(*Currently UNUSED as introducing new variables harms performance.*)
+val limit = 2;
+
+fun add_size (Term.Var _, k) = k + limit
+  | add_size (Fn (f,args), k) = List.foldl add_size (k+1) args;
+
+fun small t = add_size (t,0) <= limit;
+
+fun is_quasi_algebraic (Term.Var _) = false 
+  | is_quasi_algebraic t = is_quasi_algebraic1 t orelse small t
+and is_quasi_algebraic1 (Fn (_,[])) = true 
+  | is_quasi_algebraic1 (Fn ("/",args)) = List.all is_numeric args
+  | is_quasi_algebraic1 (Fn ("^",[t,u])) = is_numeric u andalso is_quasi_algebraic t
+  | is_quasi_algebraic1 (Fn (f,args)) = mem f algebraic_ops andalso List.all is_quasi_algebraic args;
 
 fun is_algebraic (Term.Var _) = true 
   | is_algebraic (Fn (_,[])) = true 
   | is_algebraic (Fn ("/",args)) = List.all is_numeric args
   | is_algebraic (Fn ("^",[t,u])) = is_numeric u andalso is_algebraic t
-  | is_algebraic (Fn (f,args)) = mem f alg_ops andalso 
-                                      List.all is_algebraic args
-  | is_algebraic _ = false;
+  | is_algebraic (Fn (f,args)) = mem f algebraic_ops andalso 
+                                      List.all is_algebraic args;
+
+fun is_ground (Fn (f,args)) = List.all is_ground args
+  | is_ground (Term.Var _) = false;
 
 fun is_ground_algebraic (Fn (_,[])) = true 
   | is_ground_algebraic (Fn ("/",args)) = List.all is_numeric args
   | is_ground_algebraic (Fn ("^",[t,u])) = is_numeric u andalso is_ground_algebraic t
-  | is_ground_algebraic (Fn (f,args)) = mem f alg_ops andalso List.all is_ground_algebraic args
-  | is_ground_algebraic _ = false;
+  | is_ground_algebraic (Fn (f,args)) = mem f algebraic_ops andalso List.all is_ground_algebraic args
+  | is_ground_algebraic (Term.Var _) = false;
 
 (*Trying to isolate the biggest term, t. Divide both sides by any constant coefficient it carries.*)
 fun divide_coeff (a, t, u) = 

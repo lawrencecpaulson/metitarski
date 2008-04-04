@@ -221,12 +221,10 @@ fun qepcad_false c e l =
                            Formula.And (e,
                              Formula.And (negated_conjunction (List.filter is_ground_algebraic_literal l),
                                conj_of_clauses (!interesting_clauses))))
-  in case foldr Formula.Exists (simp_fm body) (!existential_variables) of
+  in case simp_fm body of
          Formula.False => true
        | Formula.True => false
-       | fm =>
-	   (chatting 1 andalso (print ("Calling QEPCAD\n" ^ Formula.toString fm ^ "\n"); true);
-	    Qepcad.call_qepcad fm)
+       | fm => Qepcad.call_qepcad (!existential_variables) fm
   end;
 
 fun qepcad_simp_lits l =  
@@ -241,7 +239,8 @@ fun qepcad_simp_lits l =
   in qepcad_simp_lits_helper [] l end;
 
 fun qepcad_arith_simplify_clause cl =
-  let val (lits,zlits) = Poly.map_accum arith_normalize_literal (formulasOfClause cl)
+  let val _ = chatting 2 andalso chat ("\nSimplifying clause " ^ clause_to_string cl ^ "\n");
+      val (lits,zlits) = Poly.map_accum arith_normalize_literal (formulasOfClause cl)
       val literals = List.filter (fn l => l <> Formula.False) (lits@zlits)
   in
     if List.exists (fn l => l = Formula.True) literals then NONE

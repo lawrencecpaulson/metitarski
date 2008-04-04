@@ -74,7 +74,7 @@ fun string_of_int n =
 
 fun string_of_rat_aux (p,1) = string_of_int p
   | string_of_rat_aux (p,q) =
-     if p<0 then "(" ^ IntInf.toString (~p) ^ "/" ^ string_of_int q ^ ")"
+     if p<0 then "(-" ^ IntInf.toString (~p) ^ "/" ^ string_of_int q ^ ")"
      else "(" ^ string_of_int p ^ "/" ^ string_of_int q ^ ")";
 
 fun string_of_rat r = string_of_rat_aux (quotient_of_rat r);

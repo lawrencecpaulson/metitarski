@@ -13,7 +13,9 @@ val metis_polyformula : Formula.formula -> Formula.formula
 val truthOf : bool -> Formula.formula
 val arith_simplify_term : Term.term -> Term.term
 val is_algebraic : Term.term -> bool
+val is_ground : Term.term -> bool
 val is_ground_algebraic : Term.term -> bool
+val is_quasi_algebraic : Term.term -> bool
 val flat_sum : Term.term -> Term.term
-
+val algebraic_ops : string list
 end

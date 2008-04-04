@@ -19,36 +19,23 @@ fun chatting l = tracing {module = "Resolution", level = l};
 (* Printing of RCF terms to qepcad.                                          *)
 (* ------------------------------------------------------------------------- *)
 
-fun do_string_list f l =
-  case l of
-    [] => ""
-  | h::t => f h ^ do_string_list f t;
-
 fun qepcad_print_term t =
   case t of
-    Term.Var x => x
+    Term.Var x => raise Error "qepcad_print_term: not ground"
   | Term.Fn("rational",_) => Rat.string_of_rat (Option.valOf (Poly.dest_rational t))
   | Term.Fn("/", _) =>       Rat.string_of_rat (Option.valOf (Poly.dest_rational t))
-  | Term.Fn (s,[]) =>
-       (case (IntInf.fromString s) of NONE => s   (*???Constants are mapped to vars?*)
+  | Term.Fn (s,[]) =>   (*FIXME: why not just return s? Problem with sign?*)
+       (case (IntInf.fromString s) of NONE => s
 	  | SOME n => Rat.string_of_rat (Rat.rat_of_intinf n))
   | Term.Fn("-",[tm]) => "(-" ^ qepcad_print_term tm ^ ")"
-  | Term.Fn("^",[tm1,tm2]) => qepcad_print_infix_term "^" tm1 tm2
-  | Term.Fn("*",[tm1,tm2]) => qepcad_print_infix_term " " tm1 tm2
-  | Term.Fn("-",[tm1,tm2]) => qepcad_print_infix_term "-" tm1 tm2
-  | Term.Fn("+",[tm1,tm2]) => qepcad_print_infix_term "+" tm1 tm2
-  | Term.Fn("::",[tm1,tm2]) => qepcad_print_infix_term "::" tm1 tm2
-  | Term.Fn(f,args) => qepcad_print_fargs f args
-and qepcad_print_fargs f [] = f
-  | qepcad_print_fargs f (t::ts) =
-      f ^ "(" ^ qepcad_print_term t 
-	^ do_string_list (fn t => ", " ^ qepcad_print_term t) ts ^ ")"
-and qepcad_print_infix_term sym p q =
+  | Term.Fn("^",[tm1,tm2]) => qepcad_infix_term "^" tm1 tm2
+  | Term.Fn("*",[tm1,tm2]) => qepcad_infix_term " " tm1 tm2
+  | Term.Fn("-",[tm1,tm2]) => qepcad_infix_term "-" tm1 tm2
+  | Term.Fn("+",[tm1,tm2]) => qepcad_infix_term "+" tm1 tm2
+  | Term.Fn _ => raise Error "qepcad_print_term: no match" 
+and qepcad_infix_term sym p q =
   "(" ^ qepcad_print_term p ^ sym ^ qepcad_print_term q ^ ")";
 
-
-fun qepcad_print_infix_atom sym p q =
-  "[" ^ qepcad_print_term p ^ sym ^ qepcad_print_term q ^ "]";
 
 (* ------------------------------------------------------------------------- *)
 (* Example.                                                                  *)
@@ -64,10 +51,13 @@ qepcad_print_term (Term.Fn("^",[Term.Fn("-",[Term.Rat Rat.one, Term.Fn("*",[Term
 (* Printing of RCF atoms to qepcad.                                          *)
 (* ------------------------------------------------------------------------- *)
 
-fun qepcad_print_atom (p,args) =
-  if mem p ["=", "<", "<=", ">", ">="] andalso length args = 2
-  then qepcad_print_infix_atom p (hd args) (hd (tl args))
-  else qepcad_print_fargs p args;
+fun qepcad_print_infix_atom sym p q =
+  "[" ^ qepcad_print_term p ^ sym ^ qepcad_print_term q ^ "]";
+
+fun qepcad_print_atom (p,[x,y]) =
+      if mem p ["=", "<", "<=", ">", ">="] then qepcad_print_infix_atom p x y
+      else raise Error ("qepcad_print_atom1: " ^ p)
+  | qepcad_print_atom (p,_) = raise Error ("qepcad_print_atom2: " ^ p);
 
 (* ------------------------------------------------------------------------- *)
 (* Example.                                                                  *)
@@ -94,6 +84,7 @@ in
     | toString (Exists(x,p)) = qquant "E" (x,p)
   and qinfix sym p q = "[" ^ toString p ^ " "^sym ^ toString q ^ "]"
   and qquant qname (x,p) = "(" ^ qname ^ " " ^ x ^ ") " ^ toString p;
+end;
 
   (* ------------------------------------------------------------------------- *)
   (* Example.                                                                  *)
@@ -111,43 +102,12 @@ in
   toString (Fol.parse"~(forall x. P(x)) <=> exists y. ~P(y)");
   *)
 
-  (* ------------------------------------------------------------------------- *)
-  (* Quantified variables in terms and formulas.                                     *)
-  (* ------------------------------------------------------------------------- *)
-  
-  fun qvars fm =
-    case fm of
-      False => []
-    | True => []
-    | Atom(p,args) => []
-    | Not(p) => qvars p
-    | And(p,q) => Useful.union (qvars p) (qvars q)
-    | Or(p,q) => Useful.union (qvars p) (qvars q)
-    | Imp(p,q) => Useful.union (qvars p) (qvars q)
-    | Iff(p,q) => Useful.union (qvars p) (qvars q)
-    | Forall(x,p) => Useful.insert x (qvars p)
-    | Exists(x,p) => Useful.insert x (qvars p);
-end;
-
-(*qvars (parse"exists x y z. y < z /\\ x < z");
-qvars (parse"z < x /\\ y < z");
-qvars (parse"forall x y z. exists z. x < z /\\ y < z");
-qvars (parse"exists x y z. y < z /\\ x < z");
-*)
-
-(* ------------------------------------------------------------------------- *)
+ (* ------------------------------------------------------------------------- *)
 (* Variable list.                                                            *)
 (* ------------------------------------------------------------------------- *)
 
-fun string_tuple l = 
-  let fun string_pair (s,"") = s |
-          string_pair ("",t) = t |
-          string_pair (s,t) = s ^ "," ^ t
-  in
-    "(" ^ foldr string_pair "" l ^ ")"
-  end;
-
-(*string_tuple ["u","v","w","z"];*)
+fun string_tuple [] = "()"
+  | string_tuple ss = "(" ^ String.concatWith "," ss ^ ")";
 
 
 (* ---------------------------------------------------------------------- *)
@@ -182,7 +142,7 @@ fun open_qepcad() = case !qe_proc of
     SOME pio => pio
   | NONE =>
       let
-	val proc = Unix.execute("qepcadd",[]) : (TextIO.instream, TextIO.outstream) Unix.proc
+	val proc = Unix.execute("qepcadd",["+N12000000"]) : (TextIO.instream, TextIO.outstream) Unix.proc
 	val (instr,outstr) = Unix.streamsOf proc
       in 
       	qe_proc := SOME (proc,instr,outstr); (proc,instr,outstr)
@@ -222,18 +182,21 @@ fun strings_in_stream ss is =
 
 fun await_string_in_stream s is = ignore (strings_in_stream [s] is);
 
+fun exquant frees = String.concat (map (fn v => "(E " ^ v ^ ") ") frees);
+
 (*Returns true (for success) iff QEPCAD returns FALSE*)
-fun call_qepcad fm =
+fun call_qepcad frees fm =
    let
+     val _ = chatting 1 andalso chat ("Calling QEPCAD\n" ^ Formula.toString fm ^ "\n")
      val (proc,from_qep,to_qep) = open_qepcad();
      fun respond_to_prompt p s = 
 	  (chatting 3 andalso chat ("Prompt: " ^ p ^ "\n  sending to QEPCAD: " ^ s ^ "\n");
 	   await_string_in_stream p from_qep;
 	   TextIO.output (to_qep, s ^ "\n"); TextIO.flushOut to_qep)
      val result = (respond_to_prompt "Enter an informal description  between" "[]";
-                   respond_to_prompt "Enter a variable list" (string_tuple (qvars fm));
+                   respond_to_prompt "Enter a variable list" (string_tuple frees);
                    respond_to_prompt "Enter the number of free variables" "0";
-                   respond_to_prompt "Enter a prenex formula" (toString fm ^ ".");
+                   respond_to_prompt "Enter a prenex formula" (exquant frees ^ toString fm ^ ".");
                    respond_to_prompt "Before Normalization" "go";
                    respond_to_prompt "rojection" "go";
                    	(*covers "At the end of projection phase" and ""Before Projection""*)
