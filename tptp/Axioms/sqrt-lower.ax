@@ -1,18 +1,19 @@
 %---- Sqrt Lower Bounds
 % 04-04-2008: checked using Maple
+% 09-04-2008: made the bounds more precise, and exact at 1
 
 %---- Sqrt Lower Bound Definitions (n=0)
 
 cnf(sqrt_lower_bound_case_0,axiom,
     ( ~ 0 <= X
-    | ~ Y <= X / (X+1)
+    | ~ lgen(R, Y, 2*X/(X+1))
     | lgen(R,Y,sqrt(X)) )).
 
 %---- Sqrt Lower Bound Definitions (n=1)
 
 cnf(sqrt_lower_bound_case_1,axiom,
     ( ~ 0 <= X
-    | ~ Y <= (2*X*(X+1)) / ((X+1)^2+X)
+    | ~ lgen(R, Y, 4*X*(X+1)/(X^2+6*X+1))
     | lgen(R,Y,sqrt(X)) )).
 
 %---- Sqrt Lower Bound Definitions (n=2)
@@ -20,15 +21,12 @@ cnf(sqrt_lower_bound_case_1,axiom,
 
 cnf(sqrt_lower_bound_case_2,axiom,
     ( ~ 0 <= X
-    | ~ Y <= (4*X^4 + 16*X^3 + 16*X^2 + 4*X) / (X^4 + 10*X^3 + 19*X^2 + 10*X + 1)
+    | ~ lgen(R, Y, 8*X*(X+1)*(X^2+6*X+1)/(X^4+28*X^3+70*X^2+28*X+1))
     | lgen(R,Y,sqrt(X)) )).
 
 %---- Sqrt Lower Bound Definitions (n=3)
 
 cnf(sqrt_lower_bound_case_3,axiom,
     ( ~ 0 <= X
-    | ~ Y <=
-             (8 * X * (X^7 + 14*X^6 + 63*X^5 + 127*X^4 + 127*X^3 + 63*X^2 + 14*X + 1)) / (X^8 + 36*X^7 + 266*X^6 + 784*X^5 + 1107*X^4 + 784*X^3 + 266*X^2 + 36*X + 1)
+    | ~ lgen(R, Y, 16*X*(X+1)*(X^2+6*X+1)*(X^4+28*X^3+70*X^2+28*X+1)/(1820*X^2+120*X+8008*X^3+12870*X^4+1+1820*X^6+8008*X^5+X^8+120*X^7))
     | lgen(R,Y,sqrt(X)) )).
-
-

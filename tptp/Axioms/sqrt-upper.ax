@@ -1,18 +1,19 @@
 %---- Sqrt Upper Bounds
 % 04-04-2008: checked using Maple
+% 09-04-2008: made the bounds more precise, and exact at 1
 
 %---- Sqrt Upper Bound Definitions (n=0)
 
 cnf(sqrt_upper_bound_case_0,axiom,
     ( ~ 0 <= X
-    | ~ X + 1 <= Y
+    | ~ lgen(R, (X + 1)/2, Y)
     | lgen(R,sqrt(X),Y) )).
 
 %---- Sqrt Upper Bound Definitions (n=1)
 
 cnf(sqrt_upper_bound_case_1,axiom,
     ( ~ 0 <= X
-    | ~ ((X + 1)^2 + X)/(2 * (X+1)) <= Y
+    | ~ lgen(R, (1/4)*(X^2+6*X+1)/(X+1), Y)
     | lgen(R,sqrt(X),Y) )).
 
 %---- Sqrt Upper Bound Definitions (n=2)
@@ -20,13 +21,13 @@ cnf(sqrt_upper_bound_case_1,axiom,
 
 cnf(sqrt_upper_bound_case_2,axiom,
     ( ~ 0 <= X
-    | ~ (X^4 + 10*X^3 + 19*X^2 + 10*X + 1)/(4 * (X^3 + 4*X^2 + 4*X + 1)) <= Y
+    | ~ lgen(R, (1/8)*(X^4+28*X^3+70*X^2+28*X+1)/((X+1)*(X^2+6*X+1)), Y)
     | lgen(R,sqrt(X),Y) )).
 
 %---- Sqrt Upper Bound Definitions (n=3)
 
 cnf(sqrt_upper_bound_case_3,axiom,
     ( ~ 0 <= X
-    | ~ (X^8 + 36*X^7 + 266*X^6 + 784*X^5 + 1107*X^4 + 784*X^3 + 266*X^2 + 36*X + 1)/
-                (8 * (X^7 + 14*X^6 + 63*X^5 + 127*X^4 + 127*X^3 + 63*X^2 + 14*X + 1)) <= Y
+    | ~ lgen(R, (1/16)*(1820*X^2+120*X+1+8008*X^3+12870*X^4+1820*X^6+8008*X^5+120*X^7+X^8)/((X+1)*(X^2+6*X+1)*(X^4+28*X^3+70*X^2+28*X+1)), Y)
     | lgen(R,sqrt(X),Y) )).
+
