@@ -1,6 +1,6 @@
 %---- Cosine Problem
 
-%---- 11 (cos X + 1 - X^2/2) >= 0
+%---- 11 (cos X - 1 + X^2/2) >= 0
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities.

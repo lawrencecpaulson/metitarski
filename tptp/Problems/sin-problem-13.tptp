@@ -8,7 +8,18 @@
 % then for all x,n, (-1)^(n+1)(cos x - C_2n(x)) >= 0; (-1)^(n+1) x (sin x - S_(2n+1)(x)) >=0
 % n=0
 
-cnf(sin_problem_14_1,negated_conjecture,(~ -x * (sin (x) - x) >= 0)).
+cnf(sin_problem_13_1,negated_conjecture,(~ -u * (sin (u) - u) >= 0)).
+
+%This problem can be converted to two separate problems:
+
+%cnf(sin_problem_13_2,negated_conjecture,(u <= 0).
+%cnf(sin_problem_13_3,negated_conjecture,(~ (sin (u) - u) >= 0)).
+
+and 
+
+%cnf(sin_problem_13_4,negated_conjecture,(u >= 0).
+%cnf(sin_problem_13_5,negated_conjecture,(~ (sin (u) - u) <= 0)).
+
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

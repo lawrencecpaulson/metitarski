@@ -1,4 +1,4 @@
-%---- Log Upper Bound Problem
+%---- Absolute Value Problem
 
 %---- 17 |exp(X)(12-6X+X^2)-(12+6X+X^2)| <= 1/60 |X|^5 exp(|X|)
 

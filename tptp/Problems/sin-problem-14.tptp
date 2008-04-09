@@ -10,6 +10,17 @@
 
 cnf(sin_problem_14_1,negated_conjecture,(~ u * (sin (u) - u + u^3/6) >= 0)).
 
+%This problem can be converted to two separate problems:
+
+%cnf(sin_problem_14_2,negated_conjecture,(u >= 0)).
+%cnf(sin_problem_14_3,negated_conjecture,(~ (sin (u) - u + u^3/6) >= 0)).
+
+%and
+
+%cnf(sin_problem_14_4,negated_conjecture,(u <= 0)).
+%cnf(sin_problem_14_5,negated_conjecture,(~ (sin (u) - u + u^3/6) <= 0)).
+
+
 include('Axioms/general.ax').
 include('Axioms/division.ax').
 include('Axioms/sin.ax').

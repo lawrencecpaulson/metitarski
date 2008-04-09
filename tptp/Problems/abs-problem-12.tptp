@@ -8,6 +8,20 @@
 cnf(abs_problem_12_1,negated_conjecture,(~ exp(abs(u)) - 1 <= abs(u) * exp(abs(u))  )).
 
 % Not proved even for u>=1, when it is trivial. Some problem with multiple occurrences of exp.
+% This problem can be converted to:
+
+% cnf(abs_problem_12_2,negated_conjecture,(~ exp(abs(u)) * (1 - abs(u)) <= 1  )).
+
+% or
+
+% cnf(abs_problem_12_3,negated_conjecture,(abs(u) < 1 )).
+% cnf(abs_problem_12_4,negated_conjecture,(~ exp(abs(u)) <= 1/(1 - abs(u))  )).
+
+% and 
+
+% cnf(abs_problem_12_5,negated_conjecture,(1 < abs(u) )).
+% cnf(abs_problem_12_6,negated_conjecture,(~ 1/(1 - abs(u)) <= exp(abs(u)) )).
+
 
 
 include('Axioms/general.ax').
