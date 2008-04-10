@@ -109,10 +109,11 @@ fun is_ground_lit (Formula.Atom (fname,args)) = List.all is_ground_term args
   | is_ground_lit _ = false;
 
 fun arith_normalize_literal fm = 
-  let val _ = chatting 2 andalso chat ("\nNormalizing " ^ Formula.toString fm ^ "\n")
+  let val _ = chatting 2 andalso chat ("\nNormalizing " ^ Formula.toString fm)
       val (fm',zlits) = Poly.metis_polyformula fm
-      val _ = chatting 2 andalso fm'<>fm andalso 
-              chat ("After normalization:  " ^ Formula.toString fm' ^ "\n")
+      val _ = chatting 2 andalso 
+              (if fm'=fm then chat " ... Done\n" 
+               else chat ("\nAfter normalization:  " ^ Formula.toString fm' ^ "\n"))
       val _ = chatting 2 andalso not (null zlits) andalso 
               chat ("Division literals:  " ^ join ", " (map Formula.toString zlits) ^ "\n")
   in  (fm',zlits)  end;
