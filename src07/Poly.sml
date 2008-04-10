@@ -38,6 +38,11 @@ fun dest_ratquo (s,t) =
       SOME (Rat.rat_of_quotient (Option.valOf (dest_numeric s), Option.valOf (dest_numeric t)))
       handle Option => NONE | Rat.DIVZERO => NONE;
 
+fun is_rational (Fn ("rational",[s,t])) = true
+  | is_rational (Fn ("/",args)) = List.all is_numeric args
+  | is_rational (Fn (fname,[])) = Option.isSome (IntInf.fromString fname)
+  | is_rational _ = false;
+
 fun dest_rational (Fn("rational",[s,t])) = dest_ratquo (s,t)
   | dest_rational (Fn("/",[s,t])) = dest_ratquo (s,t)
   | dest_rational (Fn (fname,[])) = Option.map Rat.rat_of_intinf (IntInf.fromString fname)
@@ -75,18 +80,19 @@ fun horner_add pol1 pol2 =
   case (pol1,pol2) of
       (Fn("+",[c, Fn("*",[x, p])]),
        Fn("+",[d, Fn("*",[y, q])])) =>
-	  (case priority x y of
-	      GREATER => horner_cadd pol2 pol1
-	    | LESS    => horner_cadd pol1 pol2
-	    | EQUAL   => 
-		let val cd = horner_add c d 
-		    val pq = horner_add p q 
-		in if pq = Fn("0",[]) then cd
-		   else Fn("+",[cd, Fn("*",[x, pq])])
-		end)
-      | (Fn("0",[]),_) => pol2
-      | (_,Fn("+",_)) => horner_cadd pol1 pol2
-      | (Fn("+",_),pol2) => horner_cadd pol2 pol1
+	    (case priority x y of
+		GREATER => horner_cadd pol2 pol1
+	      | LESS    => horner_cadd pol1 pol2
+	      | EQUAL   => 
+		  let val cd = horner_add c d 
+		      val pq = horner_add p q 
+		  in if pq = Fn("0",[]) then cd
+		     else Fn("+",[cd, Fn("*",[x, pq])])
+		  end)
+      | (Fn("0",[]), _) => pol2
+      | (_, Fn("0",[])) => pol1
+      | (_, Fn("+",_)) => horner_cadd pol1 pol2
+      | (Fn("+",_), pol2) => horner_cadd pol2 pol1
       | _ => metis_rational2 Rat.add pol1 pol2
 and horner_cadd pol1 (Fn("+",[d, e])) =
       Fn("+",[horner_add pol1 d, e]);
@@ -102,18 +108,21 @@ fun horner_mul pol1 pol2 =
   case (pol1,pol2) of
       (Fn("+",[c, Fn("*",[x, p])]),
        Fn("+",[d, Fn("*",[y, q])])) =>
-	  (case priority x y of
-	      GREATER => horner_cmul pol2 pol1
-	    | _ => horner_cmul pol1 pol2)
+           if c = Fn("0",[]) andalso p = Fn("1",[]) andalso x=y
+           then Fn("+", [c, Fn("*",[x, pol2])])
+           else
+	      (case priority x y of
+		  GREATER => horner_cmul pol2 pol1
+		| _ => horner_cmul pol1 pol2)
     | (Fn("0",[]),_) => Fn("0",[])
     | (_,Fn("0",[])) => Fn("0",[])
     | (_,Fn("+",_)) => horner_cmul pol1 pol2
     | (Fn("+",_),_) => horner_cmul pol2 pol1
     | _ => metis_rational2 Rat.mult pol1 pol2
-and horner_cmul pol1 (Fn("+",[d, Fn("*",[p, q])])) =
+and horner_cmul pol1 (Fn("+",[d, Fn("*",[y, q])])) =
       horner_add (horner_mul pol1 d)
-	       (Fn("+",[Fn("0", []),
-			     Fn("*", [p, horner_mul pol1 q])]));
+		 (Fn("+",[Fn("0", []),
+			  Fn("*", [y, horner_mul pol1 q])]));
 
 fun horner_pow p n = funpow n (horner_mul p) (Fn("1",[]));
 
@@ -247,6 +256,16 @@ and factors (Fn ("*",[s,t])) (c,ts) =
 	       SOME r => (Rat.mult (r,c), ts) 
 	     | NONE => (c, t::ts));
 
+(*We ignore rational denominators because otherwise enormous numbers can be generated.*)
+
+fun nontriv (nu,de,divs) =
+  if is_rational de then (Fn ("/",[nu,de]), Fn("1",[]), divs) else (nu,de,divs);
+
+fun nontriv_inv (nu,de,divs) =
+  case dest_rational nu of
+       SOME r => (Fn("1",[]), Fn ("/",[de,nu]), divs) 
+     | NONE => (nu,de,divs);
+
 (*Try to force any term into a rational form, i.e. with / above. Result is a list of
   numerator terms, a list of denominator terms and a list of terms that must not be zero.
   The latter are not all denominator terms but just those involve in cross-multiplication.*)
@@ -255,18 +274,21 @@ fun rational_fn (Fn ("+",[Fn("0",[]), t])) = rational_fn t
   | rational_fn (Fn ("+",[t, Fn("0",[])])) = rational_fn t
   | rational_fn (Fn ("-",[Fn("0",[]), t])) = rational_fn (Fn ("-",[t]))
   | rational_fn (Fn ("-",[t, Fn("0",[])])) = rational_fn t
+  | rational_fn (Fn ("/",[t1,t2])) =
+      let val (nu1,de1,divs1) = nontriv (rational_fn t1)
+          and (nu2,de2,divs2) = nontriv_inv (rational_fn t2)
+      in  (Fn ("*",[nu1,de2]), simp_Fn ("*",[de1,nu2]), divs1@divs2)  end
   | rational_fn (Fn (a,[t1,t2])) =
-      let val (nu1,de1,divs1) = rational_fn t1
-          and (nu2,de2,divs2) = rational_fn t2
+      let val (nu1,de1,divs1) = nontriv (rational_fn t1)
+          and (nu2,de2,divs2) = nontriv (rational_fn t2)
       in  case a of
       	     "+" => (Fn ("+", [Fn ("*",[nu1,de2]), Fn ("*",[nu2,de1])]),
-      	             Fn ("*",[de1,de2]),
+      	             simp_Fn ("*",[de1,de2]),
       	             [de1,de2]@divs1@divs2)
       	   | "-" => (Fn ("-", [Fn ("*",[nu1,de2]), Fn ("*",[nu2,de1])]),
-      	             Fn ("*",[de1,de2]),
+      	             simp_Fn ("*",[de1,de2]),
       	             [de1,de2]@divs1@divs2)
-      	   | "*" => (Fn ("*",[nu1,nu2]), Fn ("*",[de1,de2]), divs1@divs2)
-      	   | "/" => (Fn ("*",[nu1,de2]), Fn ("*",[de1,nu2]), divs1@divs2)
+      	   | "*" => (Fn ("*",[nu1,nu2]), simp_Fn ("*",[de1,de2]), divs1@divs2)
       	   | _ => (Fn (a,[t1,t2]), Fn("1",[]), [])
       end
   | rational_fn (Fn ("-",[t])) = 
