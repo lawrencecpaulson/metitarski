@@ -14,3 +14,4 @@ include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/abs.ax').
+include('Axioms/division.ax').

@@ -13,19 +13,19 @@
 % REDUCE: lnl(x,0);
 cnf(log_lower_bound_case_1_1,axiom,
     ( ~ 0 < X
-    | ~ lgen(R, X*Y, X-1)
+    | ~ lgen(R, Y, (X-1)/X)
     | lgen(R,Y,ln(X)) )).
 
 % REDUCE: lnl(x,1);
 cnf(log_lower_bound_case_1_2,axiom,
     ( ~ 0 < X
-    | ~ lgen(R, (6*X^3) * Y, 11*X^3 - 18*X^2 + 9*X - 2)
+    | ~ lgen(R, Y, (11*X^3 - 18*X^2 + 9*X - 2) / (6*X^3))
     | lgen(R,Y,ln(X)) )).
 
 % REDUCE: lnl(x,2);
 cnf(log_lower_bound_case_1_3,axiom,
     ( ~ 0 < X
-    | ~ lgen(R, (60*X^5) * Y, 137*X^5 - 300*X^4 + 300*X^3 - 200*X^2 + 75*X - 12)
+    | ~ lgen(R, Y, (137*X^5 - 300*X^4 + 300*X^3 - 200*X^2 + 75*X - 12) / (60*X^5))
     | lgen(R,Y,ln(X)) )).
 
 % Conceivably we could add the next bound in this series, of degree 7.

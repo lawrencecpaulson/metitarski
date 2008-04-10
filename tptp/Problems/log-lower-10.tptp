@@ -18,3 +18,4 @@ cnf(log_lower_bound_problem_10_3,negated_conjecture,(~ -u - u^2 <= ln(1-u))).
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
+include('Axioms/division.ax').

@@ -37,28 +37,28 @@ cnf(exp_upper_taylor_4,axiom,
 % REDUCE: expupper(x,3);
 cnf(exp_upper_recip_taylor_3,axiom,
     ( ~ X <= 3/2
-    | ~ lgen(R, 6, Y * (-(X^3) + 3*X^2 - 6*X + 6))
+    | ~ lgen(R, 6 / (-(X^3) + 3*X^2 - 6*X + 6), Y)
     | lgen(R,exp(X),Y) )).
 
 % Square of reciprocal Taylor series up to term 3
 % REDUCE: expupper(x/2,3)^2;
 cnf(exp_upper_bound_case_3,axiom,
     ( ~ X <= 3
-    | ~ 2304 <= Y * (-(X^3) + 6*X^2 - 24*X + 48)^2
+    | ~ 2304 / (-(X^3) + 6*X^2 - 24*X + 48)^2 <= Y
     | lgen(R,exp(X),Y) )).
 
 % Cube of reciprocal Taylor series up to term 3
 % REDUCE: expupper(x/3,3)^3;
 cnf(exp_upper_bound_case_4,axiom,
     ( ~ X <= 9/2
-    | ~ 4251528 <= Y * (-(X^3) + 9*X^2 - 54*X + 162)^3
+    | ~ 4251528 / (-(X^3) + 9*X^2 - 54*X + 162)^3 <= Y
     | lgen(R,exp(X),Y) )).
 
 % Fourth power of reciprocal Taylor series up to term 3
 % REDUCE: expupper(x/4,3)^4;
 cnf(exp_upper_bound_case_5,axiom,
     ( ~ X <= 6
-    | ~ 21743271936 <= Y * (-(X^3) + 12*X^2 - 96*X + 384)^4
+    | ~ 21743271936 / (-(X^3) + 12*X^2 - 96*X + 384)^4 <= Y
     | lgen(R,exp(X),Y) )).
 
 %----  Exp Upper Bounds Extended
@@ -66,6 +66,6 @@ cnf(exp_upper_bound_case_5,axiom,
 % Agrees with exp(X) when X=0.
 cnf(exp_upper_bound_case_2_2,axiom,
     ( ~ X <= 2
-    | ~ lgen(R, 120, Y * (-1*X^5 + 5*X^4 - 20*X^3 + 60*X^2 - 120*X + 120))
+    | ~ lgen(R, 120 / (-1*X^5 + 5*X^4 - 20*X^3 + 60*X^2 - 120*X + 120), Y)
     | lgen(R,exp(X),Y) )).
 

@@ -14,3 +14,4 @@ cnf(log_lower_bound_problem_8_3,negated_conjecture,(~ (3*u)/2 <= ln(1+u))).
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
+include('Axioms/division.ax').
