@@ -1,0 +1,17 @@
+%----  Exp Upper Bound Problem
+
+%----  26   0 <= X ==> exp (X) - (1+X+X^2/2+X^3/3) <= X/3 exp(X)
+
+% Source: Analytic Inequalities, D.S.Mitrinovic
+% 3.6.3-(2) Let S_n(x) = 1+x+x^2/2!+...+x^n/n!. If n is a natural number and x>=0, then: e^x - S_n(x) <= e^x x/n
+% n = 3
+
+cnf(exp_upper_bound_problem_26_1,negated_conjecture,( 0 <= u)).
+%cnf(exp_upper_bound_problem_26_2,negated_conjecture,( ~ exp(u) - (1+u+u^2/2+u^3/3) <= u/3 * exp(u))).
+cnf(exp_upper_bound_problem_26_3,negated_conjecture,( ~ exp(u) <= (1+u+u^2/2+u^3/3)/(1-u/3) | ~ (1-u/3) > 0)).
+cnf(exp_upper_bound_problem_26_4,negated_conjecture,( ~ exp(u) >= (1+u+u^2/2+u^3/3)/(1-u/3) | ~ (1-u/3) < 0)).
+cnf(exp_upper_bound_problem_26_5,negated_conjecture,( ~ 0 <= (1+u+u^2/2+u^3/3) | ~ (1-u/3) = 0)).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/exp-upper.ax').

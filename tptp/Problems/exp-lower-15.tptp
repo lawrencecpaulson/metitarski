@@ -7,7 +7,7 @@
 % n = 1
 
 cnf(exp_lower_bound_problem_15_1,negated_conjecture,( 1 < u)).
-cnf(exp_upper_bound_problem_15_2,negated_conjecture,( ~ (1+u)/(1-u) <= exp(u) )).
+cnf(exp_upper_bound_problem_15_2,negated_conjecture,( ~ 1/(1-u) <= exp(u) )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

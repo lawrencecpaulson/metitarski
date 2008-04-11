@@ -1,0 +1,19 @@
+%----  Exp Upper Bound Problem
+
+%----  23   0 <= X <= 3 ==> exp (X) - (1+X/3)^3 <= X^2/3 exp(X) 
+
+% Source: Analytic Inequalities, D.S.Mitrinovic
+% 3.6.3-(3) 0 <= e^x - (1+x/n)^n <= e^x x^2/n, n>=1, 0<=x<=n
+% n = 3 
+
+cnf(exp_upper_bound_problem_23_1,negated_conjecture,(0 <= u)).
+cnf(exp_upper_bound_problem_23_2,negated_conjecture,(u <= 3)).
+%cnf(exp_upper_bound_problem_23_3,negated_conjecture,( ~ exp(u) - (1+u/3)^3 <= u^2/3 * exp(u) )).
+cnf(exp_upper_bound_problem_23_4,negated_conjecture,( ~ exp(u) <= (1+u/3)^3/(1-u^2/3) | ~ (1-u^2/3) > 0 )).
+cnf(exp_upper_bound_problem_23_5,negated_conjecture,( ~ exp(u) >= (1+u/3)^3/(1-u^2/3) | ~ (1-u^2/3) < 0 )).
+cnf(exp_upper_bound_problem_23_6,negated_conjecture,( ~ 0 <= (1+u/3)^3 | ~ (1-u^2/3) = 0 )).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/exp-upper.ax').
+
