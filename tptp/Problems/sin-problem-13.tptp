@@ -15,7 +15,7 @@ cnf(sin_problem_13_1,negated_conjecture,(~ -u * (sin (u) - u) >= 0)).
 %cnf(sin_problem_13_2,negated_conjecture,(u <= 0).
 %cnf(sin_problem_13_3,negated_conjecture,(~ (sin (u) - u) >= 0)).
 
-and 
+%and 
 
 %cnf(sin_problem_13_4,negated_conjecture,(u >= 0).
 %cnf(sin_problem_13_5,negated_conjecture,(~ (sin (u) - u) <= 0)).
