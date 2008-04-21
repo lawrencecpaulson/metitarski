@@ -16,4 +16,5 @@ cnf(exp_upper_bound_problem_22_6,negated_conjecture,( ~ 0 <= (1+u/2)^2 )).
 include('Axioms/general.ax').
 include('Axioms/division.ax').
 include('Axioms/exp-upper.ax').
+include('Axioms/exp-lower.ax').
 
