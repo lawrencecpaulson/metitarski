@@ -8,9 +8,24 @@
 % (d) If z in C then |e^z-(1+z/n)^n| <= |e^|z|-(1+|z|/n)^n| <= |z|^2 e^|z| / 2n
 % n = 2
 
-cnf(abs_problem_16_1,negated_conjecture,(~ abs (exp(abs(u))-(1+(abs(u))/2)^2) <= u^2 * exp(abs(u)) / 4 )).
+%cnf(abs_problem_16_1,negated_conjecture,(~ abs (exp(abs(u))-(1+(abs(u))/2)^2) <= u^2 * exp(abs(u)) / 4 )).
+
+%cnf(abs_problem_16_2,negated_conjecture,(~ exp(abs(u))-(1+(abs(u))/2)^2 <= u^2 * exp(abs(u)) / 4 | ~ 0 <= exp(abs(u))-(1+(abs(u))/2)^2 )).
+%cnf(abs_problem_16_3,negated_conjecture,(~ u^2 * exp(abs(u)) / 4 <= exp(abs(u))-(1+(abs(u))/2)^2 | 0 <= exp(abs(u))-(1+(abs(u))/2)^2 )).
+
+%cnf(abs_problem_16_4,negated_conjecture,(~ exp(abs(u)) * (1-u^2/4) <= (1+(abs(u))/2)^2 | ~ 0 <= exp(abs(u))-(1+(abs(u))/2)^2 )).
+%cnf(abs_problem_16_5,negated_conjecture,(~ (1+(abs(u))/2)^2 <= exp(abs(u)) * (1-u^2/4) | 0 <= exp(abs(u))-(1+(abs(u))/2)^2 )).
+
+cnf(abs_problem_16_6,negated_conjecture,(~ exp(abs(u)) <= (1+(abs(u))/2)^2/(1-u^2/4) | ~ 0 <= exp(abs(u))-(1+(abs(u))/2)^2 | ~ 0 < (1-u^2/4) )).
+cnf(abs_problem_16_7,negated_conjecture,(~ (1+(abs(u))/2)^2/(1-u^2/4) <= exp(abs(u)) | ~ 0 <= exp(abs(u))-(1+(abs(u))/2)^2 | ~ (1-u^2/4) < 0 )).
+cnf(abs_problem_16_8,negated_conjecture,(~ 0 <= (1+(abs(u))/2)^2 | ~ 0 <= exp(abs(u))-(1+(abs(u))/2)^2 | ~ (1-u^2/4) = 0 )).
+
+cnf(abs_problem_16_9,negated_conjecture,(~ (1+(abs(u))/2)^2/(1-u^2/4) <= exp(abs(u)) | 0 <= exp(abs(u))-(1+(abs(u))/2)^2 | ~ 0 < (1-u^2/4) )).
+cnf(abs_problem_16_10,negated_conjecture,(~ exp(abs(u)) <= (1+(abs(u))/2)^2/(1-u^2/4) | 0 <= exp(abs(u))-(1+(abs(u))/2)^2 | ~ (1-u^2/4) < 0 )).
+cnf(abs_problem_16_11,negated_conjecture,(~ (1+(abs(u))/2)^2 <= 0 | 0 <= exp(abs(u))-(1+(abs(u))/2)^2 | ~ (1-u^2/4) = 0 )).
 
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').
 include('Axioms/exp-upper.ax').
 include('Axioms/abs.ax').
+include('Axioms/division.ax').
