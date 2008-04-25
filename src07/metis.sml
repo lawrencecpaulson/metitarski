@@ -77,7 +77,9 @@ end;
 
 val VERSION = "2.0";
 
-val versionString = "Metis-RCF "^VERSION^" (release 2008-01-08)"^"\n";
+val dateString = Date.fmt "%d %b %Y" (Date.fromTimeLocal (Time.now()));
+
+val versionString = "Metis-RCF 0.3 (built "^ dateString ^")"^"\n";
 
 val programOptions =
     {name = PROGRAM,
