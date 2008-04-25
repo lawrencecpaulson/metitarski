@@ -8,6 +8,8 @@ struct
 
 open Useful;
 
+val subsumption = true;
+
 val interesting_clauses : Clause.clause list ref = ref [];
 val existential_variables : string list ref = ref [];
 
@@ -16,6 +18,9 @@ val existential_variables : string list ref = ref [];
 (* ------------------------------------------------------------------------- *)
 
 fun chatting l = tracing {module = "Resolution", level = l};
+
+fun literal_to_string cl =
+  PP.pp_to_string 72 Literal.pp cl;
 
 fun clause_to_string cl =
   PP.pp_to_string 72 Clause.pp cl;
@@ -148,6 +153,7 @@ fun new parameters ths =
       val (active,cls) = Active.new activeParm ths  (* cls = factored ths *)
       val waiting = Waiting.new waitingParm cls
     in
+      chatting 1 andalso chat ("\nInitial clauses:\n" ^ clauses_to_string cls ^ "\n") ; 
       existential_variables := 
         Useful.setify (List.concat (map (NameSet.toList o clause_consts) cls));
       List.map (fn x => chatting 1 andalso chat ("existential variable " ^ x ^ "\n")) (!existential_variables); 
@@ -233,7 +239,7 @@ fun qepcad_simp_lits l =
         | qepcad_simp_lits_helper c (e::l) = 
 	    if is_ground_algebraic_literal e then                        
 	       if qepcad_false c e l then 
-		   (chatting 1 andalso chat ("\nDELETED literal " ^ Formula.toString e ^ "\n");
+		   (chatting 1 andalso chat ("DELETED literal " ^ Formula.toString e ^ "\n");
 		    qepcad_simp_lits_helper c l)
 		else e :: (qepcad_simp_lits_helper (e::c) l)
 	    else e :: (qepcad_simp_lits_helper c l)
@@ -252,6 +258,52 @@ fun qepcad_arith_simplify_clause cl =
 				      (map Literal.fromFormula (qepcad_simp_lits literals)))}) 
   end; 
 
+fun is_elementary_term (Term.Fn(f,_)) = Poly.is_elementary f
+  | is_elementary_term _ = false;
+
+fun is_elem_prod (Term.Fn("*", [t,u])) = is_elementary_term t andalso not (Poly.is_numeric u)
+  | is_elem_prod _ = false;
+
+fun find_split ([], _) = NONE
+  | find_split ((pol,atm)::llits, rlits) =
+      case atm of
+          ("<=",[t,u]) => if is_elem_prod t then SOME ((pol,atm), llits@rlits)
+                          else if is_elem_prod u then (*move affected term to lhs*)
+                              SOME ((pol,("<=", map Poly.simp_mk_neg [u, t])), llits@rlits)
+                          else find_split (llits, (pol,atm)::rlits) 
+        | _ => find_split (llits, (pol,atm)::rlits);
+
+fun is_isolated_elem_atom (pol, ("<=",[t,u])) = is_elementary_term t orelse is_elementary_term u
+  | is_isolated_elem_atom _ = false;
+
+fun make_split (parameters, (pol,atm), lits) =
+  let val _ = chatting 1 andalso chat ("\nSPLITTING " ^ literal_to_string (pol,atm) ^ "\n");
+      fun leLit (t,u) = (true, ("<=",[t,u]))
+      fun neqLit (t,u) = (false, ("=",[t,u]))
+      val zero = Term.Fn("0",[])
+      fun new lits = 
+	    Clause.mk {parameters = parameters, 
+		       id = Clause.newId(), 
+		       thm = Thm.axiom (LiteralSet.fromList lits)};
+  in  case atm of
+       ("<=",[(Term.Fn("*", [t,u])), v]) =>
+         if is_elementary_term t then
+             [new ((pol, ("<=",[t, Poly.mk_quo(v,u)])) :: leLit(u,zero) :: lits),
+              new ((pol, ("<=",[Poly.mk_quo(v,u), t])) :: leLit(zero,u) :: lits),
+              new ((pol, ("<=",[zero,v])) :: neqLit(u,zero) :: lits)]
+         else die "make_split: not elementary function"
+     | _ => die "make_split: bad literal"
+  end;
+		   
+fun quotient_split_clause cl =
+  let val _ = chatting 2 andalso chat ("\nquotient_split_clause: " ^ clause_to_string cl ^ "\n");
+      val lits = (LiteralSet.toList o Clause.literals) cl
+  in
+    case find_split (lits, []) of
+        NONE => []
+      | SOME ((pol,atm), lits') => make_split (#parameters (Clause.dest cl), (pol,atm), lits')
+  end; 
+
 (*A clause whose ground algebraic part, when negated, is inconsistent with the other algebraic 
   clauses is a logical consequence of them and is therefore redundant.*)
 fun clause_is_new cl =
@@ -268,7 +320,7 @@ fun is_ground_term (Term.Fn (f,args)) = List.all is_ground_term args
   | is_ground_term _ = false;
 
 fun has_groundfun (Term.Fn (f,args)) = 
-      if mem f ["ln","exp","sin","cos","atan","abs","sqrt"] then List.exists is_ground_term args
+      if Poly.is_elementary f then List.exists is_ground_term args
       else List.exists has_groundfun args
   | has_groundfun _ = false;
 
@@ -312,14 +364,15 @@ fun iterate resolution =
           Decided (Contradiction (Clause.thm cl))
         else
           let
-	    val _ = chatting 1 andalso chat ("\ngiven clause:\n" ^ clause_to_string cl ^ "\n")
+	    val _ = chatting 1 andalso chat ("\nGIVEN CLAUSE:\n" ^ clause_to_string cl ^ "\n")
             val (active,cls) = Active.add active cl
+            val cls = if null cls then quotient_split_clause cl else cls
             val _ = chatting 2 andalso not (null cls) andalso
                     chat ("\nunsimplified clauses (" ^ Int.toString (length cls) ^ ")\n" ^
                           clauses_to_string cls ^ "\n") ; 
+            val _ = chatting 2 andalso (List.app chat_ground cls; true)
             val cls = List.mapPartial qepcad_arith_simplify_clause cls
-            val _ = chatting 1 andalso (List.app chat_ground cls; true)
-            val cls = List.filter clause_is_new cls
+            val cls = if subsumption then List.filter clause_is_new cls else cls
             val algebraic_cls = List.filter is_ground_algebraic_clause cls
 (*The alternative to the two lines above is to leave "cls" as-is and to restrict
   algebraic_cls to "new" clauses:
@@ -327,9 +380,11 @@ fun iterate resolution =
   This option seems to yield slightly worse performance, e.g. for log-upper-21-weak, 
   sqrt-problem-3, abs-problem-8, but faster runtimes for a few other problems.
 *)
-            val _ = interesting_clauses := algebraic_cls @ !interesting_clauses;
-            val _ = chatting 2 andalso not (null cls) andalso
-                    chat ("\nnew clauses\n" ^ clauses_to_string cls ^ "\n") ; 
+            val _ = interesting_clauses := 
+                     (if subsumption then algebraic_cls @ !interesting_clauses
+                      else union_cl algebraic_cls (!interesting_clauses));
+            val _ = chatting 1 andalso not (null cls) andalso
+                    chat ("\nNEW CLAUSES\n" ^ clauses_to_string cls ^ "\n") ; 
             val _ = chatting 2 andalso not (null algebraic_cls) andalso
                   chat ("interesting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
             val _ = chatting 1 andalso not (null algebraic_cls) andalso
