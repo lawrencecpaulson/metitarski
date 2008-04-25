@@ -11,7 +11,8 @@ $SIG{'HUP'} = 'IGNORE';
 my $timelim=60;  #processor time limit
 my $stdout = 0;
 my $fullout = 0;
-GetOptions ('time=i' => \$timelim, 'stdout' => \$stdout, 'fullout' => \$fullout)
+my $decimals=1;   #number of decimal places for runtimes
+GetOptions ('time=i' => \$timelim, 'decimals=i' => \$decimals, 'stdout' => \$stdout, 'fullout' => \$fullout)
   or die "usage: [--time=i] [--stdout] [--fullout] <files>\n";
 
 my $options=$ENV{'OPTS'};
@@ -45,6 +46,7 @@ print "$version run on host $hostname ($current_date) with $options\n";
 my $nproblems=0;  #total number of problems
 my $nproved=0;    #number proved
 my $starttime = time;
+my $cputime_fmt = ";%7.$decimals" . "f seconds";
 
 foreach my $file (@ARGV) {
   my ($probname)=split(/\./, $file);   #problem name is filename minus extension
@@ -58,7 +60,7 @@ foreach my $file (@ARGV) {
   }
   close RCF;
   print $probname, "; ", $outcome;
-  printf ";%6.1f seconds", $cputime if ($outcome eq "proved");
+  printf $cputime_fmt, $cputime if ($outcome eq "proved");
   print "\n";
   $nproblems++;
   $nproved++ if ($outcome eq "proved")
