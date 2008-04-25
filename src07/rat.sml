@@ -1,7 +1,6 @@
 signature RAT =
 sig
   type rat
-  exception DIVZERO
   val zero: rat
   val one: rat
   val rat_of_int: int -> rat
@@ -37,8 +36,6 @@ fun gcd (x, y) =
 
 fun lcm (x, y) = (x * y) div gcd (x, y);
 
-exception DIVZERO;
-
 val zero = Rat (true, 0, 1);
 
 val one = Rat (true, 1, 1);
@@ -62,10 +59,8 @@ fun common (p1, q1, p2, q2) =
   let val q' = lcm (q1, q2)
   in (p1 * (q' div q1), p2 * (q' div q2), q') end
 
-fun rat_of_quotient (p, 0) =
-      raise DIVZERO
-  | rat_of_quotient (p, q) =
-      norm (0 <= q, p, abs q);
+fun rat_of_quotient (p, 0) = zero
+  | rat_of_quotient (p, q) = norm (0 <= q, p, abs q);
 
 fun quotient_of_rat (Rat (a, p, q)) = (if a then p else ~p, q);
 
@@ -114,10 +109,8 @@ fun neg (r as Rat (_, 0, _)) = r
   | neg (Rat (b, p, q)) =
       Rat (not b, p, q);
 
-fun inv (Rat (a, 0, q)) =
-      raise DIVZERO
-  | inv (Rat (a, p, q)) =
-      Rat (a, q, p)
+fun inv (Rat (a, 0, q)) = zero
+  | inv (Rat (a, p, q)) = Rat (a, q, p)
 
 fun ge0 (Rat (a, _, _)) = a;
 fun gt0 (Rat (a, p, _)) = a andalso p > 0;
