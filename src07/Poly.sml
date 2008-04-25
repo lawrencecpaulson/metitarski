@@ -36,7 +36,7 @@ fun mk_rational r =
 
 fun dest_ratquo (s,t) =
       SOME (Rat.rat_of_quotient (Option.valOf (dest_numeric s), Option.valOf (dest_numeric t)))
-      handle Option => NONE | Rat.DIVZERO => NONE;
+      handle Option => NONE
 
 fun is_rational (Fn ("rational",[s,t])) = true
   | is_rational (Fn ("/",args)) = List.all is_numeric args
@@ -206,24 +206,31 @@ fun no_rational (Fn ("rational",[s,t])) = Fn ("/",[s,t])
 
 fun simp_Fn (fname, args) =
   no_rational (numeric_simp_apply fname args)
-  handle Option      => Fn (fname, args)
-       | Rat.DIVZERO => Fn (fname, args);
+  handle Option      => Fn (fname, args);
 
 fun simp_Not Formula.True = Formula.False
   | simp_Not Formula.False = Formula.True
   | simp_Not p = Formula.Not p;
 
+fun simp_mk_neg (Fn ("+",[s,t])) = simp_Fn ("+",[simp_mk_neg s, simp_mk_neg t])
+  | simp_mk_neg (Fn ("*",[s,t])) = simp_Fn ("*",[s, simp_mk_neg t])  (*coeff is in t*)
+  | simp_mk_neg t = simp_Fn ("-",[t])   
 
-(*Combines all numberic factors and puts them at the front*)
+fun mk_prod_right (Fn ("*",[s,t])) u = mk_prod (s, mk_prod_right t u)  (*coeff is in t*)
+  | mk_prod_right t u = mk_prod (t,u);   
+
+(*Combines all numberic factors and puts them at the right*)
 fun arith_simplify_product (c,[]) = no_rational (mk_rational c)
   | arith_simplify_product (c,ts) = 
       let val t = list_prod ts
       in
         if Rat.eq (c, Rat.zero) then Fn("0",[])
         else if Rat.eq (c, Rat.one) then t
-        else if Rat.eq (c, Rat.neg Rat.one) then Fn ("-",[t])
-        else mk_prod (no_rational (mk_rational c), t)
+        else if Rat.eq (c, Rat.neg Rat.one) then simp_mk_neg t
+        else mk_prod_right t (no_rational (mk_rational c))
       end;
+
+fun is_elementary f = mem f ["ln","exp","sin","cos","atan","sqrt"];
       
 (*Simplify 0+t = t, s+0 = s, s*0 = 0, s*1 = s, etc. [Couldn't we just use demodulators?]
   Also, constant folding for terms.*)
@@ -243,7 +250,7 @@ fun arith_simplify_term (Fn ("+",[s,t])) =
         | (s', t') => simp_Fn ("/",[s',t']))
   | arith_simplify_term (Fn ("rational",[s,t])) = Fn ("/",[s,t])
   | arith_simplify_term (t as Fn(f,[u])) =  (*simplify function arguments*)
-      if mem f ["ln","exp","sin","cos","atan","abs","sqrt"]
+      if is_elementary f
       then Fn(f, [arith_simplify_term (metis_polynate u)])
       else arith_simplify_product (factors t (Rat.one, []))
   | arith_simplify_term t = arith_simplify_product (factors t (Rat.one, []))
@@ -303,10 +310,6 @@ fun map_accum f [] = ([], [])
       in  (y::ys, zs1@zs2)
       end;
 
-fun simp_mk_neg (Fn ("+",[s,t])) = simp_Fn ("+",[simp_mk_neg s, simp_mk_neg t])
-  | simp_mk_neg (Fn ("*",[s,t])) = simp_Fn ("*",[s, simp_mk_neg t])  (*coeff is in t*)
-  | simp_mk_neg t = simp_Fn ("-",[t])   
-
 fun simp_mk_quo (Fn ("+",[s,t]), r) = simp_Fn ("+",[simp_mk_quo (s,r), simp_mk_quo (t,r)])
   | simp_mk_quo (Fn ("*",[s,t]), r) = simp_Fn ("*",[s, simp_mk_quo (t,r)])  (*coeff is in t*)
   | simp_mk_quo (Fn ("-",[t]), r) = simp_Fn ("-",[simp_mk_quo (t,r)])   
@@ -329,8 +332,6 @@ fun numeric_simp_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
 
 (*Simplify an atomic expression, which can only be = or <=.  Negate both sides to simplify.*)
 fun simp_Atom (fname, [Fn("-",[s]), Fn("-",[t])]) = simp_Atom (fname, [t,s])
-  | simp_Atom (fname, [s as Fn(_,[]), Fn("-",[t])]) = simp_Atom (fname, [t, simp_Fn("-",[s])])
-  | simp_Atom (fname, [Fn("-",[s]), t as Fn(_,[])]) = simp_Atom (fname, [simp_Fn("-",[t]), s])
   | simp_Atom (fname, args) =
       numeric_simp_apply_lit fname (map (valOf o dest_rational) args) 
       handle Option => Atom (fname, args);
