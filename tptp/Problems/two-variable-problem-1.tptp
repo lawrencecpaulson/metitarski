@@ -1,6 +1,6 @@
 %---- Two Variable Problem
 
-%---- 1  0 < Y < X  ==> 1/2 ln (X / Y) > (X - Y) / (X + Y)
+%---- 1  0 < Y < X  ==> (1/2) ln (X / Y) > (X - Y) / (X + Y)
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.17: If 0 < y < x, then x+y/2 > (x-y)/(log x - log y) or 1/2 log x/y > x-y/x+y for 0 < y < x

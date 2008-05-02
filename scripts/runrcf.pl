@@ -11,8 +11,9 @@ $SIG{'HUP'} = 'IGNORE';
 my $timelim=60;  #processor time limit
 my $stdout = 0;
 my $fullout = 0;
+my $maxweight = 0;
 my $decimals=1;   #number of decimal places for runtimes
-GetOptions ('time=i' => \$timelim, 'decimals=i' => \$decimals, 'stdout' => \$stdout, 'fullout' => \$fullout)
+GetOptions ('time=i' => \$timelim, 'decimals=i' => \$decimals, 'maxweight=i' => \$maxweight, 'stdout' => \$stdout, 'fullout' => \$fullout)
   or die "usage: [--time=i] [--stdout] [--fullout] <files>\n";
 
 my $options=$ENV{'OPTS'};
@@ -30,6 +31,7 @@ if (@ARGV == 1) {  #precisely one filename? Then show all output.
 }  
 
 my $switches = $fullout == 1 ? "--verbose 2" : "";
+$switches .= "--maxweight $maxweight"; 
 
 @ARGV = glob "*.tptp" if (@ARGV == 0); #no filenames given?  Default is all .tptp files
 @ARGV = sort {lc $a cmp lc $b} @ARGV;  #ignore case
@@ -41,7 +43,7 @@ unless ($stdout) {
 
 chomp (my $hostname=`hostname -s`);
 chomp (my $version=`metisrcf -v`);
-print "$version run on host $hostname ($current_date) with $options\n";
+print "$version run on host $hostname ($current_date) with $options $switches\n";
 
 my $nproblems=0;  #total number of problems
 my $nproved=0;    #number proved

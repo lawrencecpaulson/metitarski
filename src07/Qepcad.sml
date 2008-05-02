@@ -187,7 +187,7 @@ fun exquant frees = String.concat (map (fn v => "(E " ^ v ^ ") ") frees);
 (*Returns true (for success) iff QEPCAD returns FALSE*)
 fun call_qepcad frees fm =
    let
-     val _ = chatting 1 andalso chat ("Calling QEPCAD\n" ^ Formula.toString fm ^ "\n")
+     val _ = chatting 1 andalso chat ("\nCalling QEPCAD\n" ^ Formula.toString fm ^ "\n")
      val (proc,from_qep,to_qep) = open_qepcad();
      fun respond_to_prompt p s = 
 	  (chatting 3 andalso chat ("Prompt: " ^ p ^ "\n  sending to QEPCAD: " ^ s ^ "\n");

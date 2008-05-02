@@ -5,14 +5,7 @@
 % Source: 
 
 cnf(log_lower_bound_problem_21_1,negated_conjecture,(1 < u)).
-
-%cnf(log_lower_bound_problem_21_2,negated_conjecture,(~ 4 * (u-1) - 2 * ln (u) < 2 * u * ln (u) )).
-
-cnf(log_lower_bound_problem_21_3,negated_conjecture,(~ 4 * (u-1) < (2*u+2) * ln (u) )).
-
-%cnf(log_lower_bound_problem_21_4,negated_conjecture,(~ 4 * (u-1)/(2*u+2) < ln (u) | ~ 0 < (2*u+2) )).
-%cnf(log_lower_bound_problem_21_5,negated_conjecture,(~ ln (u) < 4 * (u-1)/(2*u+2) | ~ (2*u+2) < 0 )).
-%cnf(log_lower_bound_problem_21_6,negated_conjecture,(~ 4 * (u-1) < 0 | ~ (2*u+2) = 0 )).
+cnf(log_lower_bound_problem_21_2,negated_conjecture,(~ 4 * (u-1) - 2 * ln (u) < 2 * u * ln (u) )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

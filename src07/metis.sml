@@ -67,6 +67,9 @@ in
       description = "hide ITEM (see below for list)",
       processor =
         beginOpt (enumOpt ITEMS endOpt) (fn _ => fn s => hide s)},
+     {switches = ["--maxweight"], arguments = ["positive integer"],
+      description = "maximum weight of a retained clause",
+      processor = intOpt (SOME 0, NONE) endOpt Resolution.set_maxweight},
      {switches = ["-q","--quiet"], arguments = [],
       description = "Run quietly; indicate provability with return value",
       processor = beginOpt endOpt (fn _ => QUIET := true)},
@@ -75,11 +78,9 @@ in
       processor = beginOpt endOpt (fn _ => TEST := true)}];
 end;
 
-val VERSION = "2.0";
-
 val dateString = Date.fmt "%d %b %Y" (Date.fromTimeLocal (Time.now()));
 
-val versionString = "Metis-RCF 0.3 (built "^ dateString ^")"^"\n";
+val versionString = "Metis-RCF 0.4 (built "^ dateString ^")"^"\n";
 
 val programOptions =
     {name = PROGRAM,

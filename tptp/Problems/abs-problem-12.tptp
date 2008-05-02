@@ -5,19 +5,7 @@
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.2.39 |e^z-1| <= e^|z|-1 <= |z|e^|z| (all z)
 
-% cnf(abs_problem_12_1,negated_conjecture,(~ exp(abs(u)) - 1 <= abs(u) * exp(abs(u))  )).
-
-% Not proved even for u>=1, when it is trivial. Some problem with multiple occurrences of exp.
-% This problem can be converted to:
-
-% cnf(abs_problem_12_2,negated_conjecture,(~ exp(abs(u)) * (1 - abs(u)) <= 1  )).
-
-% or
-
-cnf(abs_problem_12_3,negated_conjecture,(~ exp(abs(u)) <= 1/(1 - abs(u)) | ~ (1 - abs(u)) > 0 )).
-cnf(abs_problem_12_4,negated_conjecture,(~ 1/(1 - abs(u)) <= exp(abs(u)) | ~ (1 - abs(u)) < 0 )).
-cnf(abs_problem_12_5,negated_conjecture,(~ 0 <= 1 | ~ (1 - abs(u)) = 0 )).
-
+cnf(abs_problem_12_1,negated_conjecture,(~ exp(abs(u)) - 1 <= abs(u) * exp(abs(u))  )).
 
 
 include('Axioms/general.ax').

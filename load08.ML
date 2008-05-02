@@ -22,5 +22,5 @@ fun timeap f x =
 
 fun pr x = timeap Tptp.prove {filename=x};
 
-Useful.traceLevel := 2;
-PolyML.exception_trace (fn () => pr "log-lower-1");  
+Useful.traceLevel := 2; PolyML.profiling 2;
+PolyML.exception_trace (fn () => pr "/Users/lp15/Arith/metis-rcf/tptp/test4/abs-problem-13.tptp");  

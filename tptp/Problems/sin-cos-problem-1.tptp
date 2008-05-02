@@ -1,7 +1,6 @@
 %---- Sine-Cosine Problem
 
 %---- 1   0 < X <= pi ==> cos (X) <= sin (X) / X 
-% Wrong: Clearly the point is division by zero. Might work with 0 < X.
 
 % Source 1: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.3.81 cos x <= sin x / x <= 1 (0 <= x <= pi)

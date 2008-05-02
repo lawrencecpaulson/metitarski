@@ -338,11 +338,17 @@ fun simp_Atom (fname, [Fn("-",[s]), Fn("-",[t])]) = simp_Atom (fname, [t,s])
 
 fun make_eqzero_literal t = simp_Atom ("=", [t, Fn("0",[])]);
 
-fun simplify_Atom (fname, args) = 
+(*Flatten an arithmetic expression to a single rational function*)
+fun simplify_Atom_rational (fname, args) = 
       let val (rats,divs) = map_accum simp_rational args
           val divs = List.filter (fn l => l <> Formula.False)
                                  (map (make_eqzero_literal o arith_simplify_term) divs)
       in  (simp_Atom (fname, rats), divs)  end;
+
+(*Move the  division sign to the left side. That way we need fewer axioms.*)
+fun simplify_Atom ("<=", [x, Fn ("/",[y,z])]) = 
+      simplify_Atom_rational ("<=", [Fn ("/",[simp_Fn ("-",[y]),z]), simp_Fn ("-",[x])])
+  | simplify_Atom (fname, args) = simplify_Atom_rational (fname, args);
 
 val algebraic_ops = ["*","+","-","rational"];
 

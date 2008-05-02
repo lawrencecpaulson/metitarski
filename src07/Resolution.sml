@@ -12,7 +12,10 @@ val subsumption = true;
 
 val interesting_clauses : Clause.clause list ref = ref [];
 val existential_variables : string list ref = ref [];
+val maxweight = ref 0;
 
+fun set_maxweight w = maxweight := w;
+  
 (* ------------------------------------------------------------------------- *)
 (* Chatting.                                                                 *)
 (* ------------------------------------------------------------------------- *)
@@ -261,6 +264,8 @@ fun qepcad_arith_simplify_clause cl =
 fun is_elementary_term (Term.Fn(f,_)) = Poly.is_elementary f
   | is_elementary_term _ = false;
 
+(*It seems natural to include the further condition Poly.is_ground u. However, it does not help.
+Perhaps this is because we only perform splitting if no other inferences are possible.*)
 fun is_elem_prod (Term.Fn("*", [t,u])) = is_elementary_term t andalso not (Poly.is_numeric u)
   | is_elem_prod _ = false;
 
@@ -313,6 +318,18 @@ fun clause_is_new cl =
 	   false)
      else true
   end;
+
+(***  weighting and clause retention ***)
+
+fun weight_of_term (Term.Fn(f,ts)) = List.foldl op+ 1 (map weight_of_term ts)
+  | weight_of_term (Term.Var _) = 1;
+
+fun weight_of_lit (pol,(pred,ts)) = List.foldl op+ 0 (map weight_of_term ts);
+
+fun weight_of_clause cl = 
+  List.foldl op+ 0 (map weight_of_lit (LiteralSet.toList (Clause.literals cl)));
+
+fun clause_is_light cl = weight_of_clause cl <= !maxweight;
 
 (*Print a line in the trace for each ground algebraic literal and each ground instance
   of an elementary function.*)
@@ -373,6 +390,7 @@ fun iterate resolution =
             val _ = chatting 2 andalso (List.app chat_ground cls; true)
             val cls = List.mapPartial qepcad_arith_simplify_clause cls
             val cls = if subsumption then List.filter clause_is_new cls else cls
+            val cls = if !maxweight<= 0 then cls else List.filter clause_is_light cls 
             val algebraic_cls = List.filter is_ground_algebraic_clause cls
 (*The alternative to the two lines above is to leave "cls" as-is and to restrict
   algebraic_cls to "new" clauses:
