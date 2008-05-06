@@ -1,0 +1,16 @@
+%---- Sine Error Analysis
+
+%---- 2   -1/32 <= X <= 1/32 ==> |sin(r) - r + 0.1666596 r^3| <= 0.33*10^-10
+
+% Source: Elementary Functions, Algorithms and Implementation, J-M. Muller, 1997.
+% Section 4.2.3 page 58, Table 4.7.
+
+cnf(sin_error_analysis_2_1,negated_conjecture,(abs (u) <= 1/32 )).
+cnf(sin_error_analysis_1_3,negated_conjecture,(abs(sin (u) - u + 1666596/10000000) <= 33/(10^12) )).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/sin.ax').
+include('Axioms/pi.ax').
+include('Axioms/abs.ax').
+

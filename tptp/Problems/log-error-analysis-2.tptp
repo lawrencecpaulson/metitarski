@@ -1,0 +1,17 @@
+%---- Log Error Analysis
+
+%---- 2   0 <= X <= 1 ==> |ln (1+X) - (0.00341764385+(0.9253420772-0.2390301844*X)*X)| <= 0.003427652183 (original)
+
+% Source: Elementary Functions, Algorithms and Implementation, J-M. Muller, 1997.
+% Section 3.3 page 57, Table 3.3.
+
+
+cnf(log_error_analysis_2_1,negated_conjecture,(0 <= u)).
+cnf(log_error_analysis_2_2,negated_conjecture,(u <= 1)).
+cnf(log_error_analysis_2_3,negated_conjecture,(~ abs(ln (1+u) - (341764385/(10^11)+(9253420772/(10^10)-2390301844/(10^10)*u)*u)) <= 3427652183/(10))).
+
+include('Axioms/general.ax').
+include('Axioms/ln-upper.ax').
+include('Axioms/ln-lower.ax').
+include('Axioms/abs.ax').
+include('Axioms/division.ax').
