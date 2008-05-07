@@ -19,9 +19,11 @@ fun chatting l = tracing {module = "Resolution", level = l};
 (* Printing of RCF terms to qepcad.                                          *)
 (* ------------------------------------------------------------------------- *)
 
+fun varname x = "V" ^ String.translate (fn c => if c = #"_" then "" else str c) x;
+
 fun qepcad_print_term t =
   case t of
-    Term.Var x => raise Error "qepcad_print_term: not ground"
+    Term.Var x => varname x
   | Term.Fn("rational",_) => Rat.string_of_rat (Option.valOf (Poly.dest_rational t))
   | Term.Fn("/", _) =>       Rat.string_of_rat (Option.valOf (Poly.dest_rational t))
   | Term.Fn (s,[]) =>   (*FIXME: why not just return s? Problem with sign?*)
@@ -182,21 +184,24 @@ fun strings_in_stream ss is =
 
 fun await_string_in_stream s is = ignore (strings_in_stream [s] is);
 
-fun exquant frees = String.concat (map (fn v => "(E " ^ v ^ ") ") frees);
+val vars_of_form = map varname o NameSet.toList o Formula.freeVars;
+
+fun exquant vars = String.concat (map (fn v => "(E " ^ v ^ ") ") vars);
 
 (*Returns true (for success) iff QEPCAD returns FALSE*)
 fun call_qepcad frees fm =
    let
      val _ = chatting 1 andalso chat ("\nCalling QEPCAD\n" ^ Formula.toString fm ^ "\n")
+     val vars = frees @ vars_of_form fm
      val (proc,from_qep,to_qep) = open_qepcad();
      fun respond_to_prompt p s = 
 	  (chatting 3 andalso chat ("Prompt: " ^ p ^ "\n  sending to QEPCAD: " ^ s ^ "\n");
 	   await_string_in_stream p from_qep;
 	   TextIO.output (to_qep, s ^ "\n"); TextIO.flushOut to_qep)
      val result = (respond_to_prompt "Enter an informal description  between" "[]";
-                   respond_to_prompt "Enter a variable list" (string_tuple frees);
+                   respond_to_prompt "Enter a variable list" (string_tuple vars);
                    respond_to_prompt "Enter the number of free variables" "0";
-                   respond_to_prompt "Enter a prenex formula" (exquant frees ^ toString fm ^ ".");
+                   respond_to_prompt "Enter a prenex formula" (exquant vars ^ toString fm ^ ".");
                    respond_to_prompt "Before Normalization" "go";
                    respond_to_prompt "rojection" "go";
                    	(*covers "At the end of projection phase" and ""Before Projection""*)

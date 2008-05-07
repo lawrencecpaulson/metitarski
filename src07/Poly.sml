@@ -210,6 +210,7 @@ fun simp_Fn (fname, args) =
 
 fun simp_Not Formula.True = Formula.False
   | simp_Not Formula.False = Formula.True
+  | simp_Not (Formula.Not p) = p
   | simp_Not p = Formula.Not p;
 
 fun simp_mk_neg (Fn ("+",[s,t])) = simp_Fn ("+",[simp_mk_neg s, simp_mk_neg t])
@@ -339,20 +340,16 @@ fun simp_Atom (fname, [Fn("-",[s]), Fn("-",[t])]) = simp_Atom (fname, [t,s])
 fun make_eqzero_literal t = simp_Atom ("=", [t, Fn("0",[])]);
 
 (*Flatten an arithmetic expression to a single rational function*)
-fun simplify_Atom_rational (fname, args) = 
+fun simplify_Atom (fname, args) = 
       let val (rats,divs) = map_accum simp_rational args
           val divs = List.filter (fn l => l <> Formula.False)
                                  (map (make_eqzero_literal o arith_simplify_term) divs)
       in  (simp_Atom (fname, rats), divs)  end;
 
-(*Move the  division sign to the left side. That way we need fewer axioms.*)
-fun simplify_Atom ("<=", [x, Fn ("/",[y,z])]) = 
-      simplify_Atom_rational ("<=", [Fn ("/",[simp_Fn ("-",[y]),z]), simp_Fn ("-",[x])])
-  | simplify_Atom (fname, args) = simplify_Atom_rational (fname, args);
-
 val algebraic_ops = ["*","+","-","rational"];
 
-(*Currently UNUSED as introducing new variables harms performance.*)
+(*The idea is to replace sufficiently small non-algebraic terms by new variables.
+  Currently UNUSED as introducing new variables harms performance.*)
 val limit = 2;
 
 fun add_size (Term.Var _, k) = k + limit
@@ -407,16 +404,18 @@ fun mk_relation (a,t) =
        Fn ("+",[t1,t2]) => divide_coeff (a, t2, t1)  (*t2 is "biggest" term in hnf*)
      | _ => simplify_Atom(a,[t, Fn("0",[])]);     
      
-fun metis_polyformula fm =
-  case fm of
-    Formula.False => (Formula.False, [])
-  | Formula.True => (Formula.True, [])
-  | Formula.Atom (a,[s,t]) => mk_relation (a, metis_polynate (Fn("-",[s,t])))
-  | Formula.Atom (a,ts) => simplify_Atom (a, map metis_polynate ts)  (*SOME OTHER PREDICATE?*)
-  | Formula.Not p => 
+fun metis_polyformula Formula.False = (Formula.False, [])
+  | metis_polyformula Formula.True = (Formula.True, [])
+  | metis_polyformula (Formula.Atom (a,[s,t])) = mk_relation (a, metis_polynate (Fn("-",[s,t])))
+  | metis_polyformula (Formula.Atom (lgen,[Fn("0",[]),s,t])) = 
+      metis_polyformula (Formula.Atom ("<=",[s,t]))
+  | metis_polyformula (Formula.Atom (lgen,[Fn("1",[]),s,t])) = 
+      metis_polyformula (Formula.Not (Formula.Atom ("<=",[t,s])))
+  | metis_polyformula (Formula.Atom (a,ts)) = simplify_Atom (a, map metis_polynate ts)  (*SOME OTHER PREDICATE?*)
+  | metis_polyformula (Formula.Not p) = 
       let val (p',divs) = metis_polyformula p
       in (simp_Not p',divs) end 
-  | _ => raise Bug "metis_polyformula";
+  | metis_polyformula _ = raise Bug "metis_polyformula";
 
 end;
 

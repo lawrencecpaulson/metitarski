@@ -51,6 +51,10 @@ val formulasOfClause = map Literal.toFormula o LiteralSet.toList o Clause.litera
 (* Selecting algebraic clauses.                                              *)
 (* ------------------------------------------------------------------------- *)
 
+fun is_algebraic_literal (Formula.Atom t) = 
+      mem (Atom.name t) ["=","<=","<"] andalso List.all Poly.is_algebraic (Atom.arguments t) 
+  | is_algebraic_literal (Formula.Not f) = is_algebraic_literal f;
+
 fun is_ground_algebraic_literal (Formula.Atom t) = 
       mem (Atom.name t) ["=","<=","<"] andalso List.all Poly.is_ground_algebraic (Atom.arguments t) 
   | is_ground_algebraic_literal (Formula.Not f) = is_ground_algebraic_literal f;
@@ -225,23 +229,23 @@ fun union_cl s t = foldl insert_cl t s;
 
 fun extract x s = List.filter (fn y => not (equal_cl y x)) s;
 
-(*Returns true if QEPCAD declares ~c /\ e /\ ~l to be inconsistent with (!interesting_clauses)*)
-fun qepcad_false c e l = 
-  let val body = Formula.And (negated_conjunction c,
+(*Returns true if QEPCAD declares the formula to be inconsistent*)
+fun qepcad_false Formula.False = true
+  | qepcad_false Formula.True = false
+  | qepcad_false fm = Qepcad.call_qepcad (!existential_variables) fm
+
+(*This forms the conjunction of ~c /\ e /\ ~l with (!interesting_clauses)*)
+fun qepcad_and c e l = 
+  simp_fm (Formula.And (negated_conjunction c,
                            Formula.And (e,
                              Formula.And (negated_conjunction (List.filter is_ground_algebraic_literal l),
-                               conj_of_clauses (!interesting_clauses))))
-  in case simp_fm body of
-         Formula.False => true
-       | Formula.True => false
-       | fm => Qepcad.call_qepcad (!existential_variables) fm
-  end;
+                               conj_of_clauses (!interesting_clauses)))));
 
 fun qepcad_simp_lits l =  
   let fun qepcad_simp_lits_helper c [] = []
         | qepcad_simp_lits_helper c (e::l) = 
 	    if is_ground_algebraic_literal e then                        
-	       if qepcad_false c e l then 
+	       if qepcad_false (qepcad_and c e l) then 
 		   (chatting 1 andalso chat ("DELETED literal " ^ Formula.toString e ^ "\n");
 		    qepcad_simp_lits_helper c l)
 		else e :: (qepcad_simp_lits_helper (e::c) l)
@@ -309,12 +313,30 @@ fun quotient_split_clause cl =
       | SOME ((pol,atm), lits') => make_split (#parameters (Clause.dest cl), (pol,atm), lits')
   end; 
 
+fun some_ge0 (true, ("<=",[Term.Fn("0",[]), t])) = SOME t
+  | some_ge0 _ = NONE;
+
+fun some_le0 (true, ("<=",[t, Term.Fn("0",[])])) = SOME t
+  | some_le0 _ = NONE;
+
+(*A clause that contains literals of the form x<=0 and x>=0 is a tautology. 
+  These frequently arise from the division axioms.*)
+fun clause_is_nontriv cl =
+  let val lits = (LiteralSet.toList o Clause.literals) cl
+      val gts = List.mapPartial some_ge0 lits
+      val lts = List.mapPartial some_le0 lits
+  in if List.exists (fn lt => Useful.mem lt gts) lts
+     then (chatting 1 andalso chat ("\nIGNORING [tautology] clause " ^ clause_to_string cl ^ "\n");
+	   false)
+     else true
+  end;
+
 (*A clause whose ground algebraic part, when negated, is inconsistent with the other algebraic 
   clauses is a logical consequence of them and is therefore redundant.*)
 fun clause_is_new cl =
   let val glits = List.filter is_ground_algebraic_literal (formulasOfClause cl)
-  in if not (null glits) andalso qepcad_false [] (negated_conjunction glits) []
-     then (chatting 1 andalso chat ("\nIGNORING clause " ^ clause_to_string cl ^ "\n");
+  in if not (null glits) andalso qepcad_false (qepcad_and [] (negated_conjunction glits) [])
+     then (chatting 1 andalso chat ("\nIGNORING [QEPCAD] clause " ^ clause_to_string cl ^ "\n");
 	   false)
      else true
   end;
@@ -329,7 +351,13 @@ fun weight_of_lit (pol,(pred,ts)) = List.foldl op+ 0 (map weight_of_term ts);
 fun weight_of_clause cl = 
   List.foldl op+ 0 (map weight_of_lit (LiteralSet.toList (Clause.literals cl)));
 
-fun clause_is_light cl = weight_of_clause cl <= !maxweight;
+fun clause_is_light cl = 
+  let val w = weight_of_clause cl
+  in  w <= !maxweight  orelse
+      (chatting 1 andalso 
+       chat ("\nIGNORING [w = " ^ Int.toString w ^ "] clause " ^ clause_to_string cl ^ "\n");
+	   false)
+  end;
 
 (*Print a line in the trace for each ground algebraic literal and each ground instance
   of an elementary function.*)
@@ -389,6 +417,7 @@ fun iterate resolution =
                           clauses_to_string cls ^ "\n") ; 
             val _ = chatting 2 andalso (List.app chat_ground cls; true)
             val cls = List.mapPartial qepcad_arith_simplify_clause cls
+            val cls = List.filter clause_is_nontriv cls
             val cls = if subsumption then List.filter clause_is_new cls else cls
             val cls = if !maxweight<= 0 then cls else List.filter clause_is_light cls 
             val algebraic_cls = List.filter is_ground_algebraic_clause cls
