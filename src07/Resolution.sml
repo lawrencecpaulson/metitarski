@@ -323,9 +323,14 @@ fun some_le0 (true, ("<=",[t, Term.Fn("0",[])])) = SOME t
   These frequently arise from the division axioms.*)
 fun clause_is_nontriv cl =
   let val lits = (LiteralSet.toList o Clause.literals) cl
-      val gts = List.mapPartial some_ge0 lits
-      val lts = List.mapPartial some_le0 lits
-  in if List.exists (fn lt => Useful.mem lt gts) lts
+      val ge_ts = List.mapPartial some_ge0 lits
+      val le_ts = List.mapPartial some_le0 lits
+      fun pos (Term.Fn("*", [t,u])) = (pos t andalso pos u) orelse (neg t andalso neg u)
+        | pos (Term.Fn("exp", [t])) = true
+        | pos t = Useful.mem t le_ts (*we can assume the negation of other literals*)
+      and neg (Term.Fn("*", [t,u])) = (pos t andalso neg u) orelse (neg t andalso pos u)
+        | neg t = Useful.mem t ge_ts
+  in if List.exists pos ge_ts orelse List.exists neg le_ts
      then (chatting 1 andalso chat ("\nIGNORING [tautology] clause " ^ clause_to_string cl ^ "\n");
 	   false)
      else true
