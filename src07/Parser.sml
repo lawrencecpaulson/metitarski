@@ -202,6 +202,8 @@ fun optional p = (p >> SOME) || (nothing >> K NONE);
 
 type ('a,'b) parser = 'a Stream.stream -> 'b * 'a Stream.stream
 
+(*LCP:  Parsing infix operators requires many changes.
+  stringify converts parse trees to strings in order to produce error messages*)
 fun everything stringify parser =
     let
       fun f input =

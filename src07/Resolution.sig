@@ -24,7 +24,9 @@ val set_maxweight : int -> unit
 
 val default : parameters
 
-val new : parameters -> Thm.thm list -> resolution
+val new :
+    parameters -> {axioms : Thm.thm list, conjecture : Thm.thm list} ->
+    resolution
 
 val active : resolution -> Active.active
 

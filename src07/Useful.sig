@@ -14,14 +14,12 @@ exception Error of string
 
 exception Bug of string
 
-val partial : exn -> ('a -> 'b option) -> 'a -> 'b
-
 val total : ('a -> 'b) -> 'a -> 'b option
 
 val can : ('a -> 'b) -> 'a -> bool
 
 (* ------------------------------------------------------------------------- *)
-(* Tracing.                                                                  *)
+(* Tracing. LCP: we keep this for debugging!                                 *)
 (* ------------------------------------------------------------------------- *)
 
 val tracePrint : (string -> unit) ref
@@ -114,7 +112,7 @@ val mapsPartial : ('a -> 's -> 'b option * 's) -> 'a list -> 's -> 'b list * 's
 
 val enumerate : 'a list -> (int * 'a) list
 
-val zipwith : ('a -> 'b -> 'c) -> 'a list -> 'b list -> 'c list
+val zipWith : ('a -> 'b -> 'c) -> 'a list -> 'b list -> 'c list
 
 val zip : 'a list -> 'b list -> ('a * 'b) list
 
@@ -123,6 +121,10 @@ val unzip : ('a * 'b) list -> 'a list * 'b list
 val cartwith : ('a -> 'b -> 'c) -> 'a list -> 'b list -> 'c list
 
 val cart : 'a list -> 'b list -> ('a * 'b) list
+
+val takeWhile : ('a -> bool) -> 'a list -> 'a list
+
+val dropWhile : ('a -> bool) -> 'a list -> 'a list
 
 val divide : 'a list -> int -> 'a list * 'a list  (* Subscript *)
 

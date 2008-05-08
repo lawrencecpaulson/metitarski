@@ -189,7 +189,7 @@ fun replace tm ([],res) = if res = tm then tm else res
           val arg = List.nth (tms,h)
           val arg' = replace arg (t,res)
         in
-          if Sharing.pointerEqual (arg',arg) then tm
+          if Portable.pointerEqual (arg',arg) then tm
           else Fn (func, updateNth (h,arg') tms)
         end;
 
@@ -579,7 +579,7 @@ local
         val iTokens = infixTokens iOps
 
         val iParser = parseInfixes (fn s=>s) iOps (fn (f,a,b) => Fn (f,[a,b]))
-
+		(*LCP:  modified parsing*)
         val specialTokens = neg :: quants @ ["$"] @ bTokens @ iTokens
 
         fun varName bv =
@@ -642,6 +642,7 @@ in
         val tokens = everything (String.implode o Stream.toList) (lexer >> singleton) chars
 
         val terms = everything (String.concat o Stream.toList) (termParser >> singleton) tokens
+		(*LCP:  modified parsing*)
       in
         case Stream.toList terms of
           [tm] => tm

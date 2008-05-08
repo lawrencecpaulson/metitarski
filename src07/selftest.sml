@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* METIS TESTS                                                               *)
-(* Copyright (c) 2004-2006 Joe Hurd                                          *)
+(* Copyright (c) 2004-2006 Joe Hurd, distributed under the GNU GPL version 2 *)
 (* ========================================================================= *)
 
 (* ------------------------------------------------------------------------- *)
@@ -20,7 +20,7 @@ val installPP = fn (_ : 'a Parser.pp) => ();
 (* ------------------------------------------------------------------------- *)
 
 val () = loadPath := !loadPath @ ["../bin/mosml"];
-val () = app load ["Tptp"];
+val () = app load ["Options"];
 
 open Useful;
 
@@ -513,7 +513,15 @@ val _ = pvFm (nnf (F`~(~(p <=> q) <=> r) <=> ~(p <=> ~(q <=> r))`));
 val () = SAY "Conjunctive normal form";
 (* ------------------------------------------------------------------------- *)
 
-val cnf = pvFms o Normalize.cnf o Formula.Not o Formula.generalize o F;
+local
+  fun clauseToFormula cl =
+      Formula.listMkDisj (LiteralSet.transform Literal.toFormula cl);
+in
+  fun clausesToFormula cls = Formula.listMkConj (map clauseToFormula cls);
+end;
+
+val cnf = pvFm o clausesToFormula o Normalize.cnf o
+          Formula.Not o Formula.generalize o F;
 
 val _ = cnf `p \/ ~p`;
 val _ = cnf `~((p /\ (q \/ r /\ s)) /\ (~p \/ ~q \/ ~s))`;
@@ -679,10 +687,7 @@ val TPTP_DIR = "../data/problems/all";
 fun tptp d f =
     let
       val () = print ("parsing " ^ f ^ "... ")
-      val goal =
-          case Tptp.toGoal (Tptp.read {filename = d ^ "/" ^ f}) of
-            Tptp.Fof goal => goal
-          | Tptp.Cnf prob => Problem.toClauses prob
+      val goal = Tptp.goal (Tptp.read {filename = d ^ "/" ^ f})
       val () = print "ok\n"
     in
       pvFm goal
@@ -694,7 +699,9 @@ val _ = tptp "tptp" "DEFINED_TERMS.tptp";
 val _ = tptp "tptp" "SYSTEM_TERMS.tptp";
 val _ = tptp "tptp" "QUOTED_TERMS.tptp";
 val _ = tptp "tptp" "QUOTED_TERMS_IDENTITY.tptp";
+val _ = tptp "tptp" "QUOTED_TERMS_DIFFERENT.tptp";
 val _ = tptp "tptp" "QUOTED_TERMS_SPECIAL.tptp";
+val _ = tptp "tptp" "RENAMING_VARIABLES.tptp";
 
 (* ------------------------------------------------------------------------- *)
 val () = SAY "Clauses";
@@ -703,6 +710,8 @@ val () = SAY "Clauses";
 val cl = pvCl (CL[`P $x`,`P $y`]);
 val _ = pvLits (Clause.largestLiterals cl);
 val _ = pvCls (Clause.factor cl);
+val cl = pvCl (CL[`P $x`,`~P (f $x)`]);
+val _ = pvLits (Clause.largestLiterals cl);
 val cl = pvCl (CL[`$x = $y`,`f $y = f $x`]);
 val _ = pvLits (Clause.largestLiterals cl);
 val cl = pvCl (CL[`$x = f $y`,`f $x = $y`]);

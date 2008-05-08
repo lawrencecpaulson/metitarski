@@ -13,6 +13,7 @@ open Useful;
 (* one unary function with weight 0.                                         *)
 (* ------------------------------------------------------------------------- *)
 
+(*LCP: Many extensions: the notion of subterm coefficient*)
 type kbo =
      {weight        : Name.name -> int,
       subterm_coeff : Name.name -> int,

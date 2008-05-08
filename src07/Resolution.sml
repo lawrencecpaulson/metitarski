@@ -153,18 +153,20 @@ val default : parameters =
     {active = Active.default,
      waiting = Waiting.default};
 
-fun new parameters ths =
+fun new parameters {axioms,conjecture} =
     let
       val {active = activeParm, waiting = waitingParm} = parameters
-      val ths = map arith_normalize_clause ths
-      val (active,cls) = Active.new activeParm ths  (* cls = factored ths *)
-      val waiting = Waiting.new waitingParm cls
+      val conjecture = map arith_normalize_clause conjecture  (*??CORRECT??*)
+      val (active, {axioms = ax_cls, conjecture = conj_cls}) =
+            Active.new activeParm {axioms = axioms, conjecture = conjecture}
+      val waiting = Waiting.new waitingParm {axioms = ax_cls, conjecture = conj_cls}
     in
-      chatting 1 andalso chat ("\nInitial clauses:\n" ^ clauses_to_string cls ^ "\n") ; 
+      chatting 1 andalso chat ("\nConjecture clauses:\n" ^ clauses_to_string ax_cls ^ "\n"); 
+      chatting 1 andalso chat ("\nAxiomsl clauses:\n" ^ clauses_to_string conj_cls ^ "\n"); 
       existential_variables := 
-        Useful.setify (List.concat (map (NameSet.toList o clause_consts) cls));
+        Useful.setify (List.concat (map (NameSet.toList o clause_consts) (ax_cls @ conj_cls)));
       List.map (fn x => chatting 1 andalso chat ("existential variable " ^ x ^ "\n")) (!existential_variables); 
-      interesting_clauses := List.filter is_ground_algebraic_clause cls;
+      interesting_clauses := List.filter is_ground_algebraic_clause (ax_cls @ conj_cls);
       chatting 2 andalso not (null (!interesting_clauses)) andalso
                   chat ("interesting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
       Resolution {parameters = parameters, active = active, waiting = waiting}

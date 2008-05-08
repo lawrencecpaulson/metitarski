@@ -92,6 +92,8 @@ val isForall : formula -> bool
 
 val listMkForall : Term.var list * formula -> formula
 
+val setMkForall : NameSet.set * formula -> formula
+
 val stripForall : formula -> Term.var list * formula
 
 (* Existential quantification *)
@@ -101,6 +103,8 @@ val destExists : formula -> Term.var * formula
 val isExists : formula -> bool
 
 val listMkExists : Term.var list * formula -> formula
+
+val setMkExists : NameSet.set * formula -> formula
 
 val stripExists : formula -> Term.var list * formula
 
@@ -161,6 +165,12 @@ val sym : formula -> formula  (* raises Error if given a refl *)
 val lhs : formula -> Term.term
 
 val rhs : formula -> Term.term
+
+(* ------------------------------------------------------------------------- *)
+(* Splitting goals.                                                          *)
+(* ------------------------------------------------------------------------- *)
+
+val splitGoal : formula -> formula list
 
 (* ------------------------------------------------------------------------- *)
 (* Parsing and pretty-printing.                                              *)

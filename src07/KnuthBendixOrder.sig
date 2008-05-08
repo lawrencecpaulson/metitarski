@@ -13,7 +13,7 @@ sig
 
 type kbo =
      {weight : Name.name -> int,
-      subterm_coeff : Name.name -> int,
+      subterm_coeff : Name.name -> int,  (*LCP: extension to KBO*)
       precedence : Term.function * Term.function -> order}
 
 val default : kbo

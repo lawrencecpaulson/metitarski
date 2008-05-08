@@ -77,6 +77,7 @@ Recommended fixities:
   infixr 6 ||
 *)
 
+(*LCP:  Parsing infix operators requires many changes*)
 exception NoParse
 exception ParseError of string
 

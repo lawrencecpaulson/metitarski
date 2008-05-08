@@ -9,13 +9,6 @@ struct
 open Useful;
 
 (* ------------------------------------------------------------------------- *)
-(* Constants.                                                                *)
-(* ------------------------------------------------------------------------- *)
-
-val ROLE_NEGATED_CONJECTURE = "negated_conjecture"
-and ROLE_CONJECTURE = "conjecture";
-
-(* ------------------------------------------------------------------------- *)
 (* Helper functions.                                                         *)
 (* ------------------------------------------------------------------------- *)
 
@@ -33,6 +26,7 @@ fun isHdTlString hp tp s =
 (* Mapping TPTP functions and relations to different names.                  *)
 (* ------------------------------------------------------------------------- *)
 
+(*LCP:  modified parsing*)
 val infixes : Parser.infixities = 
   [{token = " ^ ", precedence = 8, leftAssoc = false},
    {token = " / ", precedence = 7, leftAssoc = true},
@@ -57,6 +51,7 @@ val functionMapping = ref
 
 val relationMapping = ref
     [(* Mapping TPTP relations to infix symbols *)
+     {name = "=", arity = 2, tptp = "="},  (* this preserves the = symbol *)
      {name = "==", arity = 2, tptp = "equalish"},
      {name = "<=", arity = 2, tptp = "less_equal"},
      {name = "<", arity = 2, tptp = "less_than"},
@@ -137,6 +132,35 @@ fun destComment "" = ""
     end;
 
 val isComment = can destComment;
+
+(* ------------------------------------------------------------------------- *)
+(* TPTP roles.                                                               *)
+(* ------------------------------------------------------------------------- *)
+
+type role = string;
+
+val ROLE_AXIOM = "axiom"
+and ROLE_CONJECTURE = "conjecture"
+and ROLE_DEFINITION = "definition"
+and ROLE_NEGATED_CONJECTURE = "negated_conjecture"
+and ROLE_PLAIN = "plain"
+and ROLE_THEOREM = "theorem";
+
+fun roleIsCnfConjecture role = role = ROLE_NEGATED_CONJECTURE;
+
+fun roleIsFofConjecture role = role = ROLE_CONJECTURE;
+
+(* ------------------------------------------------------------------------- *)
+(* SZS Statuses.                                                             *)
+(* ------------------------------------------------------------------------- *)
+
+type status = string;
+
+val STATUS_COUNTER_SATISFIABLE = "CounterSatisfiable"
+and STATUS_THEOREM = "Theorem"
+and STATUS_SATISFIABLE = "Satisfiable"
+and STATUS_UNKNOWN = "Unknown"
+and STATUS_UNSATISFIABLE = "Unsatisfiable";
 
 (* ------------------------------------------------------------------------- *)
 (* TPTP literals.                                                            *)
@@ -358,8 +382,8 @@ val formulasRelations =
       foldl rels NameAritySet.empty
     end;
 
-fun formulaIsConjecture (CnfFormula {role,...}) = role = ROLE_NEGATED_CONJECTURE
-  | formulaIsConjecture (FofFormula {role,...}) = role = ROLE_CONJECTURE;
+fun formulaIsConjecture (CnfFormula {role,...}) = roleIsCnfConjecture role
+  | formulaIsConjecture (FofFormula {role,...}) = roleIsFofConjecture role;
 
 (* Parsing and pretty-printing *)
 
@@ -445,9 +469,7 @@ local
 
   fun alphaNumParser s = someAlphaNum (equal s) >> K ();
 
-  fun isLower s = Char.isLower (String.sub (s,0));
-
-  val lowerParser = someAlphaNum isLower;
+  val lowerParser = someAlphaNum (fn s => Char.isLower (String.sub (s,0)));
 
   val upperParser = someAlphaNum (fn s => Char.isUpper (String.sub (s,0)));
 
@@ -460,8 +482,10 @@ local
 
   fun punctParser c = somePunct (equal c) >> K ();
 
-  fun quoteParser p =
+  val quoteParser =
       let
+        val p = isHdTlString Char.isLower isAlphaNum
+
         fun q s = if p s then s else "'" ^ s ^ "'"
       in
         maybe (fn Quote s => SOME (q s) | _ => NONE)
@@ -487,7 +511,7 @@ local
       punctParser #"$" ++ punctParser #"$" ++ someAlphaNum (K true) >>
       (fn ((),((),s)) => "$$" ^ s);
 
-  val nameParser = stringParser || numberParser || quoteParser (K false);
+  val nameParser = stringParser || numberParser || quoteParser;
 
   val roleParser = lowerParser;
 
@@ -496,7 +520,7 @@ local
   in
     val propositionParser =
         someAlphaNum isProposition ||
-        definedParser || systemParser || quoteParser isProposition;
+        definedParser || systemParser || quoteParser;
   end;
 
   local
@@ -504,7 +528,7 @@ local
   in
     val functionParser =
         someAlphaNum isFunction ||
-        definedParser || systemParser || quoteParser isFunction;
+        definedParser || systemParser || quoteParser;
   end;
 
   local
@@ -514,7 +538,7 @@ local
   in
     val constantParser =
         someAlphaNum isConstant ||
-        definedParser || systemParser || quoteParser isConstant;
+        definedParser || systemParser || quoteParser;
   end;
 
   val varParser = upperParser;
@@ -760,27 +784,32 @@ in
   and isTptpConstant = canParseString constantParser;
 end;
 
-(***
-fun formulaFromString s =
-    case Stream.toList (parseFormula (Stream.fromList (explode s))) of
-      [fm] => fm
-    | _ => raise Parser.NoParse;
-***)
-
 (* ------------------------------------------------------------------------- *)
 (* Converting to and from TPTP names.                                        *)
 (* ------------------------------------------------------------------------- *)
 
 local
-  fun explodeAlpha s = List.filter Char.isAlpha (explode s);
+  fun isTptpChar #"_" = true
+    | isTptpChar c = Char.isAlphaNum c;
+
+  val isTptpInitialChar = Char.isAlpha;
+
+  fun explodeTptp s =
+      let
+        val l = explode s
+        val l = List.filter isTptpChar l
+        val l = dropWhile (not o isTptpInitialChar) l
+      in
+        l
+      end;
 in
   fun mkTptpName s n =
-      case explodeAlpha n of
+      case explodeTptp n of
         [] => s
       | c :: cs => implode (Char.toLower c :: cs);
 
   fun mkTptpVar n =
-      case explodeAlpha n of
+      case explodeTptp n of
         [] => "X"
       | c :: cs => implode (Char.toUpper c :: cs);
 
@@ -908,14 +937,286 @@ fun formulasFromTptp formulas =
     end;
 
 (* ------------------------------------------------------------------------- *)
+(* Clause information.                                                       *)
+(* ------------------------------------------------------------------------- *)
+
+type 'a clauseInfo = 'a LiteralSetMap.map;
+
+type clauseNames = string clauseInfo;
+
+type clauseRoles = string clauseInfo;
+
+type clauseProofs = Normalize.proof clauseInfo;
+
+val noClauseNames : clauseNames = LiteralSetMap.new ();
+
+val allClauseNames : clauseNames -> StringSet.set =
+    let
+      fun add (_,n,s) = StringSet.add s n
+      in
+      LiteralSetMap.foldl add StringSet.empty
+      end;
+
+val noClauseRoles : clauseRoles = LiteralSetMap.new ();
+
+val noClauseProofs : clauseProofs = LiteralSetMap.new ();
+
+(* ------------------------------------------------------------------------- *)
 (* TPTP problems.                                                            *)
 (* ------------------------------------------------------------------------- *)
 
-datatype goal =
-    Cnf of Problem.problem
-  | Fof of Formula.formula;
+type comments = string list;
 
-type problem = {comments : string list, formulas : formula list};
+type problem = {comments : comments, formulas : formula list};
+
+fun isCnfProblem ({formulas,...} : problem) =
+    let
+      val cnf = List.exists isCnfFormula formulas
+      and fof = List.exists isFofFormula formulas
+    in
+      case (cnf,fof) of
+        (false,false) => raise Error "TPTP problem has no formulas"
+      | (true,true) => raise Error "TPTP problem has both cnf and fof formulas"
+      | (cnf,_) => cnf
+    end;
+
+fun isFofProblem prob = not (isCnfProblem prob);
+
+fun hasConjecture ({formulas,...} : problem) =
+    List.exists formulaIsConjecture formulas;
+
+local
+  fun bump n avoid =
+      let
+        val s = Int.toString n
+      in
+        if StringSet.member s avoid then bump (n + 1) avoid
+        else (s, n, StringSet.add avoid s)
+      end;
+
+  fun fromClause defaultRole names roles cl (n,avoid) =
+      let
+        val (name,n,avoid) =
+            case LiteralSetMap.peek names cl of
+              SOME name => (name,n,avoid)
+            | NONE => bump n avoid
+
+        val role = Option.getOpt (LiteralSetMap.peek roles cl, defaultRole)
+
+        val clause = clauseFromLiteralSet cl
+      in
+        (CnfFormula {name = name, role = role, clause = clause}, (n,avoid))
+      end;
+in
+  fun mkCnfProblem {comments,names,roles,problem} =
+      let
+        fun fromCl defaultRole = fromClause defaultRole names roles
+
+        val {axioms,conjecture} = problem
+
+        val n_avoid = (0, allClauseNames names)
+
+        val (axiomFormulas,n_avoid) = maps (fromCl ROLE_AXIOM) axioms n_avoid
+
+        val (conjectureFormulas,_) =
+            maps (fromCl ROLE_NEGATED_CONJECTURE) conjecture n_avoid
+
+        val formulas = axiomFormulas @ conjectureFormulas
+      in
+        {comments = comments, formulas = formulas}
+      end;
+end;
+
+local
+  fun addCnfFormula (CnfFormula {name,role,clause}, acc) =
+      if mem (Boolean true) clause then acc
+      else
+        let
+          val litl = List.mapPartial (total destLiteral) clause
+          val lits = LiteralSet.fromList litl
+          val (names,roles,axioms,conjecture) = acc
+        in
+          if LiteralSetMap.inDomain lits names then acc
+      else
+        let
+              val names = LiteralSetMap.insert names (lits,name)
+              val roles = LiteralSetMap.insert roles (lits,role)
+              val (axioms,conjecture) =
+                  if roleIsCnfConjecture role then (axioms, lits :: conjecture)
+                  else (lits :: axioms, conjecture)
+        in
+              (names,roles,axioms,conjecture)
+        end
+        end
+    | addCnfFormula (FofFormula _, _) = raise Bug "destCnfProblem";
+in
+  fun destCnfProblem ({comments,formulas} : problem) =
+      let
+        val names = LiteralSetMap.new ()
+        val roles = LiteralSetMap.new ()
+        val (names,roles,axioms,conjecture) =
+            foldl addCnfFormula (names,roles,[],[]) formulas
+        val problem = {axioms = rev axioms, conjecture = rev conjecture}
+      in
+        {comments = comments,
+         names = names,
+         roles = roles,
+         problem = problem}
+      end;
+end;
+
+type normalizedFof =
+     {definitions : (string * Formula.formula) list,
+      roles : clauseRoles,
+      problem : Problem.problem,
+      proofs : clauseProofs};
+
+val initialNormalizedFof : normalizedFof =
+    {definitions = [],
+     roles = LiteralSetMap.new (),
+     problem = {axioms = [], conjecture = []},
+     proofs = LiteralSetMap.new ()};
+
+local
+  fun partitionFofFormula (fm,(axioms,goals)) =
+      case fm of
+        FofFormula {name,role,formula} =>
+        if roleIsFofConjecture role then (axioms, (name,formula) :: goals)
+        else ((name,formula) :: axioms, goals)
+      | _ => raise Bug "Tptp.partitionFofFormula";
+
+  fun partitionFofFormulas fms =
+      let
+        val (axioms,goals) = List.foldl partitionFofFormula ([],[]) fms
+      in
+        {axioms = rev axioms, goals = rev goals}
+      end;
+
+  fun addClauses role new acc : normalizedFof =
+      let
+        fun addClause ((cl,prf),(roles,proofs)) =
+            (LiteralSetMap.insert roles (cl,role),
+             LiteralSetMap.insert proofs (cl,prf))
+            
+        val {definitions = defs, clauses} = new
+        and {definitions,roles,problem,proofs} : normalizedFof = acc
+        val {axioms,conjecture} = problem
+
+        val cls = map fst clauses
+        val (axioms,conjecture) =
+            if roleIsCnfConjecture role then (axioms, cls @ conjecture)
+            else (cls @ axioms, conjecture)
+
+        val definitions = defs @ definitions
+        and problem = {axioms = axioms, conjecture = conjecture}
+        and (roles,proofs) = List.foldl addClause (roles,proofs) clauses
+      in
+        {definitions = definitions,
+         roles = roles,
+         problem = problem,
+         proofs = proofs}
+      end
+
+  fun addFof role ((name,fm),(acc,cnf)) =
+      let
+        val prf = Normalize.singletonProof name
+        val (new,cnf) = Normalize.cnfStateAdd (fm,prf) cnf
+        val acc = addClauses role new acc
+      in
+        (acc,cnf)
+      end;
+
+  fun mkProblem (acc,_) : normalizedFof =
+      let
+        val {definitions,roles,problem,proofs} = acc
+        val {axioms,conjecture} = problem
+      in
+        {definitions = rev definitions,
+         roles = roles,
+         problem = {axioms = rev axioms, conjecture = rev conjecture},
+         proofs = proofs}
+      end;
+in
+  fun goalFofProblem ({formulas,...} : problem) =
+      let
+        val {axioms,goals} = partitionFofFormulas formulas
+        val hyp = Formula.listMkConj (map (Formula.generalize o snd) axioms)
+        and concl = Formula.listMkConj (map (Formula.generalize o snd) goals)
+      in
+        case (null axioms, null goals) of
+          (true,true) => raise Bug "Tptp.goalFofProblem"
+        | (false,true) => Formula.Imp (hyp,Formula.False)
+        | (true,false) => concl
+        | (false,false) => Formula.Imp (hyp,concl)
+      end;
+
+  fun normalizeFof ({formulas,...} : problem) : normalizedFof list =
+      let
+        val {axioms,goals} = partitionFofFormulas formulas
+        val acc = (initialNormalizedFof, Normalize.cnfStateInitial)
+        val acc = List.foldl (addFof ROLE_AXIOM) acc axioms
+      in
+        if null goals then [mkProblem acc]
+      else
+        let
+            fun mk name goal =
+                let
+                  val goal = Formula.Not (Formula.generalize goal)
+                  val acc = addFof ROLE_NEGATED_CONJECTURE ((name,goal),acc)
+        in
+                  mkProblem acc
+                end
+
+            fun split (name,goal) =
+                let
+                  val goals = Formula.splitGoal goal
+                  val goals = if null goals then [Formula.True] else goals
+                in
+                  map (mk name) goals
+                end
+          in
+            List.concat (map split goals)
+          end
+        end;
+end;
+
+fun normalizeFofToCnf (problem as {comments,...}) =
+    let
+      val comments = comments @ (if null comments then [] else [""])
+
+      val names = LiteralSetMap.new ()
+
+      val problems = normalizeFof problem
+
+      val n = Int.toString (length problems)
+
+      fun mk {definitions = _, roles, problem = p, proofs = _} i =
+      let
+            val i = i + 1
+            val comments =
+                comments @ ["FOFtoCNF subgoal: " ^ Int.toString i ^ "/" ^ n]
+            val prob = mkCnfProblem {comments = comments,
+                                     names = names,
+                                     roles = roles,
+                                     problem = p}
+          in
+            (prob,i)
+          end
+
+      val (probs,_) = maps mk problems 0
+      in
+      probs
+      end;
+
+fun goal problem =
+    if isCnfProblem problem then
+      let
+        val {problem,...} = destCnfProblem problem
+      in
+        Problem.toGoal problem
+      end
+    else
+      goalFofProblem problem;
 
 local
   fun stripComments acc strm =
@@ -947,99 +1248,30 @@ end;
 local
   fun mkCommentLine comment = mkComment comment ^ "\n";
 
-  fun formulaStream [] () = Stream.NIL
-    | formulaStream (h :: t) () =
-      Stream.CONS ("\n" ^ formulaToString h, formulaStream t);
+  fun formulaStream _ [] () = Stream.NIL
+    | formulaStream start (h :: t) () =
+      let
+        val s = formulaToString h ^ "\n"
+      in
+        Stream.CONS (if start then s else "\n" ^ s, formulaStream false t)
+      end;
 in
   fun write {filename} {comments,formulas} =
       Stream.toTextFile
         {filename = filename}
         (Stream.append
            (Stream.map mkCommentLine (Stream.fromList comments))
-           (formulaStream (formulasToTptp formulas)));
-end;
-
-(* ------------------------------------------------------------------------- *)
-(* Converting TPTP problems to goal formulas.                                *)
-(* ------------------------------------------------------------------------- *)
-
-fun isCnfProblem ({formulas,...} : problem) =
-    let
-      val cnf = List.exists isCnfFormula formulas
-      and fof = List.exists isFofFormula formulas
-    in
-      case (cnf,fof) of
-        (false,false) => raise Error "TPTP problem has no formulas"
-      | (true,true) => raise Error "TPTP problem has both cnf and fof formulas"
-      | (cnf,_) => cnf
-    end;
-
-fun hasConjecture ({formulas,...} : problem) =
-    List.exists formulaIsConjecture formulas;
-
-local
-  fun cnfFormulaToClause (CnfFormula {clause,...}) =
-      if mem (Boolean true) clause then NONE
-      else
-        let
-          val lits = List.mapPartial (total destLiteral) clause
-        in
-          SOME (LiteralSet.fromList lits)
-        end
-    | cnfFormulaToClause (FofFormula _) = raise Bug "cnfFormulaToClause";
-
-  fun fofFormulaToGoal (FofFormula {formula,role,...}, {axioms,goals}) =
-      let
-        val fm = Formula.generalize formula
-      in
-        if role = ROLE_CONJECTURE then
-          {axioms = axioms, goals = fm :: goals}
-        else
-          {axioms = fm :: axioms, goals = goals}
-      end
-    | fofFormulaToGoal (CnfFormula _, _) = raise Bug "fofFormulaToGoal";
-in
-  fun toGoal (prob as {formulas,...}) =
-      if isCnfProblem prob then
-        Cnf (List.mapPartial cnfFormulaToClause formulas)
-      else
-        Fof
-        let
-          val axioms_goals = {axioms = [], goals = []}
-          val axioms_goals = List.foldl fofFormulaToGoal axioms_goals formulas
-        in
-          case axioms_goals of
-            {axioms, goals = []} =>
-            Formula.Imp (Formula.listMkConj axioms, Formula.False)
-          | {axioms = [], goals} => Formula.listMkConj goals
-          | {axioms,goals} =>
-            Formula.Imp (Formula.listMkConj axioms, Formula.listMkConj goals)
-        end;
+           (formulaStream (null comments) (formulasToTptp formulas)));
 end;
 
 local
-  fun fromClause cl n =
+  fun refute problem =
       let
-        val name = "clause_" ^ Int.toString n
-        val role = ROLE_NEGATED_CONJECTURE
-        val clause = clauseFromLiteralSet cl
-      in
-        (CnfFormula {name = name, role = role, clause = clause}, n + 1)
-      end;
-in
-  fun fromProblem prob =
-      let
-        val comments = []
-        and (formulas,_) = maps fromClause prob 0
-      in
-        {comments = comments, formulas = formulas}
-      end;
-end;
-
-local
-  fun refute cls =
-      let
-        val res = Resolution.new Resolution.default (map Thm.axiom cls)
+        val {problem = {axioms,conjecture}, ...} = destCnfProblem problem
+        val axioms = map Thm.axiom axioms
+        and conjecture = map Thm.axiom conjecture
+        val prob = {axioms = axioms, conjecture = conjecture}
+        val res = Resolution.new Resolution.default prob
       in
         case Resolution.loop res of
           Resolution.Contradiction _ => true
@@ -1048,11 +1280,10 @@ local
 in
   fun prove filename =
       let
-        val tptp = read filename
+        val problem = read filename
         val problems =
-            case toGoal tptp of
-              Cnf prob => [prob]
-            | Fof goal => Problem.fromGoal goal
+            if isCnfProblem problem then [problem]
+            else normalizeFofToCnf problem
       in
         List.all refute problems
       end;
@@ -1062,7 +1293,27 @@ end;
 (* TSTP proofs.                                                              *)
 (* ------------------------------------------------------------------------- *)
 
+type axiomProofs = Normalize.proof LiteralSetMap.map;
+
 local
+  fun newThmName avoid prefix =
+      let
+        fun bump i =
+            let
+              val name = prefix ^ Int.toString i
+              val i = i + 1
+            in
+              if StringSet.member name avoid then bump i else (name,i)
+            end
+      in
+        bump
+      end;
+
+  fun ppThm prevNames p th =
+      case LiteralSetMap.peek prevNames (Thm.clause th) of
+        SOME name => Parser.addString p name
+      | NONE => raise Error "previous theorem not found";
+
   fun mapSubstTerm maps sub tm =
       let
         val {functionMap, relationMap = _} = maps
@@ -1093,41 +1344,43 @@ local
 
   fun mapSubstClause maps sub cl = clauseSubst sub (mapClause maps cl);
 
-  fun ppAtomInfo pp atm =
+  val ppTermTstp = ppTerm;
+
+  fun ppAtomTstp pp atm =
       case total Atom.destEq atm of
         SOME (a,b) => ppAtom pp ("$equal",[a,b])
       | NONE => ppAtom pp atm;
 
-  fun ppLiteralInfo pp (pol,atm) =
-      if pol then ppAtomInfo pp atm
-      else
-        (Parser.beginBlock pp Parser.Inconsistent 2;
-         Parser.addString pp "~";
-         Parser.addBreak pp (1,0);
-         ppAtomInfo pp atm;
-         Parser.endBlock pp);
+  fun ppLiteralTstp pp (pol,atm) =
+      (if pol then () else Parser.addString pp "~ ";
+       ppAtomTstp pp atm);
 
-  val ppAssumeInfo = Parser.ppBracket "(" ")" ppAtomInfo;
+  val ppTermInfo = Parser.ppBracket "$fot(" ")" ppTermTstp;
+
+  val ppAtomInfo = Parser.ppBracket "$cnf(" ")" ppAtomTstp;
+
+  val ppLiteralInfo = Parser.ppBracket "$cnf(" ")" ppLiteralTstp;
+
+  val ppAssumeInfo = ppAtomInfo;
 
   val ppSubstInfo =
       Parser.ppMap
         Subst.toList
         (Parser.ppSequence ","
-           (Parser.ppBracket "[" "]"
-              (Parser.ppBinop "," ppVar (Parser.ppBracket "(" ")" ppTerm))));
+           (Parser.ppBracket "[" "]" (Parser.ppBinop "," ppVar ppTermInfo)));
 
-  val ppResolveInfo = Parser.ppBracket "(" ")" ppAtomInfo;
+  val ppResolveInfo = ppAtomInfo;
 
-  val ppReflInfo = Parser.ppBracket "(" ")" ppTerm;
+  val ppReflInfo = ppTermInfo;
         
   fun ppEqualityInfo pp (lit,path,res) =
-      (Parser.ppBracket "(" ")" ppLiteralInfo pp lit;
+      (ppLiteralInfo pp lit;
        Parser.addString pp ",";
        Parser.addBreak pp (1,0);
        Term.ppPath pp path;
        Parser.addString pp ",";
        Parser.addBreak pp (1,0);
-       Parser.ppBracket "(" ")" ppTerm pp res);
+       ppTermInfo pp res);
 
   fun ppInfInfo maps sub pp inf =
       case inf of
@@ -1143,31 +1396,23 @@ local
         in
           ppEqualityInfo pp (l,p,t)
         end;
-in
-  fun ppProof p prf =
-      let
-        fun thmString n = Int.toString n
 
+  fun ppAxiomProof p prf =
+      (Parser.addString p "fof_to_cnf,";
+       Parser.addBreak p (1,0);
+       Parser.addString p "[],";
+       Parser.addBreak p (1,0);
+       Parser.ppMap StringSet.toList (Parser.ppList Parser.ppString) p prf);
+in
+  fun ppProof avoid prefix names roles proofs p prf =
+      let
         val maps =
             {functionMap = mappingToTptp (!functionMapping),
              relationMap = mappingToTptp (!relationMapping)}
 
         val (_,sub) = mkTptpVars (Proof.freeVars prf)
 
-        val prf = enumerate prf
-
-        fun ppThm p th =
-            let
-              val cl = Thm.clause th
-
-              fun pred (_,(th',_)) = LiteralSet.equal (Thm.clause th') cl
-            in
-              case List.find pred prf of
-                NONE => Parser.addString p "(?)"
-              | SOME (n,_) => Parser.addString p (thmString n)
-            end
-
-        fun ppInf p inf =
+        fun ppInf prevNames p inf =
             let
               val name = Thm.inferenceTypeToString (Proof.inferenceType inf)
               val name = String.map Char.toLower name
@@ -1180,30 +1425,35 @@ in
               | ths =>
                 (Parser.addString p ",";
                  Parser.addBreak p (1,0);
-                 Parser.ppList ppThm p ths)
+                 Parser.ppList (ppThm prevNames) p ths)
             end
 
         fun ppTaut p inf =
             (Parser.addString p "tautology,";
              Parser.addBreak p (1,0);
-             Parser.ppBracket "[" "]" ppInf p inf)
+             Parser.ppBracket "[" "]" (ppInf noClauseNames) p inf)
              
-        fun ppStepInfo p (n,(th,inf)) =
+        fun ppStepInfo prevNames p (name,cl,inf) =
             let
               val is_axiom = case inf of Proof.Axiom _ => true | _ => false
-              val name = thmString n
               val role =
-                  if is_axiom then "axiom"
-                  else if Thm.isContradiction th then "theorem"
-                  else "plain"
-              val cl = mapSubstClause maps sub (clauseFromThm th)
+                  case LiteralSetMap.peek roles cl of
+                    SOME role => role
+                  | NONE => if is_axiom then ROLE_AXIOM else ROLE_PLAIN
+              val cl' = mapSubstClause maps sub (clauseFromLiteralSet cl)
             in
               Parser.addString p (name ^ ",");
               Parser.addBreak p (1,0);
               Parser.addString p (role ^ ",");
               Parser.addBreak p (1,0);
-              Parser.ppBracket "(" ")" ppClause p cl;
-              if is_axiom then ()
+              Parser.ppBracket "(" ")" ppClause p cl';
+              if is_axiom then
+                case LiteralSetMap.peek proofs cl of
+                  NONE => ()
+                | SOME axiomPrf =>
+                  (Parser.addString p ",";
+                   Parser.addBreak p (1,0);
+                   Parser.ppBracket "inference(" ")" ppAxiomProof p axiomPrf)
               else
                 let
                   val is_tautology = null (Proof.parents inf)
@@ -1213,17 +1463,28 @@ in
                   if is_tautology then
                     Parser.ppBracket "introduced(" ")" ppTaut p inf
                   else
-                    Parser.ppBracket "inference(" ")" ppInf p inf
+                    Parser.ppBracket "inference(" ")" (ppInf prevNames) p inf
                 end
             end
 
-        fun ppStep p step =
-            (Parser.ppBracket "cnf(" ")" ppStepInfo p step;
+        fun ppStep p ((th,inf),(start,prevNames,i)) =
+            let
+              val cl = Thm.clause th
+              val (name,i) =
+                  case LiteralSetMap.peek names cl of
+                    SOME name => (name,i)
+                  | NONE => newThmName avoid prefix i
+            in
+              if start then () else Parser.addNewline p;
+              Parser.ppBracket
+                "cnf(" ")" (ppStepInfo prevNames) p (name,cl,inf);
              Parser.addString p ".";
-             Parser.addNewline p)
+              Parser.addNewline p;
+              (false, LiteralSetMap.insert prevNames (cl,name), i)
+            end
       in
         Parser.beginBlock p Parser.Consistent 0;
-        app (ppStep p) prf;
+        List.foldl (ppStep p) (true,noClauseNames,0) prf;
         Parser.endBlock p
       end
 (*DEBUG
@@ -1231,6 +1492,8 @@ in
 *)
 end;
 
-fun writeProof filename = Stream.toTextFile filename o Parser.toStream ppProof;
+fun writeProof {filename,avoid,prefix,names,roles,proofs} =
+    Stream.toTextFile {filename = filename} o
+    Parser.toStream (ppProof avoid prefix names roles proofs);
 
 end

@@ -12,11 +12,56 @@ open Useful;
 (* Helper functions.                                                         *)
 (* ------------------------------------------------------------------------- *)
 
-fun intExp x y = exp op* x y 1;
+local
+  val M = Option.getOpt (Int.maxInt,~1);
+
+  val Msqrt = if M < 0 then M else Real.floor (Math.sqrt (Real.fromInt M));
+
+  fun iexp _ 0 z = SOME z
+    | iexp x 1 z =
+      if x <= Msqrt then SOME (x * z)
+      else if z > Msqrt orelse z > M div x then NONE
+      else SOME (x * z)
+    | iexp x y z =
+      if x > Msqrt then NONE
+      else iexp (x * x) (y div 2) (if y mod 2 = 0 then z else z * x);
+in
+  (* intExp x y = SOME (exp op* x y 1) handle Overflow => NONE *)
+  fun intExp _ 0 = SOME 1
+    | intExp x 1 = SOME x
+    | intExp 1 _ = SOME 1
+    | intExp ~1 y = SOME (if y mod 2 = 0 then 1 else ~1)
+    | intExp x y =
+      if y < 0 then raise Bug "intExp: negative exponent"
+      else if x = 0 then SOME 0
+      else if x < 0 then
+        case intExp (~x) y of
+          SOME r => SOME (if y mod 2 = 0 then r else ~r)
+        | NONE => NONE
+      else if M < 0 then SOME (exp op* x y 1)
+      else iexp x y 1;
+end;
+
+fun boolToInt true = 1
+  | boolToInt false = 0;
+
+fun intToBool 1 = true
+  | intToBool 0 = false
+  | intToBool _ = raise Bug "Model.intToBool";
+
+fun intListToInt base =
+    let
+      fun f [] = 0
+        | f (x :: xs) = x + base * f xs
+    in
+      f
+    end;
 
 fun natFromString "" = NONE
   | natFromString "0" = SOME 0
   | natFromString s =
+    if not (Option.isSome (intExp 10 (size s))) then NONE
+    else
     case charToInt (String.sub (s,0)) of
       NONE => NONE
     | SOME 0 => NONE
@@ -46,10 +91,12 @@ fun projection (_,[]) = NONE
             (case charToInt (String.sub (func,1)) of
                NONE => NONE
              | p as SOME d => if d <= 3 then NONE else p)
-          else if (n < intExp 10 (f - 2) handle Overflow => true) then NONE
           else
-            (natFromString (String.extract (func,1,NONE))
-             handle Overflow => NONE)
+            case intExp 10 (f - 1) of
+              NONE => NONE
+            | SOME n' =>
+              if 10 * n < n' then NONE
+              else natFromString (String.extract (func,1,NONE))
     in
       case p of
         NONE => NONE
@@ -62,8 +109,8 @@ fun projection (_,[]) = NONE
 (* ------------------------------------------------------------------------- *)
 
 type fixedModel =
-     {functions : (Term.functionName * int list) -> int option,
-      relations : (Atom.relationName * int list) -> bool option};
+     {functions : Term.functionName * int list -> int option,
+      relations : Atom.relationName * int list -> bool option};
 
 type fixed = {size : int} -> fixedModel
 
@@ -84,11 +131,10 @@ fun fixedMergeList [] = raise Bug "fixedMergeList: empty"
 
 fun fixedPure {size = _} =
     let
-      fun functions (":",[x,_]) = SOME x
-        | functions _ = NONE
+      fun functions _ = NONE
 
       fun relations (rel,[x,y]) =
-          if (rel,2) = Atom.eqRelation then SOME (x = y) else NONE
+          if rel = Atom.eqRelationName then SOME (x = y) else NONE
         | relations _ = NONE
     in
       {functions = functions, relations = relations}
@@ -96,7 +142,8 @@ fun fixedPure {size = _} =
 
 fun fixedBasic {size = _} =
     let
-      fun functions ("id",[x]) = SOME x
+      fun functions (":",[x,_]) = SOME x
+        | functions ("id",[x]) = SOME x
         | functions ("fst",[x,_]) = SOME x
         | functions ("snd",[_,x]) = SOME x
         | functions func_args = projection func_args
@@ -121,7 +168,7 @@ fun fixedModulo {size = N} =
       val even_N = divides_N 2
 
       fun functions (numeral,[]) =
-          Option.map mod_N (natFromString numeral handle Overflow => NONE)
+          Option.map mod_N (natFromString numeral)
         | functions ("suc",[x]) = SOME (if x = N - 1 then 0 else x + 1)
         | functions ("pre",[x]) = SOME (if x = 0 then N - 1 else x - 1)
         | functions ("~",[x]) = SOME (if x = 0 then 0 else N - x)
@@ -197,7 +244,8 @@ local
       if y = 0 then SOME one else if y mod 2 = 0 then NONE else SOME ONeg
     | exp ONeg OInf = NONE
     | exp (ONum x) ONeg = NONE
-    | exp (ONum x) (ONum y) = SOME (ONum (intExp x y) handle Overflow => OInf)
+    | exp (ONum x) (ONum y) =
+      SOME (case intExp x y of SOME n => ONum n | NONE => OInf)
     | exp (ONum x) OInf =
       SOME (if x = 0 then zero else if x = 1 then one else OInf)
     | exp OInf ONeg = NONE
@@ -262,7 +310,7 @@ local
           | partial_dest_onum (SOME n) = dest_onum n
 
         fun functions (numeral,[]) =
-            (case (natFromString numeral handle Overflow => NONE) of
+            (case natFromString numeral of
                NONE => NONE
              | SOME n => dest_onum (ONum n))
           | functions ("suc",[x]) = dest_onum (suc (mk_onum x))
@@ -383,6 +431,155 @@ fun fixedSet {size = N} =
       {functions = functions, relations = relations}
     end;
 
+fun fixedList {size = N} =
+    let
+      val {functions = funcs, relations = rels} = fixedOverflowNum {size = N}
+
+      fun functions ("nil",[]) = funcs ("0",[])
+        | functions ("::",[_,y]) = funcs ("suc",[y])
+        | functions ("@",[x,y]) = funcs ("+",[x,y])
+        | functions _ = NONE
+
+      fun relations _ = NONE
+    in
+      {functions = functions, relations = relations}
+    end;
+
+(* ------------------------------------------------------------------------- *)
+(* A type of random finite mapping Z^n -> Z.                                 *)
+(* ------------------------------------------------------------------------- *)
+
+val SMALL_SPACE = 100;
+
+val SPARSENESS_THRESHOLD = 10;
+
+val UNKNOWN = 0;
+
+datatype table =
+    MapTable of int * (int list, int) Map.map
+  | ArrayTable of int Array.array;
+
+fun emptyTable N arity =
+    let
+      val space = Option.getOpt (intExp N arity, ~1)
+      val small =
+          space > 0 andalso
+          (N = 1 orelse arity <= 1 orelse space < SMALL_SPACE)
+    in
+      if small then ArrayTable (Array.array (space,UNKNOWN))
+      else MapTable (space, Map.new (lexCompare Int.compare))
+    end;
+
+fun lookupFixed R fixed elts =
+    case fixed elts of
+      SOME r => ~(r + 1)
+    | NONE => Portable.randomInt R + 1;
+
+fun lookupTable N R fixed table elts =
+    case table of
+      ref (ArrayTable a) =>
+      let
+        val i = intListToInt N elts
+        val r = Array.sub (a,i)
+      in
+        if r <> UNKNOWN then r
+        else
+          let
+            val r = lookupFixed R fixed elts
+            val () = Array.update (a,i,r)
+          in
+            r
+          end
+      end
+    | ref (MapTable (space,m)) =>
+      case Map.peek m elts of
+        SOME r => r
+      | NONE =>
+        let
+          val r = lookupFixed R fixed elts
+          val m = Map.insert m (elts,r)
+          val sparse =
+              space <= 0 orelse SPARSENESS_THRESHOLD * Map.size m < space
+          val t =
+              if sparse then MapTable (space,m)
+              else
+                let
+                  val a = Array.array (space,UNKNOWN)
+
+                  fun pop (elts,r) = Array.update (a, intListToInt N elts, r)
+
+                  val () = Map.app pop m
+                in
+                  ArrayTable a
+                end
+ 
+          val () = table := t
+        in
+          r
+        end;
+
+fun updateTable N table (elts,r) =
+    case table of
+      ref (ArrayTable a) => Array.update (a, intListToInt N elts, r)
+    | ref (MapTable (space,m)) =>
+      let
+        val m = Map.insert m (elts,r)
+      in
+        table := MapTable (space,m)
+      end;
+
+(* ------------------------------------------------------------------------- *)
+(* A type of random finite mappings name * arity -> Z^arity -> Z.            *)
+(* ------------------------------------------------------------------------- *)
+
+datatype tables =
+    Tables of
+      {fixed : Name.name -> int list -> int option,
+       tables : table ref NameArityMap.map ref};
+
+fun emptyTables fixed =
+    Tables
+      {fixed = fixed,
+       tables = ref (NameArityMap.new ())};
+
+fun getTables tables N name_arity =
+    let
+      val Tables {tables as ref m, ...} = tables
+      val (_,arity) = name_arity
+    in
+      case NameArityMap.peek m name_arity of
+        SOME t => t
+      | NONE =>
+        let
+          val t = ref (emptyTable N arity)
+          val () = tables := NameArityMap.insert m (name_arity,t)
+        in
+          t
+        end
+    end;
+
+local
+  fun lookup tables N R (name,elts) =
+      let
+        val Tables {fixed, ...} = tables
+        val table = getTables tables N (name, length elts)
+      in
+        lookupTable N R (fixed name) table elts
+      end;
+in
+  fun lookupTables tables N R name_elts =
+      Int.abs (lookup tables N R name_elts) - 1;
+
+  fun isFixedTables tables N R name_elts = lookup tables N R name_elts < 0;
+end;
+
+fun updateTables tables N ((name,elts),elt) =
+    let
+      val table = getTables tables N (name, length elts)
+    in
+      updateTable N table (elts, elt + 1)
+    end;
+
 (* ------------------------------------------------------------------------- *)
 (* A type of random finite models.                                           *)
 (* ------------------------------------------------------------------------- *)
@@ -392,26 +589,66 @@ type parameters = {size : int, fixed : fixed};
 datatype model =
     Model of
       {size : int,
-       fixed : fixedModel,
-       functions : (Term.functionName * int list, int) Map.map ref,
-       relations : (Atom.relationName * int list, bool) Map.map ref};
+       functions : tables,
+       relations : tables};
 
-local
-  fun cmp ((n1,l1),(n2,l2)) =
-      case String.compare (n1,n2) of
-        LESS => LESS
-      | EQUAL => lexCompare Int.compare (l1,l2)
-      | GREATER => GREATER;
-in
-  fun new {size = N, fixed} =
+fun new {size = N, fixed} =
+    let
+      val {functions = funcs, relations = rels} = fixed {size = N}
+      fun funcs' func elts = funcs (func,elts)
+      fun rels' rel elts = Option.map boolToInt (rels (rel,elts))
+      val functions = emptyTables funcs'
+      val relations = emptyTables rels'
+    in
       Model
         {size = N,
-         fixed = fixed {size = N},
-         functions = ref (Map.new cmp),
-         relations = ref (Map.new cmp)};
-end;
+         functions = functions,
+         relations = relations}
+    end;
 
-fun size (Model {size = s, ...}) = s;
+fun size (Model {size = N, ...}) = N;
+
+fun lookupFunction M func_elts =
+    let
+      val Model {size = N, functions, ...} = M
+    in
+      lookupTables functions N N func_elts
+    end;
+
+fun isFixedFunction M func_elts =
+    let
+      val Model {size = N, functions, ...} = M
+    in
+      isFixedTables functions N N func_elts
+    end;
+
+fun perturbFunction M func_elts_elt =
+    let
+      val Model {size = N, functions, ...} = M
+    in
+      updateTables functions N func_elts_elt
+    end;
+
+fun lookupRelation M rel_elts =
+    let
+      val Model {size = N, relations, ...} = M
+    in
+      intToBool (lookupTables relations N 2 rel_elts)
+    end;
+
+fun isFixedRelation M rel_elts =
+    let
+      val Model {size = N, relations, ...} = M
+    in
+      isFixedTables relations N 2 rel_elts
+    end;
+
+fun perturbRelation M (rel_elts,pol) =
+    let
+      val Model {size = N, relations, ...} = M
+    in
+      updateTables relations N (rel_elts, boolToInt pol)
+    end;
 
 (* ------------------------------------------------------------------------- *)
 (* Valuations.                                                               *)
@@ -457,74 +694,63 @@ fun valuationFold {size = N} vs f =
     end;
 
 (* ------------------------------------------------------------------------- *)
+(* A type of terms with interpretations embedded in the subterms.            *)
+(* ------------------------------------------------------------------------- *)
+
+datatype modelTerm =
+    ModelVar
+  | ModelFn of Term.functionName * modelTerm list * int list;
+
+fun destTerm tm =
+    case tm of
+      Term.Var _ => tm
+    | Term.Fn f_tms =>
+      case Term.stripComb tm of
+        (_,[]) => tm
+      | (v as Term.Var _, tms) => Term.Fn (".", v :: tms)
+      | (Term.Fn (f,tms), tms') => Term.Fn (f, tms @ tms');
+
+fun modelTerm M V =
+    let
+      fun modelTm tm =
+          case destTerm tm of
+            Term.Var v =>
+          (case NameMap.peek V v of
+             NONE => raise Error "Model.interpretTerm: incomplete valuation"
+             | SOME x => (ModelVar,x))
+          | Term.Fn (f,tms) =>
+          let
+              val (tms,xs) = unzip (map modelTm tms)
+              in
+              (ModelFn (f,tms,xs), lookupFunction M (f,xs))
+              end
+    in
+      modelTm
+    end;
+
+(* ------------------------------------------------------------------------- *)
 (* Interpreting terms and formulas in the model.                             *)
 (* ------------------------------------------------------------------------- *)
 
 fun interpretTerm M V =
-    let
-      val Model {size = N, fixed, functions, ...} = M
-      val {functions = fixed_functions, ...} = fixed
-
-      fun interpret (Term.Var v) =
-          (case NameMap.peek V v of
-             NONE => raise Error "Model.interpretTerm: incomplete valuation"
-           | SOME i => i)
-        | interpret (tm as Term.Fn f_tms) =
-          let
-            val (f,tms) =
-                case Term.stripComb tm of
-                  (_,[]) => f_tms
-                | (v as Term.Var _, tms) => (".", v :: tms)
-                | (Term.Fn (f,tms), tms') => (f, tms @ tms')
-            val elts = map interpret tms
-            val f_elts = (f,elts)
-            val ref funcs = functions
-          in
-            case Map.peek funcs f_elts of
-              SOME k => k
-            | NONE =>
-              let
-                val k =
-                    case fixed_functions f_elts of
-                      SOME k => k
-                    | NONE => Portable.randomInt N
-
-                val () = functions := Map.insert funcs (f_elts,k)
-              in
-                k
-              end
-          end;
-    in
+        let
+      fun interpret tm =
+          case destTerm tm of
+            Term.Var v =>
+            (case NameMap.peek V v of
+               NONE => raise Error "Model.interpretTerm: incomplete valuation"
+             | SOME i => i)
+          | Term.Fn (f,tms) => lookupFunction M (f, map interpret tms)
+        in
       interpret
     end;
 
 fun interpretAtom M V (r,tms) =
-    let
-      val Model {fixed,relations,...} = M
-      val {relations = fixed_relations, ...} = fixed
-
-      val elts = map (interpretTerm M V) tms
-      val r_elts = (r,elts)
-      val ref rels = relations
-    in
-      case Map.peek rels r_elts of
-        SOME b => b
-      | NONE =>
-        let
-          val b =
-              case fixed_relations r_elts of
-                SOME b => b
-              | NONE => Portable.randomBool ()
-
-          val () = relations := Map.insert rels (r_elts,b)
-        in
-          b
-        end
-    end;
+    lookupRelation M (r, map (interpretTerm M V) tms);
 
 fun interpretFormula M =
     let
-      val Model {size = N, ...} = M
+      val N = size M
 
       fun interpret _ Formula.True = true
         | interpret _ Formula.False = false
@@ -560,32 +786,139 @@ fun interpretClause M V cl = LiteralSet.exists (interpretLiteral M V) cl;
 (* Note: if it's cheaper, a systematic check will be performed instead.      *)
 (* ------------------------------------------------------------------------- *)
 
-local
-  fun checkGen freeVars interpret {maxChecks} M x =
+fun check interpret {maxChecks} M fv x =
       let
-        val Model {size = N, ...} = M
+      val N = size M
             
         fun score (V,{T,F}) =
             if interpret M V x then {T = T + 1, F = F} else {T = T, F = F + 1}
 
-        val vs = freeVars x
-
-        fun randomCheck acc = score (valuationRandom {size = N} vs, acc)
+      fun randomCheck acc = score (valuationRandom {size = N} fv, acc)
 
         val small =
-            intExp N (NameSet.size vs) <= maxChecks handle Overflow => false
+          case intExp N (NameSet.size fv) of
+            SOME n => n <= maxChecks
+          | NONE => false
       in
-        if small then valuationFold {size = N} vs score {T = 0, F = 0}
+      if small then valuationFold {size = N} fv score {T = 0, F = 0}
         else funpow maxChecks randomCheck {T = 0, F = 0}
       end;
+
+fun checkAtom maxChecks M atm =
+    check interpretAtom maxChecks M (Atom.freeVars atm) atm;
+
+fun checkFormula maxChecks M fm =
+    check interpretFormula maxChecks M (Formula.freeVars fm) fm;
+
+fun checkLiteral maxChecks M lit =
+    check interpretLiteral maxChecks M (Literal.freeVars lit) lit;
+    
+fun checkClause maxChecks M cl =
+    check interpretClause maxChecks M (LiteralSet.freeVars cl) cl;
+
+(* ------------------------------------------------------------------------- *)
+(* Perturbing the model.                                                     *)
+(* ------------------------------------------------------------------------- *)
+
+datatype perturbation =
+    FunctionPerturbation of (Term.functionName * int list) * int
+  | RelationPerturbation of (Atom.relationName * int list) * bool;
+
+fun perturb M pert =
+    case pert of
+      FunctionPerturbation func_elts_elt => perturbFunction M func_elts_elt
+    | RelationPerturbation rel_elts_pol => perturbRelation M rel_elts_pol;
+
+local
+  fun pertTerm _ [] _ acc = acc
+    | pertTerm M target tm acc =
+      case tm of
+        ModelVar => acc
+      | ModelFn (func,tms,xs) =>
+        let
+          fun onTarget ys = mem (lookupFunction M (func,ys)) target
+
+          val func_xs = (func,xs)
+
+          val acc =
+              if isFixedFunction M func_xs then acc
+              else
+                let
+                  fun add (y,acc) = FunctionPerturbation (func_xs,y) :: acc
+                in
+                  foldl add acc target
+                end
+        in
+          pertTerms M onTarget tms xs acc
+        end
+
+  and pertTerms M onTarget =
+      let
+        val N = size M
+
+        fun filterElements pred =
+            let
+              fun filt 0 acc = acc
+                | filt i acc =
+                  let
+                    val i = i - 1
+                    val acc = if pred i then i :: acc else acc
+                  in
+                    filt i acc
+                  end
+            in
+              filt N []
+            end
+
+        fun pert _ [] [] acc = acc
+          | pert ys (tm :: tms) (x :: xs) acc =
+            let
+              fun pred y =
+                  y <> x andalso onTarget (List.revAppend (ys, y :: xs))
+
+              val target = filterElements pred
+
+              val acc = pertTerm M target tm acc
+            in
+              pert (x :: ys) tms xs acc
+            end
+          | pert _ _ _ _ = raise Bug "Model.pertTerms.pert"
+      in
+        pert []
+      end;
+
+  fun pertAtom M V target (rel,tms) acc =
+      let
+        fun onTarget ys = lookupRelation M (rel,ys) = target
+
+        val (tms,xs) = unzip (map (modelTerm M V) tms)
+
+        val rel_xs = (rel,xs)
+
+        val acc =
+            if isFixedRelation M rel_xs then acc
+            else RelationPerturbation (rel_xs,target) :: acc
+      in
+        pertTerms M onTarget tms xs acc
+      end;
+
+  fun pertLiteral M V ((pol,atm),acc) = pertAtom M V pol atm acc;
+
+  fun pertClause M V cl acc = LiteralSet.foldl (pertLiteral M V) acc cl;
+
+  fun pickPerturb M perts =
+      if null perts then ()
+      else perturb M (List.nth (perts, Portable.randomInt (length perts)));
 in
-  val checkAtom = checkGen Atom.freeVars interpretAtom;
+  fun perturbTerm M V (tm,target) =
+      pickPerturb M (pertTerm M target (fst (modelTerm M V tm)) []);
 
-  val checkFormula = checkGen Formula.freeVars interpretFormula;
+  fun perturbAtom M V (atm,target) =
+      pickPerturb M (pertAtom M V target atm []);
 
-  val checkLiteral = checkGen Literal.freeVars interpretLiteral;
+  fun perturbLiteral M V lit = pickPerturb M (pertLiteral M V (lit,[]));
 
-  val checkClause = checkGen LiteralSet.freeVars interpretClause;
+  fun perturbClause M V cl = pickPerturb M (pertClause M V cl []);
 end;
 
 end

@@ -24,11 +24,8 @@ fun total f x = SOME (f x) handle Error _ => NONE;
 
 fun can f = Option.isSome o total f;
 
-fun partial (e as Error _) f x = (case f x of SOME y => y | NONE => raise e)
-  | partial _ _ _ = raise Bug "partial: must take an Error exception";
-
 (* ------------------------------------------------------------------------- *)
-(* Tracing                                                                   *)
+(* Tracing. LCP: we keep this for debugging!                                 *)
 (* ------------------------------------------------------------------------- *)
 
 val tracePrint = ref print;
@@ -158,16 +155,16 @@ fun mapsPartial (_ : 'a -> 's -> 'b option * 's) [] = unit []
 
 fun enumerate l = fst (maps (fn x => fn m => ((m, x), m + 1)) l 0);
 
-fun zipwith f =
+fun zipWith f =
     let
       fun z l [] [] = l
         | z l (x :: xs) (y :: ys) = z (f x y :: l) xs ys
-        | z _ _ _ = raise Error "zipwith: lists different lengths";
+        | z _ _ _ = raise Error "zipWith: lists different lengths";
     in
       fn xs => fn ys => rev (z [] xs ys)
     end;
 
-fun zip xs ys = zipwith pair xs ys;
+fun zip xs ys = zipWith pair xs ys;
 
 fun unzip ab =
     foldl (fn ((x, y), (xs, ys)) => (x :: xs, y :: ys)) ([], []) (rev ab);
@@ -184,6 +181,22 @@ fun cartwith f =
   end;
 
 fun cart xs ys = cartwith pair xs ys;
+
+fun takeWhile p =
+    let
+      fun f acc [] = rev acc
+        | f acc (x :: xs) = if p x then f (x :: acc) xs else rev acc
+    in
+      f []
+    end;
+
+fun dropWhile p =
+    let
+      fun f [] = []
+        | f (l as x :: xs) = if p x then f xs else l
+    in
+      f
+    end;
 
 local
   fun revDiv acc l 0 = (acc,l)
@@ -531,7 +544,7 @@ fun alignColumn {leftAlign,padChar} column =
             else padding ^ entry ^ row
           end
     in
-      zipwith pad column
+      zipWith pad column
     end;
 
 fun alignTable [] rows = map (K "") rows

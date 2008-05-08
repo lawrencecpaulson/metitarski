@@ -13,9 +13,33 @@ sig
 val nnf : Formula.formula -> Formula.formula
 
 (* ------------------------------------------------------------------------- *)
+(* Normalization proofs.                                                     *)
+(* ------------------------------------------------------------------------- *)
+
+type proof = StringSet.set
+
+val noProof : proof
+
+val singletonProof : string -> proof
+
+val combineProofs : proof -> proof -> proof
+
+(* ------------------------------------------------------------------------- *)
 (* Conjunctive normal form.                                                  *)
 (* ------------------------------------------------------------------------- *)
 
-val cnf : Formula.formula -> Formula.formula list
+type cnfState
+
+type cnfResult =
+     {definitions : (string * Formula.formula) list,
+      clauses : (Thm.clause * proof) list}
+
+val cnfStateInitial : cnfState
+
+val cnfStateAdd : Formula.formula * proof -> cnfState -> cnfResult * cnfState
+
+val cnfProof : (Formula.formula * proof) list -> cnfResult
+
+val cnf : Formula.formula -> Thm.clause list
 
 end

@@ -13,16 +13,16 @@ sig
 
 type fixed =
      {size : int} ->
-     {functions : (Term.functionName * int list) -> int option,
-      relations : (Atom.relationName * int list) -> bool option}
+     {functions : Term.functionName * int list -> int option,
+      relations : Atom.relationName * int list -> bool option}
 
 val fixedMerge : fixed -> fixed -> fixed  (* Prefers the second fixed *)
 
 val fixedMergeList : fixed list -> fixed
 
-val fixedPure : fixed  (* : = *)
+val fixedPure : fixed  (* = *)
 
-val fixedBasic : fixed  (* id fst snd #1 #2 #3 <> *)
+val fixedBasic : fixed  (* : id fst snd #1 #2 #3 <> *)
 
 val fixedModulo : fixed  (* <numerals> suc pre ~ + - * exp div mod *)
                          (* is_0 divides even odd *)
@@ -34,6 +34,8 @@ val fixedOverflowInt : fixed  (* <numerals> suc pre + - * exp div mod *)
                               (* is_0 <= < >= > divides even odd *)
 
 val fixedSet : fixed  (* empty univ union intersect compl card in subset *)
+
+val fixedList : fixed  (* nil :: @ *)
 
 (* ------------------------------------------------------------------------- *)
 (* A type of random finite models.                                           *)
@@ -79,6 +81,10 @@ val interpretClause : model -> valuation -> Thm.clause -> bool
 (* Note: if it's cheaper, a systematic check will be performed instead.      *)
 (* ------------------------------------------------------------------------- *)
 
+val check :
+    (model -> valuation -> 'a -> bool) -> {maxChecks : int} -> model ->
+    NameSet.set -> 'a -> {T : int, F : int}
+
 val checkAtom :
     {maxChecks : int} -> model -> Atom.atom -> {T : int, F : int}
 
@@ -90,5 +96,23 @@ val checkLiteral :
 
 val checkClause :
     {maxChecks : int} -> model -> Thm.clause -> {T : int, F : int}
+
+(* ------------------------------------------------------------------------- *)
+(* Perturbing the model.                                                     *)
+(* ------------------------------------------------------------------------- *)
+
+val perturbFunction : model -> (Term.functionName * int list) * int -> unit
+
+val perturbRelation : model -> (Atom.relationName * int list) * bool -> unit
+
+(* Choosing a random perturbation to make a formula true *)
+
+val perturbTerm : model -> valuation -> Term.term * int list -> unit
+
+val perturbAtom : model -> valuation -> Atom.atom * bool -> unit
+
+val perturbLiteral : model -> valuation -> Literal.literal -> unit
+
+val perturbClause : model -> valuation -> Thm.clause -> unit
 
 end

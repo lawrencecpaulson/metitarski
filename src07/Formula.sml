@@ -211,6 +211,8 @@ val isForall = can destForall;
 fun listMkForall ([],body) = body
   | listMkForall (v :: vs, body) = Forall (v, listMkForall (vs,body));
 
+fun setMkForall (vs,body) = NameSet.foldr Forall body vs;
+
 local
   fun strip vs (Forall (v,b)) = strip (v :: vs) b
     | strip vs tm = (rev vs, tm);
@@ -227,6 +229,8 @@ val isExists = can destExists;
 
 fun listMkExists ([],body) = body
   | listMkExists (v :: vs, body) = Exists (v, listMkExists (vs,body));
+
+fun setMkExists (vs,body) = NameSet.foldr Exists body vs;
 
 local
   fun strip vs (Exists (v,b)) = strip (v :: vs) b
@@ -362,13 +366,13 @@ local
         let
           val tms' = Sharing.map (Subst.subst sub) tms
         in
-          if Sharing.pointerEqual (tms,tms') then fm else Atom (p,tms')
+          if Portable.pointerEqual (tms,tms') then fm else Atom (p,tms')
         end
       | Not p =>
         let
           val p' = substFm sub p
         in
-          if Sharing.pointerEqual (p,p') then fm else Not p'
+          if Portable.pointerEqual (p,p') then fm else Not p'
         end
       | And (p,q) => substConn sub fm And p q
       | Or (p,q) => substConn sub fm Or p q
@@ -382,8 +386,8 @@ local
         val p' = substFm sub p
         and q' = substFm sub q
       in
-        if Sharing.pointerEqual (p,p') andalso
-           Sharing.pointerEqual (q,q')
+        if Portable.pointerEqual (p,p') andalso
+           Portable.pointerEqual (q,q')
         then fm
         else conn (p',q')
       end
@@ -411,7 +415,7 @@ local
 
         val p' = substCheck sub p
       in
-        if v = v' andalso Sharing.pointerEqual (p,p') then fm
+        if v = v' andalso Portable.pointerEqual (p,p') then fm
         else quant (v',p')
       end;
 in
@@ -446,6 +450,57 @@ fun sym fm = Atom (Atom.sym (destAtom fm));
 fun lhs fm = fst (destEq fm);
 
 fun rhs fm = snd (destEq fm);
+
+(* ------------------------------------------------------------------------- *)
+(* Splitting goals.                                                          *)
+(* ------------------------------------------------------------------------- *)
+
+local
+  fun split acc [] = rev acc
+    | split acc ((asms,pol,fm) :: rest) =
+      case (pol,fm) of
+        (* Positive splittables *)
+        (true,True) =>
+        split acc rest
+      | (true, Not f) =>
+        split acc ((asms,false,f) :: rest)
+      | (true, And (f1,f2)) =>
+        split acc ((asms,true,f1) :: (f1 :: asms, true, f2) :: rest)
+      | (true, Or (f1,f2)) =>
+        split acc ((Not f1 :: asms, true, f2) :: rest)
+      | (true, Imp (f1,f2)) =>
+        split acc ((f1 :: asms, true, f2) :: rest)
+      | (true, Iff (f1,f2)) =>
+        split acc ((f1 :: asms, true, f2) :: (f2 :: asms, true, f1) :: rest)
+      | (true, Forall (_,f)) =>
+        split acc ((asms,true,f) :: rest)
+        (* Negative splittables *)
+      | (false,False) =>
+        split acc rest
+      | (false, Not f) =>
+        split acc ((asms,true,f) :: rest)
+      | (false, And (f1,f2)) =>
+        split acc ((f1 :: asms, false, f2) :: rest)
+      | (false, Or (f1,f2)) =>
+        split acc ((asms,false,f1) :: (Not f1 :: asms, false, f2) :: rest)
+      | (false, Imp (f1,f2)) =>
+        split acc ((asms,true,f1) :: (f1 :: asms, false, f2) :: rest)
+      | (false, Iff (f1,f2)) =>
+        split acc ((f1 :: asms, false, f2) :: (f2 :: asms, false, f1) :: rest)
+      | (false, Exists (_,f)) =>
+        split acc ((asms,false,f) :: rest)
+        (* Unsplittables *)
+      | _ =>
+        let
+          val goal = if pol then fm else Not fm
+          val goal =
+              if null asms then goal else Imp (listMkConj (rev asms), goal)
+        in
+          split (goal :: acc) rest
+        end;
+in
+  fun splitGoal fm = split [] [([],true,fm)];
+end;
 
 (* ------------------------------------------------------------------------- *)
 (* Parsing and pretty-printing.                                              *)
