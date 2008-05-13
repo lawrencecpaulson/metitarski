@@ -111,6 +111,23 @@ end;
 fun string_tuple [] = "()"
   | string_tuple ss = "(" ^ String.concatWith "," ss ^ ")";
 
+fun qepcad_frees_term (Term.Var _) = []
+  | qepcad_frees_term (Term.Fn (s,[])) = 
+      (case IntInf.fromString s of SOME _ => [] | NONE => [s])  (*exclude numbers!!*)
+  | qepcad_frees_term (Term.Fn (f,args)) = qepcad_frees_terms args
+and qepcad_frees_terms [] = []
+  | qepcad_frees_terms (t::ts) = Useful.union (qepcad_frees_term t) (qepcad_frees_terms ts);
+
+local open Formula
+in
+fun qepcad_frees_fm False = []
+  | qepcad_frees_fm True = []
+  | qepcad_frees_fm (Atom (p,args)) = qepcad_frees_terms args
+  | qepcad_frees_fm (Not p) = qepcad_frees_fm p
+  | qepcad_frees_fm (And(p,q)) = Useful.union (qepcad_frees_fm p) (qepcad_frees_fm q)
+  | qepcad_frees_fm (Or(p,q)) = Useful.union (qepcad_frees_fm p) (qepcad_frees_fm q)
+end;
+
 
 (* ---------------------------------------------------------------------- *)
 (* Calling qepcad from ML.                                                *)
@@ -184,15 +201,18 @@ fun strings_in_stream ss is =
 
 fun await_string_in_stream s is = ignore (strings_in_stream [s] is);
 
+(*unused*)
 val vars_of_form = map varname o NameSet.toList o Formula.freeVars;
 
 fun exquant vars = String.concat (map (fn v => "(E " ^ v ^ ") ") vars);
 
 (*Returns true (for success) iff QEPCAD returns FALSE*)
-fun call_qepcad frees fm =
+fun call_qepcad Formula.False = true
+  | call_qepcad Formula.True = false
+  | call_qepcad fm =
    let
      val _ = chatting 1 andalso chat ("\nCalling QEPCAD\n" ^ Formula.toString fm ^ "\n")
-     val vars = frees @ vars_of_form fm
+     val vars = qepcad_frees_fm fm
      val (proc,from_qep,to_qep) = open_qepcad();
      fun respond_to_prompt p s = 
 	  (chatting 3 andalso chat ("Prompt: " ^ p ^ "\n  sending to QEPCAD: " ^ s ^ "\n");

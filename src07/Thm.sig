@@ -20,6 +20,8 @@ datatype inferenceType =
   | Resolve
   | Refl
   | Equality
+  | Arith
+  | Magic
 
 type thm
 
@@ -98,6 +100,8 @@ val toString : thm -> string
 (* ------------------------------------------------------------------------- *)
 
 val axiom : clause -> thm
+val arith : clause -> thm -> thm
+val magic : clause -> thm list -> thm
 
 (* ------------------------------------------------------------------------- *)
 (*                                                                           *)

@@ -1385,6 +1385,8 @@ local
   fun ppInfInfo maps sub pp inf =
       case inf of
         Proof.Axiom _ => raise Bug "ppInfInfo"
+      | Proof.Arith _ => ()
+      | Proof.Magic _ => ()
       | Proof.Assume a => ppAssumeInfo pp (mapSubstAtom maps sub a)
       | Proof.Subst (s,_) => ppSubstInfo pp (mapSubstSubst maps sub s)
       | Proof.Resolve (r,_,_) => ppResolveInfo pp (mapSubstAtom maps sub r)

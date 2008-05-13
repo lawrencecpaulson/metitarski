@@ -11,7 +11,6 @@ open Useful;
 val subsumption = true;
 
 val interesting_clauses : Clause.clause list ref = ref [];
-val existential_variables : string list ref = ref [];
 val maxweight = ref 0;
 
 fun set_maxweight w = maxweight := w;
@@ -57,61 +56,11 @@ fun is_algebraic_literal (Formula.Atom t) =
 
 fun is_ground_algebraic_literal (Formula.Atom t) = 
       mem (Atom.name t) ["=","<=","<"] andalso List.all Poly.is_ground_algebraic (Atom.arguments t) 
-  | is_ground_algebraic_literal (Formula.Not f) = is_ground_algebraic_literal f;
+  | is_ground_algebraic_literal (Formula.Not f) = is_ground_algebraic_literal f
+  | is_ground_algebraic_literal fm = die ("is_ground_algebraic_literal: " ^ Formula.toString fm); 
 
 fun is_ground_algebraic_clause cl = 
   List.all is_ground_algebraic_literal (formulasOfClause cl); 
-
-(* ------------------------------------------------------------------------- *)
-(* Constants in a clause.                                                    *)
-(* ------------------------------------------------------------------------- *)
-
-local
-  fun free vs [] = vs
-    | free vs (Term.Var _ :: tms) = free vs tms
-    | free vs (Term.Fn(c,[]) :: tms) = 
-        let val vs' = case IntInf.fromString c of 
-                          SOME _ => vs              (*number*)
-                        | NONE => NameSet.add vs c  (*other constant*)
-        in  free vs' tms  end
-    | free vs (Term.Fn (_,args) :: tms) = free vs (args @ tms)
-in
-  fun term_consts tm = free NameSet.empty [tm];
-end;
-
-val atom_consts =
-    let fun add_arg (tm,acc) = NameSet.union (term_consts tm) acc
-    in
-      fn atm => foldl add_arg NameSet.empty (Atom.arguments atm)
-    end;
-
-local
-  open Formula
-  fun fv vs [] = vs
-    | fv vs ((_,True) :: fms) = fv vs fms
-    | fv vs ((_,False) :: fms) = fv vs fms
-    | fv vs ((bv, Atom atm) :: fms) =
-      fv (NameSet.union vs (NameSet.difference (atom_consts atm) bv)) fms
-    | fv vs ((bv, Not p) :: fms) = fv vs ((bv,p) :: fms)
-    | fv vs ((bv, And (p,q)) :: fms) = fv vs ((bv,p) :: (bv,q) :: fms)
-    | fv vs ((bv, Or (p,q)) :: fms) = fv vs ((bv,p) :: (bv,q) :: fms)
-    | fv vs ((bv, Imp (p,q)) :: fms) = fv vs ((bv,p) :: (bv,q) :: fms)
-    | fv vs ((bv, Iff (p,q)) :: fms) = fv vs ((bv,p) :: (bv,q) :: fms)
-    | fv vs ((bv, Forall (v,p)) :: fms) = fv vs ((NameSet.add bv v, p) :: fms)
-    | fv vs ((bv, Exists (v,p)) :: fms) = fv vs ((NameSet.add bv v, p) :: fms);
-in
-  fun formula_consts fm = fv NameSet.empty [(NameSet.empty,fm)];
-end;
-
-fun literal_consts lit = atom_consts (Literal.atom lit);
-
-local
-  fun free (lit,set) = NameSet.union (literal_consts lit) set;
-in
-  fun thm_consts th = LiteralSet.foldl free NameSet.empty (Thm.clause th);
-end;
-
-fun clause_consts cl = (thm_consts o Clause.thm) cl;
 
 fun is_ground_term (Term.Var _) = false 
   | is_ground_term (Term.Fn (_,args)) = List.all is_ground_term args;
@@ -119,6 +68,8 @@ fun is_ground_term (Term.Var _) = false
 fun is_ground_lit (Formula.Atom (fname,args)) = List.all is_ground_term args
   | is_ground_lit (Formula.Not fm) = is_ground_lit fm
   | is_ground_lit _ = false;
+
+fun litsOfFormulas lits = LiteralSet.fromList (map Literal.fromFormula lits);
 
 fun arith_normalize_literal fm = 
   let val _ = chatting 2 andalso chat ("\nNormalizing " ^ Formula.toString fm)
@@ -142,7 +93,7 @@ fun arith_normalize_clause th =
       val (lits,zlits) = Poly.map_accum arith_normalize_ground_literal lits0
       val literals = List.filter (fn l => l <> Formula.False) (lits@zlits)
   in
-      Thm.axiom (LiteralSet.fromList (map Literal.fromFormula literals))
+      Thm.arith (litsOfFormulas literals) th
   end; 
 
 (* ------------------------------------------------------------------------- *)
@@ -163,9 +114,6 @@ fun new parameters {axioms,conjecture} =
     in
       chatting 1 andalso chat ("\nConjecture clauses:\n" ^ clauses_to_string ax_cls ^ "\n"); 
       chatting 1 andalso chat ("\nAxiomsl clauses:\n" ^ clauses_to_string conj_cls ^ "\n"); 
-      existential_variables := 
-        Useful.setify (List.concat (map (NameSet.toList o clause_consts) (ax_cls @ conj_cls)));
-      List.map (fn x => chatting 1 andalso chat ("existential variable " ^ x ^ "\n")) (!existential_variables); 
       interesting_clauses := List.filter is_ground_algebraic_clause (ax_cls @ conj_cls);
       chatting 2 andalso not (null (!interesting_clauses)) andalso
                   chat ("interesting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
@@ -182,33 +130,6 @@ val pp =
           "Resolution(" ^ Int.toString (Active.size active) ^
           "<-" ^ Int.toString (Waiting.size waiting) ^ ")")
       Parser.ppString;
-
-(* ---------------------------------------------------------------------- *)
-(* Negation Normal Form                       .                           *)
-(* ---------------------------------------------------------------------- *)
-
-fun simp_conjunction (_, Formula.False) = Formula.False
-  | simp_conjunction (Formula.False, _) = Formula.False
-  | simp_conjunction (x, Formula.True) = x
-  | simp_conjunction (Formula.True, x) = x
-  | simp_conjunction (a,b) = Formula.And (a,b);
-
-fun simp_disjunction (_, Formula.True) = Formula.True
-  | simp_disjunction (Formula.True, _) = Formula.True
-  | simp_disjunction (x, Formula.False) = x
-  | simp_disjunction (Formula.False, x) = x
-  | simp_disjunction (a,b) = Formula.Or (a,b);
-
-fun simp_fm (Formula.Not p) = nnfneg p
-  | simp_fm (Formula.And(p,q)) = simp_conjunction(simp_fm p, simp_fm q)
-  | simp_fm (Formula.Or(p,q)) = simp_disjunction(simp_fm p, simp_fm q)
-  | simp_fm p = p
-and nnfneg Formula.False = Formula.True
-  | nnfneg Formula.True = Formula.False
-  | nnfneg (Formula.Not p) = simp_fm p
-  | nnfneg (Formula.And(p,q)) = simp_disjunction(nnfneg p, nnfneg q)
-  | nnfneg (Formula.Or(p,q)) = simp_conjunction(nnfneg p, nnfneg q)
-  | nnfneg p = Formula.Not p;
 
 (* ------------------------------------------------------------------------- *)
 (* Simplification of clauses.                                                *)
@@ -231,23 +152,24 @@ fun union_cl s t = foldl insert_cl t s;
 
 fun extract x s = List.filter (fn y => not (equal_cl y x)) s;
 
-(*Returns true if QEPCAD declares the formula to be inconsistent*)
-fun qepcad_false Formula.False = true
-  | qepcad_false Formula.True = false
-  | qepcad_false fm = Qepcad.call_qepcad (!existential_variables) fm
+fun simp_conjunction (_, Formula.False) = Formula.False
+  | simp_conjunction (Formula.False, _) = Formula.False
+  | simp_conjunction (x, Formula.True) = x
+  | simp_conjunction (Formula.True, x) = x
+  | simp_conjunction (a,b) = Formula.And (a,b);
 
 (*This forms the conjunction of ~c /\ e /\ ~l with (!interesting_clauses)*)
 fun qepcad_and c e l = 
-  simp_fm (Formula.And (negated_conjunction c,
-                           Formula.And (e,
-                             Formula.And (negated_conjunction (List.filter is_ground_algebraic_literal l),
-                               conj_of_clauses (!interesting_clauses)))));
+         simp_conjunction (negated_conjunction c,
+                           simp_conjunction (e,
+                             simp_conjunction (negated_conjunction (List.filter is_ground_algebraic_literal l),
+                               conj_of_clauses (!interesting_clauses))));
 
 fun qepcad_simp_lits l =  
   let fun qepcad_simp_lits_helper c [] = []
         | qepcad_simp_lits_helper c (e::l) = 
 	    if is_ground_algebraic_literal e then                        
-	       if qepcad_false (qepcad_and c e l) then 
+	       if Qepcad.call_qepcad (qepcad_and c e l) then 
 		   (chatting 1 andalso chat ("DELETED literal " ^ Formula.toString e ^ "\n");
 		    qepcad_simp_lits_helper c l)
 		else e :: (qepcad_simp_lits_helper (e::c) l)
@@ -258,13 +180,14 @@ fun qepcad_arith_simplify_clause cl =
   let val _ = chatting 2 andalso chat ("\nSimplifying clause " ^ clause_to_string cl ^ "\n");
       val (lits,zlits) = Poly.map_accum arith_normalize_literal (formulasOfClause cl)
       val literals = List.filter (fn l => l <> Formula.False) (lits@zlits)
+      val {parameters,thm,...} = Clause.dest cl
   in
     if List.exists (fn l => l = Formula.True) literals then NONE
     else 
-    SOME (Clause.mk {parameters = #parameters (Clause.dest cl), 
-		     id = Clause.id cl, 
-		     thm = Thm.axiom (LiteralSet.fromList 
-				      (map Literal.fromFormula (qepcad_simp_lits literals)))}) 
+	 SOME (Clause.mk {parameters = parameters, 
+			  id = Clause.newId(), 
+			  thm = Thm.magic (litsOfFormulas (qepcad_simp_lits literals)) 
+			                  (thm :: map Clause.thm (!interesting_clauses))}) 
   end; 
 
 fun is_elementary_term (Term.Fn(f,_)) = Poly.is_elementary f
@@ -287,15 +210,16 @@ fun find_split ([], _) = NONE
 fun is_isolated_elem_atom (pol, ("<=",[t,u])) = is_elementary_term t orelse is_elementary_term u
   | is_isolated_elem_atom _ = false;
 
-fun make_split (parameters, (pol,atm), lits) =
+fun make_split (cl, (pol,atm), lits) =
   let val _ = chatting 1 andalso chat ("\nSPLITTING " ^ literal_to_string (pol,atm) ^ "\n");
       fun leLit (t,u) = (true, ("<=",[t,u]))
       fun neqLit (t,u) = (false, ("=",[t,u]))
       val zero = Term.Fn("0",[])
+      val {parameters,thm,...} = Clause.dest cl
       fun new lits = 
 	    Clause.mk {parameters = parameters, 
 		       id = Clause.newId(), 
-		       thm = Thm.axiom (LiteralSet.fromList lits)};
+		       thm = Thm.arith (LiteralSet.fromList lits) thm};
   in  case atm of
        ("<=",[(Term.Fn("*", [t,u])), v]) =>
          if is_elementary_term t then
@@ -312,7 +236,7 @@ fun quotient_split_clause cl =
   in
     case find_split (lits, []) of
         NONE => []
-      | SOME ((pol,atm), lits') => make_split (#parameters (Clause.dest cl), (pol,atm), lits')
+      | SOME ((pol,atm), lits') => make_split (cl, (pol,atm), lits')
   end; 
 
 fun some_ge0 (true, ("<=",[Term.Fn("0",[]), t])) = SOME t
@@ -342,7 +266,7 @@ fun clause_is_nontriv cl =
   clauses is a logical consequence of them and is therefore redundant.*)
 fun clause_is_new cl =
   let val glits = List.filter is_ground_algebraic_literal (formulasOfClause cl)
-  in if not (null glits) andalso qepcad_false (qepcad_and [] (negated_conjunction glits) [])
+  in if not (null glits) andalso Qepcad.call_qepcad (qepcad_and [] (negated_conjunction glits) [])
      then (chatting 1 andalso chat ("\nIGNORING [QEPCAD] clause " ^ clause_to_string cl ^ "\n");
 	   false)
      else true

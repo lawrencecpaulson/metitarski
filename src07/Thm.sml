@@ -21,7 +21,9 @@ datatype inferenceType =
   | Factor
   | Resolve
   | Refl
-  | Equality;
+  | Equality
+  | Arith
+  | Magic
 
 datatype thm = Thm of clause * (inferenceType * thm list);
 
@@ -94,6 +96,8 @@ fun freeVars (Thm (cl,_)) = LiteralSet.freeVars cl;
 (* ------------------------------------------------------------------------- *)
 
 fun inferenceTypeToString Axiom = "Axiom"
+  | inferenceTypeToString Arith = "Arith"
+  | inferenceTypeToString Magic = "Magic"
   | inferenceTypeToString Assume = "Assume"
   | inferenceTypeToString Subst = "Subst"
   | inferenceTypeToString Factor = "Factor"
@@ -133,6 +137,10 @@ val toString = Parser.toString pp;
 (* ------------------------------------------------------------------------- *)
 
 fun axiom cl = Thm (cl,(Axiom,[]));
+
+fun arith cl th = Thm (cl,(Arith,[th]));
+
+fun magic cl ths = Thm (cl,(Magic,ths));
 
 (* ------------------------------------------------------------------------- *)
 (*                                                                           *)
