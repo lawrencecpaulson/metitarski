@@ -148,7 +148,9 @@ val stripComb : term -> term * term list
 
 (* Infix symbols *)
 
-val infixes : Parser.infixities ref
+(*LCP:  modified parsing*)
+val tm_infixes : Parser.infixities 
+val infixes : Parser.infixities 
 
 (* The negation symbol *)
 

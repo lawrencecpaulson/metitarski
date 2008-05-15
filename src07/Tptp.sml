@@ -6,6 +6,8 @@
 structure Tptp :> Tptp =
 struct
 
+val orthodox = false;   (*True = Standard TPTP, False = infix notation*)
+
 open Useful;
 
 (* ------------------------------------------------------------------------- *)
@@ -27,12 +29,8 @@ fun isHdTlString hp tp s =
 (* ------------------------------------------------------------------------- *)
 
 (*LCP:  modified parsing*)
-val infixes : Parser.infixities = 
-  [{token = " ^ ", precedence = 8, leftAssoc = false},
-   {token = " / ", precedence = 7, leftAssoc = true},
-   {token = " * ", precedence = 7, leftAssoc = true},
-   {token = " + ", precedence = 6, leftAssoc = true},
-   {token = " - ", precedence = 6, leftAssoc = true}];
+val tm_infixes = Term.tm_infixes;
+val infixes = Term.infixes;
 
 val functionMapping = ref
     [(* Mapping TPTP functions to infix symbols *)
@@ -210,6 +208,47 @@ fun destLiteral (Literal l) = l
 val ppVar = Parser.ppString;
 
 local
+   open Parser;
+
+   fun atomic (Term.Var v) = true
+     | atomic (Term.Fn (c,[])) = true
+     | atomic (Term.Fn (_,_)) = false;
+
+   val iTokens = infixTokens infixes
+
+   fun destI (Term.Fn (f,[a,b])) =
+       if mem f iTokens then SOME (f,a,b) else NONE
+     | destI _ = NONE
+
+   fun isI tm = Option.isSome (destI tm)
+
+   and iPrinter pp = ppInfixes infixes destI pp
+
+   and funargs pp f tms = 
+      (Parser.beginBlock pp Parser.Inconsistent 2;
+       Parser.addString pp (f ^ "(");
+       Parser.ppSequence "," term pp tms;
+       Parser.addString pp ")";
+       Parser.endBlock pp)
+
+   and basic pp (Term.Var v) = ppVar pp v
+     | basic pp (Term.Fn (c,[])) = Parser.addString pp c
+     | basic pp (Term.Fn ("-",[tm])) = (Parser.addString pp "-"; molecule pp (tm,false))
+     | basic pp (Term.Fn (f,tms)) = funargs pp f tms
+
+   and molecule pp (tm,r) =
+         if isI tm then ppBracket "(" ")" term pp tm
+	 else basic pp tm
+	 
+   and term pp tm = iPrinter molecule pp (tm,false)
+  in
+  fun ppTerm_infix pp tm =
+      (Parser.beginBlock pp Parser.Inconsistent 0;
+       term pp tm;
+       Parser.endBlock pp);
+end;
+
+local
   fun term pp (Term.Var v) = ppVar pp v
     | term pp (Term.Fn (c,[])) = Parser.addString pp c
     | term pp (Term.Fn (f,tms)) =
@@ -219,11 +258,13 @@ local
        Parser.addString pp ")";
        Parser.endBlock pp);
 in
-  fun ppTerm pp tm =
+  fun ppTerm_plain pp tm =
       (Parser.beginBlock pp Parser.Inconsistent 0;
        term pp tm;
        Parser.endBlock pp);
 end;
+
+val ppTerm = if orthodox then ppTerm_plain else ppTerm_infix;
 
 fun ppAtom pp atm = ppTerm pp (Term.Fn atm);
 
@@ -247,7 +288,7 @@ local
       else if atom pp fm then ()
       else if isNeg fm then
         let
-          fun pr () = (Parser.addString pp "~"; Parser.addBreak pp (1,0))
+          fun pr () = Parser.addString pp "~ "
           val (n,fm) = Formula.stripNeg fm
         in
           Parser.beginBlock pp Parser.Inconsistent 2;
@@ -494,7 +535,7 @@ local
   fun stringOfPunct (Punct c) = str c
     | stringOfPunct _ = "";
 
-  val iParser = Parser.parseInfixes stringOfPunct infixes (fn (f,a,b) => Term.Fn (stringOfPunct f,[a,b]));
+  val iParser = Parser.parseInfixes stringOfPunct tm_infixes (fn (f,a,b) => Term.Fn (stringOfPunct f,[a,b]));
 
   local
     fun f [] = raise Bug "symbolParser"
@@ -1409,8 +1450,12 @@ in
   fun ppProof avoid prefix names roles proofs p prf =
       let
         val maps =
-            {functionMap = mappingToTptp (!functionMapping),
-             relationMap = mappingToTptp (!relationMapping)}
+            if orthodox then
+	      {functionMap = mappingToTptp (!functionMapping),
+	       relationMap = mappingToTptp (!relationMapping)}
+            else
+	      {functionMap = mappingToTptp [],
+	       relationMap = mappingToTptp []}
 
         val (_,sub) = mkTptpVars (Proof.freeVars prf)
 
@@ -1478,9 +1523,9 @@ in
                   | NONE => newThmName avoid prefix i
             in
               if start then () else Parser.addNewline p;
-              Parser.ppBracket
-                "cnf(" ")" (ppStepInfo prevNames) p (name,cl,inf);
-             Parser.addString p ".";
+	      Parser.ppBracket
+		"cnf(" ")" (ppStepInfo prevNames) p (name,cl,inf);
+	      Parser.addString p ".";
               Parser.addNewline p;
               (false, LiteralSetMap.insert prevNames (cl,name), i)
             end

@@ -333,40 +333,29 @@ end;
 
 (* Operators parsed and printed infix *)
 
-val infixes : Parser.infixities ref = ref
-  [(* ML symbols *)
+(*LCP:  modified parsing*)
+
+val tm_infixes : Parser.infixities = 
+  [{token = " ^ ", precedence = 8, leftAssoc = false},
    {token = " / ", precedence = 7, leftAssoc = true},
-   {token = " div ", precedence = 7, leftAssoc = true},
-   {token = " mod ", precedence = 7, leftAssoc = true},
    {token = " * ", precedence = 7, leftAssoc = true},
    {token = " + ", precedence = 6, leftAssoc = true},
-   {token = " - ", precedence = 6, leftAssoc = true},
-   {token = " ^ ", precedence = 6, leftAssoc = true},
-   {token = " @ ", precedence = 5, leftAssoc = false},
-   {token = " :: ", precedence = 5, leftAssoc = false},
+   {token = " - ", precedence = 6, leftAssoc = true}];
+
+val infixes = tm_infixes @
+  [(* ML symbols *)
    {token = " = ", precedence = 4, leftAssoc = true},
    {token = " <> ", precedence = 4, leftAssoc = true},
    {token = " <= ", precedence = 4, leftAssoc = true},
    {token = " < ", precedence = 4, leftAssoc = true},
    {token = " >= ", precedence = 4, leftAssoc = true},
    {token = " > ", precedence = 4, leftAssoc = true},
-   {token = " o ", precedence = 3, leftAssoc = true},
-   {token = " -> ", precedence = 2, leftAssoc = false},  (* inferred prec *)
-   {token = " : ", precedence = 1, leftAssoc = false},  (* inferred prec *)
-   {token = ", ", precedence = 0, leftAssoc = false},  (* inferred prec *)
 
    (* Logical connectives *)
    {token = " /\\ ", precedence = ~1, leftAssoc = false},
    {token = " \\/ ", precedence = ~2, leftAssoc = false},
    {token = " ==> ", precedence = ~3, leftAssoc = false},
-   {token = " <=> ", precedence = ~4, leftAssoc = false},
-
-   (* Other symbols *)
-   {token = " . ", precedence = 9, leftAssoc = true},  (* function app *)
-   {token = " ** ", precedence = 8, leftAssoc = true},
-   {token = " ++ ", precedence = 6, leftAssoc = true},
-   {token = " -- ", precedence = 6, leftAssoc = true},
-   {token = " == ", precedence = 4, leftAssoc = true}];
+   {token = " <=> ", precedence = ~4, leftAssoc = false}];
 
 (* The negation symbol *)
 
@@ -388,7 +377,7 @@ in
   fun pp inputPpstrm inputTerm =
       let
         val quants = !binders
-        and iOps = !infixes
+        and iOps = infixes
         and neg = !negation
         and bracks = !brackets
 
@@ -563,7 +552,7 @@ local
   fun termParser inputStream =
       let
         val quants = !binders
-        and iOps = !infixes
+        and iOps = infixes
         and neg = !negation
         and bracks = ("(",")") :: !brackets
 

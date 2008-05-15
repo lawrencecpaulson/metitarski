@@ -145,4 +145,6 @@ val writeProof : {filename : string,
                   roles : clauseRoles,
                   proofs : clauseProofs} -> Proof.proof -> unit
 
+val ppClause : clause Parser.pp
+
 end

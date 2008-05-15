@@ -1,4 +1,3 @@
-PolyML.Compiler.debug := true;  
 use"load07.ML"; 
 
 fun start_timing () =
@@ -21,6 +20,8 @@ fun timeap f x =
     in TextIO.print (end_timing start); result end;
 
 fun pr x = timeap Tptp.prove {filename=x};
+fun pr x = timeap prove x;
 
-Useful.traceLevel := 2; PolyML.profiling 2;
-PolyML.exception_trace (fn () => pr "/Users/lp15/Arith/metis-rcf/tptp/test4/abs-problem-13.tptp");  
+Useful.traceLevel := 2; 
+(*PolyML.profiling 2;*)
+PolyML.exception_trace (fn () => pr "/Users/lp15/Arith/metis-rcf/tptp/bug.tptp");  
