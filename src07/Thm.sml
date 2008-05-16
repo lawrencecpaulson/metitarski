@@ -224,4 +224,25 @@ fun equality lit path t =
       Thm (cl,(Equality,[]))
     end;
 
+(* ------------------------------------------------------------------------- *)
+(*                                                                           *)
+(* Arithmetic simplification of certain literals                             *)
+(*                                                                           *)
+(* ------------------------------------------------------------------------- *)
+
+fun fromFormula (Formula.Atom atm) = SOME (true,atm)
+  | fromFormula (Formula.Not (Formula.Atom atm)) = SOME (false,atm)
+  | fromFormula Formula.False = NONE
+  | fromFormula _ = raise Error "Thm.fromFormula";
+
+fun arith (th as Thm (cl,_)) =
+  let val (lits,zlits) = Poly.map_accum Poly.metis_poly_lit (LiteralSet.toList cl)
+      val cl' = if List.exists (fn l => l = Formula.True) lits 
+                then raise Error "Thm.arith" (*Tautology, therefore reject*)
+                else LiteralSet.fromList (List.mapPartial fromFormula (lits@zlits))
+  in
+    Thm (cl',(Arith,[th]))
+  end; 
+
+
 end

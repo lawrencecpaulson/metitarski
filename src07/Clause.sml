@@ -9,6 +9,12 @@ struct
 open Useful;
 
 (* ------------------------------------------------------------------------- *)
+(* Chatting.                                                                 *)
+(* ------------------------------------------------------------------------- *)
+
+fun chatting l = tracing {module = "Clause", level = l};
+
+(* ------------------------------------------------------------------------- *)
 (* Helper functions.                                                         *)
 (* ------------------------------------------------------------------------- *)
 
@@ -240,6 +246,15 @@ fun rewrite rewr (cl as Clause {parameters,id,thm}) =
     handle Error err => raise Error ("Clause.rewrite:\n" ^ err);
 *)
 
+fun arith_normalize th = 
+  let val _ = chatting 2 andalso chat ("\nNormalizing " ^ Thm.toString th)
+      val th' = Thm.arith th
+      val _ = chatting 2 andalso 
+              (if Thm.equal th' th then chat " ... (no change)\n" 
+               else chat ("\nAfter normalization:  " ^ Thm.toString th' ^ "\n"))
+  in  th'  end;
+
+
 (* ------------------------------------------------------------------------- *)
 (* Inference rules: these generate new clause ids.                           *)
 (* ------------------------------------------------------------------------- *)
@@ -293,6 +308,7 @@ fun resolve (cl1,lit1) (cl2,lit2) =
 *)
               raise Error "resolve: clause2: ordering constraints"
       val th = Thm.resolve lit1 th1 th2
+      val th = arith_normalize th
 (*TRACE5
       val () = Parser.ppTrace Thm.pp "Clause.resolve: th" th
 *)
@@ -340,6 +356,7 @@ fun paramodulate (cl1,lit1,ort,tm1) (cl2,lit2,path,tm2) =
 *)
               raise Error "paramodulate: equation: ordering constraints"
       val th = Rule.rewrRule eqn lit2 path th2
+      val th = arith_normalize th
 (*TRACE5
       val () = Parser.ppTrace Thm.pp "Clause.paramodulate: th" th
 *)

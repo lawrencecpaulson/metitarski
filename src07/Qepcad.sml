@@ -207,12 +207,10 @@ val vars_of_form = map varname o NameSet.toList o Formula.freeVars;
 fun exquant vars = String.concat (map (fn v => "(E " ^ v ^ ") ") vars);
 
 (*Returns true (for success) iff QEPCAD returns FALSE*)
-fun call_qepcad Formula.False = true
-  | call_qepcad Formula.True = false
-  | call_qepcad fm =
+fun call_qepcad' [] fm = false    (*no variables, so abandon*)
+  | call_qepcad' vars fm = 
    let
      val _ = chatting 1 andalso chat ("\nCalling QEPCAD\n" ^ Formula.toString fm ^ "\n")
-     val vars = qepcad_frees_fm fm
      val (proc,from_qep,to_qep) = open_qepcad();
      fun respond_to_prompt p s = 
 	  (chatting 3 andalso chat ("Prompt: " ^ p ^ "\n  sending to QEPCAD: " ^ s ^ "\n");
@@ -233,6 +231,10 @@ fun call_qepcad Formula.False = true
    end
    handle IO.Io {name,function,...} => 
      (print "IO error in QEPCAD call\n"; close_qepcad false; OS.Process.exit OS.Process.failure)
+
+fun call_qepcad Formula.False = true
+  | call_qepcad Formula.True = false
+  | call_qepcad fm = call_qepcad' (qepcad_frees_fm fm) fm;
 
 (*<<(exists u. (~~(u<=1) /\(((2+(u*u))=(u*2)) /\(~(u<=0) /\(~((u*(u*(u*u)))<=0) /\((1<=u) /\(u<=4)))))))>>
 <<(exists v u. (~~(u<=1) /\(((2+(u*u))<=(u*2)) /\(((v*v)=(4+(u*u))) /\((0<=u) /\((u<=4) /\(0<=v)))))))>>

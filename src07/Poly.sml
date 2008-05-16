@@ -2,7 +2,7 @@
 (* POLYNOMIAL OPERATIONS *)
 (* ========================================================================= *)
 
-structure Poly (*:> Poly*) =
+structure Poly :> Poly =
 struct
 
 open Useful Term Formula;
@@ -130,14 +130,14 @@ fun horner_pow p n = funpow n (horner_mul p) (Fn("1",[]));
 (* Convert Metis term into canonical polynomial representative.              *)
 (* ------------------------------------------------------------------------- *)
 
-fun metis_polynate tm =
+fun metis_poly_term tm =
   case tm of
     Fn(ns,[]) => (*It is a number, or it is a variable like u, v*)
       (case IntInf.fromString ns of SOME n => tm | NONE => horner_atom tm)
   | Fn("rational",_) => tm
   | Fn("^",[p,Fn(ns,[])]) =>
       (case IntInf.fromString ns of
-	  SOME n => horner_pow (metis_polynate p) n
+	  SOME n => horner_pow (metis_poly_term p) n
 	| NONE => raise Error ("polynate: not a constant integer exponent : " ^ ns))
   | Fn("/",[s,t]) => 
      (case dest_numeric s of
@@ -145,12 +145,12 @@ fun metis_polynate tm =
         | _ => 
       case dest_numeric t of
           SOME 0 => horner_atom tm  (*leave division by zero as-is*)
-        | SOME n => horner_mul (metis_polynate s) (mk_rational (Rat.inv (Rat.rat_of_intinf n)))
+        | SOME n => horner_mul (metis_poly_term s) (mk_rational (Rat.inv (Rat.rat_of_intinf n)))
         | NONE => horner_atom tm)
-  | Fn("*",[s,t]) => horner_mul (metis_polynate s) (metis_polynate t)
-  | Fn("+",[s,t]) => horner_add (metis_polynate s) (metis_polynate t)
-  | Fn("-",[s,t]) => horner_sub (metis_polynate s) (metis_polynate t)
-  | Fn("-",[t]) => horner_neg (metis_polynate t)
+  | Fn("*",[s,t]) => horner_mul (metis_poly_term s) (metis_poly_term t)
+  | Fn("+",[s,t]) => horner_add (metis_poly_term s) (metis_poly_term t)
+  | Fn("-",[s,t]) => horner_sub (metis_poly_term s) (metis_poly_term t)
+  | Fn("-",[t]) => horner_neg (metis_poly_term t)
   | _ => horner_atom tm; 
 
 (*Extract the positive terms*)
@@ -252,7 +252,7 @@ fun arith_simplify_term (Fn ("+",[s,t])) =
   | arith_simplify_term (Fn ("rational",[s,t])) = Fn ("/",[s,t])
   | arith_simplify_term (t as Fn(f,[u])) =  (*simplify function arguments*)
       if is_elementary f
-      then Fn(f, [arith_simplify_term (metis_polynate u)])
+      then Fn(f, [arith_simplify_term (metis_poly_term u)])
       else arith_simplify_product (factors t (Rat.one, []))
   | arith_simplify_term t = arith_simplify_product (factors t (Rat.one, []))
 and factors (Fn ("*",[s,t])) (c,ts) =
@@ -403,19 +403,20 @@ fun mk_relation (a,t) =
     case t of
        Fn ("+",[t1,t2]) => divide_coeff (a, t2, t1)  (*t2 is "biggest" term in hnf*)
      | _ => simplify_Atom(a,[t, Fn("0",[])]);     
+
+fun affix_sign true (fm,divs) = (fm, divs)
+  | affix_sign false (fm,divs) = (simp_Not fm, divs);
      
-fun metis_polyformula Formula.False = (Formula.False, [])
-  | metis_polyformula Formula.True = (Formula.True, [])
-  | metis_polyformula (Formula.Atom (a,[s,t])) = mk_relation (a, metis_polynate (Fn("-",[s,t])))
-  | metis_polyformula (Formula.Atom (lgen,[Fn("0",[]),s,t])) = 
-      metis_polyformula (Formula.Atom ("<=",[s,t]))
-  | metis_polyformula (Formula.Atom (lgen,[Fn("1",[]),s,t])) = 
-      metis_polyformula (Formula.Not (Formula.Atom ("<=",[t,s])))
-  | metis_polyformula (Formula.Atom (a,ts)) = simplify_Atom (a, map metis_polynate ts)  (*SOME OTHER PREDICATE?*)
-  | metis_polyformula (Formula.Not p) = 
-      let val (p',divs) = metis_polyformula p
-      in (simp_Not p',divs) end 
-  | metis_polyformula _ = raise Bug "metis_polyformula";
+fun metis_poly_lit (pol, (a,[s,t])) = 
+      affix_sign pol (mk_relation (a, metis_poly_term (Fn("-",[s,t]))))
+  | metis_poly_lit (pol, ("lgen",[Fn("0",[]),s,t])) = 
+      metis_poly_lit (pol, ("<=",[s,t]))
+  | metis_poly_lit (pol, ("lgen",[Fn("1",[]),s,t])) = 
+      metis_poly_lit (not pol, ("<=",[t,s]))
+  | metis_poly_lit (pol, (a,ts)) = 
+      affix_sign pol (simplify_Atom (a, map metis_poly_term ts))  (*SOME OTHER PREDICATE?*);
+
+val metis_poly_formula = metis_poly_lit o Literal.fromFormula;
 
 end;
 
@@ -424,21 +425,21 @@ PolyML.Compiler.debug := true;
 open Poly;
 open PolyML.Debug;
 fun printTm t = print (Term.toString t ^ "\n");
-printTm (metis_polynate (Term.fromString "-1"));
-printTm (metis_polynate (Term.fromString "(-1+u)^2"));
-printTm (metis_polynate (Term.fromString "(u + v)^6"));
-printTm (metis_polynate (Term.fromString "-6 * ((u + (v^2))^2)"));
-printTm (metis_polynate (Term.fromString "-6 * ((u + (v^2))^2)"));
-printTm (metis_polynate (Term.fromString "6 * ((x^2 + (y^2))^2)"));
-printTm (metis_polynate (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
-printTm (metis_polynate (Term.fromString "(u + v)^3 + ln(u)"));
-printTm (metis_polynate (Term.fromString "exp(u) + u + v + v + ln(u)"));
-printTm (metis_polynate (Term.fromString "(u + ln(u))^6"));
+printTm (metis_poly_term (Term.fromString "-1"));
+printTm (metis_poly_term (Term.fromString "(-1+u)^2"));
+printTm (metis_poly_term (Term.fromString "(u + v)^6"));
+printTm (metis_poly_term (Term.fromString "-6 * ((u + (v^2))^2)"));
+printTm (metis_poly_term (Term.fromString "-6 * ((u + (v^2))^2)"));
+printTm (metis_poly_term (Term.fromString "6 * ((x^2 + (y^2))^2)"));
+printTm (metis_poly_term (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
+printTm (metis_poly_term (Term.fromString "(u + v)^3 + ln(u)"));
+printTm (metis_poly_term (Term.fromString "exp(u) + u + v + v + ln(u)"));
+printTm (metis_poly_term (Term.fromString "(u + ln(u))^6"));
 
-printTm (metis_polynate (Term.fromString "(1+x)^2"));
-printTm (metis_polynate (Term.fromString "6 * ((x + (y^2))^2)"));
-printTm (metis_polynate (Term.fromString "6 * ((x^2 + (y^2))^2)"));
-printTm (metis_polynate (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
+printTm (metis_poly_term (Term.fromString "(1+x)^2"));
+printTm (metis_poly_term (Term.fromString "6 * ((x + (y^2))^2)"));
+printTm (metis_poly_term (Term.fromString "6 * ((x^2 + (y^2))^2)"));
+printTm (metis_poly_term (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
 
 printTm (arith_simplify_term (Term.fromString "~1+u*(u*(6+0))"));
 printTm (arith_simplify_term (Term.fromString "(6+u*0)"));
@@ -451,9 +452,9 @@ printTm (arith_simplify_term (Term.fromString "u * (0 + u * 0) + v * 1"));
 printTm (arith_simplify_term (Term.fromString "u * 0 + v"));
 printTm (arith_simplify_term (Term.fromString "1 + u * (0 + u * 1) + v * 0"));
 
-printTm (flat_sum (metis_polynate (Term.fromString "u + ln(u) + v")));
-printTm (flat_sum (metis_polynate (Term.fromString "exp(u) + ln(u) + v")));
-printTm (flat_sum (metis_polynate (Term.fromString "exp(u)*2 - (ln(u) + v)")));
+printTm (flat_sum (metis_poly_term (Term.fromString "u + ln(u) + v")));
+printTm (flat_sum (metis_poly_term (Term.fromString "exp(u) + ln(u) + v")));
+printTm (flat_sum (metis_poly_term (Term.fromString "exp(u)*2 - (ln(u) + v)")));
 
 fun printFm t = print (Formula.toString t ^ "\n");
 fun printFm2 (t,xs) = (printFm t, xs);
@@ -463,10 +464,10 @@ printFm (metis_polyformula (Formula.fromString "($X <= $_12 / $_13 * $Z)"));
 printFm (metis_polyformula (Formula.fromString "0 / 0 <= 0"));
 printFm (metis_polyformula (Formula.fromString "$u - 1 = $u^2"));
 printFm (metis_polyformula (Formula.fromString "$X <= $Y / $U * $Z"));
-printTm (metis_polynate (Term.fromString "$X - ($Y / $U * $Z)"));
+printTm (metis_poly_term (Term.fromString "$X - ($Y / $U * $Z)"));
 val fm = (Formula.fromString "$X <= $Y / $U * $Z");
 val Formula.Atom (a,[s,t])=fm;
-metis_polynate (Fn("-",[s,t]));
+metis_poly_term (Fn("-",[s,t]));
 printFm (metis_polyformula (Formula.fromString "1/2 <= 1 + u"));
 printFm (metis_polyformula (Formula.fromString "u - 1 = u^2"));
 printFm (metis_polyformula (Formula.fromString "v - 1 <= u^2"));

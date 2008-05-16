@@ -11,8 +11,10 @@ val is_numeric : Term.term -> bool
 val mk_sum : Term.term * Term.term -> Term.term
 val mk_prod : Term.term * Term.term -> Term.term
 val mk_quo : Term.term * Term.term -> Term.term
-val metis_polynate : Term.term -> Term.term
-val metis_polyformula : Formula.formula -> Formula.formula
+val simp_mk_neg : Term.term -> Term.term
+val metis_poly_term : Term.term -> Term.term
+val metis_poly_formula : Formula.formula -> Formula.formula * Formula.formula list
+val metis_poly_lit : Literal.literal -> Formula.formula * Formula.formula list
 val truthOf : bool -> Formula.formula
 val arith_simplify_term : Term.term -> Term.term
 val is_algebraic : Term.term -> bool

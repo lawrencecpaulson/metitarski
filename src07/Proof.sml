@@ -185,7 +185,7 @@ fun parents (Axiom _) = []
   | parents (Equality _) = [];
 
 fun inferenceToThm (Axiom cl) = Thm.axiom cl
-  | inferenceToThm (Arith (cl,th)) = Thm.arith cl th
+  | inferenceToThm (Arith (cl,th)) = Thm.arith th
   | inferenceToThm (Magic (cl,ths)) = Thm.magic cl ths
   | inferenceToThm (Assume atm) = Thm.assume (true,atm)
   | inferenceToThm (Subst (sub,th)) = Thm.subst sub th

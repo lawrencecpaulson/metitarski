@@ -71,31 +71,6 @@ fun is_ground_lit (Formula.Atom (fname,args)) = List.all is_ground_term args
 
 fun litsOfFormulas lits = LiteralSet.fromList (map Literal.fromFormula lits);
 
-fun arith_normalize_literal fm = 
-  let val _ = chatting 2 andalso chat ("\nNormalizing " ^ Formula.toString fm)
-      val (fm',zlits) = Poly.metis_polyformula fm
-      val _ = chatting 2 andalso 
-              (if fm'=fm then chat " ... Done\n" 
-               else chat ("\nAfter normalization:  " ^ Formula.toString fm' ^ "\n"))
-      val _ = chatting 2 andalso not (null zlits) andalso 
-              chat ("Division literals:  " ^ join ", " (map Formula.toString zlits) ^ "\n")
-  in  (fm',zlits)  end;
-
-fun arith_normalize_ground_literal fm = 
-  if is_ground_lit fm then arith_normalize_literal fm
-  else (fm,[]);
-
-(*For initial simplification of GROUND clauses. Needed e.g. to cope with -1/2, since (-1)/2
-  is not a legal rational. This in turn allows us to avoid using the division axioms if the
-  conjecture involves rational constants.*)
-fun arith_normalize_clause th =
-  let val lits0 = (map Literal.toFormula o LiteralSet.toList o Thm.clause) th
-      val (lits,zlits) = Poly.map_accum arith_normalize_ground_literal lits0
-      val literals = List.filter (fn l => l <> Formula.False) (lits@zlits)
-  in
-      Thm.arith (litsOfFormulas literals) th
-  end; 
-
 (* ------------------------------------------------------------------------- *)
 (* Basic operations.                                                         *)
 (* ------------------------------------------------------------------------- *)
@@ -107,13 +82,13 @@ val default : parameters =
 fun new parameters {axioms,conjecture} =
     let
       val {active = activeParm, waiting = waitingParm} = parameters
-      val conjecture = map arith_normalize_clause conjecture  (*??CORRECT??*)
+      val conjecture = map Thm.arith conjecture  (*??CORRECT??*)
       val (active, {axioms = ax_cls, conjecture = conj_cls}) =
             Active.new activeParm {axioms = axioms, conjecture = conjecture}
       val waiting = Waiting.new waitingParm {axioms = ax_cls, conjecture = conj_cls}
     in
-      chatting 1 andalso chat ("\nConjecture clauses:\n" ^ clauses_to_string ax_cls ^ "\n"); 
-      chatting 1 andalso chat ("\nAxiomsl clauses:\n" ^ clauses_to_string conj_cls ^ "\n"); 
+      chatting 1 andalso chat ("\nAxiom clauses:\n" ^ clauses_to_string ax_cls ^ "\n"); 
+      chatting 1 andalso chat ("\nConjecture clauses:\n" ^ clauses_to_string conj_cls ^ "\n"); 
       interesting_clauses := List.filter is_ground_algebraic_clause (ax_cls @ conj_cls);
       chatting 2 andalso not (null (!interesting_clauses)) andalso
                   chat ("interesting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
@@ -178,16 +153,12 @@ fun qepcad_simp_lits l =
 
 fun qepcad_arith_simplify_clause cl =
   let val _ = chatting 2 andalso chat ("\nSimplifying clause " ^ clause_to_string cl ^ "\n");
-      val (lits,zlits) = Poly.map_accum arith_normalize_literal (formulasOfClause cl)
-      val literals = List.filter (fn l => l <> Formula.False) (lits@zlits)
       val {parameters,thm,...} = Clause.dest cl
   in
-    if List.exists (fn l => l = Formula.True) literals then NONE
-    else 
-	 SOME (Clause.mk {parameters = parameters, 
-			  id = Clause.newId(), 
-			  thm = Thm.magic (litsOfFormulas (qepcad_simp_lits literals)) 
-			                  (thm :: map Clause.thm (!interesting_clauses))}) 
+     SOME (Clause.mk {parameters = parameters, 
+		      id = Clause.newId(), 
+		      thm = Thm.magic (litsOfFormulas (qepcad_simp_lits (formulasOfClause cl))) 
+				      (thm :: map Clause.thm (!interesting_clauses))}) 
   end; 
 
 fun is_elementary_term (Term.Fn(f,_)) = Poly.is_elementary f
@@ -219,13 +190,14 @@ fun make_split (cl, (pol,atm), lits) =
       fun new lits = 
 	    Clause.mk {parameters = parameters, 
 		       id = Clause.newId(), 
-		       thm = Thm.arith (LiteralSet.fromList lits) thm};
+		       thm = Thm.arith (Thm.magic (LiteralSet.fromList lits) [thm])};
   in  case atm of
        ("<=",[(Term.Fn("*", [t,u])), v]) =>
          if is_elementary_term t then
-             [new ((pol, ("<=",[t, Poly.mk_quo(v,u)])) :: leLit(u,zero) :: lits),
-              new ((pol, ("<=",[Poly.mk_quo(v,u), t])) :: leLit(zero,u) :: lits),
-              new ((pol, ("<=",[zero,v])) :: neqLit(u,zero) :: lits)]
+           List.mapPartial (total new)
+             [((pol, ("<=",[t, Poly.mk_quo(v,u)])) :: leLit(u,zero) :: lits),
+              ((pol, ("<=",[Poly.mk_quo(v,u), t])) :: leLit(zero,u) :: lits),
+              ((pol, ("<=",[zero,v])) :: neqLit(u,zero) :: lits)]
          else die "make_split: not elementary function"
      | _ => die "make_split: bad literal"
   end;
