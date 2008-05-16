@@ -28,15 +28,15 @@ use"Subst.sig"; use"Subst.sml";
 use"Atom.sig"; use"Atom.sml"; 
 use"Formula.sig"; use"Formula.sml"; 
 use"Literal.sig"; use"Literal.sml"; 
+use"rat.sml";  (*John Harrison's code*)
+use"KnuthBendixOrder.sig"; use"KnuthBendixOrder.sml"; 
+use"Poly.sig"; use"Poly.sml";
 use"Thm.sig"; use"Thm.sml"; 
 use"Proof.sig"; use"Proof.sml"; 
 use"Rule.sig"; use"Rule.sml"; 
 use"Normalize.sig"; use"Normalize.sml"; 
 use"Model.sig"; use"Model.sml"; 
 use"Problem.sig"; use"Problem.sml"; 
-use"KnuthBendixOrder.sig"; use"KnuthBendixOrder.sml"; 
-use"rat.sml";  (*John Harrison's code*)
-use "Poly.sig"; use "Poly.sml";
 use"TermNet.sig"; use"TermNet.sml"; 
 use"AtomNet.sig"; use"AtomNet.sml"; 
 use"LiteralNet.sig"; use"LiteralNet.sml"; 
