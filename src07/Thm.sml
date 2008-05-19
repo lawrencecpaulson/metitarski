@@ -241,7 +241,7 @@ fun arith (th as Thm (cl,_)) =
                 then raise Error "Thm.arith" (*Tautology, therefore reject*)
                 else LiteralSet.fromList (List.mapPartial fromFormula (lits@zlits))
   in
-    Thm (cl',(Arith,[th]))
+    if LiteralSet.equal cl cl' then th else Thm (cl',(Arith,[th]))
   end; 
 
 

@@ -171,21 +171,6 @@ fun negative_poly (Fn ("-", [Fn (ns, [])])) = Fn (ns, [])
           SOME r => if Rat.ge0 r then Fn("0",[])  else metis_rational1 Rat.neg t
         | NONE => Fn("0",[]));
 
-(*Reverse the Horner transformation, producing a sum of products [UNUSED]*)
-fun monomials (Fn ("+",[s,t])) ms = monomials s (monomials t ms)
-  | monomials (Fn ("*",[s,t])) ms =
-      let val ns = monomials t []              (*the second factor is likely to be a sum*)
-          fun times x = Fn ("*",[s,x])
-      in map times ns @ ms end
-  | monomials (Fn("0",[])) ms = ms
-  | monomials t ms = t::ms;
-
-(*Currently unused: not clear it is helpful*)
-fun flat_sum t = 
-  case monomials t [] of
-      [] => mk_numeric 0
-    | m::ms => List.foldl mk_sum m ms;
-
 (* ------------------------------------------------------------------------- *)
 (* Do likewise for Metis atom so the RHS is zero.                                  *)
 (* ------------------------------------------------------------------------- *)
@@ -198,6 +183,7 @@ fun numeric_simp_apply "*" [x,y] = metis_rational2 Rat.mult x y
   | numeric_simp_apply "rational" [x,y] = metis_rational2 Rat.mult x (metis_rational1 Rat.inv y)
   | numeric_simp_apply "+" [x,y] = metis_rational2 Rat.add x y
   | numeric_simp_apply "-" [x,y] = metis_rational2 Rat.add x (metis_rational1 Rat.neg y)
+  | numeric_simp_apply "^" [x,y] = metis_rational2 Rat.exp x y
   | numeric_simp_apply "-" [x] = metis_rational1 Rat.neg x;
 
 (*We remove "rational" again (because they are only used internally) *)
@@ -250,6 +236,10 @@ fun arith_simplify_term (Fn ("+",[s,t])) =
           (s', Fn("1",[])) => s'
         | (s', t') => simp_Fn ("/",[s',t']))
   | arith_simplify_term (Fn ("rational",[s,t])) = Fn ("/",[s,t])
+  | arith_simplify_term (Fn ("^",[s,t])) =
+     (case (arith_simplify_term s, arith_simplify_term t) of
+          (s', Fn("1",[])) => s'
+        | (s', t') => simp_Fn ("^",[s',t']))
   | arith_simplify_term (t as Fn(f,[u])) =  (*simplify function arguments*)
       if is_elementary f
       then Fn(f, [arith_simplify_term (metis_poly_term u)])
@@ -407,14 +397,20 @@ fun mk_relation (a,t) =
 fun affix_sign true (fm,divs) = (fm, divs)
   | affix_sign false (fm,divs) = (simp_Not fm, divs);
      
-fun metis_poly_lit (pol, (a,[s,t])) = 
+fun metis_poly_lit_aux (pol, (a,[s,t])) = 
       affix_sign pol (mk_relation (a, metis_poly_term (Fn("-",[s,t]))))
-  | metis_poly_lit (pol, ("lgen",[Fn("0",[]),s,t])) = 
-      metis_poly_lit (pol, ("<=",[s,t]))
-  | metis_poly_lit (pol, ("lgen",[Fn("1",[]),s,t])) = 
-      metis_poly_lit (not pol, ("<=",[t,s]))
-  | metis_poly_lit (pol, (a,ts)) = 
+  | metis_poly_lit_aux (pol, ("lgen",[Fn("0",[]),s,t])) = 
+      metis_poly_lit_aux (pol, ("<=",[s,t]))
+  | metis_poly_lit_aux (pol, ("lgen",[Fn("1",[]),s,t])) = 
+      metis_poly_lit_aux (not pol, ("<=",[t,s]))
+  | metis_poly_lit_aux (pol, (a,ts)) = 
       affix_sign pol (simplify_Atom (a, map metis_poly_term ts))  (*SOME OTHER PREDICATE?*);
+
+(*We simplify only ground literals. This policy seems natural and on the whole 
+  it appears to benefit the success rate and solution times.*)
+fun metis_poly_lit (pol, (a,ts)) = 
+  if List.all is_ground ts then metis_poly_lit_aux (pol, (a,ts)) 
+  else affix_sign pol (Atom (a,ts), []);
 
 val metis_poly_formula = metis_poly_lit o Literal.fromFormula;
 

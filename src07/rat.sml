@@ -14,6 +14,7 @@ sig
   val ord: rat * rat -> order
   val add: rat * rat -> rat
   val mult: rat * rat -> rat
+  val exp: rat * rat -> rat
   val neg: rat -> rat
   val inv: rat -> rat
   val ge0: rat -> bool
@@ -111,6 +112,10 @@ fun neg (r as Rat (_, 0, _)) = r
 
 fun inv (Rat (a, 0, q)) = zero
   | inv (Rat (a, p, q)) = Rat (a, q, p)
+
+fun exp (r, Rat (true, n, 1))  = Useful.exp mult r n one
+  | exp (r, Rat (false, n, 1)) = Useful.exp mult (inv r) n one
+  | exp (r, Rat (false, n, 1)) = raise Useful.Error "rat.exp";
 
 fun ge0 (Rat (a, _, _)) = a;
 fun gt0 (Rat (a, p, _)) = a andalso p > 0;
