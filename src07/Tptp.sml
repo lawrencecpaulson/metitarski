@@ -1427,6 +1427,7 @@ local
       case inf of
         Proof.Axiom _ => raise Bug "ppInfInfo"
       | Proof.Arith _ => ()
+      | Proof.Decision _ => ()
       | Proof.Magic _ => ()
       | Proof.Assume a => ppAssumeInfo pp (mapSubstAtom maps sub a)
       | Proof.Subst (s,_) => ppSubstInfo pp (mapSubstSubst maps sub s)

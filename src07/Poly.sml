@@ -370,6 +370,9 @@ fun is_ground_algebraic (Fn (_,[])) = true
   | is_ground_algebraic (Fn (f,args)) = mem f algebraic_ops andalso List.all is_ground_algebraic args
   | is_ground_algebraic (Term.Var _) = false;
 
+fun is_ground_algebraic_literal (pol, (a,ts)) = 
+      mem a ["=","<=","<"] andalso List.all is_ground_algebraic ts; 
+
 (*Trying to isolate the biggest term, t. Divide both sides by any constant coefficient it carries.*)
 fun divide_coeff (a, t, u) = 
  case t of

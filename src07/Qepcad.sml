@@ -34,7 +34,7 @@ fun qepcad_print_term t =
   | Term.Fn("*",[tm1,tm2]) => qepcad_infix_term " " tm1 tm2
   | Term.Fn("-",[tm1,tm2]) => qepcad_infix_term "-" tm1 tm2
   | Term.Fn("+",[tm1,tm2]) => qepcad_infix_term "+" tm1 tm2
-  | Term.Fn _ => raise Error "qepcad_print_term: no match" 
+  | Term.Fn(a,_) => raise Error ("qepcad_print_term: no match for " ^ a)
 and qepcad_infix_term sym p q =
   "(" ^ qepcad_print_term p ^ sym ^ qepcad_print_term q ^ ")";
 
@@ -235,6 +235,15 @@ fun call_qepcad' [] fm = false    (*no variables, so abandon*)
 fun call_qepcad Formula.False = true
   | call_qepcad Formula.True = false
   | call_qepcad fm = call_qepcad' (qepcad_frees_fm fm) fm;
+
+val fmlOfClause = Formula.listMkDisj o map Literal.toFormula o LiteralSet.toList;
+
+fun qepcad_conjunction ths cl = 
+  Formula.listMkConj (map (Literal.toFormula o Literal.negate)
+                      (List.filter Poly.is_ground_algebraic_literal (LiteralSet.toList cl)) @
+                      map fmlOfClause ths);
+
+fun call_qepcad_conj ths cl = call_qepcad (qepcad_conjunction ths cl);
 
 (*<<(exists u. (~~(u<=1) /\(((2+(u*u))=(u*2)) /\(~(u<=0) /\(~((u*(u*(u*u)))<=0) /\((1<=u) /\(u<=4)))))))>>
 <<(exists v u. (~~(u<=1) /\(((2+(u*u))<=(u*2)) /\(((v*v)=(4+(u*u))) /\((0<=u) /\((u<=4) /\(0<=v)))))))>>

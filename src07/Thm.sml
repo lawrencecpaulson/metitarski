@@ -23,6 +23,7 @@ datatype inferenceType =
   | Refl
   | Equality
   | Arith
+  | Decision
   | Magic
 
 datatype thm = Thm of clause * (inferenceType * thm list);
@@ -97,6 +98,7 @@ fun freeVars (Thm (cl,_)) = LiteralSet.freeVars cl;
 
 fun inferenceTypeToString Axiom = "Axiom"
   | inferenceTypeToString Arith = "Arith"
+  | inferenceTypeToString Decision = "Decision"
   | inferenceTypeToString Magic = "Magic"
   | inferenceTypeToString Assume = "Assume"
   | inferenceTypeToString Subst = "Subst"
@@ -244,5 +246,15 @@ fun arith (th as Thm (cl,_)) =
     if LiteralSet.equal cl cl' then th else Thm (cl',(Arith,[th]))
   end; 
 
+(* ------------------------------------------------------------------------- *)
+(*                                                                           *)
+(* Creating a clause with the help of a decision procedure                   *)
+(*                                                                           *)
+(* ------------------------------------------------------------------------- *)
+
+fun decision cl ths = 
+  if not (LiteralSet.null cl) andalso Qepcad.call_qepcad_conj (map clause ths) cl
+  then Thm (cl,(Decision,ths))
+  else raise Error "Thm.decision";
 
 end

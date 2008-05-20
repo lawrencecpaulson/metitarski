@@ -10,7 +10,7 @@ open Useful;
 
 val subsumption = true;
 
-val interesting_clauses : Clause.clause list ref = ref [];
+val algebraic_clauses : Clause.clause list ref = ref [];
 val maxweight = ref 0;
 
 fun set_maxweight w = maxweight := w;
@@ -50,17 +50,8 @@ val formulasOfClause = map Literal.toFormula o LiteralSet.toList o Clause.litera
 (* Selecting algebraic clauses.                                              *)
 (* ------------------------------------------------------------------------- *)
 
-fun is_algebraic_literal (Formula.Atom t) = 
-      mem (Atom.name t) ["=","<=","<"] andalso List.all Poly.is_algebraic (Atom.arguments t) 
-  | is_algebraic_literal (Formula.Not f) = is_algebraic_literal f;
-
-fun is_ground_algebraic_literal (Formula.Atom t) = 
-      mem (Atom.name t) ["=","<=","<"] andalso List.all Poly.is_ground_algebraic (Atom.arguments t) 
-  | is_ground_algebraic_literal (Formula.Not f) = is_ground_algebraic_literal f
-  | is_ground_algebraic_literal fm = die ("is_ground_algebraic_literal: " ^ Formula.toString fm); 
-
 fun is_ground_algebraic_clause cl = 
-  List.all is_ground_algebraic_literal (formulasOfClause cl); 
+  LiteralSet.all Poly.is_ground_algebraic_literal (Clause.literals cl); 
 
 fun is_ground_term (Term.Var _) = false 
   | is_ground_term (Term.Fn (_,args)) = List.all is_ground_term args;
@@ -89,9 +80,9 @@ fun new parameters {axioms,conjecture} =
     in
       chatting 1 andalso chat ("\nAxiom clauses:\n" ^ clauses_to_string ax_cls ^ "\n"); 
       chatting 1 andalso chat ("\nConjecture clauses:\n" ^ clauses_to_string conj_cls ^ "\n"); 
-      interesting_clauses := List.filter is_ground_algebraic_clause (ax_cls @ conj_cls);
-      chatting 2 andalso not (null (!interesting_clauses)) andalso
-                  chat ("interesting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
+      algebraic_clauses := List.filter is_ground_algebraic_clause (ax_cls @ conj_cls);
+      chatting 2 andalso not (null (!algebraic_clauses)) andalso
+                  chat ("algebraic clauses\n" ^ clauses_to_string (!algebraic_clauses) ^ "\n");
       Resolution {parameters = parameters, active = active, waiting = waiting}
     end;
 
@@ -110,12 +101,6 @@ val pp =
 (* Simplification of clauses.                                                *)
 (* ------------------------------------------------------------------------- *)
 
-fun negated_conjunction l = Formula.listMkConj (map Formula.Not l);
-
-fun fmlOfClause cl = Formula.listMkDisj (formulasOfClause cl);
-
-fun conj_of_clauses cls = Formula.listMkConj (map fmlOfClause cls);
-
 (*??is there a better way to test clause equality??*)
 fun equal_cl cl1 cl2 = formulasOfClause cl1 = formulasOfClause cl2;
 
@@ -125,40 +110,26 @@ fun insert_cl (x,s) = if mem_cl x s then s else x :: s;
 
 fun union_cl s t = foldl insert_cl t s;
 
-fun extract x s = List.filter (fn y => not (equal_cl y x)) s;
-
-fun simp_conjunction (_, Formula.False) = Formula.False
-  | simp_conjunction (Formula.False, _) = Formula.False
-  | simp_conjunction (x, Formula.True) = x
-  | simp_conjunction (Formula.True, x) = x
-  | simp_conjunction (a,b) = Formula.And (a,b);
-
-(*This forms the conjunction of ~c /\ e /\ ~l with (!interesting_clauses)*)
-fun qepcad_and c e l = 
-         simp_conjunction (negated_conjunction c,
-                           simp_conjunction (e,
-                             simp_conjunction (negated_conjunction (List.filter is_ground_algebraic_literal l),
-                               conj_of_clauses (!interesting_clauses))));
-
 fun qepcad_simp_lits l =  
-  let fun qepcad_simp_lits_helper c [] = []
+  let val cls = map Clause.literals (!algebraic_clauses)
+      fun qepcad_simp_lits_helper c [] = []
         | qepcad_simp_lits_helper c (e::l) = 
-	    if is_ground_algebraic_literal e then                        
-	       if Qepcad.call_qepcad (qepcad_and c e l) then 
-		   (chatting 1 andalso chat ("DELETED literal " ^ Formula.toString e ^ "\n");
-		    qepcad_simp_lits_helper c l)
-		else e :: (qepcad_simp_lits_helper (e::c) l)
-	    else e :: (qepcad_simp_lits_helper c l)
+	    if Poly.is_ground_algebraic_literal e andalso
+	       Qepcad.call_qepcad_conj cls (LiteralSet.fromList (Literal.negate e :: (c@l))) then
+		(chatting 1 andalso chat ("DELETED literal " ^ Literal.toString e ^ "\n");
+		 qepcad_simp_lits_helper c l)
+	     else e :: (qepcad_simp_lits_helper (e::c) l)
   in qepcad_simp_lits_helper [] l end;
 
 fun qepcad_arith_simplify_clause cl =
   let val _ = chatting 2 andalso chat ("\nSimplifying clause " ^ clause_to_string cl ^ "\n");
       val {parameters,thm,...} = Clause.dest cl
+      val lits = LiteralSet.toList (Clause.literals cl)
   in
      SOME (Clause.mk {parameters = parameters, 
 		      id = Clause.newId(), 
-		      thm = Thm.magic (litsOfFormulas (qepcad_simp_lits (formulasOfClause cl))) 
-				      (thm :: map Clause.thm (!interesting_clauses))}) 
+		      thm = Thm.magic (LiteralSet.fromList (qepcad_simp_lits lits))
+				      (thm :: map Clause.thm (!algebraic_clauses))}) 
   end; 
 
 fun is_elementary_term (Term.Fn(f,_)) = Poly.is_elementary f
@@ -237,12 +208,14 @@ fun clause_is_nontriv cl =
 (*A clause whose ground algebraic part, when negated, is inconsistent with the other algebraic 
   clauses is a logical consequence of them and is therefore redundant.*)
 fun clause_is_new cl =
-  let val glits = List.filter is_ground_algebraic_literal (formulasOfClause cl)
-  in if not (null glits) andalso Qepcad.call_qepcad (qepcad_and [] (negated_conjunction glits) [])
+  let val glits = LiteralSet.filter Poly.is_ground_algebraic_literal (Clause.literals cl)
+  in if not (LiteralSet.null glits) andalso 
+        Qepcad.call_qepcad_conj (map Clause.literals (!algebraic_clauses)) glits
      then (chatting 1 andalso chat ("\nIGNORING [QEPCAD] clause " ^ clause_to_string cl ^ "\n");
 	   false)
      else true
   end;
+
 
 (***  weighting and clause retention ***)
 
@@ -272,14 +245,12 @@ fun has_groundfun (Term.Fn (f,args)) =
       else List.exists has_groundfun args
   | has_groundfun _ = false;
 
-fun is_groundfun_literal (Formula.Atom t) = 
-      mem (Atom.name t) ["=","<=","<"] andalso List.exists has_groundfun (Atom.arguments t) 
-  | is_groundfun_literal (Formula.Not f) = is_groundfun_literal f;
+fun is_groundfun_literal (pol, (a,ts)) = mem a ["=","<=","<"] andalso List.exists has_groundfun ts;
 
-fun is_ground_lit l = is_ground_algebraic_literal l orelse is_groundfun_literal l;
+fun is_ground_lit l = Poly.is_ground_algebraic_literal l orelse is_groundfun_literal l;
 
 fun chat_ground cl =
-  if List.exists is_ground_lit (formulasOfClause cl) 
+  if LiteralSet.exists is_ground_lit (Clause.literals cl) 
   then (chat ("GROUND: " ^ clause_to_string cl ^ "\n"); ())
   else ();
     
@@ -315,9 +286,6 @@ fun iterate resolution =
 	    val _ = chatting 1 andalso chat ("\nGIVEN CLAUSE:\n" ^ clause_to_string cl ^ "\n")
             val (active,cls) = Active.add active cl
             val cls = if null cls then quotient_split_clause cl else cls
-            val _ = chatting 2 andalso not (null cls) andalso
-                    chat ("\nunsimplified clauses (" ^ Int.toString (length cls) ^ ")\n" ^
-                          clauses_to_string cls ^ "\n") ; 
             val _ = chatting 2 andalso (List.app chat_ground cls; true)
             val cls = List.mapPartial qepcad_arith_simplify_clause cls
             val cls = List.filter clause_is_nontriv cls
@@ -330,13 +298,13 @@ fun iterate resolution =
   This option seems to yield slightly worse performance, e.g. for log-upper-21-weak, 
   sqrt-problem-3, abs-problem-8, but faster runtimes for a few other problems.
 *)
-            val _ = interesting_clauses := 
-                     (if subsumption then algebraic_cls @ !interesting_clauses
-                      else union_cl algebraic_cls (!interesting_clauses));
+            val _ = algebraic_clauses := 
+                     (if subsumption then algebraic_cls @ !algebraic_clauses
+                      else union_cl algebraic_cls (!algebraic_clauses));
             val _ = chatting 1 andalso not (null cls) andalso
                     chat ("\nNEW CLAUSES\n" ^ clauses_to_string cls ^ "\n") ; 
             val _ = chatting 2 andalso not (null algebraic_cls) andalso
-                  chat ("interesting clauses\n" ^ clauses_to_string (!interesting_clauses) ^ "\n");
+                  chat ("algebraic clauses\n" ^ clauses_to_string (!algebraic_clauses) ^ "\n");
             val _ = chatting 1 andalso not (null algebraic_cls) andalso
                   chat ("new algebraic clauses\n" ^ clauses_to_string algebraic_cls ^ "\n"); 
             val waiting = Waiting.add waiting (d,cls)

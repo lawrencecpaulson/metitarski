@@ -31,6 +31,7 @@ use"Literal.sig"; use"Literal.sml";
 use"rat.sml";  (*John Harrison's code*)
 use"KnuthBendixOrder.sig"; use"KnuthBendixOrder.sml"; 
 use"Poly.sig"; use"Poly.sml";
+use"Qepcad.sig"; use"Qepcad.sml";
 use"Thm.sig"; use"Thm.sml"; 
 use"Proof.sig"; use"Proof.sml"; 
 use"Rule.sig"; use"Rule.sml"; 
@@ -46,7 +47,6 @@ use"Units.sig"; use"Units.sml";
 use"Clause.sig"; use"Clause.sml"; 
 use"Active.sig"; use"Active.sml"; 
 use"Waiting.sig"; use"Waiting.sml"; 
-use"Qepcad.sig"; use"Qepcad.sml";
 use"Resolution.sig"; use"Resolution.sml";
 use"Tptp.sig"; use"Tptp.sml"; 
 use"metis.sml"; 

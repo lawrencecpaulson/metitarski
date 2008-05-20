@@ -21,6 +21,7 @@ datatype inferenceType =
   | Refl
   | Equality
   | Arith
+  | Decision
   | Magic
 
 type thm
@@ -155,5 +156,13 @@ val equality : Literal.literal -> Term.path -> Term.term -> thm
 (* ------------------------------------------------------------------------- *)
 
 val arith : thm -> thm
+
+(* ------------------------------------------------------------------------- *)
+(*                                                                           *)
+(* Creating a clause with the help of a decision procedure                   *)
+(*                                                                           *)
+(* ------------------------------------------------------------------------- *)
+
+val decision : clause -> thm list -> thm
 
 end

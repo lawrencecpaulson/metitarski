@@ -15,6 +15,7 @@ open Useful;
 datatype inference =
     Axiom of LiteralSet.set
   | Arith of LiteralSet.set * Thm.thm
+  | Decision of LiteralSet.set * Thm.thm list
   | Magic of LiteralSet.set * Thm.thm list
   | Assume of Atom.atom
   | Subst of Subst.subst * Thm.thm
@@ -30,6 +31,7 @@ type proof = (Thm.thm * inference) list;
 
 fun inferenceType (Axiom _) = Thm.Axiom
   | inferenceType (Arith _) = Thm.Arith
+  | inferenceType (Decision _) = Thm.Decision
   | inferenceType (Magic _) = Thm.Magic
   | inferenceType (Assume _) = Thm.Assume
   | inferenceType (Subst _) = Thm.Subst
@@ -45,6 +47,14 @@ local
        Parser.beginBlock pp Parser.Inconsistent 1;
        Parser.addString pp "{";
        Parser.ppBinop " =" Parser.ppString ppThm pp ("arith",thm);
+       Parser.addString pp "}";
+       Parser.endBlock pp);
+
+  fun ppRCF ppThm pp (_,thms) =
+      (Parser.addBreak pp (1,0);
+       Parser.beginBlock pp Parser.Inconsistent 1;
+       Parser.addString pp "{";
+       Parser.ppBinop " =" Parser.ppString (Parser.ppList ppThm) pp ("Decision",thms);
        Parser.addString pp "}";
        Parser.endBlock pp);
 
@@ -106,6 +116,7 @@ local
         case inf of
           Axiom cl => ppAxiom pp cl
         | Arith x => ppArith ppThm pp x
+        | Decision x => ppRCF ppThm pp x
         | Magic x => ppMagic ppThm pp x
         | Assume x => ppAssume pp x
         | Subst x => ppSubst ppThm pp x
@@ -177,6 +188,7 @@ val toString = Parser.toString pp;
 
 fun parents (Axiom _) = []
   | parents (Arith (_,th)) = [th]
+  | parents (Decision (_,ths)) = ths
   | parents (Magic (_,ths)) = ths
   | parents (Assume _) = []
   | parents (Subst (_,th)) = [th]
@@ -186,6 +198,7 @@ fun parents (Axiom _) = []
 
 fun inferenceToThm (Axiom cl) = Thm.axiom cl
   | inferenceToThm (Arith (cl,th)) = Thm.arith th
+  | inferenceToThm (Decision (cl,ths)) = Thm.decision cl ths
   | inferenceToThm (Magic (cl,ths)) = Thm.magic cl ths
   | inferenceToThm (Assume atm) = Thm.assume (true,atm)
   | inferenceToThm (Subst (sub,th)) = Thm.subst sub th
@@ -308,6 +321,7 @@ local
 
   fun reconstruct cl (Thm.Axiom,[]) = Axiom cl
     | reconstruct cl (Thm.Arith,[th]) = Arith (cl,th)
+    | reconstruct cl (Thm.Decision,ths) = Decision (cl,ths)
     | reconstruct cl (Thm.Magic,ths) = Magic (cl,ths)
     | reconstruct cl (Thm.Assume,[]) =
       (case LiteralSet.findl Literal.positive cl of
@@ -424,6 +438,7 @@ fun freeIn v =
           case th_inf of
             (_, Axiom lits) => LiteralSet.freeIn v lits
           | (_, Arith (lits,_)) => LiteralSet.freeIn v lits
+          | (_, Decision (lits,_)) => LiteralSet.freeIn v lits
           | (_, Magic (lits,_)) => LiteralSet.freeIn v lits
           | (_, Assume atm) => Atom.freeIn v atm
           | (th, Subst _) => Thm.freeIn v th
@@ -442,6 +457,7 @@ val freeVars =
           (case th_inf of
              (_, Axiom lits) => LiteralSet.freeVars lits
            | (_, Arith (lits,_)) => LiteralSet.freeVars lits
+           | (_, Decision (lits,_)) => LiteralSet.freeVars lits
            | (_, Magic (lits,_)) => LiteralSet.freeVars lits
            | (_, Assume atm) => Atom.freeVars atm
            | (th, Subst _) => Thm.freeVars th
