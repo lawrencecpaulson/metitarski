@@ -253,7 +253,7 @@ fun arith (th as Thm (cl,_)) =
 (* ------------------------------------------------------------------------- *)
 
 fun decision cl ths = 
-  if not (LiteralSet.null cl) andalso Qepcad.call_qepcad_conj (map clause ths) cl
+  if not (LiteralSet.null cl) andalso Qepcad.call_qepcad_conj cl (map clause ths) 
   then Thm (cl,(Decision,ths))
   else raise Error "Thm.decision";
 

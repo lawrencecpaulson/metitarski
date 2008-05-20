@@ -13,6 +13,10 @@ val subsumption = true;
 val algebraic_clauses : Clause.clause list ref = ref [];
 val maxweight = ref 0;
 
+(*This option is normally disabled because it is rather inefficient.
+  The reduction it yields is often unimpressive anyway.*)
+val minimize_proofs = false;
+
 fun set_maxweight w = maxweight := w;
   
 (* ------------------------------------------------------------------------- *)
@@ -110,26 +114,32 @@ fun insert_cl (x,s) = if mem_cl x s then s else x :: s;
 
 fun union_cl s t = foldl insert_cl t s;
 
-fun qepcad_simp_lits l =  
-  let val cls = map Clause.literals (!algebraic_clauses)
-      fun qepcad_simp_lits_helper c [] = []
-        | qepcad_simp_lits_helper c (e::l) = 
-	    if Poly.is_ground_algebraic_literal e andalso
-	       Qepcad.call_qepcad_conj cls (LiteralSet.fromList (Literal.negate e :: (c@l))) then
-		(chatting 1 andalso chat ("DELETED literal " ^ Literal.toString e ^ "\n");
-		 qepcad_simp_lits_helper c l)
-	     else e :: (qepcad_simp_lits_helper (e::c) l)
-  in qepcad_simp_lits_helper [] l end;
+(*Remove redundant dependencies by trying all possibilities. It would be more efficient
+  to do this only after a proof is found.*)
+fun min_decision seen lits [] = Thm.decision lits seen
+  | min_decision seen lits (th::ths) = 
+      Thm.decision lits (seen@ths) handle Error _ => min_decision (th::seen) lits ths;
+
+fun decision lits = 
+  total (if minimize_proofs then min_decision [] lits else Thm.decision lits);
 
 fun qepcad_arith_simplify_clause cl =
-  let val _ = chatting 2 andalso chat ("\nSimplifying clause " ^ clause_to_string cl ^ "\n");
-      val {parameters,thm,...} = Clause.dest cl
-      val lits = LiteralSet.toList (Clause.literals cl)
+  let val ths = map Clause.thm (!algebraic_clauses)
+      val {parameters,...} = Clause.dest cl
+      fun newcl thm = Clause.mk {parameters = parameters, id = Clause.newId(), thm = thm}
+      fun decison e lits =
+	if Poly.is_ground_algebraic_literal e then
+	  decision (LiteralSet.fromList (Literal.negate e :: lits)) ths
+	else NONE 
+      fun qepcad_simp_lits_helper cl c [] = cl
+        | qepcad_simp_lits_helper cl c (e::l) = 
+	    case decison e (List.filter Poly.is_ground_algebraic_literal (c@l)) of
+		SOME eth =>
+		  (chatting 1 andalso chat ("DELETED literal " ^ Literal.toString e ^ "\nfrom " ^ clause_to_string cl ^ "\n");
+		   qepcad_simp_lits_helper (newcl (Thm.resolve e (Clause.thm cl) eth)) c l)
+	      | NONE => qepcad_simp_lits_helper cl (e::c) l
   in
-     SOME (Clause.mk {parameters = parameters, 
-		      id = Clause.newId(), 
-		      thm = Thm.magic (LiteralSet.fromList (qepcad_simp_lits lits))
-				      (thm :: map Clause.thm (!algebraic_clauses))}) 
+     qepcad_simp_lits_helper cl [] (LiteralSet.toList (Clause.literals cl))
   end; 
 
 fun is_elementary_term (Term.Fn(f,_)) = Poly.is_elementary f
@@ -210,7 +220,7 @@ fun clause_is_nontriv cl =
 fun clause_is_new cl =
   let val glits = LiteralSet.filter Poly.is_ground_algebraic_literal (Clause.literals cl)
   in if not (LiteralSet.null glits) andalso 
-        Qepcad.call_qepcad_conj (map Clause.literals (!algebraic_clauses)) glits
+        Qepcad.call_qepcad_conj glits (map Clause.literals (!algebraic_clauses)) 
      then (chatting 1 andalso chat ("\nIGNORING [QEPCAD] clause " ^ clause_to_string cl ^ "\n");
 	   false)
      else true
@@ -287,8 +297,7 @@ fun iterate resolution =
             val (active,cls) = Active.add active cl
             val cls = if null cls then quotient_split_clause cl else cls
             val _ = chatting 2 andalso (List.app chat_ground cls; true)
-            val cls = List.mapPartial qepcad_arith_simplify_clause cls
-            val cls = List.filter clause_is_nontriv cls
+            val cls = List.filter clause_is_nontriv (map qepcad_arith_simplify_clause cls)
             val cls = if subsumption then List.filter clause_is_new cls else cls
             val cls = if !maxweight<= 0 then cls else List.filter clause_is_light cls 
             val algebraic_cls = List.filter is_ground_algebraic_clause cls

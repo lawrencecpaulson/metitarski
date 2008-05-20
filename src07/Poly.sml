@@ -5,7 +5,7 @@
 structure Poly :> Poly =
 struct
 
-open Useful Term Formula;
+open Useful Term;
 
 (* ------------------------------------------------------------------------------- *)
 (* Basic arithmetic operations on Metis canonical polynomials.                     *)
@@ -175,8 +175,8 @@ fun negative_poly (Fn ("-", [Fn (ns, [])])) = Fn (ns, [])
 (* Do likewise for Metis atom so the RHS is zero.                                  *)
 (* ------------------------------------------------------------------------- *)
 
-fun truthOf true = True
-  | truthOf false = False;
+fun truthOf true =  Formula.True
+  | truthOf false = Formula.False;
 
 fun numeric_simp_apply "*" [x,y] = metis_rational2 Rat.mult x y
   | numeric_simp_apply "/" [x,y] = metis_rational2 Rat.mult x (metis_rational1 Rat.inv y)
@@ -325,7 +325,7 @@ fun numeric_simp_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
 fun simp_Atom (fname, [Fn("-",[s]), Fn("-",[t])]) = simp_Atom (fname, [t,s])
   | simp_Atom (fname, args) =
       numeric_simp_apply_lit fname (map (valOf o dest_rational) args) 
-      handle Option => Atom (fname, args);
+      handle Option => Formula.Atom (fname, args);
 
 fun make_eqzero_literal t = simp_Atom ("=", [t, Fn("0",[])]);
 
@@ -413,7 +413,7 @@ fun metis_poly_lit_aux (pol, (a,[s,t])) =
   it appears to benefit the success rate and solution times.*)
 fun metis_poly_lit (pol, (a,ts)) = 
   if List.all is_ground ts then metis_poly_lit_aux (pol, (a,ts)) 
-  else affix_sign pol (Atom (a,ts), []);
+  else affix_sign pol (Formula.Atom (a,ts), []);
 
 val metis_poly_formula = metis_poly_lit o Literal.fromFormula;
 

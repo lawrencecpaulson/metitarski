@@ -11,7 +11,7 @@ sig
 
 val sigxcpu : Posix.Process.signal
 val call_qepcad : Formula.formula -> bool
-val call_qepcad_conj : LiteralSet.set list -> LiteralSet.set -> bool
+val call_qepcad_conj : LiteralSet.set -> LiteralSet.set list -> bool
 val close_qepcad : bool -> unit
 exception Crash and CPU_Exceeded
 

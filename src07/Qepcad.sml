@@ -238,12 +238,11 @@ fun call_qepcad Formula.False = true
 
 val fmlOfClause = Formula.listMkDisj o map Literal.toFormula o LiteralSet.toList;
 
-fun qepcad_conjunction ths cl = 
-  Formula.listMkConj (map (Literal.toFormula o Literal.negate)
-                      (List.filter Poly.is_ground_algebraic_literal (LiteralSet.toList cl)) @
+fun qepcad_conjunction cl ths = 
+  Formula.listMkConj (map (Literal.toFormula o Literal.negate) (LiteralSet.toList cl) @
                       map fmlOfClause ths);
 
-fun call_qepcad_conj ths cl = call_qepcad (qepcad_conjunction ths cl);
+fun call_qepcad_conj cl ths = call_qepcad (qepcad_conjunction cl ths);
 
 (*<<(exists u. (~~(u<=1) /\(((2+(u*u))=(u*2)) /\(~(u<=0) /\(~((u*(u*(u*u)))<=0) /\((1<=u) /\(u<=4)))))))>>
 <<(exists v u. (~~(u<=1) /\(((2+(u*u))<=(u*2)) /\(((v*v)=(4+(u*u))) /\((0<=u) /\((u<=4) /\(0<=v)))))))>>
