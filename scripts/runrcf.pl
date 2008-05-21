@@ -10,11 +10,12 @@ $SIG{'HUP'} = 'IGNORE';
 
 my $timelim=60;  #processor time limit
 my $stdout = 0;
-my $fullout = 0;
+my $verbose = 0;
+my $proofs = 0;
 my $maxweight = 0;
 my $decimals=1;   #number of decimal places for runtimes
-GetOptions ('time=i' => \$timelim, 'decimals=i' => \$decimals, 'maxweight=i' => \$maxweight, 'stdout' => \$stdout, 'fullout' => \$fullout)
-  or die "usage: [--time=i] [--stdout] [--fullout] <files>\n";
+GetOptions ('time=i' => \$timelim, 'decimals=i' => \$decimals, 'maxweight=i' => \$maxweight, 'stdout' => \$stdout, 'proofs' => \$proofs, 'verbose' => \$verbose)
+  or die "usage: [--time=i] [--stdout] [--verbose] <files>\n";
 
 my $options=$ENV{'OPTS'};
 
@@ -27,11 +28,12 @@ my $yyyymmdd = sprintf "%4d-%02d-%02d", $year+1900, $mon+1, $mday;
 
 if (@ARGV == 1) {  #precisely one filename? Then show all output.
   $stdout = 1;
-  $fullout = 1;
+  $verbose = 1;
 }  
 
-my $switches = $fullout == 1 ? "--verbose 2" : "";
-$switches .= "--maxweight $maxweight"; 
+my $switches = $verbose == 1 ? " --verbose 2" : "";
+$switches .= $proofs == 1 ? " --show proof" : "";
+$switches .= " --maxweight $maxweight"; 
 
 @ARGV = glob "*.tptp" if (@ARGV == 0); #no filenames given?  Default is all .tptp files
 @ARGV = sort {lc $a cmp lc $b} @ARGV;  #ignore case
@@ -47,6 +49,7 @@ print "$version run on host $hostname ($current_date) with $options $switches\n"
 
 my $nproblems=0;  #total number of problems
 my $nproved=0;    #number proved
+my $proofpresent=0;
 my $starttime = time;
 my $cputime_fmt = ";%7.$decimals" . "f seconds";
 
@@ -55,10 +58,19 @@ foreach my $file (@ARGV) {
   my $outcome = "timed out";  my $cputime;
   open RCF, "(ulimit -S -t $timelim; metisrcf $switches $file) |" or die "unable to launch metisrcf: $!";
   while (<RCF>) {
-      print if ($fullout || /ERROR/);
+      print if ($verbose || /ERROR/);
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
       $outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
       $cputime = "$1" if (/Processor time:\s+([0-9:.]+)/);
+      if (/SZS output start CNFRefutation/) {
+        $proofpresent=1;
+        open TSTP, ">$probname.txt" or die "can't open the proof output file: $!";
+      }
+      print TSTP if ($proofpresent);
+      if (/SZS output end CNFRefutation/) {
+        $proofpresent=0;
+        close TSTP;
+      }
   }
   close RCF;
   print $probname, "; ", $outcome;
