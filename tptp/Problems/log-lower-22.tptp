@@ -1,0 +1,13 @@
+%---- Log Lower Bound Problem
+
+%---- 22   0 < X ==> ln (1+X) > 2(X/(2+X)+X^3/3(2+X)^3) 
+
+% Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
+% 2.3.11 Prove that ln(1+x) > 2 sum(k=0 to n) 1/2k+1 (x/2+x)^(2k+1) for n=0,1,... and x > 0.
+
+cnf(log_lower_bound_problem_22_1,negated_conjecture,(0 < u)).
+cnf(log_lower_bound_problem_22_2,negated_conjecture,(~ ln(1+u) > 2*(u/(2+u)+u^3/3*(2+u)^3) )).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/ln-lower.ax').

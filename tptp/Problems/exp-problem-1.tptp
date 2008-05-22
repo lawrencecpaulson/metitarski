@@ -6,9 +6,9 @@
 % 3.6.3-(3) 0 <= e^x - (1+x/n)^n <= e^x x^2/n, n>=1, 0<=x<=n
 % n = 1 
 
-cnf(exp_upper_bound_problem_21_1,negated_conjecture,(0 <= u)).
-cnf(exp_upper_bound_problem_21_2,negated_conjecture,(u <= 1)).
-cnf(exp_upper_bound_problem_21_3,negated_conjecture,( ~ exp(u) - (1+u) <= u^2 * exp(u) )).
+cnf(exp_problem_1_1,negated_conjecture,(0 <= u)).
+cnf(exp_problem_1_2,negated_conjecture,(u <= 1)).
+cnf(exp_problem_1_3,negated_conjecture,( ~ exp(u) - (1+u) <= u^2 * exp(u) )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

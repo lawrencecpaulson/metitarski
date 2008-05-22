@@ -6,14 +6,17 @@
 % Trigonometric Function Inequalities.
 % (l) If x > 0 then arctan x > 8(3)^1/2x/(3*(3)^1/2+(75+80x^2)^1/2)
 
-cnf(atan_problem_1_1,negated_conjecture,(0 < u)).
+cnf(atan_problem_1_1,negated_conjecture,(0 <= u)).
+cnf(atan_problem_1_1_1,negated_conjecture,(u <= 1)).
 cnf(atan_problem_1_2,negated_conjecture,(v^2 = 3)).
 cnf(atan_problem_1_3,negated_conjecture,(0 < v)).
 cnf(atan_problem_1_4,negated_conjecture,(w^2 = 75 + 80 * u^2)).
 cnf(atan_problem_1_5,negated_conjecture,(0 < w)).
-cnf(atan_problem_1_6,negated_conjecture,(~ atan (u) > 8*u*v/(3*v+w))).
+cnf(atan_problem_1_6,negated_conjecture,(~ atan (u) >= 8*u*v/(3*v+w))).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
+include('Axioms/atan-upper.ax').
+include('Axioms/pi.ax').
 

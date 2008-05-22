@@ -1,0 +1,16 @@
+%---- Log Upper Bound Problem
+
+%---- 27   0 < X ==> ln (1+sqrt(1+X^2)) < 1/X + ln X , X > 0
+
+% Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
+% 2.5.17 (c) ln(1+sqrt(1+x^2)) < 1/x + ln x , x > 0
+
+cnf(log_upper_bound_problem_27_1,negated_conjecture,(0 < u)).
+cnf(log_upper_bound_problem_27_2,negated_conjecture,(~ v^2 = 1 + u^2)).
+cnf(log_upper_bound_problem_27_3,negated_conjecture,(0 < v)).
+cnf(log_upper_bound_problem_27_4,negated_conjecture,(~ ln(1+v) < 1/u + ln u)).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/ln-upper.ax').
+include('Axioms/ln-lower.ax').

@@ -8,7 +8,7 @@
 % a1 = 0.9998660 a3 = - 0.3302995 a5 = 0.1801410 a7 = - 0.0851330 a9 = 0.0208351
 
 
-cnf(atan_error_analysis_2_1,negated_conjecture,(abs (u) <= 1)).
+cnf(atan_error_analysis_2_1,negated_conjecture,(abs (u) <= 1/100)).
 cnf(atan_error_analysis_2_2,negated_conjecture,(~ abs(atan(u)-(9998660/(10^7) * u - 3302995/(10^7) * u^3 + 1801410/(10^7) * u^5 - 851330/(10^7) * u^7 + 208351/(10^7) * u^9)) <= 1/(10^5))).
 
 include('Axioms/general.ax').
