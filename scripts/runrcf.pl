@@ -33,7 +33,7 @@ if (@ARGV == 1) {  #precisely one filename? Then show all output.
 
 my $switches = $verbose == 1 ? " --verbose 2" : "";
 $switches .= $proofs == 1 ? " --show proof" : "";
-$switches .= " --maxweight $maxweight"; 
+$switches .= " --maxweight $maxweight" if ($maxweight);
 
 @ARGV = glob "*.tptp" if (@ARGV == 0); #no filenames given?  Default is all .tptp files
 @ARGV = sort {lc $a cmp lc $b} @ARGV;  #ignore case
