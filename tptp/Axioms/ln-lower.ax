@@ -28,10 +28,8 @@ cnf(log_lower_bound_case_1_3,axiom,
     | ~ lgen(R, Y, (137*X^5 - 300*X^4 + 300*X^3 - 200*X^2 + 75*X - 12) / (60*X^5))
     | lgen(R,Y,ln(X)) )).
 
-% Conceivably we could add the next bound in this series, of degree 7.
-
 % REDUCE: lnl(x,3 );
-%cnf(log_lower_bound_case_1_4,axiom,
-%    ( ~ 0 < X
-%    | ~ lgen(R, (420*X^7) * Y, 1089*X^7 - 2940*X^6 + 4410*X^5 - 4900*X^4 + 3675*X^3 - 1764*X^2 + 490*X - 60)
-%    | lgen(R,Y,ln(X)) )).
+cnf(log_lower_bound_case_1_4,axiom,
+    ( ~ 0 < X
+    | ~ lgen(R, (420*X^7) * Y, 1089*X^7 - 2940*X^6 + 4410*X^5 - 4900*X^4 + 3675*X^3 - 1764*X^2 + 490*X - 60)
+    | lgen(R,Y,ln(X)) )).

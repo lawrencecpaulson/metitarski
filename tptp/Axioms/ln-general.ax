@@ -1,7 +1,12 @@
-cnf(log_1,axiom,
-    ( ln(1) = 0 )).
+cnf(log_zero1,axiom,
+    ( ~ lgen(R, 1, X)
+    | lgen(R, 0, ln(X)) )).
 
-%redundant with linearity?
+cnf(log_zero2,axiom,
+    ( lgen(R, 1, X)
+    | X <= 0
+    | ~ lgen(R, 0, ln(X)) )).
+
 cnf(log_monotone1,axiom,
     ( ~ X <= Y
     | X <= 0
