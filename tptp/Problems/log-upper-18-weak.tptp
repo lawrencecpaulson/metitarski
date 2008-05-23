@@ -10,6 +10,7 @@
 % Related to log-lower-17
 
 % Checked via gnuplot, 20-12-2007. Graphs show that even with n=3 our bounds are too loose!
+% This weaker version limits the range of u and adds 1/12 to the right-hand side.
 
 cnf(log_upper_bound_problem_18_1,negated_conjecture,(0 <= u)).
 cnf(log_upper_bound_problem_18_2,negated_conjecture,(u <= 3)).

@@ -11,5 +11,3 @@ cnf(sqrt_problem_2_1,negated_conjecture,(~ sqrt (2) <= 315/100)).
 include('Axioms/general.ax').
 include('Axioms/division.ax').
 include('Axioms/sqrt-upper.ax').
-include('Axioms/sqrt-general.ax').
-

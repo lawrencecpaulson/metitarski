@@ -9,9 +9,6 @@
 
 % bounds relaxed 2008-01-04
 
-% eliminating the square root:
-%---- 22   0 <= Y /\ Y^2 = X /\ 0 < X <= 4 ==> ln (X) <= 2(Y-1) 
-
 cnf(log_upper_bound_problem_22_sqrt_1,negated_conjecture,(0 < u)).
 cnf(log_upper_bound_problem_22_sqrt_2,negated_conjecture,(u <= 4)).
 cnf(log_upper_bound_problem_22_sqrt_3,negated_conjecture,(~ ln(u) <= 2*(sqrt(u)-1))).
@@ -19,3 +16,4 @@ cnf(log_upper_bound_problem_22_sqrt_3,negated_conjecture,(~ ln(u) <= 2*(sqrt(u)-
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/sqrt-lower.ax').
+include('Axioms/division.ax').
