@@ -20,7 +20,7 @@ fun chatting l = tracing {module = "Clause", level = l};
 
 val newId =
     let
-      val r = ref 0
+      val r = ref 1
     in
       fn () => case r of ref n => let val () = r := n + 1 in n end
     end;

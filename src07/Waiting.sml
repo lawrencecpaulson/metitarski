@@ -158,7 +158,7 @@ local
 
   fun clauseLiterals cl = Real.fromInt (LiteralSet.size cl);
 
-  fun priority cl = 1e~12 * Real.fromInt (Clause.id cl);
+  fun priority cl = Math.ln (Real.fromInt (Clause.id cl));  (*LCP*)
 in
   fun clauseWeight (parm : parameters) mods dist mcl cl =
       let
@@ -194,6 +194,10 @@ end;
 (* Adding new clauses.                                                       *)
 (* ------------------------------------------------------------------------- *)
 
+val maxweight = ref 1.0e9;
+
+fun set_maxweight w = maxweight := Real.fromInt w;
+  
 fun add' waiting dist mcls cls =
     let
       val Waiting {parameters,clauses,models} = waiting
@@ -205,7 +209,7 @@ fun add' waiting dist mcls cls =
           let
             val weight = clauseWeight parameters models dist mcl cl
           in
-            Heap.add acc (weight,(dist,cl))
+            if weight > !maxweight then acc else Heap.add acc (weight,(dist,cl))
           end
 
       val clauses = List.foldl addCl clauses (zip mcls cls)

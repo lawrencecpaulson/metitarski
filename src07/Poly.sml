@@ -139,6 +139,7 @@ fun metis_poly_term tm =
       (case IntInf.fromString ns of
 	  SOME n => horner_pow (metis_poly_term p) n
 	| NONE => raise Error ("polynate: not a constant integer exponent : " ^ ns))
+  | Fn("/",[s,Fn("-",[t])]) => metis_poly_term (Fn("/",[Fn("-",[s]),t]))
   | Fn("/",[s,t]) => 
      (case dest_numeric s of
           SOME 0 => s  (*zero!*)

@@ -41,7 +41,7 @@ fun subterm_coeff "ln"  = 25
   | subterm_coeff "sin"  = 25
   | subterm_coeff "cos" = 25
   | subterm_coeff "atan" = 25
-  | subterm_coeff "sqrt" = 10
+  | subterm_coeff "sqrt" = 100
   | subterm_coeff _ = 1; 
 
 (* Default precedence = by arity *)

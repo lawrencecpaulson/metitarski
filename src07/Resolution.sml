@@ -11,14 +11,11 @@ open Useful;
 val subsumption = true;
 
 val algebraic_clauses : Clause.clause list ref = ref [];
-val maxweight = ref 0;
 
 (*This option is normally disabled because it is rather inefficient.
   The reduction it yields is often unimpressive anyway.*)
 val minimize_proofs = false;
 
-fun set_maxweight w = maxweight := w;
-  
 (* ------------------------------------------------------------------------- *)
 (* Chatting.                                                                 *)
 (* ------------------------------------------------------------------------- *)
@@ -163,7 +160,9 @@ fun is_isolated_elem_atom (pol, ("<=",[t,u])) = is_elementary_term t orelse is_e
   | is_isolated_elem_atom _ = false;
 
 fun make_split (cl, (pol,atm), lits) =
-  let val _ = chatting 1 andalso chat ("\nSPLITTING " ^ literal_to_string (pol,atm) ^ "\n");
+  let val _ = chatting 1 andalso 
+              chat ("\nSPLITTING " ^ clause_to_string cl ^ 
+                    "\n...at literal " ^ literal_to_string (pol,atm) ^ "\n")
       fun leLit (t,u) = (true, ("<=",[t,u]))
       fun neqLit (t,u) = (false, ("=",[t,u]))
       val zero = Term.Fn("0",[])
@@ -184,8 +183,7 @@ fun make_split (cl, (pol,atm), lits) =
   end;
 		   
 fun quotient_split_clause cl =
-  let val _ = chatting 2 andalso chat ("\nquotient_split_clause: " ^ clause_to_string cl ^ "\n");
-      val lits = (LiteralSet.toList o Clause.literals) cl
+  let val lits = (LiteralSet.toList o Clause.literals) cl
   in
     case find_split (lits, []) of
         NONE => []
@@ -227,44 +225,6 @@ fun clause_is_new cl =
   end;
 
 
-(***  weighting and clause retention ***)
-
-fun weight_of_term (Term.Fn(f,ts)) = List.foldl op+ 1 (map weight_of_term ts)
-  | weight_of_term (Term.Var _) = 1;
-
-fun weight_of_lit (pol,(pred,ts)) = List.foldl op+ 0 (map weight_of_term ts);
-
-fun weight_of_clause cl = 
-  List.foldl op+ 0 (map weight_of_lit (LiteralSet.toList (Clause.literals cl)));
-
-fun clause_is_light cl = 
-  let val w = weight_of_clause cl
-  in  w <= !maxweight  orelse
-      (chatting 1 andalso 
-       chat ("\nIGNORING [w = " ^ Int.toString w ^ "] clause " ^ clause_to_string cl ^ "\n");
-	   false)
-  end;
-
-(*Print a line in the trace for each ground algebraic literal and each ground instance
-  of an elementary function.*)
-fun is_ground_term (Term.Fn (f,args)) = List.all is_ground_term args
-  | is_ground_term _ = false;
-
-fun has_groundfun (Term.Fn (f,args)) = 
-      if Poly.is_elementary f then List.exists is_ground_term args
-      else List.exists has_groundfun args
-  | has_groundfun _ = false;
-
-fun is_groundfun_literal (pol, (a,ts)) = mem a ["=","<=","<"] andalso List.exists has_groundfun ts;
-
-fun is_ground_lit l = Poly.is_ground_algebraic_literal l orelse is_groundfun_literal l;
-
-fun chat_ground cl =
-  if LiteralSet.exists is_ground_lit (Clause.literals cl) 
-  then (chat ("GROUND: " ^ clause_to_string cl ^ "\n"); ())
-  else ();
-    
-
 (* ------------------------------------------------------------------------- *)
 (* The main proof loop.                                                      *)
 (* ------------------------------------------------------------------------- *)
@@ -296,10 +256,8 @@ fun iterate resolution =
 	    val _ = chatting 1 andalso chat ("\nGIVEN CLAUSE:\n" ^ clause_to_string cl ^ "\n")
             val (active,cls) = Active.add active cl
             val cls = if null cls then quotient_split_clause cl else cls
-            val _ = chatting 2 andalso (List.app chat_ground cls; true)
-            val cls = List.filter clause_is_nontriv (map qepcad_arith_simplify_clause cls)
+            val cls = map qepcad_arith_simplify_clause (List.filter clause_is_nontriv cls)
             val cls = if subsumption then List.filter clause_is_new cls else cls
-            val cls = if !maxweight<= 0 then cls else List.filter clause_is_light cls 
             val algebraic_cls = List.filter is_ground_algebraic_clause cls
 (*The alternative to the two lines above is to leave "cls" as-is and to restrict
   algebraic_cls to "new" clauses:
@@ -307,9 +265,7 @@ fun iterate resolution =
   This option seems to yield slightly worse performance, e.g. for log-upper-21-weak, 
   sqrt-problem-3, abs-problem-8, but faster runtimes for a few other problems.
 *)
-            val _ = algebraic_clauses := 
-                     (if subsumption then algebraic_cls @ !algebraic_clauses
-                      else union_cl algebraic_cls (!algebraic_clauses));
+            val _ = algebraic_clauses := union_cl algebraic_cls (!algebraic_clauses);
             val _ = chatting 1 andalso not (null cls) andalso
                     chat ("\nNEW CLAUSES\n" ^ clauses_to_string cls ^ "\n") ; 
             val _ = chatting 2 andalso not (null algebraic_cls) andalso

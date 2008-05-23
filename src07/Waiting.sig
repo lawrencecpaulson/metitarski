@@ -63,6 +63,8 @@ val pp : waiting Parser.pp
 (* Adding new clauses.                                                       *)
 (* ------------------------------------------------------------------------- *)
 
+val set_maxweight : int -> unit
+
 val add : waiting -> distance * Clause.clause list -> waiting
 
 (* ------------------------------------------------------------------------- *)

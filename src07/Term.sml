@@ -280,11 +280,14 @@ fun isTypedVar (Var _) = true
   | isTypedVar (Fn (":", [Var _, _])) = true
   | isTypedVar (Fn _) = false;
 
+(*LCP: We ignore algebraic operators and constants when computing weights*)
 local
   fun sz n [] = n
     | sz n (Var _ :: tms) = sz (n + 1) tms
-    | sz n (Fn (":",[tm,_]) :: tms) = sz n (tm :: tms)
-    | sz n (Fn (_,args) :: tms) = sz (n + 1) (args @ tms);
+    | sz n (Fn (_,[]) :: tms) = sz n tms
+    | sz n (Fn (f,args) :: tms) = 
+        if mem f ["*","+","-"]  then sz n (args @ tms)
+        else sz (n + 1) (args @ tms);
 in
   fun typedSymbols tm = sz 0 [tm];
 end;
