@@ -8,7 +8,7 @@
 cnf(log_upper_bound_problem_27_1,negated_conjecture,(0 < u)).
 cnf(log_upper_bound_problem_27_2,negated_conjecture,(~ v^2 = 1 + u^2)).
 cnf(log_upper_bound_problem_27_3,negated_conjecture,(0 < v)).
-cnf(log_upper_bound_problem_27_4,negated_conjecture,(~ ln(1+v) < 1/u + ln u)).
+cnf(log_upper_bound_problem_27_4,negated_conjecture,(~ ln(1+v) < 1/u + ln(u))).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

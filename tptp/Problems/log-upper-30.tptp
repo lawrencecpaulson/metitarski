@@ -7,7 +7,7 @@
 
 cnf(log_upper_bound_problem_30_1,negated_conjecture,(0 < u)).
 cnf(log_upper_bound_problem_30_1,negated_conjecture,(u < pi)).
-cnf(log_upper_bound_problem_30_2,negated_conjecture,(~ ln (1+cos (u)) < ln 2 - u^2/4 )).
+cnf(log_upper_bound_problem_30_2,negated_conjecture,(~ ln (1+cos(u)) < ln(2) - u^2/4 )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

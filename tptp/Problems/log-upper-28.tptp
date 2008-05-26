@@ -6,7 +6,7 @@
 % 2.5.18 (b) For x > 0, establish the following inequalities: (x-1)^2 >= x ln^2 x
 
 cnf(log_upper_bound_problem_28_1,negated_conjecture,(0 < u)).
-cnf(log_upper_bound_problem_28_2,negated_conjecture,(~ u*(ln u)^2 <= (u-1)^2 )).
+cnf(log_upper_bound_problem_28_2,negated_conjecture,(~ u*ln(u)^2 <= (u-1)^2 )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
