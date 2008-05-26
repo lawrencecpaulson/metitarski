@@ -1,0 +1,17 @@
+%---- Sine Problem
+
+%---- 17 0 < X <= pi/2 ==> 1/sin^2 X < 1/X^2+1-4/pi^2
+
+% Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
+% 2.5.45 Prove that if x in (0,pi/2], then 1/sin^2 x <= 1/x^2 + 1 - 4/pi^2
+
+cnf(sin_problem_17_1,negated_conjecture,(0 < u)).
+cnf(sin_problem_17_2,negated_conjecture,(u <= pi/2)).
+cnf(sin_problem_17_3,negated_conjecture,(~ 1/(sin (u))^2 <= 1/u^2 + 1 - 4/pi^2)).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/sin.ax').
+include('Axioms/pi.ax').
+
+
