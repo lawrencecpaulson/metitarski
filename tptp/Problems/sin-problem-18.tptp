@@ -8,7 +8,7 @@
 cnf(sin_problem_17_1,negated_conjecture,(0 < u)).
 cnf(sin_problem_17_2,negated_conjecture,(0 < v)).
 cnf(sin_problem_17_3,negated_conjecture,(u+v < 1)).
-cnf(sin_problem_17_3,negated_conjecture,(~ u+v-(u+v)^3/6+(u+v)^4/24*sin (1/(u+v)) < (u - u^3/6 + u^4/24 sin (1/u))+(v-v^3/6+v^4/24*sin (1/v)))).
+cnf(sin_problem_17_3,negated_conjecture,(~ u+v-(u+v)^3/6+(u+v)^4/24*sin (1/(u+v)) < (u - u^3/6 + u^4/24 * sin (1/u))+(v-v^3/6+v^4/24*sin (1/v)))).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

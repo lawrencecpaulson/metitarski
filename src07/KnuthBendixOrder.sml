@@ -40,7 +40,7 @@ fun subterm_coeff "ln"  = 25
   | subterm_coeff "exp" = 25
   | subterm_coeff "sin"  = 25
   | subterm_coeff "cos" = 25
-  | subterm_coeff "atan" = 25
+  | subterm_coeff "atan" = 100
   | subterm_coeff "sqrt" = 100
   | subterm_coeff _ = 1; 
 
