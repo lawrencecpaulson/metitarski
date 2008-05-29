@@ -1,0 +1,14 @@
+%---- Inverse Tangent Problem
+
+%---- 9   X > 0 ==> (X + 1/X) * atan (X) > 1
+
+% Source: 
+
+cnf(atan_problem_9_1,negated_conjecture,(~ u > 0)).
+cnf(atan_problem_9_2,negated_conjecture,(~ (u+1/u) * atan (u) > 1)).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/atan-lower.ax').
+include('Axioms/atan-upper.ax').
+

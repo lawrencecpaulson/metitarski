@@ -1,0 +1,12 @@
+%---- Inverse Tangent Problem
+
+%---- 6   atan (X) + X/(X^2+1) < 0
+
+% Source: 
+
+cnf(atan_problem_6_1,negated_conjecture,(~ atan (u) + u/(u^2+1) < 0)).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/atan-upper.ax').
+
