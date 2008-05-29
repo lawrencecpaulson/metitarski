@@ -1,0 +1,15 @@
+%---- Two Variable Problem
+
+%---- 7  0 < Y ==> XY <= exp(X) + Y(ln Y - 1)
+
+
+cnf(two_variable_problem_7_1,negated_conjecture,(0 < v)).
+cnf(two_variable_problem_7_2,negated_conjecture,(~ uv <= exp(u) + v*(ln (v) - 1))).
+
+include('Axioms/general.ax').
+include('Axioms/exp-general.ax').
+include('Axioms/ln-general.ax').
+include('Axioms/exp-lower.ax').
+include('Axioms/ln-lower.ax').
+include('Axioms/ln-upper.ax').
+include('Axioms/division.ax').

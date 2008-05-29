@@ -1,0 +1,16 @@
+%---- Square Root Problem
+
+%---- 5 |X| <= 1/2 ==> |sqrt(1+X)-(1+1/2X-1/8X^2)| <= 1/2|X|^3
+
+% Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
+% 2.3.6 Show that the approximation formula sqrt(1+x) ~ 1+1/2x-1/8x^2 gives sqrt(1+x) with the error not greater than 1/2|x|^3, if |x| < 1/2.
+
+cnf(sqrt_problem_5_1,negated_conjecture,(~ abs(u) < 1/2)).
+cnf(sqrt_problem_5_2,negated_conjecture,(~ abs(sqrt(1+u)-(1+1/2*u-1/8*u^2)) <= 1/2*(abs(u))^3)).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/sqrt-upper.ax').
+include('Axioms/sqrt-lower.ax').
+include('Axioms/abs.ax').
+

@@ -1,0 +1,14 @@
+%---- Two Variable Problem
+
+%---- 8  0 < a,b,X ==> ln (1+X/a) ln(1+b/X) < b/a
+
+cnf(two_variable_problem_8_1,negated_conjecture,(0 < u)).
+cnf(two_variable_problem_8_2,negated_conjecture,(0 < v)).
+cnf(two_variable_problem_8_3,negated_conjecture,(0 < w)).
+cnf(two_variable_problem_8_4,negated_conjecture,(~ ln (1+u/v) * ln (1+w/u) < w/v)).
+
+include('Axioms/general.ax').
+include('Axioms/ln-general.ax').
+include('Axioms/ln-lower.ax').
+include('Axioms/ln-upper.ax').
+include('Axioms/division.ax').
