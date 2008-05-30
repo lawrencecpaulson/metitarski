@@ -14,7 +14,7 @@ my $verbose = 0;
 my $proofs = 0;
 my $maxweight = 0;
 my $decimals=1;   #number of decimal places for runtimes
-GetOptions ('time=i' => \$timelim, 'decimals=i' => \$decimals, 'maxweight=i' => \$maxweight, 'stdout' => \$stdout, 'proofs' => \$proofs, 'verbose' => \$verbose)
+GetOptions ('time=i' => \$timelim, 'decimals=i' => \$decimals, 'maxweight=i' => \$maxweight, 'stdout' => \$stdout, 'proofs' => \$proofs, 'verbose=i' => \$verbose)
   or die "usage: [--time=i] [--stdout] [--verbose] <files>\n";
 
 my $options=$ENV{'OPTS'};
@@ -28,10 +28,10 @@ my $yyyymmdd = sprintf "%4d-%02d-%02d", $year+1900, $mon+1, $mday;
 
 if (@ARGV == 1) {  #precisely one filename? Then show all output.
   $stdout = 1;
-  $verbose = 1;
+  $verbose = 2;
 }  
 
-my $switches = $verbose == 1 ? " --verbose 2" : "";
+my $switches = " --verbose $verbose";
 $switches .= $proofs == 1 ? " --show proof" : "";
 $switches .= " --maxweight $maxweight" if ($maxweight);
 
@@ -52,6 +52,7 @@ my $nproved=0;    #number proved
 my $proofpresent=0;
 my $starttime = time;
 my $cputime_fmt = ";%7.$decimals" . "f seconds";
+my $maxweightUsed=0;
 
 foreach my $file (@ARGV) {
   my ($probname)=split(/\./, $file);   #problem name is filename minus extension
@@ -62,6 +63,7 @@ foreach my $file (@ARGV) {
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
       $outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
       $cputime = "$1" if (/Processor time:\s+([0-9:.]+)/);
+      $maxweightUsed = $1 if (/Maximum weight in proof search:\s+([0-9:.]+)/ and $1 > $maxweightUsed);
       if (/SZS output start CNFRefutation/) {
         $proofpresent=1;
         open TSTP, ">$probname.txt" or die "can't open the proof output file: $!";
@@ -79,6 +81,8 @@ foreach my $file (@ARGV) {
   $nproblems++;
   $nproved++ if ($outcome eq "proved")
 }
+
+print "Maximum weight in proof search: $maxweightUsed\n";
 
 printf "Proved %g problems out of %g or %2.0f percent\n", 
   $nproved, $nproblems, 100 * $nproved / $nproblems;
