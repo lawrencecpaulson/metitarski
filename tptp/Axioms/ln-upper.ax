@@ -82,4 +82,10 @@ cnf(log_upper_bound_case_32,axiom,
     | ~ lgen(R, (60*X^7 - 490*X^6 + 1764*X^5 - 3675*X^4 + 4900*X^3 - 4410*X^2 + 2940*X - 1089) / 420, Y)
     | lgen(R,ln(X),Y) )).
 
+% Via Maple
+cnf(log_upper_bound_case_33,axiom,
+    ( ~ 0 < X
+    | ~ lgen(R, (7/2)*X + (35/24)*X^3 - (35/64)*X^4 + (21/160)*X^5 - (7/384)*X^6 + (1/896)*X^7 - 11/6 - (21/8)*X^2, Y)
+    | lgen(R,ln(X),Y) )).
+
 

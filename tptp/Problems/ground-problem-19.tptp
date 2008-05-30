@@ -5,10 +5,11 @@
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.16 (a) e^pi > pi^e
 
-cnf(ground_problem_19,negated_conjecture,(~ exp(pi) > pi^(exp(1)) )).
+cnf(ground_problem_19,negated_conjecture,(~ exp(pi) > exp(exp(1) * ln(pi)) )).
 
 include('Axioms/general.ax').
-include('Axioms/ln-lower.ax').
-include('Axioms/exp-lower.ax').
+include('Axioms/ln-upper.ax').
+include('Axioms/exp-general.ax').
+include('Axioms/exp-upper.ax').
 include('Axioms/division.ax').
 include('Axioms/pi.ax').
