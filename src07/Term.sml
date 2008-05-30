@@ -280,16 +280,22 @@ fun isTypedVar (Var _) = true
   | isTypedVar (Fn (":", [Var _, _])) = true
   | isTypedVar (Fn _) = false;
 
-(*LCP: We ignore algebraic operators and constants when computing weights*)
+(*LCP: We ignore algebraic operators and constants when computing weights;
+  the number of distinct variables is more important than repetitions of variables.
+  Much is arbitrary in the settings of these parameters. They have been determined empirically,
+  but their effects on different problems vary widely.*)
 local
-  fun sz n [] = n
-    | sz n (Var _ :: tms) = sz (n + 1) tms
-    | sz n (Fn (_,[]) :: tms) = sz n tms
-    | sz n (Fn (f,args) :: tms) = 
-        if mem f ["*","+","-"]  then sz n (args @ tms)
-        else sz (n + 1) (args @ tms);
+  fun sz n vs [] = n
+    | sz n vs (Var v :: tms) = 
+        if mem v vs then sz (n+10) vs tms
+        else sz (n+300) (v::vs) tms
+    | sz n vs (Fn (_,[]) :: tms) = sz n vs tms
+    | sz n vs (Fn (f,args) :: tms) = 
+        if mem f ["*","+","-","^"]  then sz (n+6) vs (args @ tms)
+        else if mem f ["/"]  then sz (n+90) vs (args @ tms)
+        else sz (n + 100) vs (args @ tms);
 in
-  fun typedSymbols tm = sz 0 [tm];
+  fun typedSymbols tm = sz 0 [] [tm];
 end;
 
 local

@@ -205,6 +205,8 @@ fun destLiteral (Literal l) = l
 (* Printing formulas using TPTP syntax.                                      *)
 (* ------------------------------------------------------------------------- *)
 
+val fixMinus = String.translate (fn c => if c = #"~" then "-" else str c);
+
 val ppVar = Parser.ppString;
 
 local
@@ -232,7 +234,7 @@ local
        Parser.endBlock pp)
 
    and basic pp (Term.Var v) = ppVar pp v
-     | basic pp (Term.Fn (c,[])) = Parser.addString pp c
+     | basic pp (Term.Fn (c,[])) = Parser.addString pp (fixMinus c)
      | basic pp (Term.Fn ("-",[tm])) = (Parser.addString pp "-"; molecule pp (tm,false))
      | basic pp (Term.Fn (f,tms)) = funargs pp f tms
 

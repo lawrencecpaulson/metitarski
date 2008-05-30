@@ -55,7 +55,7 @@ val defaultModels : modelParameters list =
                      
 val default : parameters =
      {symbolsWeight = 1.0,
-      literalsWeight = 1.0,
+      literalsWeight = 0.0,  (*Many of our proofs involve clauses with six literals or more*)
       models = []};  (*LCP: Getting rid of models makes a big, overall improvement*)
 
 fun size (Waiting {clauses,...}) = Heap.size clauses;
@@ -154,7 +154,7 @@ fun perturbModels parms models cls =
 (* ------------------------------------------------------------------------- *)
 
 local
-  fun clauseSymbols cl = Real.fromInt (LiteralSet.typedSymbols cl);
+  fun clauseSymbols cl = Real.fromInt (LiteralSet.typedSymbols cl) / 100.0;
 
   fun clauseLiterals cl = Real.fromInt (LiteralSet.size cl);
 
@@ -195,6 +195,7 @@ end;
 (* ------------------------------------------------------------------------- *)
 
 val maxweight = ref 1.0e9;
+val maxweight_used = ref 0.0;
 
 fun set_maxweight w = maxweight := Real.fromInt w;
   
@@ -267,7 +268,8 @@ fun remove (Waiting {parameters,clauses,models}) =
     if Heap.null clauses then NONE
     else
       let
-        val ((_,dcl),clauses) = Heap.remove clauses
+        val ((w,dcl),clauses) = Heap.remove clauses
+        val () = maxweight_used := Real.max (!maxweight_used,w)
         val waiting =
             Waiting
               {parameters = parameters, clauses = clauses, models = models}

@@ -391,13 +391,17 @@ in
           in
             refuteAll [] problems
       end
-      handle IO.Io {name,function,...} => 
-               (print ("ERROR: Exception IO raised: name = " ^ name ^ 
-                       " function = " ^ function ^ "  file = " ^ filename ^"\n");
-                false)  (*LCP*)
-           | Parser.ParseError s => (print ("ERROR: can't parse file " ^ filename ^ 
-                                            "!\nRemaining text:\n" ^ s); 
-                                     false)
+      handle (*LCP*)
+	 IO.Io {name,function,...} => 
+	   die ("ERROR: Exception IO raised: name = " ^ name ^ 
+		   " function = " ^ function ^ "  file = " ^ filename ^"\n")
+       | Parser.ParseError s => die ("ERROR: can't parse file " ^ filename ^ 
+					"!\nRemaining text:\n" ^ s)
+       | Error s => die (PROGRAM^" failed:\n" ^ s ^ "  file = " ^ filename)
+       | Bug s => die ("BUG found in "^PROGRAM^" program:\n" ^ s^ "  file = " ^ filename)
+       | Qepcad.Crash => die "****ERROR: QEPCAD crashed!*****\n"
+       | Qepcad.CPU_Exceeded => die ("Processor time limit exceeded (QEPCAD)\n")
+       | _ => die ("Exception raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename)
       end;
 end;
 
@@ -440,12 +444,8 @@ let
   val return = not (!QUIET) orelse success
 in
   Qepcad.close_qepcad false;  
+  print ("Maximum weight in proof search: " ^ Int.toString (Real.floor (!Waiting.maxweight_used)) ^ "\n");
   print (runtime_msg());
   exit {message = NONE, usage = false, success = return}
 end
-handle Error s => die (PROGRAM^" failed:\n" ^ s)
-     | Bug s => die ("BUG found in "^PROGRAM^" program:\n" ^ s)
-     | Qepcad.Crash => die "****ERROR: QEPCAD crashed!*****\n"
-     | Qepcad.CPU_Exceeded => die ("Processor time limit exceeded (QEPCAD)\n")
-     | Thread.Thread.Interrupt => cleanup()
-     | _ => die ("Exception raised by "^PROGRAM^" program.\n");
+handle Thread.Thread.Interrupt => cleanup();
