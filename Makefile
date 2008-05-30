@@ -9,21 +9,6 @@ all: build test
 
 # Compiling ML programs: source files
 
-##The RCF files
-RCFSRC = rcf-jrh/lib.sml	\
-         rcf-jrh/rat.sml	\
-         rcf-jrh/intro.sml	\
-         rcf-jrh/formulas.sml	\
-         rcf-jrh/prop.sml	\
-         rcf-jrh/fol.sml	\
-         rcf-jrh/skolem.sml	\
-         rcf-jrh/order.sml	\
-         rcf-jrh/qelim.sml	\
-         rcf-jrh/cooper.sml	\
-         rcf-jrh/complex.sml	\
-         rcf-jrh/real.sml	\
-         rcf-jrh/loadme.sml	
-
 #The Metis files
 MSRC = src07/Portable.sig  src07/PortablePolyML.sml  src07/PortableSmlNJ.sml	\
        src07/PP.sig src07/PP.sml	\
@@ -75,10 +60,10 @@ else
 endif
 
 #Note that "poly" must be on the search path!!
-build: $(RCFSRC) $(SRC)
+build: $(MSRC)
 	echo 'use"load07.ML"; cd".."; PolyML.export("metisrcf",metis);' | poly
 	cc -o metisrcf metisrcf.o $(POLYDIR) -lpolymain -lpolyml
-	mv metisrcf $(HOME)/bin
+	mv metisrcf $(HOME)/bin; date
 
 clean:
 	rm *.o
