@@ -56,7 +56,7 @@ ifeq ($(shell hostname),russet.cl.cam.ac.uk)
   POLYDIR=
 else
   #Location of Poly/ML on a Lab-managed Linux machine
-  POLYDIR=-L/usr/groups/theory/isabelle/polyml/x86-darwin
+  POLYDIR=-L/usr/groups/theory/isabelle/polyml/x86-linux
 endif
 
 #Note that "poly" must be on the search path!!
