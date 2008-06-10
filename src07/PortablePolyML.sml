@@ -19,7 +19,7 @@ val ml = "PolyML";
 (* Pointer equality using the run-time system.                               *)
 (* ------------------------------------------------------------------------- *)
 
-fun pointerEqual (x : 'a, y : 'a) = Address.wordEq(x,y);
+fun pointerEqual (x : 'a, y : 'a) = PolyML.pointerEq(x,y);
 
 (* ------------------------------------------------------------------------- *)
 (* Timing function applications.                                             *)
