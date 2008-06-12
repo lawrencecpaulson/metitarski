@@ -66,13 +66,23 @@ fun list_prod [] = Fn("1",[])
 
 val kboCmp = KnuthBendixOrder.compare KnuthBendixOrder.default;
 
-(*A "total" K-B ordering. NB I don't know what it means for kboCmp to return NONE.*)
-fun kbOrder (x,y) = Option.getOpt (kboCmp (x,y), EQUAL);
+(*This ordering serves to identify non-algebraic terms, which will be regarded as variables
+  for the canonical form construction. In particular, we wish the most complex term to be dominant.
+  This will cause that term to be isolated, and therefore given priority in the proof process.
+  Quotients are maximal in this ordering: we wish to isolate them first in the hope that
+  the denominator will be either positive or negative but never cross zero. *)
 
-fun priority x y = 
+fun priority_aux x y = 
   case kboCmp (x,y) of
       NONE => Term.compare (x,y)  (*Why first KBO? To isolate log and exp, with their big weights*)
     | SOME c => c;
+
+fun priority x y = 
+  case (x,y) of
+      (Fn("/",_), Fn("/",_)) => priority_aux x y
+    | (Fn("/",_), _) => GREATER
+    | (_, Fn("/",_)) => LESS
+    | _ => priority_aux x y;
 
 fun horner_atom x = Fn ("+",[Fn("0",[]), Fn("*",[x, Fn("1",[])])]);
 
@@ -255,19 +265,24 @@ and factors (Fn ("*",[s,t])) (c,ts) =
 	       SOME r => (Rat.mult (r,c), ts) 
 	     | NONE => (c, t::ts));
 
-(*We ignore rational denominators because otherwise enormous numbers can be generated.*)
+(*We leave rational denominators alone: otherwise enormous numbers can be generated.*)
 
 fun nontriv (nu,de,divs) =
-  if is_rational de then (Fn ("/",[nu,de]), Fn("1",[]), divs) else (nu,de,divs);
+  if de <> Fn("1",[]) andalso is_rational de then (Fn ("/",[nu,de]), Fn("1",[]), divs) 
+  else (nu,de,divs);
 
 fun nontriv_inv (nu,de,divs) =
+  if nu = Fn("1",[]) then (nu,de,divs)
+  else
   case dest_rational nu of
        SOME r => (Fn("1",[]), Fn ("/",[de,nu]), divs) 
      | NONE => (nu,de,divs);
 
-(*Try to force any term into a rational form, i.e. with / above. Result is a list of
-  numerator terms, a list of denominator terms and a list of terms that must not be zero.
-  The latter are not all denominator terms but just those involve in cross-multiplication.*)
+(*Try to force any term into a rational form, i.e. with / above. Result is a 
+  numerator, a denominator and a list of terms that must not be zero.
+  The latter are not all denominator terms but just those involved in cross-multiplication.
+  We avoid calling simp_Fn everywhere because it causes a few proofs to fail. Possibly very large
+  integers are involved.*)
 fun rational_fn (Fn ("+",[Fn("0",[]), t])) = rational_fn t 
       (*Catch degenerate cases to avoid getting spurious denominator terms*)
   | rational_fn (Fn ("+",[t, Fn("0",[])])) = rational_fn t
@@ -276,24 +291,24 @@ fun rational_fn (Fn ("+",[Fn("0",[]), t])) = rational_fn t
   | rational_fn (Fn ("/",[t1,t2])) =
       let val (nu1,de1,divs1) = nontriv (rational_fn t1)
           and (nu2,de2,divs2) = nontriv_inv (rational_fn t2)
-      in  (Fn ("*",[nu1,de2]), simp_Fn ("*",[de1,nu2]), divs1@divs2)  end
+      in  (Fn ("*",[nu1,de2]), simp_Fn ("*",[de1,nu2]), TermSet.union divs1 divs2)  end
   | rational_fn (Fn (a,[t1,t2])) =
       let val (nu1,de1,divs1) = nontriv (rational_fn t1)
           and (nu2,de2,divs2) = nontriv (rational_fn t2)
       in  case a of
       	     "+" => (Fn ("+", [Fn ("*",[nu1,de2]), Fn ("*",[nu2,de1])]),
       	             simp_Fn ("*",[de1,de2]),
-      	             [de1,de2]@divs1@divs2)
+      	             TermSet.addList (TermSet.union divs1 divs2) [de1,de2])
       	   | "-" => (Fn ("-", [Fn ("*",[nu1,de2]), Fn ("*",[nu2,de1])]),
       	             simp_Fn ("*",[de1,de2]),
-      	             [de1,de2]@divs1@divs2)
-      	   | "*" => (Fn ("*",[nu1,nu2]), simp_Fn ("*",[de1,de2]), divs1@divs2)
-      	   | _ => (Fn (a,[t1,t2]), Fn("1",[]), [])
+      	             TermSet.addList (TermSet.union divs1 divs2) [de1,de2])
+      	   | "*" => (Fn ("*",[nu1,nu2]), simp_Fn ("*",[de1,de2]), TermSet.union divs1 divs2)
+      	   | _ => (Fn (a,[t1,t2]), Fn("1",[]), TermSet.empty)
       end
   | rational_fn (Fn ("-",[t])) = 
       let val (nu,de,divs) = rational_fn t
       in  (Fn ("-",[nu]), de, divs)  end
-  | rational_fn t = (t, Fn("1",[]), []);
+  | rational_fn t = (t, Fn("1",[]), TermSet.empty);
 
 fun map_accum f [] = ([], [])
   | map_accum f (t::ts) =
@@ -310,12 +325,37 @@ fun simp_mk_quo (Fn ("+",[s,t]), r) = simp_Fn ("+",[simp_mk_quo (s,r), simp_mk_q
 	    SOME r' => mk_rational (Rat.mult (r', Rat.inv r))
 	  | NONE => mk_prod (t, mk_rational (Rat.inv r)));
 
+fun addfacts ts (Fn ("*",[s,t])) = addfacts (addfacts ts t) s
+  | addfacts ts (Fn("1",[])) = ts
+  | addfacts ts t = t::ts;
+
+fun delfirst (x,[]) =  raise Error "delfirst"
+  | delfirst (x,y::ys) = if x=y then ys else y :: delfirst (x,ys);
+  
+fun delfact ts cans = list_prod (TermSet.foldl delfirst ts cans);
+
+fun cancel_common (nu,de,divs) =
+  let val nus = addfacts [] nu
+      and des = addfacts [] de
+      val cans = TermSet.intersect (TermSet.fromList nus) (TermSet.fromList des)
+  in  if TermSet.null cans then (nu,de,divs) 
+      else 
+        let val nu' = delfact nus cans
+            val de' = delfact des cans
+            val _ = if nu=nu' andalso de=de' then ()
+                else (TermSet.app (fn t => print ("Common " ^ Term.toString t ^ "\n")) cans;
+                print ("OLD: " ^ Term.toString nu ^ "  /  " ^ Term.toString de ^ 
+                            "\nNEW: " ^ Term.toString nu' ^ "  /  " ^ Term.toString de' ^ "\n"))
+        in (nu', de', TermSet.union cans divs) 
+        end
+  end;
+
 fun simp_rational t =
-      let val (nu,de,divs) = rational_fn t
+      let val (nu,de,divs) = cancel_common (rational_fn t)
           val u = (case dest_rational de of
 		      SOME r => simp_mk_quo (nu,r)
 		    | NONE => Fn ("/",[nu,de]))
-      in  (arith_simplify_term u, divs)  end;
+      in  (arith_simplify_term u, TermSet.toList divs)  end;
 
 fun numeric_simp_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
   | numeric_simp_apply_lit "<" [x,y] = truthOf (Rat.lt(x,y))

@@ -9,6 +9,14 @@
 % Related to log-lower-17
 
 % Checked via gnuplot, 20-12-2007. Graphs show that even with n=3 our bounds are too loose!
+% This problem is hard to prove using our heuristics. The conjecture clause is simplified to
+%   ~ -1 / 12 + ln(1 + u) <= u / sqrt(1 + u)
+% Eliminating the division yields the clause
+%   ~ sqrt(1 + u) * (-1 / 12 + ln(1 + u)) <= u | sqrt(1 + u) <= 0
+% and finally we have to divide by (-1 / 12 + ln(1 + u)).
+% However, this term passes through zero at approximately the point u = 1/12.
+% With our use of bounds, we cannot undertake the required case analysis precisely.
+% The problem can be solved if we assume 1/8 <= u, which ensures that the divisor is positive.
 
 cnf(log_upper_bound_problem_18_sqrt_1,negated_conjecture,(0 <= u)).
 cnf(log_upper_bound_problem_18_sqrt_2,negated_conjecture,(u <= 3)).

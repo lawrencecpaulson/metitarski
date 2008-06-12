@@ -51,7 +51,8 @@ datatype term =
 fun destVar (Var v) = v
   | destVar (Fn _) = raise Error "destVar";
 
-val isVar = can destVar;
+fun isVar (Var v) = true
+  | isVar (Fn _) = false;
 
 fun equalVar v (Var v') = v = v'
   | equalVar _ _ = false;
