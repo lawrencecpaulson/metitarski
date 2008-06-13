@@ -2,7 +2,11 @@
 
 %---- 6   atan (X) + X/(X^2+1) < 0
 
-% Source: 
+% Source: http://www.experts-exchange.com/Other/Math_Science/Q_20837416.html
+% inequality with arccotg
+% Zone: Math & Science Questions
+% Tags: arccotg
+% arccotg(1/x) + x/(x^2+1) < 0
 
 cnf(atan_problem_6_1,negated_conjecture,(~ atan (u) + u/(u^2+1) < 0)).
 

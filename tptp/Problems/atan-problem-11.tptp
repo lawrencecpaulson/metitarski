@@ -2,7 +2,20 @@
 
 %---- 11 0 <= X <= 1 ==> atan (X) <= 3.04X/1+2sqrt(1+X^2)
 
-% Source: 
+% Source: http://mathforum.org/kb/thread.jspa?forumID=13&threadID=90924&messageID=450437#450437
+% arctan(x) , inequalities
+% Posted: Jan 14, 2003 8:20 PM 	
+% ==============================
+% 1)
+% For x\in [0,1] prove that
+% 3f(x) =< arctan(x) =< 3.04f(x)
+% where f(x)=x/(1+ 2sqrt{1+x^2}) .
+% ==============================
+% 2)
+% Let g(x)= arctan(x) , -infty<a<b<infty , ab >= 1/3 .
+% If g(b)-g(a)=(b-a)g'(c) show that
+% sqrt{ab}<|c|< |(a+b)/2| .
+% ======================
 
 cnf(atan_problem_10_1,negated_conjecture,(~ 0 <= u)).
 cnf(atan_problem_10_1,negated_conjecture,(~ u <= 1)).
