@@ -40,16 +40,36 @@ fun inference (Thm (_,inf)) = inf;
 
 (* Tautologies *)
 
+fun some_ge0 (true, ("<=",[Term.Fn("0",[]), t])) = SOME t
+  | some_ge0 _ = NONE;
+
+fun some_le0 (true, ("<=",[t, Term.Fn("0",[])])) = SOME t
+  | some_le0 _ = NONE;
+
+(*A clause that contains literals of the form x<=0 and x>=0 is a tautology. 
+  These frequently arise from the division axioms.*)
+fun isOrderTaut th =
+  let val lits = (LiteralSet.toList o clause) th
+      val ge_ts = List.mapPartial some_ge0 lits
+      val le_ts = List.mapPartial some_le0 lits
+      fun pos (Term.Fn("*", [t,u])) = (pos t andalso pos u) orelse (neg t andalso neg u)
+        | pos (Term.Fn("exp", [t])) = true
+        | pos t = Useful.mem t le_ts (*we can assume the negation of other literals*)
+      and neg (Term.Fn("*", [t,u])) = (pos t andalso neg u) orelse (neg t andalso pos u)
+        | neg t = Useful.mem t ge_ts
+  in List.exists pos ge_ts orelse List.exists neg le_ts end;
+
 local
   fun chk (_,NONE) = NONE
     | chk ((pol,atm), SOME set) =
       if (pol andalso Atom.isRefl atm) orelse AtomSet.member atm set then NONE
       else SOME (AtomSet.add set atm);
-in
-  fun isTautology th =
+  fun isPropTautology th =
       case LiteralSet.foldl chk (SOME AtomSet.empty) (clause th) of
         SOME _ => false
       | NONE => true;
+in
+  fun isTautology th = isPropTautology th orelse isOrderTaut th
 end;
 
 (* Contradictions *)

@@ -190,29 +190,6 @@ fun quotient_split_clause cl =
       | SOME ((pol,atm), lits') => make_split (cl, (pol,atm), lits')
   end; 
 
-fun some_ge0 (true, ("<=",[Term.Fn("0",[]), t])) = SOME t
-  | some_ge0 _ = NONE;
-
-fun some_le0 (true, ("<=",[t, Term.Fn("0",[])])) = SOME t
-  | some_le0 _ = NONE;
-
-(*A clause that contains literals of the form x<=0 and x>=0 is a tautology. 
-  These frequently arise from the division axioms.*)
-fun clause_is_nontriv cl =
-  let val lits = (LiteralSet.toList o Clause.literals) cl
-      val ge_ts = List.mapPartial some_ge0 lits
-      val le_ts = List.mapPartial some_le0 lits
-      fun pos (Term.Fn("*", [t,u])) = (pos t andalso pos u) orelse (neg t andalso neg u)
-        | pos (Term.Fn("exp", [t])) = true
-        | pos t = Useful.mem t le_ts (*we can assume the negation of other literals*)
-      and neg (Term.Fn("*", [t,u])) = (pos t andalso neg u) orelse (neg t andalso pos u)
-        | neg t = Useful.mem t ge_ts
-  in if List.exists pos ge_ts orelse List.exists neg le_ts
-     then (chatting 1 andalso chat ("\nIGNORING [tautology] clause " ^ clause_to_string cl ^ "\n");
-	   false)
-     else true
-  end;
-
 (*A clause whose ground algebraic part, when negated, is inconsistent with the other algebraic 
   clauses is a logical consequence of them and is therefore redundant.*)
 fun clause_is_new cl =
@@ -256,7 +233,7 @@ fun iterate resolution =
 	    val _ = chatting 1 andalso chat ("\nGIVEN CLAUSE:\n" ^ clause_to_string cl ^ "\n")
             val (active,cls) = Active.add active cl
             val cls = if null cls then quotient_split_clause cl else cls
-            val cls = map qepcad_arith_simplify_clause (List.filter clause_is_nontriv cls)
+            val cls = map qepcad_arith_simplify_clause cls
             val cls = if subsumption then List.filter clause_is_new cls else cls
             val algebraic_cls = List.filter is_ground_algebraic_clause cls
 (*The alternative to the two lines above is to leave "cls" as-is and to restrict
