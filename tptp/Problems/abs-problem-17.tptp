@@ -7,7 +7,7 @@
 
 cnf(abs_problem_17_1,negated_conjecture,(~ abs (exp(u)*(12-6*u+u^2)-(12+6*u+u^2)) <= (abs(u))^5 * exp(abs(u)) / 60 )).
 
-cnf(abs_problem_17_2,negated_conjecture,(0 < u )).
+cnf(abs_problem_17_2,negated_conjecture,(1 < u )).
 
 %cnf(abs_problem_17_3,negated_conjecture,(~ exp(u)*(12-6*u+u^2)-(12+6*u+u^2) <= u^5 * exp(u) / 60 | ~ (12+6*u+u^2) <= exp(u)*(12-6*u+u^2) )).
 %cnf(abs_problem_17_4,negated_conjecture,(~ u^5 * exp(u) / 60 <= exp(u)*(12-6*u+u^2)-(12+6*u+u^2) | (12+6*u+u^2) <= exp(u)*(12-6*u+u^2) )).
