@@ -1,0 +1,16 @@
+%---- Ground Problem
+
+%---- 20w  sqrt(2) ln(sqrt(2)) < 0.6 
+
+% Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
+% 2.5.16 (b) Solutions sqrt(2) ln (sqrt(2)) < 1/2
+
+% The lhs equals 0.4901290717.
+
+cnf(ground_problem_20,negated_conjecture,(~ sqrt(2) * ln(sqrt(2)) < 6/10 )).
+
+include('Axioms/general.ax').
+include('Axioms/sqrt-lower.ax').
+include('Axioms/sqrt-upper.ax').
+include('Axioms/ln-upper.ax').
+include('Axioms/division.ax').

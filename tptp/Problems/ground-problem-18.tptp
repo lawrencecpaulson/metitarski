@@ -1,15 +1,17 @@
 %---- Ground Problem
 
-%---- 18  ln (pi) < pi / exp(1). 
+%---- 18  ln(pi) < pi/e. 
 
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.16 (a) Solutions. ln pi < pi/e
 
-cnf(ground_problem_18,negated_conjecture,(~ ln (pi) < pi/exp(1)  )).
+% Not trivial: the lhs is 1.144729886, the rhs is 1.15572735, the difference
+%    is only 0.01099746394.
+cnf(ground_problem_18,negated_conjecture,(~ ln(pi) < pi/exp(1)  )).
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/exp-upper.ax').
-include('Axioms/exp-lower.ax').
+include('Axioms/exp-general.ax').
 include('Axioms/division.ax').
 include('Axioms/pi.ax').

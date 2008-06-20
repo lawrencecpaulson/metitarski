@@ -1,0 +1,11 @@
+%---- Ground Problem
+
+%---- 22w  ln(8) > 2 - 1/60.
+
+% The lhs is 2.079441542
+
+cnf(ground_problem_22,negated_conjecture,(~ ln (8) > 2 - 1/60 )).
+
+include('Axioms/general.ax').
+include('Axioms/ln-lower.ax').
+include('Axioms/division.ax').
