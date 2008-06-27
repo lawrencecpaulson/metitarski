@@ -14,7 +14,8 @@ my $verbose = 0;
 my $proofs = 0;
 my $maxweight = 0;
 my $decimals=1;   #number of decimal places for runtimes
-GetOptions ('time=i' => \$timelim, 'decimals=i' => \$decimals, 'maxweight=i' => \$maxweight, 'stdout' => \$stdout, 'proofs' => \$proofs, 'verbose=i' => \$verbose)
+my $suffix;
+GetOptions ('time=i' => \$timelim, 'decimals=i' => \$decimals, 'maxweight=i' => \$maxweight, 'stdout' => \$stdout, 'proofs' => \$proofs, 'verbose=i' => \$verbose, 'suffix=s' => \$suffix)
   or die "usage: [--time=i] [--stdout] [--verbose] <files>\n";
 
 my $options=$ENV{'OPTS'};
@@ -26,11 +27,6 @@ my $current_date = localtime;
 my ($sec,$min,$hour,$mday,$mon,$year) = localtime; 
 my $yyyymmdd = sprintf "%4d-%02d-%02d", $year+1900, $mon+1, $mday;
 
-if (@ARGV == 1) {  #precisely one filename? Then show all output.
-  $stdout = 1;
-  $verbose = 2;
-}  
-
 my $switches = " --verbose $verbose";
 $switches .= $proofs == 1 ? " --show proof" : "";
 $switches .= " --maxweight $maxweight" if ($maxweight);
@@ -38,14 +34,27 @@ $switches .= " --maxweight $maxweight" if ($maxweight);
 @ARGV = glob "*.tptp" if (@ARGV == 0); #no filenames given?  Default is all .tptp files
 @ARGV = sort {lc $a cmp lc $b} @ARGV;  #ignore case
 
+my $logfilename = "STATUS-RCF-$yyyymmdd-$timelim";
+if (defined($suffix)) {
+  $logfilename .= "-$suffix.log"
+} else {
+  $logfilename .= ".log"
+};   
+
 unless ($stdout) {
-  open LOGFILE, ">STATUS-RCF-$yyyymmdd-$timelim.log" or die "can't open the log file: $!";
+  open LOGFILE, ">$logfilename" or die "can't open the log file: $!";
   select LOGFILE;
 }
 
+#Create a separate copy of the executable, allowing this run to proceed undisturbed
+chomp (my $metisrcfpath=`which metisrcf`);
+my $metisrcf="/tmp/metisrcf$$";
+system "/bin/cp", $metisrcfpath, $metisrcf;
+
 chomp (my $hostname=`hostname -s`);
-chomp (my $version=`metisrcf -v`);
+chomp (my $version=`$metisrcf -v`);
 print "$version run on host $hostname ($current_date) with $options $switches\n";
+print "Session ", $suffix, "\n" if (defined($suffix));
 
 my $nproblems=0;  #total number of problems
 my $nproved=0;    #number proved
@@ -57,7 +66,7 @@ my $maxweightUsed=0;
 foreach my $file (@ARGV) {
   my ($probname)=split(/\./, $file);   #problem name is filename minus extension
   my $outcome = "timed out";  my $cputime;
-  open RCF, "(ulimit -S -t $timelim; metisrcf $switches $file) |" or die "unable to launch metisrcf: $!";
+  open RCF, "(ulimit -S -t $timelim; $metisrcf $switches $file) |" or die "unable to launch metisrcf: $!";
   while (<RCF>) {
       print if ($verbose || /ERROR/);
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
@@ -90,3 +99,8 @@ printf "Proved %g problems out of %g or %2.0f percent\n",
 ($sec,$min,$hour) = gmtime(time - $starttime);
 
 printf "Elapsed time %d:%02d:%02d\n", $hour, $min, $sec;
+system "/bin/rm", $metisrcf;
+
+unless ($stdout) {
+  system "/bin/chmod", "444", $logfilename;
+}
