@@ -1,11 +1,11 @@
 %---- Sine Problem
 
-%---- 10 1 <= X ==> sin (1/X-1) - 2 sin (1/X) + sin (1/X+1) > 0 
+%---- 10 1 <= X ==> sin (1/(X-1)) - 2 sin (1/X) + sin (1/(X+1)) > 0 
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
-% 3.4.2: If 1 <= x, then sin 1/x-1 - 2 sin 1/x + sin 1/x+1 > 0
+% 3.4.2: If 1 <= x, then sin 1/(x-1) - 2 sin 1/x + sin 1/(x+1) > 0
 
-cnf(sin_problem_10_1,negated_conjecture,(1 <= u)).
+cnf(sin_problem_10_1,negated_conjecture,(1 < u)).
 cnf(sin_problem_10_2,negated_conjecture,(~ sin (1/(u-1)) - 2 * sin (1/u) + sin (1/(u+1)) > 0)).
 
 include('Axioms/general.ax').

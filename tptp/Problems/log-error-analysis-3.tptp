@@ -11,6 +11,8 @@ cnf(log_error_analysis_3_1,negated_conjecture,(0 <= u)).
 cnf(log_error_analysis_3_2,negated_conjecture,(u <= 1)).
 cnf(log_error_analysis_3_3,negated_conjecture,(~ abs(ln (1+u) - (99949556/(10^8) * u - 49190896/(10^8) * u^2 + 28947478/(10^8) * u^3 - 13606275/(10^8) * u^4 + 3215845/(10^8) * u^5)) <= 1/(10^5))).
 
+%Validated by Maple, 27-06-2008.
+
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/ln-lower.ax').

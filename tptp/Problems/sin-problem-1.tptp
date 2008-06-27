@@ -1,17 +1,18 @@
 %---- Sine Problem
 
 %---- 1   - pi/2 < X < pi/2 ==> sin (X) / X > 2 / pi
-% Wrong: Clearly the point is division by zero. Might work with X # 0.
+% Cannot work due to division by zero, so we exclude that point.
+% In fact the true difficulty is when abs(X) = pi/2, because then sin(X) / X = 2/pi.
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.3.79 sin x/x > 2/pi (-pi/2 < x < pi/2)
 
-cnf(sin_problem_1_1,negated_conjecture,(- pi/2 < u)).
-cnf(sin_problem_1_2,negated_conjecture,(u < pi/2)).
+cnf(sin_problem_1_2,negated_conjecture,(abs(u) < pi/2)).
 cnf(sin_problem_1_3,negated_conjecture,(~ u = 0)).
 cnf(sin_problem_1_4,negated_conjecture,(~ 2 / pi < sin (u) / u)).
 
 include('Axioms/general.ax').
+include('Axioms/abs.ax').
 include('Axioms/division.ax').
 include('Axioms/sin.ax').
 include('Axioms/pi.ax').

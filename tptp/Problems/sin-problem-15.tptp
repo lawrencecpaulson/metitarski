@@ -8,11 +8,11 @@
 % then If 0 < x < y < (6)^(1/2) then, with the above notation, S_(4n-1)(y)/S_(4n-1)(x) < sin y/sin x < S_(4n+1)(y)/S_(4n+1)(x)
 
 cnf(sin_problem_15_1,negated_conjecture,(0 < u)).
-cnf(sin_problem_15_1,negated_conjecture,(u < v)).
-cnf(sin_problem_15_1,negated_conjecture,(w^2 = 6)).
-cnf(sin_problem_15_1,negated_conjecture,(0 < w)).
-cnf(sin_problem_15_1,negated_conjecture,(v < w)).
-cnf(sin_problem_15_1,negated_conjecture,(~ (v - v^3/6)/(u - u^3/6) < sin (v) / sin (u))).
+cnf(sin_problem_15_2,negated_conjecture,(u < v)).
+cnf(sin_problem_15_3,negated_conjecture,(w^2 = 6)).
+cnf(sin_problem_15_4,negated_conjecture,(0 < w)).
+cnf(sin_problem_15_5,negated_conjecture,(v < w)).
+cnf(sin_problem_15_6,negated_conjecture,(~ (v - v^3/6)/(u - u^3/6) < sin (v) / sin (u))).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
