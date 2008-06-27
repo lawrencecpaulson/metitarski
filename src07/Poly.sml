@@ -197,12 +197,8 @@ fun numeric_simp_apply "*" [x,y] = metis_rational2 Rat.mult x y
   | numeric_simp_apply "^" [x,y] = metis_rational2 Rat.exp x y
   | numeric_simp_apply "-" [x] = metis_rational1 Rat.neg x;
 
-(*We remove "rational" again (because they are only used internally) *)
-fun no_rational (Fn ("rational",[s,t])) = Fn ("/",[s,t])
-  | no_rational t = t;
-
 fun simp_Fn (fname, args) =
-  no_rational (numeric_simp_apply fname args)
+  numeric_simp_apply fname args
   handle Option      => Fn (fname, args);
 
 fun simp_Not Formula.True = Formula.False
@@ -218,14 +214,14 @@ fun mk_prod_right (Fn ("*",[s,t])) u = mk_prod (s, mk_prod_right t u)  (*coeff i
   | mk_prod_right t u = mk_prod (t,u);   
 
 (*Combines all numberic factors and puts them at the right*)
-fun arith_simplify_product (c,[]) = no_rational (mk_rational c)
+fun arith_simplify_product (c,[]) = mk_rational c
   | arith_simplify_product (c,ts) = 
       let val t = list_prod ts
       in
         if Rat.eq (c, Rat.zero) then Fn("0",[])
         else if Rat.eq (c, Rat.one) then t
         else if Rat.eq (c, Rat.neg Rat.one) then simp_mk_neg t
-        else mk_prod_right t (no_rational (mk_rational c))
+        else mk_prod_right t (mk_rational c)
       end;
 
 fun is_elementary f = mem f ["ln","exp","sin","cos","atan","sqrt"];
@@ -339,15 +335,7 @@ fun cancel_common (nu,de,divs) =
       and des = addfacts [] de
       val cans = TermSet.intersect (TermSet.fromList nus) (TermSet.fromList des)
   in  if TermSet.null cans then (nu,de,divs) 
-      else 
-        let val nu' = delfact nus cans
-            val de' = delfact des cans
-            val _ = if nu=nu' andalso de=de' then ()
-                else (TermSet.app (fn t => print ("Common " ^ Term.toString t ^ "\n")) cans;
-                print ("OLD: " ^ Term.toString nu ^ "  /  " ^ Term.toString de ^ 
-                            "\nNEW: " ^ Term.toString nu' ^ "  /  " ^ Term.toString de' ^ "\n"))
-        in (nu', de', TermSet.union cans divs) 
-        end
+      else (delfact nus cans, delfact des cans, TermSet.union cans divs) 
   end;
 
 fun simp_rational t =
@@ -379,24 +367,9 @@ fun simplify_Atom (fname, args) =
 
 val algebraic_ops = ["*","+","-","rational"];
 
-(*The idea is to replace sufficiently small non-algebraic terms by new variables.
-  Currently UNUSED as introducing new variables harms performance.*)
-val limit = 2;
-
-fun add_size (Term.Var _, k) = k + limit
-  | add_size (Fn (f,args), k) = List.foldl add_size (k+1) args;
-
-fun small t = add_size (t,0) <= limit;
-
-fun is_quasi_algebraic (Term.Var _) = false 
-  | is_quasi_algebraic t = is_quasi_algebraic1 t orelse small t
-and is_quasi_algebraic1 (Fn (_,[])) = true 
-  | is_quasi_algebraic1 (Fn ("/",args)) = List.all is_numeric args
-  | is_quasi_algebraic1 (Fn ("^",[t,u])) = is_numeric u andalso is_quasi_algebraic t
-  | is_quasi_algebraic1 (Fn (f,args)) = mem f algebraic_ops andalso List.all is_quasi_algebraic args;
-
 fun is_algebraic (Term.Var _) = true 
   | is_algebraic (Fn (_,[])) = true 
+  | is_algebraic (Fn ("rational",args)) = true
   | is_algebraic (Fn ("/",args)) = List.all is_numeric args
   | is_algebraic (Fn ("^",[t,u])) = is_numeric u andalso is_algebraic t
   | is_algebraic (Fn (f,args)) = mem f algebraic_ops andalso 
@@ -406,6 +379,7 @@ fun is_ground (Fn (f,args)) = List.all is_ground args
   | is_ground (Term.Var _) = false;
 
 fun is_ground_algebraic (Fn (_,[])) = true 
+  | is_ground_algebraic (Fn ("rational",args)) = true
   | is_ground_algebraic (Fn ("/",args)) = List.all is_numeric args
   | is_ground_algebraic (Fn ("^",[t,u])) = is_numeric u andalso is_ground_algebraic t
   | is_ground_algebraic (Fn (f,args)) = mem f algebraic_ops andalso List.all is_ground_algebraic args

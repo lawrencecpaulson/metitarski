@@ -21,7 +21,6 @@ val is_algebraic : Term.term -> bool
 val is_elementary : string -> bool
 val is_ground : Term.term -> bool
 val is_ground_algebraic : Term.term -> bool
-val is_quasi_algebraic : Term.term -> bool
 val is_ground_algebraic_literal : Literal.literal -> bool
 val algebraic_ops : string list
 end
