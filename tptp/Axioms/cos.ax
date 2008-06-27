@@ -1,35 +1,37 @@
+%---- Cos Upper and Lower Bounds
 
-%---- Cos Upper Bounds Definitions
+%---- Cos Upper Bound Definitions (n=0, 1, 2, 3)
 
-%-- Cos Upper Bound Definitions (n=1)
-
-cnf(cos_upper_bound_case_1,axiom,
-    (~ lgen(R, (1 - (X^2)/2 + (X^4)/24), Y) 
+cnf(cos_upper_bound_0,axiom,
+    (~ lgen(R, 1 - (X^2)/2 + (X^4)/24, Y) 
     | lgen(R, cos(X), Y) )).
 
-%-- Cos Upper Bound Definitions (n=2)
-
-cnf(cos_upper_bound_case_2,axiom,
+cnf(cos_upper_bound_1,axiom,
     (~ lgen(R, 1 - (X^2)/2 + (X^4)/24 - X^6/720 + X^8/40320, Y) 
     | lgen(R, cos(X), Y) )).
 
-%---- Cos Lower Bounds Definitions
+cnf(cos_upper_bound_2,axiom,
+    (~ lgen(R, 1 - (X^2)/2 + (X^4)/24 - X^6/720 + X^8/40320 - X^10/3628800 + X^12/479001600, Y) 
+    | lgen(R, cos(X), Y) )).
 
-%-- Cos Lower Bound Definitions (n=0)
+cnf(cos_upper_bound_3,axiom,
+    (~ lgen(R, 1 - (X^2)/2 + (X^4)/24 - X^6/720 + X^8/40320 - X^10/3628800 + X^12/479001600 - X^14/87178291200 + X^16/20922789888000, Y) 
+    | lgen(R, cos(X), Y) )).
 
-cnf(cos_lower_bound_case_0,axiom,
-    (~ Y <= (1 - (X^2)/2) 
-    | Y <= cos(X) )).
+%---- Cos Lower Bound Definitions (n=0, 1, 2, 3)
 
-%-- Cos Lower Bound Definitions (n=1)
-
-cnf(cos_lower_bound_case_1,axiom,
-    (~ lgen(R, Y, 1 - (X^2)/2 + (X^4)/24 - (X^6/720)) 
+cnf(cos_lower_bound_0,axiom,
+    (~ lgen(R, Y, 1 - (X^2)/2) 
     | lgen(R, Y, cos(X)) )).
 
-%-- Cos Lower Bound Definitions (n=2)
+cnf(cos_lower_bound_1,axiom,
+    (~ lgen(R, Y, 1 - (X^2)/2 + (X^4)/24 - (X^6)/720)
+    | lgen(R, Y, cos(X)) )).
 
-%cnf(cos_lower_bound_case_2,axiom,
-%    (~ lgen(R, Y, 1 - (X^2)/2 + (X^4)/24 - X^6/720 + X^8/40320 - X^10/3628800 )
-%    | lgen(R, Y, cos(X)) )).
+cnf(cos_lower_bound_2,axiom,
+    (~ lgen(R, Y, 1 - (X^2)/2 + (X^4)/24 - X^6/720 + X^8/40320 - X^10/3628800 )
+    | lgen(R, Y, cos(X)) )).
 
+cnf(cos_lower_bound_3,axiom,
+    (~ lgen(R, Y, 1 - (X^2)/2 + (X^4)/24 - X^6/720 + X^8/40320 - X^10/3628800 + X^12/479001600 - X^14/87178291200)
+    | lgen(R, Y, cos(X)) )).
