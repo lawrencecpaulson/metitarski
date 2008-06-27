@@ -38,24 +38,9 @@ datatype waiting =
 (* Basic operations.                                                         *)
 (* ------------------------------------------------------------------------- *)
 
-val defaultModels : modelParameters list =
-    [{model =
-        {size = 4,
-         fixed =
-           Model.fixedMergeList
-             [Model.fixedPure,
-              Model.fixedBasic,
-              Model.fixedModulo,
-              Model.fixedSet,
-              Model.fixedList]},
-      initialPerturbations = 100,
-      checks = 20,
-      perturbations = 0,
-      weight = 1.0}];
-                     
 val default : parameters =
-     {symbolsWeight = 1.0,
-      literalsWeight = 0.0,  (*Many of our proofs involve clauses with six literals or more*)
+     {symbolsWeight = 0.9,
+      literalsWeight = 0.2,  (*Many of our proofs involve clauses with six literals or more*)
       models = []};  (*LCP: Getting rid of models makes a big, overall improvement*)
 
 fun size (Waiting {clauses,...}) = Heap.size clauses;
