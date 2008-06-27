@@ -236,6 +236,12 @@ local
    and basic pp (Term.Var v) = ppVar pp v
      | basic pp (Term.Fn (c,[])) = Parser.addString pp (fixMinus c)
      | basic pp (Term.Fn ("-",[tm])) = (Parser.addString pp "-"; molecule pp (tm,false))
+     | basic pp (Term.Fn ("rational",[x,y])) = 
+	 (Parser.beginBlock pp Parser.Inconsistent 1;
+	  Parser.addString pp "[";
+	  Parser.ppSequence "/" term pp [x,y];
+	  Parser.addString pp "]";
+	  Parser.endBlock pp)
      | basic pp (Term.Fn (f,tms)) = funargs pp f tms
 
    and molecule pp (tm,r) =
