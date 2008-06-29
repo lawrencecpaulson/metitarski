@@ -5,10 +5,9 @@
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.46. For x>0, show that arctan x > 3x/1+2sqrt(1+x^2)
 
-cnf(atan_problem_10_1,negated_conjecture,(~ u > 0)).
-cnf(atan_problem_10_1,negated_conjecture,(~ u <= 1)).
-cnf(atan_problem_10_2,negated_conjecture,(~ v^2 = 1+u^2)).
-cnf(atan_problem_10_3,negated_conjecture,(~ v > 0)).
+cnf(atan_problem_10_1,negated_conjecture,(u > 0)).
+cnf(atan_problem_10_2,negated_conjecture,(v^2 = 1+u^2)).
+cnf(atan_problem_10_3,negated_conjecture,(v > 0)).
 cnf(atan_problem_10_4,negated_conjecture,(~ atan (u) > 3*u/(1+2*v))).
 
 include('Axioms/general.ax').

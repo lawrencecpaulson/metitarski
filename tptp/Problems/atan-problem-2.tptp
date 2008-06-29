@@ -15,4 +15,5 @@ cnf(atan_problem_2_5,negated_conjecture,(~ (v - u)/z <= 1/w * (atan (v/w) - atan
 include('Axioms/general.ax').
 include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
+include('Axioms/atan-upper.ax').
 

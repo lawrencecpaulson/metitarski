@@ -6,7 +6,7 @@
 % Section 4.2.3 page 59, Table 4.8.
 
 cnf(cos_error_analysis_2_1,negated_conjecture,(abs (u) <= 1/32 )).
-cnf(cos_error_analysis_2_2,negated_conjecture,(abs(cos (u) - 1 + 49999999942942/(10^14) * u^2 - 4166477827/(10^11) * u^4) <= 50/(10^15) )).
+cnf(cos_error_analysis_2_2,negated_conjecture,(~ abs(cos (u) - 1 + 49999999942942/(10^14) * u^2 - 4166477827/(10^11) * u^4) <= 50/(10^15) )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

@@ -6,7 +6,7 @@
 % Section 4.2.3 page 59, Table 4.8.
 
 cnf(sin_error_analysis_4_1,negated_conjecture,(abs (u) <= 1/32 )).
-cnf(sin_error_analysis_4_2,negated_conjecture,(abs(cos (u) - 1 + 4999999999999999999825089/(10^25) * u^2 - 41666666666666492647/(10^21) * u^4 + 13888888883507292/(10^19) * u^6 - 248009314/(10^13) * u^8) <= 54/(10^26) )).
+cnf(sin_error_analysis_4_2,negated_conjecture,(~ abs(cos (u) - 1 + 4999999999999999999825089/(10^25) * u^2 - 41666666666666492647/(10^21) * u^4 + 13888888883507292/(10^19) * u^6 - 248009314/(10^13) * u^8) <= 54/(10^26) )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

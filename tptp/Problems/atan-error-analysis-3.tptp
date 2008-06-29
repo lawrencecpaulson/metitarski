@@ -7,7 +7,7 @@
 % |epsilon(x)| <= 5*10^-3
 
 
-cnf(atan_error_analysis_3_1,negated_conjecture,(abs (u) <= 1)).
+cnf(atan_error_analysis_3_1,negated_conjecture,(abs (u) <= 1/2)).
 cnf(atan_error_analysis_3_2,negated_conjecture,(~ abs(atan(u)-(u/(1+(28/100)*u^2))) <= 5/(10^3))).
 
 include('Axioms/general.ax').
