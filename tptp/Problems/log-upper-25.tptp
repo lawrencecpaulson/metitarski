@@ -5,9 +5,10 @@
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.15 ln x < x/e for x>0,x#e.
 
-cnf(log_upper_bound_problem_25_1,negated_conjecture,(0 < u)).
-cnf(log_upper_bound_problem_25_1,negated_conjecture,(~ u = exp(1))).
-cnf(log_upper_bound_problem_24_2,negated_conjecture,(~ ln(u) < u/exp(1))).
+cnf(log_upper_bound_problem_25_1,negated_conjecture,(5 < u)).
+%cnf(log_upper_bound_problem_25_1,negated_conjecture,(~ u = exp(1))).
+cnf(log_upper_bound_problem_24_2,negated_conjecture,(~ ln(u) <= u/exp(1))).
+%cnf(log_upper_bound_problem_24_2,negated_conjecture,(~ ln(u) * exp(1) < u)).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

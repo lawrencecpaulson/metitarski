@@ -10,4 +10,3 @@ cnf(exp_monotone1,axiom,
 cnf(exp_monotone2,axiom,
     ( X <= Y
     | ~ exp(X) <= exp(Y) )).
-
