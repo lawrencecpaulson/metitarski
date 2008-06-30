@@ -1,6 +1,7 @@
 %---- Cos Error Analysis
 
-%---- 6   0 <= X <= pi/2 ==> |cos(X) - (1 - 0.49670 X^2 + 0.03705 X^4)| <= 9 * 10^-4
+%---- 6   0 <= X <= pi/2 ==> |cos(X) - (1 - 0.49670 X^2 + 0.03705 X^4)| <= 9 * 10^-4 (wrong)
+%---- 6   0 <= X <= pi/2 ==> |cos(X) - (1 - 0.49670 X^2 + 0.03705 X^4)| <= 12 * 10^-4
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.3.98 0 <= x <= pi/2 cos (x) = 1 + a2 x^2 + a4 x^4 + epsilon (x)
@@ -9,7 +10,7 @@
 
 cnf(coss_error_analysis_6_1,negated_conjecture,(0 <= u)).
 cnf(cos_error_analysis_6_2,negated_conjecture,(u <= pi/2 )).
-cnf(cos_error_analysis_6_3,negated_conjecture,(~ abs(cos(u) - (1 - 49670/(10^5) * u^2 + 3705/(10^5) * u^4)) <= 10/(10^4) )).
+cnf(cos_error_analysis_6_3,negated_conjecture,(~ abs(cos(u) - (1 - 49670/(10^5) * u^2 + 3705/(10^5) * u^4)) <= 12/(10^4) )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
