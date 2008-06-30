@@ -1,13 +1,13 @@
 %---- Sine Error Analysis
 
-%---- 1   0 <= X <= pi/8 ==> |X - 0.16666666480509 X^3 + 0.0083332602856 X^5 - 0.000197596738 X^7 - sin (X) / sin (X)| <= 2*10^-11
+%---- 1   0 < X <= pi/8 ==> |X - 0.16666666480509 X^3 + 0.0083332602856 X^5 - 0.000197596738 X^7 - sin (X) / sin (X)| <= 2*10^-11
 
 % Source: Elementary Functions, Algorithms and Implementation, J-M. Muller, 1997.
 % Section 3.5 page 39, Example 3.
 
-cnf(sin_error_analysis_1_1,negated_conjecture,(0 <= u)).
+cnf(sin_error_analysis_1_1,negated_conjecture,(0 < u)).
 cnf(sin_error_analysis_1_2,negated_conjecture,(u <= pi/8)).
-cnf(sin_error_analysis_1_3,negated_conjecture,(abs((u - 16666666480509/100000000000000 * u^3 + 83332602856/10000000000000 * u^5 - 197596738/1000000000000 * u^7 - sin (u))/sin(u)) <= 2 )).
+cnf(sin_error_analysis_1_3,negated_conjecture,(~ abs((u - 16666666480509/100000000000000 * u^3 + 83332602856/10000000000000 * u^5 - 197596738/1000000000000 * u^7 - sin (u))/sin(u)) <= 2/10^11 )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

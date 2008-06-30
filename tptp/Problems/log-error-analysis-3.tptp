@@ -1,6 +1,6 @@
 %---- Log Error Analysis
 
-%---- 3   0 <= X <= 1 ==> |ln (1+X) - (0.99949556X-0.49190896X^2+0.28947478X^3-0.13606275X^4+0.03215845X^5)| <= 1*10^-5 (original)
+%---- 3   0 <= X <= 1 ==> |ln (1+X) - (0.99949556X-0.49190896X^2+0.28947478X^3-0.13606275X^4+0.03215845X^5)| <= 10^-5 (original)
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.1.43 0 <= x <= 1 ln(1+x) = a1 x + a2 x^2 + a3 x^3 + a4 x^4 + a5 x^5 + e (x)

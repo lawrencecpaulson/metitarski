@@ -8,7 +8,10 @@
 % Maximum absolute errors for various degree-2 polynomial approximations to e^x on [-1,1].
 
 cnf(exp_error_analysis_4_1,negated_conjecture,(abs(u) <= 1 )).
-cnf(exp_error_analysis_4_2,negated_conjecture,(~ abs(exp(u) - (55404091/100000000 * u^2 + 113018381/100000000 * u + 98903973/100000000 )) <= 45/1000 )).
+cnf(exp_error_analysis_4_2,negated_conjecture,(~ abs(exp(u) - (55404091/100000000 * u^2 + 113018381/100000000 * u + 98903973/100000000 )) <= 472/10000 )).
+
+% 0.045 is wrong; at least 0.045017 is necessary when abs(u)=1.
+% 0.0472 is larger than necessary but allows a proof... (30-06-2008)
 
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').

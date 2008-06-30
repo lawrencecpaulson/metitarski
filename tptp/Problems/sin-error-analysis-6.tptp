@@ -7,9 +7,9 @@
 % |epsilon(x)| <= 2*10^-4
 % a2 = - 0.16605 a4 = 0.00761
 
-cnf(sin_error_analysis_6_1,negated_conjecture,(0 <= u)).
+cnf(sin_error_analysis_6_1,negated_conjecture,(0 < u)).
 cnf(sin_error_analysis_6_2,negated_conjecture,(u <= pi/2 )).
-cnf(sin_error_analysis_6_3,negated_conjecture,(abs(sin (u)/u - (1 - 16605/(10^5) * u^2 + 761/(10^5) * u^4)) <= 2/(10^4) )).
+cnf(sin_error_analysis_6_3,negated_conjecture,(~ abs(sin (u)/u - (1 - 16605/(10^5) * u^2 + 761/(10^5) * u^4)) <= 2/(10^4) )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
