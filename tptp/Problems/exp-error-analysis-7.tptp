@@ -1,6 +1,9 @@
 %---- Exp Error Analysis
 
 %---- 7 0 <= X <= 0.693 ==> |exp (-X) - (1 - 0.9999999995 X + 0.4999999206 X^2 - 0.1666653019 X^3 + 0.0416573475 X^4 - 0.0083013598 X^5 + 0.0013298820 X^6 - 0.0001413161 X^7)| <= 2*10^-10 (Original)
+% NO: According to Maple, it is 6.665380348*10^-11
+
+%  To prove this will require the Taylor series up to degree of 11 at least.
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.2.44 0 <= x <= ln 2 = 0.693
