@@ -58,8 +58,10 @@ fun mk_sum (s,t) = Fn("+",[s,t]);
 fun mk_prod (s,t) = Fn("*",[s,t]);
 fun mk_quo (s,t) = Fn("/",[s,t]);
 
+val one = Fn("1",[]);
+
 (*Preserves the order of the factors*)
-fun list_prod [] = Fn("1",[])
+fun list_prod [] = one
   | list_prod ts = 
       let val x::xs = rev ts
       in  List.foldl mk_prod x xs  end;
@@ -84,7 +86,7 @@ fun priority x y =
     | (_, Fn("/",_)) => LESS
     | _ => priority_aux x y;
 
-fun horner_atom x = Fn ("+",[Fn("0",[]), Fn("*",[x, Fn("1",[])])]);
+fun horner_atom x = Fn ("+",[Fn("0",[]), Fn("*",[x, one])]);
 
 fun horner_add pol1 pol2 =
   case (pol1,pol2) of
@@ -118,7 +120,7 @@ fun horner_mul pol1 pol2 =
   case (pol1,pol2) of
       (Fn("+",[c, Fn("*",[x, p])]),
        Fn("+",[d, Fn("*",[y, q])])) =>
-           if c = Fn("0",[]) andalso p = Fn("1",[]) andalso x=y
+           if c = Fn("0",[]) andalso p = one andalso x=y
            then Fn("+", [c, Fn("*",[x, pol2])])
            else
 	      (case priority x y of
@@ -134,7 +136,10 @@ and horner_cmul pol1 (Fn("+",[d, Fn("*",[y, q])])) =
 		 (Fn("+",[Fn("0", []),
 			  Fn("*", [y, horner_mul pol1 q])]));
 
-fun horner_pow p n = funpow n (horner_mul p) (Fn("1",[]));
+fun horner_pow p n = 
+  if n > 0 then funpow n (horner_mul p) one
+  else if n = 0 then one
+  else horner_atom (Fn("/",[one, horner_pow p (~n)]));
 
 (* ------------------------------------------------------------------------- *)
 (* Convert Metis term into canonical polynomial representative.              *)
@@ -155,7 +160,7 @@ fun metis_poly_term tm =
           SOME 0 => s  (*zero!*)
         | _ => 
       case dest_numeric t of
-          SOME 0 => horner_atom tm  (*leave division by zero as-is*)
+          SOME 0 => t  (*division by zero yields zero!*)
         | SOME n => horner_mul (metis_poly_term s) (mk_rational (Rat.inv (Rat.rat_of_intinf n)))
         | NONE => horner_atom tm)
   | Fn("*",[s,t]) => horner_mul (metis_poly_term s) (metis_poly_term t)
@@ -264,14 +269,14 @@ and factors (Fn ("*",[s,t])) (c,ts) =
 (*We leave rational denominators alone: otherwise enormous numbers can be generated.*)
 
 fun nontriv (nu,de,divs) =
-  if de <> Fn("1",[]) andalso is_rational de then (Fn ("/",[nu,de]), Fn("1",[]), divs) 
+  if de <> one andalso is_rational de then (Fn ("/",[nu,de]), one, divs) 
   else (nu,de,divs);
 
 fun nontriv_inv (nu,de,divs) =
-  if nu = Fn("1",[]) then (nu,de,divs)
+  if nu = one then (nu,de,divs)
   else
   case dest_rational nu of
-       SOME r => (Fn("1",[]), Fn ("/",[de,nu]), divs) 
+       SOME r => (one, Fn ("/",[de,nu]), divs) 
      | NONE => (nu,de,divs);
 
 (*Try to force any term into a rational form, i.e. with / above. Result is a 
@@ -299,12 +304,12 @@ fun rational_fn (Fn ("+",[Fn("0",[]), t])) = rational_fn t
       	             simp_Fn ("*",[de1,de2]),
       	             TermSet.addList (TermSet.union divs1 divs2) [de1,de2])
       	   | "*" => (Fn ("*",[nu1,nu2]), simp_Fn ("*",[de1,de2]), TermSet.union divs1 divs2)
-      	   | _ => (Fn (a,[t1,t2]), Fn("1",[]), TermSet.empty)
+      	   | _ => (Fn (a,[t1,t2]), one, TermSet.empty)
       end
   | rational_fn (Fn ("-",[t])) = 
       let val (nu,de,divs) = rational_fn t
       in  (Fn ("-",[nu]), de, divs)  end
-  | rational_fn t = (t, Fn("1",[]), TermSet.empty);
+  | rational_fn t = (t, one, TermSet.empty);
 
 fun map_accum f [] = ([], [])
   | map_accum f (t::ts) =
