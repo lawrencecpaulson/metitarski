@@ -391,18 +391,19 @@ in
           in
             refuteAll [] problems
       end
-      handle (*LCP*)
-	 IO.Io {name,function,...} => 
-	   die ("ERROR: Exception IO raised: name = " ^ name ^ 
-		   " function = " ^ function ^ "  file = " ^ filename ^"\n")
-       | Parser.ParseError s => die ("ERROR: can't parse file " ^ filename ^ 
-					"!\nRemaining text:\n" ^ s)
-       | Error s => die (PROGRAM^" failed:\n" ^ s ^ "  file = " ^ filename)
-       | Bug s => die ("BUG found in "^PROGRAM^" program:\n" ^ s^ "  file = " ^ filename)
-       | Qepcad.Crash => die "****ERROR: QEPCAD crashed!*****\n"
-       | Qepcad.CPU_Exceeded => die ("Processor time limit exceeded (QEPCAD)\n")
-       | _ => die ("Exception raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename)
-      end;
+    end
+    handle (*LCP*)
+       IO.Io {name,function,...} => 
+	 die ("ERROR: Exception IO raised: name = " ^ name ^ 
+		 " function = " ^ function ^ "  file = " ^ filename ^"\n")
+     | Parser.ParseError s => die ("ERROR: can't parse file " ^ filename ^ 
+				      "!\nRemaining text:\n" ^ s)
+     | Thread.Thread.Interrupt => raise Thread.Thread.Interrupt
+     | Error s => die (PROGRAM^" failed:\n" ^ s ^ "  file = " ^ filename)
+     | Bug s => die ("BUG found in "^PROGRAM^" program:\n" ^ s^ "  file = " ^ filename)
+     | Qepcad.Crash => die "****ERROR: QEPCAD crashed!*****\n"
+     | Qepcad.CPU_Exceeded => die ("Processor time limit exceeded (QEPCAD)\n")
+     | _ => die ("Exception raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename)
 end;
 
 (* ------------------------------------------------------------------------- *)
