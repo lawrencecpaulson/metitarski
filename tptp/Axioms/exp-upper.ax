@@ -9,7 +9,6 @@
 
 % Taylor series up to term 2. Poor if x < -1.
 % Agrees with exp(X) when X=0.
-% REDUCE: exptay(x,2);
 cnf(exp_upper_taylor_2,axiom,
     ( ~ X <= 0
     | ~ lgen(R, 1 + X + X^2/2, Y)
@@ -17,10 +16,19 @@ cnf(exp_upper_taylor_2,axiom,
 
 % Taylor series up to term 4. Poor if x < -2.
 % Agrees with exp(X) when X=0.
-% REDUCE: exptay(x,4);
 cnf(exp_upper_taylor_4,axiom,
     ( ~ X <= 0
     | ~ lgen(R, 1 + X + X^2/2 + X^3/6 + X^4/24, Y)
+    | lgen(R,exp(X),Y) )).
+
+cnf(exp_upper_taylor_6,axiom,
+    ( ~ X <= 0
+    | ~ lgen(R, 1 + X + X^2/2 + X^3/6 + X^4/24 + X^5/120 + X^6/720, Y)
+    | lgen(R,exp(X),Y) )).
+
+cnf(exp_upper_taylor_8,axiom,
+    ( ~ X <= 0
+    | ~ lgen(R, 1 + X + X^2/2 + X^3/6 + X^4/24 + X^5/120 + X^6/720 + X^7/5040 + X^8/40320, Y)
     | lgen(R,exp(X),Y) )).
 
 % Positive upper bounds hold because exptay(-x,n) <= exp(-x) = 1/exp(x) for odd n and all x.
@@ -63,6 +71,7 @@ cnf(exp_upper_bound_case_5,axiom,
 
 %----  Exp Upper Bounds Extended
 
+% Reciprocal Taylor series up to term 5
 % Agrees with exp(X) when X=0.
 cnf(exp_upper_bound_case_2_2,axiom,
     ( ~ X <= 2
