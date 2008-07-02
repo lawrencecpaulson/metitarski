@@ -7,7 +7,7 @@
 
 
 cnf(atan_error_analysis_1_1,negated_conjecture,(0 <= u)).
-cnf(atan_error_analysis_1_1,negated_conjecture,(u <= 1/6)).
+cnf(atan_error_analysis_1_1,negated_conjecture,(u <= 1)).
 cnf(atan_error_analysis_1_2,negated_conjecture,(~ abs(atan(u)-(-245220854/(10^11) + (1066294780/(10^9) - 2759921995/(10^10)*u)*u)) <= 2452221118/(10^12))).
 
 include('Axioms/general.ax').

@@ -2,7 +2,7 @@
 
 %---- 3   -1 <= X <= 1 ==> |atan (X) - (X/(1+0.28X^2))| <= 5*10^-3 (original)(wrong)!!!
 % corrected using Maple as:
-%---- 3   -1 <= X <= 1 ==> |atan (X) - (X/(1+0.28X^2))| <= 0.1637524914 (original)
+%---- 3   -1 <= X <= 1 ==> |atan (X) - (X/(1+0.28X^2))| <= 0.1637524914 
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.4.48 -1 <= x <= 1 arctan(x) = x/(1+0.28x^2) + epsilon (x)

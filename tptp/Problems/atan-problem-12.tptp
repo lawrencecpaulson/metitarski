@@ -5,8 +5,8 @@
 % Source: Nicolas Brunel1 and Xiao-Jing Wang, What Determines the Frequency of Fast Network Oscillations With Irregular Neural Discharges? I. Synaptic Dynamics and Excitation-Inhibition Balance
 
 
-cnf(atan_problem_10_4,negated_conjecture,(0 < u )).
-cnf(atan_problem_10_4,negated_conjecture,(~ atan (u) > pi/2 - 1/u )).
+cnf(atan_problem_12_1,negated_conjecture,(0 < u )).
+cnf(atan_problem_12_2,negated_conjecture,(~ atan (u) > pi/2 - 1/u )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
