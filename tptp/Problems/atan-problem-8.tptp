@@ -1,9 +1,10 @@
 %---- Inverse Tangent Problem
 
-%---- 8   |atan (X) - X| <= X^3/3
+%---- 8   0 <= X ==> |atan (X) - X| <= X^3/3
 
-% Source: 
+% Source: Searching Interenet.
 
+cnf(atan_problem_8_3,negated_conjecture,(0 <= u)).
 cnf(atan_problem_8_3,negated_conjecture,(~ abs(atan (u) - u) <= (u^3/3))).
 
 include('Axioms/general.ax').
@@ -11,4 +12,5 @@ include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/abs.ax').
+include('Axioms/pi.ax').
 

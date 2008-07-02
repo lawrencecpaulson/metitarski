@@ -1,14 +1,12 @@
 %---- Inverse Tangent Problem
 
-%---- 12 atan (x) > pi/2 – 1/x
+%---- 12 X > 0 ==> atan (X) > pi/2 – 1/X
 
-% Source: 
+% Source: Nicolas Brunel1 and Xiao-Jing Wang, What Determines the Frequency of Fast Network Oscillations With Irregular Neural Discharges? I. Synaptic Dynamics and Excitation-Inhibition Balance
 
-cnf(atan_problem_10_1,negated_conjecture,(~ 0 <= u)).
-cnf(atan_problem_10_1,negated_conjecture,(~ u <= 1)).
-cnf(atan_problem_10_2,negated_conjecture,(~ v^2 = 1+u^2)).
-cnf(atan_problem_10_3,negated_conjecture,(~ v > 0)).
-cnf(atan_problem_10_4,negated_conjecture,(~ atan (u) <= (304/100)*u/(1+2*v))).
+
+cnf(atan_problem_10_4,negated_conjecture,(0 < u )).
+cnf(atan_problem_10_4,negated_conjecture,(~ atan (u) > pi/2 - 1/u )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

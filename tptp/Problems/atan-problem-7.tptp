@@ -2,7 +2,7 @@
 
 %---- 7   abs(atan (X)) <= pi/2
 
-% Source: 
+% Source: Searching Internet.
 
 cnf(atan_problem_7_1,negated_conjecture,(~ abs(atan (u)) <= pi/2)).
 
