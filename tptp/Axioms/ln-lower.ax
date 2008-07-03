@@ -5,24 +5,23 @@
 % that ln(y) <= lnupper(y,n) for all y>0. Thus -lnupper(1/x,n) <= -ln(1/x) for all x>0
 % and lnlower(x,n) = -lnupper(1/x,n) <= -ln(1/x) = ln(x).
 
-% Can input to REDUCE by 
-%   operator lnl;
-%   for all x,n let lnl(x,n) = for i := 1:2*n+1 sum (((x-1)/x)^i / i);
+% Can input to Maple by 
+%   lnl := proc (x, n) options operator, arrow; sum(((x-1)/x)^i/i, i = 1 .. 2*n+1) end proc
 
 % Agrees with ln(X) when X=1.
-% REDUCE: lnl(x,0);
+% Maple: lnl(X,0);
 cnf(log_lower_bound_case_0,axiom,
     ( ~ 0 < X
     | ~ lgen(R, Y, (X-1)/X)
     | lgen(R,Y,ln(X)) )).
 
-% REDUCE: lnl(x,1);
+% Maple: lnl(X,1);
 cnf(log_lower_bound_case_1,axiom,
     ( ~ 0 < X
     | ~ lgen(R, Y, (11*X^3 - 18*X^2 + 9*X - 2) / (6*X^3))
     | lgen(R,Y,ln(X)) )).
 
-% REDUCE: lnl(x,2);
+% Maple: lnl(X,2);
 cnf(log_lower_bound_case_2,axiom,
     ( ~ 0 < X
     | ~ lgen(R, Y, (137*X^5 - 300*X^4 + 300*X^3 - 200*X^2 + 75*X - 12) / (60*X^5))
@@ -42,5 +41,12 @@ cnf(log_lower_bound_case_4,axiom,
 cnf(log_lower_bound_case_5,axiom,
     ( ~ 0 < X
     | ~ lgen(R, Y, (X-1)*(- 430297*X^3 + 876503*X^4 - 27972*X - 1257937*X^5 + 541091*X^8 + 1303391*X^6 + 2520 - 983509*X^7 - 221209*X^9 + 83711*X^10 + 141428*X^2) / (27720*X^11))
+    | lgen(R,Y,ln(X)) )).
+
+% Based on log_upper_bound_alt_4, using ln(1/x) = - ln(x)
+% Not too bad, right down to zero.
+cnf(log_lower_bound_alt_4,axiom,
+    ( ~ 0 < X
+    | ~ lgen(R, Y, (X-1)*(25*X^3 + 65*X^2 + 35*X+3) / (4*X*(3*X+1)*(X+1)*(X+3)))
     | lgen(R,Y,ln(X)) )).
 
