@@ -1,20 +1,15 @@
 %---- Log Upper Bounds
 
 % These are close around 1 (or for the scaled versions, 2 or 4) but then they rise steeply.
-% As an alternative, we might consider
-% 3.6.23 If x > 1, then (x-1) sum (k=0 to n-1) (1 / (n+(k+1)(x-1))) < log x 
-%                     < (x-1) sum (k=0 to n-1) (1 / (n+k(x-1)))
-% Source: Analytic Inequalities, D.S.Mitrinovic
 
-% Can input to REDUCE by (lnu is for [1,2]; lnv is for [2,4]) 
-%   operator lnu, lnv;
-%   for all x,n let lnu(x,n) = for i := 1:2*n+1 sum -((1-x)^i / i);
-%   for all x,n let lnv(x,n) = lnu(2,n) + lnu(x/2,n);
-
+% Can input to Maple by 
+% lnu := proc (x, n) options operator, arrow; sum(-(1-x)^i/i, i = 1 .. 2*n+1) end proc
+% lnw := proc (x, n) options operator, arrow; 7/10+lnu((1/2)*x, n) end proc
+%     lnu is for the interval [1,2]
+%     lnw is for [2,4] and uses 7/10 to approximate log 2
 
 %---- Log Upper Bound Definitions (n=0)
 
-% LCP, 4-1-2007: the former version of this axiom was actually for n=1.
 cnf(log_upper_bound_case_01,axiom,
     ( ~ 0 < X
     | ~ X <= 1
@@ -23,17 +18,17 @@ cnf(log_upper_bound_case_01,axiom,
 
 % Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
 % Agrees with ln(X) when X=1.
-% REDUCE: lnu(x,0);
-cnf(log_upper_bound_case_02,axiom,
+% Maple: lnu(X,0);
+cnf(log_upper_bound_00,axiom,
     ( ~ 0 < X
     | ~ lgen(R, X - 1, Y)
     | lgen(R,ln(X),Y) )).
 
 % Formerly restricted to 2<=X<=4, but it holds in fact for 0<X.
-% REDUCE: lnv(x,0);
+% Maple: lnw(X,,0);
 cnf(log_upper_bound_case_03,axiom,
     ( ~ 0 < X
-    | ~ X/2 <= Y
+    | ~ -3/10 + X/2 <= Y
     | lgen(R,ln(X),Y) )).
 
 %-- Log Upper Bound Definitions (n=1)
@@ -43,59 +38,72 @@ cnf(log_upper_bound_case_03,axiom,
 % Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
 % Agrees with ln(X) when X=1.
 % REDUCE: lnu(x,1);
-cnf(log_upper_bound_case_12,axiom,
+cnf(log_upper_bound_10,axiom,
     ( ~ 0 < X
     | ~ lgen(R, (2*X^3 - 9*X^2 + 18*X - 11) / 6, Y)
     | lgen(R,ln(X),Y) )).
 
 % Formerly restricted to 2<=X<=4, but it holds in fact for 0<X.
-% REDUCE: lnv(x,1);
-cnf(log_upper_bound_case_13,axiom,
+% Maple: lnw(X,1);
+cnf(log_upper_bound_11,axiom,
     ( ~ 0 < X
-    | ~ ((X^3 - 9*X^2 + 36*X - 24) / 24) <= Y
+    | ~ -17/15 + (3/2)*X - (3/8)*X^2 + (1/24)*X^3 <= Y
     | lgen(R,ln(X),Y) )).
 
 %-- Log Upper Bound Definitions (n=2)
 
 % Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
 % Agrees with ln(X) when X=1.
-% REDUCE: lnu(x,2);
-cnf(log_upper_bound_case_22,axiom,
+% Maple: lnu(X,2);
+cnf(log_upper_bound_20,axiom,
     ( ~ 0 < X
     | ~ lgen(R, (12*X^5 - 75*X^4 + 200*X^3 - 300*X^2 + 300*X - 137) / 60, Y)
     | lgen(R,ln(X),Y) )).
 
 % Formerly restricted to 2<=X<=4, but it holds in fact for 0<X.
-% REDUCE: lnv(x,2);
-cnf(log_upper_bound_case_23,axiom,
+% Maple: lnw(X,2)
+cnf(log_upper_bound_21,axiom,
     ( ~ 0 < X
-    | ~ (6*X^5 - 75*X^4 + 400*X^3 - 1200*X^2 + 2400*X - 1440) / 960 <= Y
+    | ~ -19/12 + (5/2)*X - (5/4)*X^2 + (5/12)*X^3 - (5/64)*X^4 + (1/160)*X^5 <= Y
     | lgen(R,ln(X),Y) )).
 
-%% should we try m=2, n=2?
-%% - 43/60 + (5/4)*X - (5/16)*X^2 + (5/96)*X^3 - (5/1024)*X^4 + (1/5120)*X^5
+% Via Maple, best for 4<=X<=8 (m=2, n=2), using 1.386 to approximate ln 4.
+cnf(log_upper_bound_22,axiom,
+    ( ~ 0 < X
+    | ~ lgen(R, -673/750 + (5/4)*X - (5/16)*X^2 + (5/96)*X^3 - (5/1024)*X^4 + (1/5120)*X^5, Y)
+    | lgen(R,ln(X),Y) )).
 
 %-- Log Upper Bound Definitions (n=3)
 
-% Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.
+% Formerly restricted to 1<=X<=2, but it holds in fact for 0<X.  (m=0, n=3)
 % Agrees with ln(X) when X=1.
-% REDUCE: lnu(x,3);
-cnf(log_upper_bound_case_32,axiom,
+% Maple: lnu(X,3);
+cnf(log_upper_bound_30,axiom,
     ( ~ 0 < X
     | ~ lgen(R, (60*X^7 - 490*X^6 + 1764*X^5 - 3675*X^4 + 4900*X^3 - 4410*X^2 + 2940*X - 1089) / 420, Y)
     | lgen(R,ln(X),Y) )).
 
-% Via Maple, best for 2<=X<=4
-cnf(log_upper_bound_case_33,axiom,
+% Via Maple, best for 2<=X<=4 (m=1, n=3)
+cnf(log_upper_bound_31,axiom,
     ( ~ 0 < X
     | ~ lgen(R, (7/2)*X + (35/24)*X^3 - (35/64)*X^4 + (21/160)*X^5 - (7/384)*X^6 + (1/896)*X^7 - 11/6 - (21/8)*X^2, Y)
     | lgen(R,ln(X),Y) )).
 
-% Via Maple, best for 4<=X<=8 (m=2, n=3)
-cnf(log_upper_bound_case_34,axiom,
+% Via Maple, best for 4<=X<=8 (m=2, n=3), using 1.386 to approximate ln 4.
+cnf(log_upper_bound_32,axiom,
     ( ~ 0 < X
-    | ~ lgen(R, - (21/32)*X^2 + (7/4)*X + (35/192)*X^3 - (35/1024)*X^4 + (1/114688)*X^7 + (21/5120)*X^5 - (7/24576)*X^6 - 451/420, Y)
+    | ~ lgen(R, - (21/32)*X^2 + (7/4)*X + (35/192)*X^3 - (35/1024)*X^4 + (1/114688)*X^7 + (21/5120)*X^5 - (7/24576)*X^6 - 1056/875, Y)
     | lgen(R,ln(X),Y) )).
 
 
- 
+% As an alternative, we consider
+% 3.6.23 If x > 1, then (x-1) sum (k=0 to n-1) (1 / (n+(k+1)(x-1))) < log x 
+%                     < (x-1) sum (k=0 to n-1) (1 / (n+k(x-1)))
+% Source: Analytic Inequalities, D.S.Mitrinovic
+
+% These are OK for large X but are never very accurate. This one has n=4.
+cnf(log_upper_bound_alt_4,axiom,
+    ( ~ 0 < X
+    | ~ lgen(R, (X-1)*(25 + 65*X + 35*X^2 + 3*X^3)/(4*(3+X)*(1+X)*(1+3*X)), Y) 
+    | lgen(R,ln(X),Y) )).
+
