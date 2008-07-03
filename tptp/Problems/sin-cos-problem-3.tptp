@@ -6,6 +6,8 @@
 % Trigonometric Function Inequalities.
 % (j) If 0 < x < pi/2, then x / (pi - 2x) < pi/4 tan x
 
+% Must avoid pi/2, else division by zero.
+
 cnf(sin_cos_problem_3_1,negated_conjecture,(0 < u)).
 cnf(sin_cos_problem_3_2,negated_conjecture,(u < pi/2)).
 cnf(sin_cos_problem_3_3,negated_conjecture,(~ u / (pi-2*u) <= pi/4 * sin (u) / cos (u))).

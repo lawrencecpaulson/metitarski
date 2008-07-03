@@ -1,19 +1,15 @@
 %---- Log Upper Bound Problem
 
-%---- 25   0 < X /\ X # e ==> ln X < X/e
+%---- 25   0 < X ==> ln X <= X/e
 
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
-% 2.5.15 ln x < x/e for x>0,x#e.
+% 2.5.15 ln x < x/e for x>0, for x<>e. Thus ln x <= x/e. Needs a good log upper bound.
 
 cnf(log_upper_bound_problem_25_1,negated_conjecture,(0 < u)).
-%cnf(log_upper_bound_problem_25_1,negated_conjecture,(~ u = exp(1))).
-cnf(log_upper_bound_problem_24_2,negated_conjecture,(~ ln(u) <= u/exp(1))).
+cnf(log_upper_bound_problem_25_2,negated_conjecture,(~ ln(u) <= u/exp(1))).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
 include('Axioms/ln-upper.ax').
-include('Axioms/ln-lower.ax').
-include('Axioms/ln-general.ax').
 include('Axioms/exp-upper.ax').
 include('Axioms/exp-lower.ax').
-include('Axioms/exp-general.ax').

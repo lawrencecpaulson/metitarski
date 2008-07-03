@@ -5,6 +5,8 @@
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.23. (b) Establish the following inequalities: x (2+cos x) > 3 sin x for x > 0.
 
+% No hope of proving a result for all x>0.
+
 cnf(sin_cos_problem_5_1,negated_conjecture,(0 < u)).
 cnf(sin_cos_problem_5_2,negated_conjecture,(~ u*(2+cos (u)) > 3*sin (u))).
 
@@ -12,5 +14,3 @@ include('Axioms/general.ax').
 include('Axioms/division.ax').
 include('Axioms/sin.ax').
 include('Axioms/cos.ax').
-include('Axioms/pi.ax').
-

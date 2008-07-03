@@ -4,6 +4,7 @@
 
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.19 (b) ln (1+cos x) < ln 2 - x^2/4 for x in (0,pi)
+% Impossible with our methods, e.g. since ln (1+cos(pi)) is undefined.
 
 cnf(log_upper_bound_problem_30_1,negated_conjecture,(0 < u)).
 cnf(log_upper_bound_problem_30_1,negated_conjecture,(u < pi)).
@@ -13,5 +14,5 @@ include('Axioms/general.ax').
 include('Axioms/division.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/ln-lower.ax').
-include('Axioms/ln-general.ax').
 include('Axioms/cos.ax').
+include('Axioms/pi.ax').
