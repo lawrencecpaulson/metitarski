@@ -288,14 +288,14 @@ fun isTypedVar (Var _) = true
 local
   fun sz n vs [] = n
     | sz n vs (Var v :: tms) = 
-        if mem v vs then sz (n+10) vs tms
+        if mem v vs then sz (n+20) vs tms
         else sz (n+450) (v::vs) tms
     | sz n vs (Fn (_,[]) :: tms) = sz n vs tms
     | sz n vs (Fn ("rational",_) :: tms) = sz n vs tms
     | sz n vs (Fn (f,args) :: tms) = 
-        if mem f ["*","+","-","^"]  then sz (n+2) vs (args @ tms)
+        if mem f ["*","+","-","^"]  then sz (n+10) vs (args @ tms)
         else if f = "/"  then sz (n+40) vs (args @ tms)
-        else if f = "abs"  then sz (n+500) vs (args @ tms)
+        else if f = "abs"  then sz (n+600) vs (args @ tms)
         else sz (n+100) vs (args @ tms);
 in
   fun typedSymbols tm = sz 0 [] [tm];

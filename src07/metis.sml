@@ -231,7 +231,8 @@ local
                   (StringSet.add avoid name,
                    if not (StringSet.member name used) then formulas
                    else formula :: formulas)
-                | Tptp.CnfFormula _ => raise Bug "get_used"
+                | Tptp.CnfFormula {name,...} =>
+                  (StringSet.add avoid name, formulas)
 
             val {comments = _, formulas} = tptp
             val (avoid,formulas) = List.foldl get_used (avoid,[]) formulas

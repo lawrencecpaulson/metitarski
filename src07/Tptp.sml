@@ -396,12 +396,14 @@ datatype formula =
 fun destCnfFormula (CnfFormula x) = x
   | destCnfFormula _ = raise Error "destCnfFormula";
 
-val isCnfFormula = can destCnfFormula;
+fun isCnfFormula (CnfFormula _) = true
+  | isCnfFormula _ = false;
 
 fun destFofFormula (FofFormula x) = x
   | destFofFormula _ = raise Error "destFofFormula";
 
-val isFofFormula = can destFofFormula;
+fun isFofFormula (FofFormula _) = true
+  | isFofFormula _ = false;
 
 fun formulaFunctions (CnfFormula {clause,...}) = clauseFunctions clause
   | formulaFunctions (FofFormula {formula,...}) = Formula.functions formula;
@@ -1025,8 +1027,7 @@ fun isCnfProblem ({formulas,...} : problem) =
     in
       case (cnf,fof) of
         (false,false) => raise Error "TPTP problem has no formulas"
-      | (true,true) => raise Error "TPTP problem has both cnf and fof formulas"
-      | (cnf,_) => cnf
+      | (cnf,_) => cnf andalso not fof
     end;
 
 fun isFofProblem prob = not (isCnfProblem prob);
@@ -1076,41 +1077,42 @@ in
       end;
 end;
 
+val clauseOfLits = LiteralSet.fromList o List.mapPartial (total destLiteral);
+
 local
   fun addCnfFormula (CnfFormula {name,role,clause}, acc) =
       if mem (Boolean true) clause then acc
       else
-        let
-          val litl = List.mapPartial (total destLiteral) clause
-          val lits = LiteralSet.fromList litl
-          val (names,roles,axioms,conjecture) = acc
-        in
-          if LiteralSetMap.inDomain lits names then acc
-      else
-        let
-              val names = LiteralSetMap.insert names (lits,name)
-              val roles = LiteralSetMap.insert roles (lits,role)
-              val (axioms,conjecture) =
-                  if roleIsCnfConjecture role then (axioms, lits :: conjecture)
-                  else (lits :: axioms, conjecture)
-        in
-              (names,roles,axioms,conjecture)
-        end
-        end
-    | addCnfFormula (FofFormula _, _) = raise Bug "destCnfProblem";
+	let
+	  val lits = clauseOfLits clause
+	  val (names,roles,axioms,conjecture) = acc
+	in
+	  if LiteralSetMap.inDomain lits names then acc
+	  else
+	    let
+	      val names = LiteralSetMap.insert names (lits,name)
+	      val roles = LiteralSetMap.insert roles (lits,role)
+	      val (axioms,conjecture) =
+		  if roleIsCnfConjecture role then (axioms, lits :: conjecture)
+		  else (lits :: axioms, conjecture)
+	    in
+		  (names,roles,axioms,conjecture)
+	    end
+	end
+      | addCnfFormula (FofFormula _, _) = raise Bug "destCnfProblem";
 in
   fun destCnfProblem ({comments,formulas} : problem) =
       let
-        val names = LiteralSetMap.new ()
-        val roles = LiteralSetMap.new ()
-        val (names,roles,axioms,conjecture) =
-            foldl addCnfFormula (names,roles,[],[]) formulas
-        val problem = {axioms = rev axioms, conjecture = rev conjecture}
+	val names = LiteralSetMap.new ()
+	val roles = LiteralSetMap.new ()
+	val (names,roles,axioms,conjecture) =
+	    foldl addCnfFormula (names,roles,[],[]) formulas
+	val problem = {axioms = rev axioms, conjecture = rev conjecture}
       in
-        {comments = comments,
-         names = names,
-         roles = roles,
-         problem = problem}
+	{comments = comments,
+	 names = names,
+	 roles = roles,
+	 problem = problem}
       end;
 end;
 
@@ -1120,25 +1122,39 @@ type normalizedFof =
       problem : Problem.problem,
       proofs : clauseProofs};
 
-val initialNormalizedFof : normalizedFof =
+fun initialNormalizedFof (prob : Problem.problem) : normalizedFof =
     {definitions = [],
      roles = LiteralSetMap.new (),
-     problem = {axioms = [], conjecture = []},
+     problem = prob,
      proofs = LiteralSetMap.new ()};
 
 local
   fun partitionFofFormula (fm,(axioms,goals)) =
       case fm of
         FofFormula {name,role,formula} =>
-        if roleIsFofConjecture role then (axioms, (name,formula) :: goals)
-        else ((name,formula) :: axioms, goals)
-      | _ => raise Bug "Tptp.partitionFofFormula";
+	  if roleIsFofConjecture role then (axioms, (name,formula) :: goals)
+	  else ((name,formula) :: axioms, goals)
+      | CnfFormula _ => (axioms, goals);
 
   fun partitionFofFormulas fms =
       let
         val (axioms,goals) = List.foldl partitionFofFormula ([],[]) fms
       in
         {axioms = rev axioms, goals = rev goals}
+      end;
+
+  fun partitionCnfFormula (fm,(axioms,goals)) =
+      case fm of
+        FofFormula _ => (axioms,goals)
+      | CnfFormula {name,role,clause} => 
+	  if roleIsCnfConjecture role then (axioms, clauseOfLits clause :: goals)
+	  else (clauseOfLits clause :: axioms, goals);
+
+  fun partitionCnfFormulas fms : Problem.problem =
+      let
+        val (axioms,goals) = List.foldl partitionCnfFormula ([],[]) fms
+      in
+        {axioms = axioms, conjecture = goals}
       end;
 
   fun addClauses role new acc : normalizedFof =
@@ -1202,7 +1218,8 @@ in
   fun normalizeFof ({formulas,...} : problem) : normalizedFof list =
       let
         val {axioms,goals} = partitionFofFormulas formulas
-        val acc = (initialNormalizedFof, Normalize.cnfStateInitial)
+        val acc = (initialNormalizedFof (partitionCnfFormulas formulas), 
+                   Normalize.cnfStateInitial)
         val acc = List.foldl (addFof ROLE_AXIOM) acc axioms
       in
         if null goals then [mkProblem acc]
@@ -1245,9 +1262,9 @@ fun normalizeFofToCnf (problem as {comments,...}) =
             val comments =
                 comments @ ["FOFtoCNF subgoal: " ^ Int.toString i ^ "/" ^ n]
             val prob = mkCnfProblem {comments = comments,
-                                     names = names,
-                                     roles = roles,
-                                     problem = p}
+					  names = names,
+					  roles = roles,
+					  problem = p}
           in
             (prob,i)
           end
