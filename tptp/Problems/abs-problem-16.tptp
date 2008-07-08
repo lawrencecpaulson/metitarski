@@ -1,6 +1,6 @@
 %---- Absolute Value Problem
 
-%---- 16 |exp(|X|)-(1+|X|/2)^2| <= |X|^2 exp(|X|) / 4
+fof(abs_problem_16,conjecture,(! [X] : abs (exp(abs(X))-(1+(abs(X))/2)^2) <= X^2 * exp(abs(X)) / 4 )).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Exponential Function Inequalities.
@@ -10,7 +10,6 @@
 
 %Can be solved in about 11 minutes with --maxweight 60
 %Can be solved in under 20 seconds provided we constrain u to be negative or >=0.
-cnf(abs_problem_16_1,negated_conjecture,(~ abs (exp(abs(u))-(1+(abs(u))/2)^2) <= u^2 * exp(abs(u)) / 4 )).
 
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').

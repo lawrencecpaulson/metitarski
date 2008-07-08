@@ -1,6 +1,6 @@
 %---- Absolute Value Problem
 
-%---- 13 |exp(X)-(1+X)| <= |exp(|X|)-(1+|X|)|
+fof(abs_problem_13,conjecture,(! [X] : abs(exp(X)-(1+X)) <= abs(exp(abs(X))-(1+abs(X))) )).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Exponential Function Inequalities.
@@ -8,9 +8,7 @@
 % (d) If z in C then |e^z-(1+z/n)^n| <= |e^|z|-(1+|z|/n)^n| <= |z|^2 e^|z| / 2n
 % n = 1
 
-% Provable, but needs over 500 seconds (2008-02-01)
-
-cnf(abs_problem_13_1,negated_conjecture,(~ abs(exp(u)-(1+u)) <= abs(exp(abs(u))-(1+abs(u)))  )).
+% Provable, but needs over 500 seconds (2008-02-01); now easy (2008-07-08)
 
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').

@@ -1,16 +1,12 @@
 %---- Absolute Value Problem
 
-%---- 5sw   -1/3 < X <= 3 ==> |ln(1+X)| <= |X| / sqrt(1+X)
+fof(abs_problem_5,conjecture,(! [X] : ((-1/3 < X & X<=1) => (abs(ln(1+X)) <= 1/12 + abs(X)/sqrt(1+X))) )).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.
 % (d) If x > -1, then 2 |x| / (2 + x) <= |log (1+x)| <= |x| / sqrt (1+x)
 
 % Related to log-lower-17 and log-upper-18
-
-cnf(abs_problem_5_sqrt_1,negated_conjecture,(-(1/3) < u)).
-cnf(abs_problem_5_sqrt_2,negated_conjecture,(u <= 1)).
-cnf(abs_problem_5_sqrt_3,negated_conjecture,(~ abs(ln(1+u)) <= 1/12 + abs(u)/sqrt(1+u))).
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
