@@ -1,11 +1,6 @@
 %---- Inverse Tangent Problem
 
-%---- 7w   abs(X) <= 10000 ==> abs(atan (X)) <= pi/2
-
-% Source: Searching Internet.
-
-cnf(atan_problem_7_1,negated_conjecture,(abs(u) <= 10000)).
-cnf(atan_problem_7_2,negated_conjecture,(~ abs(atan (u)) <= pi/2)).
+fof(atan_problem_7,conjecture,(! [X] : (abs(X) <= 10000 => abs(atan (X)) <= pi/2) )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

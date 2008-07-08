@@ -1,15 +1,11 @@
 %---- Arctan Error Analysis
 
-%---- 4   0 < X <= 1 ==> |atan (X)/X - (1 - 0.3333314528 X^2 + 0.1999355085 X^4 - 0.1420889944 X^6 + 0.1065626393 X^8 - 0.0752896400 X^10 + 0.0429096138 X^12 - 0.0161657367 X^14 + 0.0028662257 X^16)| <= 2*10^-8 (original)
+fof(atan_error_analysis_4,conjecture,(! [X] : ((0 < X & X <= 1) => abs((atan(X)/X)-(1 - 3333314528/(10^10) * X^2 + 1999355085/(10^10) * X^4 - 1420889944/(10^10) * X^6 + 1065626393/(10^10) * X^8 - 752896400/(10^10) * X^10 + 429096138/(10^10) * X^12 - 161657367/(10^10) * X^14 + 28662257/(10^10) * X^16)) <= 2/(10^8)) )).
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.4.49 0 <= x <= 1 arctan(x)/x = 1 + sum (k=1 to 8) a2k x^(2k) + epsilon (x)
 % |epsilon(x)| <= 2*10^-8
 % a2 = -0.3333314528 a4 = 0.1999355085 a6 = - 0.1420889944 a8 = 0.1065626393 a10 = -0.0752896400 a12 = 0.0429096138 a14 = -0.0161657367 a16 = 0.0028662257 
-
-cnf(atan_error_analysis_4_1,negated_conjecture,(0 < u)).
-cnf(atan_error_analysis_4_1,negated_conjecture,(u <= 1)).
-cnf(atan_error_analysis_4_3,negated_conjecture,(~ abs(((atan(u))/u)-(1 - 3333314528/(10^10) * u^2 + 1999355085/(10^10) * u^4 - 1420889944/(10^10) * u^6 + 1065626393/(10^10) * u^8 - 752896400/(10^10) * u^10 + 429096138/(10^10) * u^12 - 161657367/(10^10) * u^14 + 28662257/(10^10) * u^16)) <= 2/(10^8))).
 
 include('Axioms/general.ax').
 include('Axioms/atan-upper.ax').

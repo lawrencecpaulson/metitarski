@@ -1,10 +1,6 @@
 %---- Inverse Tangent Problem
 
-%---- 7   abs(atan (X)) <= pi/2
-
-% Source: Searching Internet.
-
-cnf(atan_problem_7_1,negated_conjecture,(~ abs(atan (u)) <= pi/2)).
+fof(atan_problem_7,conjecture,(! [X] : abs(atan (X)) <= pi/2 )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

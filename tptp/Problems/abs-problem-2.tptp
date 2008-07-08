@@ -1,6 +1,6 @@
 %---- Absolute Value Problem
 
-fof(abs_problem_2,conjecture,(! [X] : ((abs(X) <= 1/2) => (abs(ln(1+X) - X) <= 2*X^2)) )).
+fof(abs_problem_2,conjecture,(! [X] : ((abs(X) <= 1/2) => abs(ln(1+X) - X) <= 2*X^2) )).
 
 % Source: Ln.thy
 % Author: Jeremy Avigad

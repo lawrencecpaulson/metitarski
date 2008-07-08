@@ -1,18 +1,14 @@
 %---- Inverse Tangent Problem
 
-%---- 1w   0 < X <= 1 ==> atan (X) > 8(3)^(1/2)X/(3*(3)^(1/2)+(75+80X^2)^(1/2))
+fof(atan_problem_1,conjecture,(! [X,Z] : ((0 < X & X<=1 & 0 <= Z & Z^2 = 75 + 80 * X^2) => atan (X) > 8*X*173205/100000/(3*173205/100000 + Z)) )).
+
+% When converting to first order format it was necessary to approximate sqrt(3)
+% by a fraction in order to eliminate a variable. The conversion to clause form 
+% changes the order of the clauses, making the proof fail. (QEPCAD takes too long)
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities.
 % (l) If x > 0 then arctan x > 8(3)^1/2x/(3*(3)^1/2+(75+80x^2)^1/2)
-
-cnf(atan_problem_1_1,negated_conjecture,(0 < u)).
-cnf(atan_problem_1_2,negated_conjecture,(u <= 1)).
-cnf(atan_problem_1_3,negated_conjecture,(v^2 = 3)).
-cnf(atan_problem_1_4,negated_conjecture,(0 < v)).
-cnf(atan_problem_1_5,negated_conjecture,(w^2 = 75 + 80 * u^2)).
-cnf(atan_problem_1_6,negated_conjecture,(0 < w)).
-cnf(atan_problem_1_7,negated_conjecture,(~ atan (u) > 8*u*v/(3*v+w))).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

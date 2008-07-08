@@ -1,6 +1,6 @@
 %---- Absolute Value Problem
 
-fof(abs_problem_7,conjecture,(! [X] : ((abs(X) < 1) => (abs(X)/(1+abs(X)) <= abs(ln(1+X))  )) )).
+fof(abs_problem_7,conjecture,(! [X] : ((abs(X) < 1) => abs(X)/(1+abs(X)) <= abs(ln(1+X))  ) )).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.

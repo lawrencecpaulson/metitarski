@@ -1,6 +1,6 @@
 %---- Inverse Tangent Problem
 
-%---- 3   129/32 <= X \/ X <= 157/128 ==> -pi <= atan (22X^5 + 650X^3 -1029X) / (81X^4 + 2495X^2 - 98) \/ atan (22X^5 + 650X^3 -1029X) / (81X^4 + 2495X^2 - 98) <= -5/4 pi
+fof(atan_problem_3,conjecture,(! [X] : ((3/10 <= X & (X <= 157/128 | 129/32 <= X)) => (-pi <= atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) | atan ((22*X^5 + 650*X^3 -1029*X)/(81*X^4+2495*X^2-98)) <= -(5/4)*pi)) )).
 
 % Source: Applications of Real Number Theorem Proving in PVS
 % Author: H. Gottliebsen, R. Hardy, O. Lightfoot, and U. Martin
@@ -11,11 +11,6 @@
 
 % Something is wrong with this problem: the denominator goes to zero
 %      when u = +/- 0.19876!   (There are also two imaginary roots.)
-
-cnf(atan_problem_3_0,negated_conjecture,(3/10 <= u)).
-cnf(atan_problem_3_1,negated_conjecture,(u <= 157/128 | 129/32 <= u)).
-cnf(atan_problem_3_2,negated_conjecture,(~ -pi <= atan ((22*u^5 + 650*u^3 - 1029*u)/(81*u^4+2495*u^2-98)))).
-cnf(atan_problem_3_3,negated_conjecture,(~ atan ((22*u^5 + 650*u^3 -1029*u)/(81*u^4+2495*u^2-98)) <= -(5/4)*pi)).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

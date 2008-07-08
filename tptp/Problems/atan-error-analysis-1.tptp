@@ -1,14 +1,9 @@
 %---- Arctan Error Analysis
 
-%---- 1   0 <= X <= 1 ==> |atan (X) - (-0.00245220854 + (1.066294780 - 0.2759921995 X) X)| <= 0.002452221118 (original)
+fof(atan_error_analysis_1,conjecture,(! [X] : ((0 <= X & X <= 1) => abs(atan(X)-(-245220854/(10^11) + (1066294780/(10^9) - 2759921995/(10^10)*X)*X)) <= 2452221118/(10^12)) )).
 
 % Source: Elementary Functions, Algorithms and Implementation, J-M. Muller, 1997.
 % Section 3.3 page 33, Table 3.3.
-
-
-cnf(atan_error_analysis_1_1,negated_conjecture,(0 <= u)).
-cnf(atan_error_analysis_1_1,negated_conjecture,(u <= 1)).
-cnf(atan_error_analysis_1_2,negated_conjecture,(~ abs(atan(u)-(-245220854/(10^11) + (1066294780/(10^9) - 2759921995/(10^10)*u)*u)) <= 2452221118/(10^12))).
 
 include('Axioms/general.ax').
 include('Axioms/atan-upper.ax').
