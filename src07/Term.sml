@@ -288,7 +288,7 @@ fun isTypedVar (Var _) = true
 local
   fun sz n vs [] = n
     | sz n vs (Var v :: tms) = 
-        if mem v vs then sz (n+20) vs tms
+        if mem v vs then sz (n+10) vs tms
         else sz (n+450) (v::vs) tms
     | sz n vs (Fn (_,[]) :: tms) = sz n vs tms
     | sz n vs (Fn ("rational",_) :: tms) = sz n vs tms
