@@ -1,0 +1,15 @@
+
+%----  HEATING  14 < 18.37810945-3.333333333*exp(-.9000000000*t)+2.477611940*exp(-.3651530771*t)+2.477611940*exp(-1.834846923*t)+280.4665756*exp(.7348469229*t)-280.4665756*exp(-.7348469229*t)      
+
+           
+
+% Source: 
+
+cnf(HEATING_1,negated_conjecture,(0 <= u)).
+cnf(HEATING_3,negated_conjecture,(~ 14 < 1837810945/100000000-3333333333/1000000000*exp(-9/10*u)+247761194/100000000*exp(-3651530771/10000000000*u)+247761194/100000000*exp(-1834846923/1000000000*u)+2804665756/10000000*exp(7348469229/10000000000*u)-2804665756/10000000*exp(-7348469229/10000000000*u))).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/exp-general.ax').
+include('Axioms/exp-lower.ax').
+include('Axioms/exp-upper.ax').

@@ -1,0 +1,17 @@
+
+%----  Chua  1.199043742+2.789288834*exp(-0.9830484921e-1*t)+0.1166742473e-1*exp(-0.2724000395e-2*t)*cos(0.2336204200e-1*t)+0.5404794122e-1*exp(-0.2724000395e-2*t)*sin(0.2336204200e-1*t) <= 4
+
+% Source: 
+
+cnf(Chua_1,negated_conjecture,(0 <= u)).
+cnf(Chua_2,negated_conjecture,(u <= 2)).
+cnf(Chua_3,negated_conjecture,(~ 1199043742*10^(-9)+2789288834*10^(-9)*exp(-9830484921*10^(-11)*u)+1166742473*10^(-11)*exp(-2724000395*10^(-12)*u)*cos(2336204200*10^(-11)*u)+5404794122*10^(-11)*exp(-2724000395*10^(-12)*u)*sin(2336204200*10^(-11)*u) <= 6)).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/exp-general.ax').
+include('Axioms/exp-lower.ax').
+include('Axioms/exp-upper.ax').
+include('Axioms/sin.ax').
+include('Axioms/cos.ax').
+include('Axioms/pi.ax').

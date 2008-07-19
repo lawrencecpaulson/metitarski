@@ -1,0 +1,13 @@
+
+%----  MUTANT-1  17500.*exp(-0.2777778000e-3*t) < 27488
+
+% Source: 
+
+cnf(MUTANT_1,negated_conjecture,(0 <= u)).
+cnf(MUTANT_3,negated_conjecture,(~ 17500*exp(-2777778/10000000000*u) < 27488)).
+
+include('Axioms/general.ax').
+include('Axioms/division.ax').
+include('Axioms/exp-general.ax').
+include('Axioms/exp-lower.ax').
+include('Axioms/exp-upper.ax').
