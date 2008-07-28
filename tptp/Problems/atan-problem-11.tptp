@@ -1,6 +1,6 @@
 %---- Inverse Tangent Problem
 
-%---- 11 0 <= X <= 1 ==> atan (X) <= 3.04X/1+2sqrt(1+X^2)
+fof(atan_problem_11,conjecture,(! [X,Y] : ((0 <= X & X <= 1 & 0 <= Y & Y^2 = 1+X^2) => atan(X) <= (304/100)*X/(1+2*Y)) )).
 
 % Source: http://mathforum.org/kb/thread.jspa?forumID=13&threadID=90924&messageID=450437#450437
 % arctan(x) , inequalities
@@ -16,12 +16,6 @@
 % If g(b)-g(a)=(b-a)g'(c) show that
 % sqrt{ab}<|c|< |(a+b)/2| .
 % ======================
-
-cnf(atan_problem_10_1,negated_conjecture,(0 <= u)).
-cnf(atan_problem_10_1,negated_conjecture,(u <= 1)).
-cnf(atan_problem_10_2,negated_conjecture,(v^2 = 1+u^2)).
-cnf(atan_problem_10_3,negated_conjecture,(v > 0)).
-cnf(atan_problem_10_4,negated_conjecture,(~ atan (u) <= (304/100)*u/(1+2*v))).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

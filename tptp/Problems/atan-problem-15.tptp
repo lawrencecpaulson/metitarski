@@ -1,7 +1,6 @@
-
 %---- Inverse Tangent Problem
 
-%---- 15  0.4131452940 <= w <= 0.7764324880 ==> 55+8 X(w) > Y(w) 
+fof(atan_problem_15,conjecture,(! [X] : ((4131452940/10000000000 <= X & X <= 7764324880/10000000000) => 55 + 8 * atan ((797*X^6 + 14382*X^4 + 755*X^2 - 3194) / (800*X^8 + 4803*X^6 + 12054*X^4 - 1597*X^2 + 55)) > 36) )).
 
 % Source: Interactions Between PVS and Maple in Symbolic Analysis of Control Systems
 % Author: R. Hardy
@@ -11,10 +10,6 @@
 % where w>=0, and p=640000w^16+7684800w^14+42990418w^12+136160432w^10+338091528w^8-21346562w^6-87425842w^4-4998610w^2+10204661
 % w1,1=0.4231452940, w1,2=0.7664324880, w1,3=1.631039454
 % w in [w1,1-0.01,w1,2+0.01] 55+8*X(w) > Y(w).
-
-cnf(atan_problem_15_1,negated_conjecture,(4131452940/10000000000 = u | u = 7764324880/10000000000)).
-cnf(atan_problem_15_2,negated_conjecture,(~ 55 + 8 * atan ((797*u^6 + 14382*u^4 + 755*u^2 - 3194) / (800*u^8 + 4803*u^6 + 12054*u^4 - 1597*u^2 + 55)) > 36)).
-
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

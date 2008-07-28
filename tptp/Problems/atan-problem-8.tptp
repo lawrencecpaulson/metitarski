@@ -1,11 +1,8 @@
 %---- Inverse Tangent Problem
 
-%---- 8   0 <= X ==> |atan (X) - X| <= X^3/3
+fof(atan_problem_8,conjecture,(! [X] : (0 <= X => abs(atan (X) - X) <= X^3/3) )).
 
-% Source: Searching Interenet.
-
-cnf(atan_problem_8_1,negated_conjecture,(0 <= u)).
-cnf(atan_problem_8_2,negated_conjecture,(~ abs(atan (u) - u) <= (u^3/3))).
+% Source:  Internet
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

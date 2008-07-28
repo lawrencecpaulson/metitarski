@@ -1,12 +1,9 @@
 %---- Inverse Tangent Problem
 
-%---- 9   X > 0 ==> (X + 1/X) * atan (X) > 1
+fof(atan_problem_9,conjecture,(! [X] : (X > 0 => (X + 1/X) * atan(X) > 1) )).
 
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.15 Establish the following inequalities: (a) (x + 1/x) * atan (x) > 1 for x > 0.
-
-cnf(atan_problem_9_1,negated_conjecture,(u > 0)).
-cnf(atan_problem_9_2,negated_conjecture,(~ (u+(1/u)) * atan (u) > 1)).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
