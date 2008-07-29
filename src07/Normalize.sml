@@ -623,7 +623,7 @@ val newSkolemFunction =
         val i = Option.getOpt (NameMap.peek m n, 0)
         val () = counter := NameMap.insert m (n, i + 1)
       in
-        skolemPrefix ^ n ^ (if i = 0 then "" else "_" ^ Int.toString i)
+        skolemPrefix ^ n ^ (if i = 0 then "" else "C" ^ Int.toString i)
       end
     end;
 
