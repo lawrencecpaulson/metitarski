@@ -61,9 +61,9 @@ endif
 
 #Note that "poly" must be on the search path!!
 build: $(MSRC)
-	echo 'use"load07.ML"; cd".."; PolyML.export("metisrcf",metis);' | poly
-	cc -o metisrcf metisrcf.o $(POLYDIR) -lpolymain -lpolyml
-	mv metisrcf $(HOME)/bin; date
+	echo 'use"load07.ML"; cd".."; PolyML.export("metit",metis);' | poly
+	cc -o metit metit.o $(POLYDIR) -lpolymain -lpolyml
+	mv metit $(HOME)/bin; date
 
 clean:
 	rm *.o
