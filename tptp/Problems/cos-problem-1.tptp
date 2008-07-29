@@ -1,13 +1,9 @@
 %---- Cosine Problem
 
-%---- 1   0 < X < 1/2 ==> cos (pi X) > 1 - 2X
+fof(cos_problem_1,conjecture,(! [X] : ((0 < X & X < 1/2) => cos(pi*X) > 1 - 2*X) )).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.4.9 If 0 < r < 1/2, then cos pi r > 1 - 2r
-
-cnf(cos_problem_1_1,negated_conjecture,(0 < u)).
-cnf(cos_problem_1_2,negated_conjecture,(u < 1/2)).
-cnf(cos_problem_1_3,negated_conjecture,(~ cos (pi*u) > 1 - 2*u)).
 
 %Seemingly not provable because our upper bound for pi violates the result as
 %   u approaches 1/2.

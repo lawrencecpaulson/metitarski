@@ -1,17 +1,8 @@
 %---- Cosine Problem
 
-%---- 4   0 <= X <= pi ==> cos (X) <= 1
+fof(cos_problem_4,conjecture,(! [X] : ((0 <= X & X <= pi) => cos(X) <= 1) )).
 
-% Source 1: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
-% 4.3.81 cos x <= sin x / x <= 1 (0 <= x <= pi)
-
-% Source 2: A Dictionary of Inequalities, P. S. Bullen, 1998.
-% Trigonometric Function Inequalities.
-% (a) If 0 < |x| <= pi/2, then cos x < sin x / x < 1
-
-cnf(cos_problem_4_1,negated_conjecture,(0 <= u)).
-cnf(cos_problem_4_2,negated_conjecture,(u <= pi)).
-cnf(cos_problem_4_3,negated_conjecture,(~ cos (u) <= 1)).
+% This problem is trivial of course.
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

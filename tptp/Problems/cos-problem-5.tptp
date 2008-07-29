@@ -1,16 +1,10 @@
 %---- Cosine Problem
 
-%---- 5   (3)^(1/2) <= X ==> (X + 1) * cos pi/(X+1) - X * cos pi/X > 1
+fof(cos_problem_5,conjecture,(! [X,Y] : ((Y <= X & 0 <= Y & Y^2 = 3) => (X+1) * cos(pi/(X+1)) - X * cos(pi/X) > 1) )).
 
 % Source 2: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities.
 % (c) If x >= (3)^(1/2), then (x+1) cos pi/(x+1) - x cos pi/x > 1
-
-cnf(cos_problem_5_1,negated_conjecture,(0 <= u)).
-cnf(cos_problem_5_2,negated_conjecture,(v^2 = 3)).
-cnf(cos_problem_5_3,negated_conjecture,(0 <= v)).
-cnf(cos_problem_5_4,negated_conjecture,(v <= u)).
-cnf(cos_problem_5_5,negated_conjecture,(~ (u+1) * cos (pi/(u+1)) - u * cos (pi/u) > 1)).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

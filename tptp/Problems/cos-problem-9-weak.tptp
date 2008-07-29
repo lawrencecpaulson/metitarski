@@ -1,14 +1,10 @@
 %---- Cosine Problem
 
-%---- 9w   2 < X <= 3 ==> cos (pi/X) <= 1/80 + (cos pi/(X+1))^2
+fof(cos_problem_9,conjecture,(! [X] : ((2 < X & X <= 3) => cos(pi/X) <= 1/80 + cos(pi/(X+1))^2) )).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.4.8 Let 2 < a <= 3. Then cos pi/a <= cos^2 pi/(a+1). 
 % For a >= 3, the inequality is reversed.
-
-cnf(cos_problem_9_1,negated_conjecture,(2 < u)).
-cnf(cos_problem_9_2,negated_conjecture,(u <= 3)).
-cnf(cos_problem_9_3,negated_conjecture,(~ cos(pi/u) <= 1/80 + cos(pi/(u+1))^2)).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
