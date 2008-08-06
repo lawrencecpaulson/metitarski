@@ -1,6 +1,6 @@
 %---- Absolute Value Problem
 
-fof(abs_problem_1,conjecture,(! [X] : ((0 <= X & X<=1) => abs(ln(1+X) - X) <= X^2) )).
+fof(abs_problem_1,conjecture, ! [X] : ((0 <= X & X<=1) => abs(ln(1+X) - X) <= X^2) ).
 
 % Source: Ln.thy
 % Author: Jeremy Avigad

@@ -1,15 +1,12 @@
 %---- Ground Problem
 
-%---- 19w  e^(1.05pi) > pi^e 
+fof(ground_problem_19,conjecture, exp(pi*105/100) > pow(pi, exp(1)) ).
 
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.16 (a) e^pi > pi^e
 
 % Not trivial: the lhs is 23.14069263, the rhs is 22.45915772, the difference
 %    is only 0.6815349144.
-
-cnf(ground_problem_19,negated_conjecture,(~ exp(pi*105/100) > exp(exp(1) * ln(pi)) )).
-
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').

@@ -1,13 +1,11 @@
 %---- Ground Problem
 
-%---- 21w  2^sqrt(2) < exp(1 + 1/13).
+fof(ground_problem_21,conjecture, pow(2, sqrt(2)) < exp(1 + 1/13) ).
 
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.16 (b) 2^sqrt(2) < e
 
 % The lhs is 2.665144143, the rhs is 2.718281828, the difference is only 0.05313768546.
-
-cnf(ground_problem_21,negated_conjecture,(~ exp(sqrt(2) * ln(2)) < exp(1 + 1/13) )).
 
 include('Axioms/general.ax').
 include('Axioms/sqrt-lower.ax').

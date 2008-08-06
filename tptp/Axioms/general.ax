@@ -14,3 +14,18 @@ cnf(lgen_less_neg,axiom,
     ( X < Y
     | ~ lgen(1,X,Y) )).
 
+cnf(pow_def,axiom,
+    ( pow(X,Y) = exp(Y*ln(X)) )).
+
+cnf(sinh_def,axiom,
+    ( sinh(X) = (exp(X) - exp(-X))/2 )).
+
+cnf(cosh_def,axiom,
+    ( cosh(X) = (exp(X) + exp(-X))/2 )).
+
+cnf(tan_def,axiom,
+    ( tan(X) = sin(X)/cos(X) )).
+
+cnf(tanh_def,axiom,
+    ( tanh(X) = (exp(2*X) - 1) / (exp(2*X) + 1) )).
+

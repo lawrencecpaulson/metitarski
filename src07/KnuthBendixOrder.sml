@@ -25,22 +25,31 @@ val uniformWeight : Term.function -> int = K 1;
 
 (*LCP: Metis-RCF requires high weights for some functions.*)
 fun non_uniformWeight "ln"  = 500  (*or omega^2 ?*)
-  | non_uniformWeight "exp" = 500  (*or omega^2 ?*)
-  | non_uniformWeight "sin" = 500  (*or omega^2 ?*)
-  | non_uniformWeight "cos" = 500  (*or omega^2 ?*)
-  | non_uniformWeight "atan" = 500  (*or omega^2 ?*)
-  | non_uniformWeight "sqrt" = 500  (*or omega^2 ?*)
+  | non_uniformWeight "exp" = 500
+  | non_uniformWeight "pow" = 1500
+  | non_uniformWeight "sin" = 500
+  | non_uniformWeight "cos" = 500
+  | non_uniformWeight "tan" = 1500
+  | non_uniformWeight "sinh" = 1500
+  | non_uniformWeight "cosh" = 1500
+  | non_uniformWeight "tanh" = 2500
+  | non_uniformWeight "atan" = 500
+  | non_uniformWeight "sqrt" = 500
   | non_uniformWeight "abs" = 1000  (*gives markedly better results for slowest abs problems*)
-  | non_uniformWeight "lgen" = 200  (*or omega^2 ?*)
+  | non_uniformWeight "lgen" = 200
   | non_uniformWeight "/" = 50     (*or omega?*)
   | non_uniformWeight _ = 1; 
 
 (*LCP: Extended KBO has a subterm coefficient function.*)
 fun subterm_coeff "ln"  = 100
   | subterm_coeff "exp" = 100
-  | subterm_coeff "sin"  = 100
+  | subterm_coeff "sin" = 100
   | subterm_coeff "cos" = 100
+  | subterm_coeff "tan" = 2
   | subterm_coeff "atan" = 100
+  | subterm_coeff "sinh" = 2
+  | subterm_coeff "cosh" = 2
+  | subterm_coeff "tanh" = 2
   | subterm_coeff "sqrt" = 100
   | subterm_coeff _ = 1; 
 
