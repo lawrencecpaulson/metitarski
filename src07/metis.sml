@@ -182,7 +182,7 @@ local
             display_proof_end filename
           end;
 
-    fun display_fof_proof filename tptp acc =
+    fun display_fof_proof filename names tptp acc =
       if notshowing "proof" then ()
       else
           let
@@ -219,7 +219,7 @@ local
                   (avoid,used,defs,acc)
                 end
 
-            val avoid = StringSet.empty
+            val avoid = Tptp.allClauseNames names
             and used = StringSet.empty
             and defs = StringMap.new ()
             val (avoid,used,defs,acc) =
@@ -249,8 +249,6 @@ local
             val formulas = StringMap.foldl add_def formulas defs
 
             val axioms = {comments = [], formulas = rev formulas}
-
-            val names = Tptp.noClauseNames
 
             fun display n ((roles,proofs,proof),(start,i)) =
                 let
@@ -349,9 +347,10 @@ in
           end
         else
           let
+            val {names,...} = Tptp.destCnfProblem tptp
             fun refuteAll acc [] =
-          let
-            val status =
+		let
+		  val status =
                       if !TEST then Tptp.STATUS_UNKNOWN
                       else if Tptp.hasConjecture tptp then Tptp.STATUS_THEOREM
                       else Tptp.STATUS_UNSATISFIABLE
@@ -359,7 +358,7 @@ in
                   val () = display_status filename status
 
                   val () = if !TEST then ()
-                           else display_fof_proof filename tptp acc
+                           else display_fof_proof filename names tptp acc
                 in
                   true
                 end
@@ -378,12 +377,12 @@ in
                         val status =
                             if Tptp.hasConjecture tptp then
                               Tptp.STATUS_COUNTER_SATISFIABLE
-                else
+	                    else
                               Tptp.STATUS_SATISFIABLE
 
-            val () = display_status filename status
+            		val () = display_status filename status
                         val () = display_saturated filename ths
-          in
+          	      in
                         false
                       end
           end

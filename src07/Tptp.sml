@@ -1102,7 +1102,7 @@ local
 		  (names,roles,axioms,conjecture)
 	    end
 	end
-      | addCnfFormula (FofFormula _, _) = raise Bug "destCnfProblem";
+      | addCnfFormula (FofFormula _, acc) = acc;
 in
   fun destCnfProblem ({comments,formulas} : problem) =
       let
