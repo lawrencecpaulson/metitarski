@@ -1,6 +1,6 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_2,conjecture,(! [X,Y,Z,S] : ((Y < X & Z != 0 & 0 <= S & S^2 = (X^2+Z)*(Y^2+Z)) => (Y-X) / S <= 1/Z*(atan (Y/Z) - atan (X/Z))) )).
+fof(atan_problem_2,conjecture, ! [X,Y,Z,S] : ((Y < X & Z != 0 & 0 <= S & S^2 = (X^2+Z)*(Y^2+Z)) => (Y-X) / S <= 1/Z*(atan (Y/Z) - atan (X/Z))) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities.

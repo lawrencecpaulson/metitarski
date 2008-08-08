@@ -1,6 +1,6 @@
 %---- Cosine Problem
 
-fof(cos_problem_10,conjecture,(! [X] : (3 <= X => (cos (pi/(X+1))^2) <= cos (pi/X)) )).
+fof(cos_problem_10,conjecture, ! [X] : (3 <= X => (cos (pi/(X+1))^2) <= cos (pi/X)) ).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.4.8 Let 2 < a <= 3. Then cos pi/a <= cos^2 pi/(a+1). 

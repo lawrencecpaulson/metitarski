@@ -1,6 +1,6 @@
 %---- Absolute Value Problem
 
-fof(abs_problem_14,conjecture,(! [X] : abs (exp(abs(X)) - (1+abs(X))) <= X^2 * exp(abs(X)) / 2 )).
+fof(abs_problem_14,conjecture, ! [X] : abs (exp(abs(X)) - (1+abs(X))) <= X^2 * exp(abs(X)) / 2 ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Exponential Function Inequalities.

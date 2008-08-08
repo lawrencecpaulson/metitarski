@@ -1,6 +1,6 @@
 %---- Absolute Value Problem
 
-fof(abs_problem_15,conjecture,(! [X] : abs(exp(X)-(1+X/2)^2) <= abs(exp(abs(X)) - (1+abs(X)/2)^2) )).
+fof(abs_problem_15,conjecture, ! [X] : abs(exp(X)-(1+X/2)^2) <= abs(exp(abs(X)) - (1+abs(X)/2)^2) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Exponential Function Inequalities.

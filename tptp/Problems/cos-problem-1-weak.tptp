@@ -1,6 +1,6 @@
 %---- Cosine Problem
 
-fof(cos_problem_1,conjecture,(! [X] : ((0 < X & X < 100/201) => cos(pi*X) > 1 - 2*X) )).
+fof(cos_problem_1,conjecture, ! [X] : ((0 < X & X < 100/201) => cos(pi*X) > 1 - 2*X) ).
 
 %Moving slightly below 1/2 makes it trivial.
 

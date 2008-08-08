@@ -1,6 +1,6 @@
 %---- Absolute Value Problem
 
-fof(abs_problem_13,conjecture,(! [X] : abs(exp(X)-(1+X)) <= abs(exp(abs(X))-(1+abs(X))) )).
+fof(abs_problem_13,conjecture, ! [X] : abs(exp(X)-(1+X)) <= abs(exp(abs(X))-(1+abs(X))) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Exponential Function Inequalities.

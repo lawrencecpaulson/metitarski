@@ -1,6 +1,6 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_8,conjecture,(! [X] : (0 <= X => abs(atan (X) - X) <= X^3/3) )).
+fof(atan_problem_8,conjecture, ! [X] : (0 <= X => abs(atan (X) - X) <= X^3/3) ).
 
 % Source:  Internet
 

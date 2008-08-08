@@ -1,6 +1,6 @@
 %---- Cos Error Analysis
 
-fof(cos_error_analysis_6,conjecture,(! [X] : ((0 <= X & X <= pi/2) => abs(cos(X) - (1 - 49670/(10^5) * X^2 + 3705/(10^5) * X^4)) <= 12/(10^4)) )).
+fof(cos_error_analysis_6,conjecture, ! [X] : ((0 <= X & X <= pi/2) => abs(cos(X) - (1 - 49670/(10^5) * X^2 + 3705/(10^5) * X^4)) <= 12/(10^4)) ).
 
 % Upper bound corrected, 27-06-2008
 

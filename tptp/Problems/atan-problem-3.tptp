@@ -1,6 +1,6 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_3,conjecture,(! [X] : ((3/10 <= X & (X <= 157/128 | 129/32 <= X)) => (-pi <= atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) | atan ((22*X^5 + 650*X^3 -1029*X)/(81*X^4+2495*X^2-98)) <= -(5/4)*pi)) )).
+fof(atan_problem_3,conjecture, ! [X] : ((3/10 <= X & (X <= 157/128 | 129/32 <= X)) => (-pi <= atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) | atan ((22*X^5 + 650*X^3 -1029*X)/(81*X^4+2495*X^2-98)) <= -(5/4)*pi)) ).
 
 % Source: Applications of Real Number Theorem Proving in PVS
 % Author: H. Gottliebsen, R. Hardy, O. Lightfoot, and U. Martin

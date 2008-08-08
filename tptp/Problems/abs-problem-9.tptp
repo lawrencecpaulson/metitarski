@@ -1,6 +1,6 @@
 %---- Absolute Value Problem
 
-fof(abs_problem_9,conjecture,(! [X] : ((abs(X) < 1) => abs(X)/4 < abs(exp(X)-1)) )).
+fof(abs_problem_9,conjecture, ! [X] : ((abs(X) < 1) => abs(X)/4 < abs(exp(X)-1)) ).
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.2.38 1/4 |z| < |e^z-1| < 7/4 |z| (0 < |z| < 1)

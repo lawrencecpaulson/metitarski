@@ -1,6 +1,6 @@
 %---- Arctan Error Analysis
 
-fof(atan_error_analysis_1,conjecture,(! [X] : ((0 <= X & X <= 1/6) => abs(atan(X)-(-245220854/(10^11) + (1066294780/(10^9) - 2759921995/(10^10)*X)*X)) <= 2452221118/(10^12)) )).
+fof(atan_error_analysis_1,conjecture, ! [X] : ((0 <= X & X <= 1/6) => abs(atan(X)-(-245220854/(10^11) + (1066294780/(10^9) - 2759921995/(10^10)*X)*X)) <= 2452221118/(10^12)) ).
 
 % Without more precise bounds for atan, we can prove this only for a narrow interval.
 

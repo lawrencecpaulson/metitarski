@@ -1,6 +1,6 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_11,conjecture,(! [X,Y] : ((0 <= X & X <= 1 & 0 <= Y & Y^2 = 1+X^2) => atan(X) <= (304/100)*X/(1+2*Y)) )).
+fof(atan_problem_11,conjecture, ! [X,Y] : ((0 <= X & X <= 1 & 0 <= Y & Y^2 = 1+X^2) => atan(X) <= (304/100)*X/(1+2*Y)) ).
 
 % Source: http://mathforum.org/kb/thread.jspa?forumID=13&threadID=90924&messageID=450437#450437
 % arctan(x) , inequalities

@@ -1,6 +1,6 @@
 %---- Cosine Problem
 
-fof(cos_problem_5,conjecture,(! [X,Y] : ((Y <= X & 0 <= Y & Y^2 = 3) => (X+1) * cos(pi/(X+1)) - X * cos(pi/X) > 1) )).
+fof(cos_problem_5,conjecture, ! [X,Y] : ((Y <= X & 0 <= Y & Y^2 = 3) => (X+1) * cos(pi/(X+1)) - X * cos(pi/X) > 1) ).
 
 % Source 2: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities.

@@ -1,6 +1,6 @@
 %---- Cosine Problem
 
-fof(cos_problem_4,conjecture,(! [X] : ((0 <= X & X <= pi) => cos(X) <= 1) )).
+fof(cos_problem_4,conjecture, ! [X] : ((0 <= X & X <= pi) => cos(X) <= 1) ).
 
 % This problem is trivial of course.
 
