@@ -1,14 +1,12 @@
 %---- Exp Error Analysis
 
 %---- 4 |X| <= 1 ==> |exp (X) - (0.55404091X^2+1.13018381X+0.98903973)| <= 0.045 (Original)
-%---- 4 |X| <= 1 ==> |exp (X) - (0.55404091X^2+1.13018381X+0.98903973)| <= 0.045 
+
+fof(exp_error_analysis_4,conjecture, ! [X] : (abs(X) <= 1 => abs(exp(X) - (55404091/100000000 * X^2 + 113018381/100000000 * X + 98903973/100000000 )) <= 472/10000)).
 
 % Source: Elementary Functions, Algorithms and Implementation, J-M. Muller, 1997.
 % Section 3.2 page 29, Table 3.1.
 % Maximum absolute errors for various degree-2 polynomial approximations to e^x on [-1,1].
-
-cnf(exp_error_analysis_4_1,negated_conjecture,(abs(u) <= 1 )).
-cnf(exp_error_analysis_4_2,negated_conjecture,(~ abs(exp(u) - (55404091/100000000 * u^2 + 113018381/100000000 * u + 98903973/100000000 )) <= 472/10000 )).
 
 % 0.045 is wrong; at least 0.045017 is necessary when abs(u)=1.
 % 0.0472 is larger than necessary but allows a proof... (30-06-2008)

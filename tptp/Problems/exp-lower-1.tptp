@@ -1,15 +1,12 @@
 % Exp Lower Bound Problem
 
-%---- 1   -1 <= X <= 1 ==> 1 + X <= exp (X) 	(original)
-%---- 1   -1 <= X ==> 1 + X <= exp (X) 
+fof(exp_lower_bound_problem_1,conjecture, ! [X] : 1+X <= exp(X)).
 
+%trivial because it coincides with a built-in bound
 %bounds relaxed 2008-01-25
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
-% 4.2.30 e^x > 1+x
-
-cnf(exp_lower_bound_problem_1_1,negated_conjecture,( -1 <= u )).
-cnf(exp_lower_bound_problem_1_3,negated_conjecture,( ~ 1+u <= exp(u)) ).
+% 4.2.30 e^x >= 1+x
 
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').

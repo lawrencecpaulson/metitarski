@@ -3,6 +3,8 @@
 %---- 7 0 <= X <= 0.693 ==> |exp (-X) - (1 - 0.9999999995 X + 0.4999999206 X^2 - 0.1666653019 X^3 + 0.0416573475 X^4 - 0.0083013598 X^5 + 0.0013298820 X^6 - 0.0001413161 X^7)| <= 2*10^-10 (Original)
 % NO: According to Maple, it is 6.665380348*10^-11
 
+fof(exp_error_analysis_7,conjecture, ! [X] : ((0 <= X & X <= 693/(10^3)) => abs(exp(-X) - (1 - 9999999995/(10^10) * X + 4999999206/(10^10) * X^2 - 1666653019/(10^10) * X^3 + 416573475/(10^10) * X^4 - 83013598/(10^10) * X^5 + 13298820/(10^10) * X^6 - 1413161/(10^10) * X^7)) <= 2/(10^10) )).
+
 %  To prove this will require the Taylor series up to degree of 11 at least.
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
@@ -10,11 +12,6 @@
 % e^-x = 1 + a1 x + a2 x^2 + a3 x^3 + a4 x^4 + a5 x^5 + a6 x^6 + a7 x^7 + epsilon (x)
 % |epsilon (x)| <= 2 * 10^-10
 % a1 = - 0.9999999995 a2 = 0.4999999206 a3 = - 0.1666653019  a4 = 0.0416573475 a5 = - 0.0083013598 a6 = 0.0013298820 a7 = - 0.0001413161
-
-
-cnf(exp_error_analysis_6_1,negated_conjecture,(0 <= u)).
-cnf(exp_error_analysis_6_2,negated_conjecture,(u <= 693/(10^3))).
-cnf(exp_error_analysis_6_3,negated_conjecture,(~ abs(exp(-u) - (1 - 9999999995/(10^10) * u + 4999999206/(10^10) * u^2 - 1666653019/(10^10) * u^3 + 416573475/(10^10) * u^4 - 83013598/(10^10) * u^5 + 13298820/(10^10) * u^6 - 1413161/(10^10) * u^7)) <= 2/(10^10) )).
 
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').
