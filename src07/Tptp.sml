@@ -968,10 +968,13 @@ in
         val funcs = formulasFunctions formulas
         and rels = formulasRelations formulas
 
-        val functionMap = mkMap funcs mkTptpFunc (!functionMapping)
-        and relationMap = mkMap rels mkTptpRel (!relationMapping)
-
-        val maps = {functionMap = functionMap, relationMap = relationMap}
+        val maps = 
+            if orthodox then
+	      {functionMap = mappingToTptp (!functionMapping),
+	       relationMap = mappingToTptp (!relationMapping)}
+            else (*Preserve the symbols such as +, *, / that are used internally.*)
+	      {functionMap = mappingToTptp [],
+	       relationMap = mappingToTptp []}
       in
         map (formulaToTptp maps) formulas
       end;
@@ -1479,7 +1482,7 @@ in
             if orthodox then
 	      {functionMap = mappingToTptp (!functionMapping),
 	       relationMap = mappingToTptp (!relationMapping)}
-            else
+            else (*Preserve the symbols such as +, *, / that are used internally.*)
 	      {functionMap = mappingToTptp [],
 	       relationMap = mappingToTptp []}
 
