@@ -2,10 +2,22 @@
 
 %---- Atan Upper Bounds
 
+cnf(atan_upper_bound_case_01,axiom,
+    ( ~ -1 <= X
+    | ~ X < 0
+    | ~ lgen(R, X - X^3/3, Y)
+    | lgen(R,atan(X),Y) )).
+
 cnf(atan_upper_bound_case_02,axiom,
      ( ~ 0 <= X
      | ~ lgen(R, X, Y)
      | lgen(R,atan(X),Y) )).
+
+cnf(atan_upper_bound_case_14,axiom,
+    ( ~ 0 <= X 
+%    | ~ X <= 1
+    | ~ lgen(R,9998660/(10^7)*X-3302995/(10^7)*X^3+1801410/(10^7)*X^5-851330/(10^7)*X^7+208351/(10^7)*X^9 , Y)
+    | lgen(R,atan(X),Y) )).
 
 %---- Atan Upper Bound Definitions
 % Source: F. Backeljauw, A. Cuyt, A Continued Fractions Package for Special Functions

@@ -1,5 +1,11 @@
 %---- Atan Lower Bounds
 
+cnf(atan_lower_bound_case_02,axiom,
+    ( ~ -1 < X
+    | ~ X < 0
+    | ~ lgen(R, Y, X)
+    | lgen(R,Y,atan(X)) )).
+
 cnf(atan_lower_bound_case_03,axiom,
      ( ~ 0 <= X
      | ~ X <= 1
