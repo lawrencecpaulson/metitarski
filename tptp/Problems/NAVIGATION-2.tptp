@@ -1,11 +1,11 @@
 
-%----  NAVIGATION-2  -.5454545455*exp(-1.100000000*t)+1.853146853-.3076923077*exp(-1.300000000*t) < 2
+%----  NAVIGATION-2  -.6923076923*exp(-1.300000000*t)+3.192307692-1.*t-1.*exp(-1.100000000*t) < 2
 
 % Source: 
 
 cnf(NAVIGATION_1,negated_conjecture,(0 <= u)).
-cnf(NAVIGATION_1,negated_conjecture,(u <= 8)).
-cnf(NAVIGATION_2,negated_conjecture,(~ -5454545455/10000000000*exp((-11/10)*u)+1853146853/10000000000-3076923077/10000000000*exp((-13/10)*u) < 2)).
+cnf(NAVIGATION_1,negated_conjecture,(u <= 3)).
+cnf(NAVIGATION_2,negated_conjecture,(~ -6923076923*10^(-10)*exp(-13*10^(-1)*u)+3192307692*10^(-9)-1*u-1*exp(-11*10^(-1)*u) < 2)).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

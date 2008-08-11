@@ -14,4 +14,5 @@ fof(atan_problem_16,conjecture, ! [X] : ((4131452940/10000000000 <= X & X <= 776
 include('Axioms/general.ax').
 include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
+include('Axioms/atan-upper.ax').
 include('Axioms/pi.ax').
