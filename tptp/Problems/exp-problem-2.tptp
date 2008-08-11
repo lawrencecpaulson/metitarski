@@ -1,14 +1,10 @@
 %----  Exp inequality
 
-%----  2   0 <= X <= 2 ==> exp (X) - (1+X/2)^2 <= X^2/2 exp(X) 
+fof(exp_problem_2,conjecture, ! [X] : ((0 <= X & X <= 2) => exp(X) - (1+X/2)^2 <= exp(X) * X^2 / 2)).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.3-(3) 0 <= e^x - (1+x/n)^n <= e^x x^2/n, n>=1, 0<=x<=n
 % n = 2 
-
-cnf(exp_problem_2_1,negated_conjecture,(0 <= u)).
-cnf(exp_problem_2_2,negated_conjecture,(u <= 2)).
-cnf(exp_problem_2_3,negated_conjecture,( ~ exp(u) - (1+u/2)^2 <= u^2/2 * exp(u) )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

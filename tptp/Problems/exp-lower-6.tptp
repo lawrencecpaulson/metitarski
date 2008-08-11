@@ -1,16 +1,13 @@
 % Exp Lower Bound Problem
 
-%---- 6    1 <= X <= 4 ==> (X^3 + 3X^2 + 6X + 6)/6 <= exp(X) 	(original)
-%---- 6    -3 <= X ==> (X^3 + 3X^2 + 6X + 6)/6 <= exp(X) 
+fof(exp_lower_bound_problem_6,conjecture, ! [X] : (X^3 + 3*X^2 + 6*X + 6) / 6 <= exp(X)).
 
 % bounds relaxed 2008-01-25
+% trivial because it coincides with a built-in bound
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.7: If n is a natural number, then sum (r=0 to n) x^r / r! < e^x for all x > 0
 % n=3
-
-cnf(exp_lower_bound_problem_6_1,negated_conjecture,( -3 <= u)).
-cnf(exp_lower_bound_problem_6_3,negated_conjecture,( ~ (u^3 + 3*u^2 + 6*u + 6) / 6 <= exp(u))).
 
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').

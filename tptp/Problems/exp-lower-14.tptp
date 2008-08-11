@@ -1,8 +1,6 @@
 % Exp Lower Bound Problem
 
-%---- 14    0 <= X ==> 1 + X + X^3/6 + X^2 sqrt(1 + X^2/9)/2 <= exp (X) 
-%---- 14    0 <= X ==> (6 + 6X + X^3 + X^2 sqrt(9 + X^2)) / 6 <= exp (X) 
-%---- 14    0 <= Y /\ Y^2 = 9 + X^2 /\ 0 <= X ==> (6 + 6X + X^3 + X^2 Y)/6 <= exp (X) 
+fof(exp_lower_bound_problem_14,conjecture, ! [X,Y] : ((0 <= X & 0 <= Y & Y^2 = 9+X^2) => (6 + 6*X + X^3 + X^2*Y) / 6 <= exp(X))).
 
 % bounds relaxed 2008-05-21
 
@@ -11,11 +9,6 @@
 % n=2
 
 % Checked via gnuplot, 18-12-2007. Graphs suggest it may be provable with n>=2.
-
-cnf(exp_lower_bound_problem_14_1,negated_conjecture,(0 <= u)).
-cnf(exp_lower_bound_problem_14_3,negated_conjecture,(0 <= v)).
-cnf(exp_lower_bound_problem_14_4,negated_conjecture,(v^2 = 9+u^2)).
-cnf(exp_lower_bound_problem_14_5,negated_conjecture,( ~ (6 + 6*u + u^3 + u^2*v) / 6 <= exp(u))).
 
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').

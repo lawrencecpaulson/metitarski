@@ -1,6 +1,6 @@
 %----  Exp Lower Bound Problem
 
-%----  18   4 < X ==> (X^4+4X^3+12X^2+24X+24)/6(4-X) <= exp (X)
+fof(exp_lower_bound_problem_18,conjecture, ! [X] : (4 < X => (X^4+4*X^3+12*X^2+24*X+24)/6*(4-X) <= exp(X))).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.3-(2) Let S_n(x) = 1+x+x^2/2!+...+x^n/n!. If n is a natural number and x>=0, then: e^x - S_n(x) <= e^x x/n

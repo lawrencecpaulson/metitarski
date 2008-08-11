@@ -1,13 +1,10 @@
 %----  Exp Lower Bound Problem
 
-%----  16   2 < X ==> (X^2+2X+2)/(2-X) <= exp (X)
+fof(exp_lower_bound_problem_16,conjecture, ! [X] : (2 < X => (X^2+2*X+2)/(2-X) <= exp(X))).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.3-(2) Let S_n(x) = 1+x+x^2/2!+...+x^n/n!. If n is a natural number and x>=0, then: e^x - S_n(x) <= e^x x/n
 % n = 2
-
-cnf(exp_lower_bound_problem_16_1,negated_conjecture,( 2 < u)).
-cnf(exp_upper_bound_problem_16_2,negated_conjecture,( ~ (u^2+2*u+2)/(2-u) <= exp(u) )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
