@@ -1,105 +1,39 @@
 %---- Atan Lower Bounds
 
-%---- Atan Lower Bound Definitions (n=0)
-
-cnf(atan_lower_bound_case_01,axiom,
-    ( ~ X < -1
-    | ~ lgen(R, Y, -325932436/204778788 - 1/X + 1/(3*X^3))
-    | lgen(R,Y,atan(X)) )).
-
-cnf(atan_lower_bound_case_02,axiom,
-    ( ~ -1 < X
-    | ~ X < 0
-    | ~ lgen(R, Y, X)
-    | lgen(R,Y,atan(X)) )).
-
 cnf(atan_lower_bound_case_03,axiom,
-    ( ~ 0 <= X
-    | ~ X <= 1
-    | ~ lgen(R, Y, X - X^3/3)
-    | lgen(R,Y,atan(X)) )).
+     ( ~ 0 <= X
+     | ~ X <= 1
+     | ~ lgen(R, Y, X - X^3/3)
+     | lgen(R,Y,atan(X)) )).
 
 cnf(atan_lower_bound_case_04,axiom,
     ( ~ 1 < X
     | ~ lgen(R, Y, 140738/89625 - 1/X)
     | lgen(R,Y,atan(X)) )).
 
-%---- Atan Lower Bound Definitions (n=1)
-
-cnf(atan_lower_bound_case_11,axiom,
-    ( ~ X < -1
-    | ~ lgen(R, Y, -7652919980676866345424/4871956171187883640625 - 1/X + 1/(3*X^3) - 1/(5*X^5) + 1/(7*X^7))
-    | lgen(R,Y,atan(X)) )).
-
-cnf(atan_lower_bound_case_12,axiom,
-    ( ~ -1 < X
-    | ~ X < 0
-    | ~ lgen(R, Y, X - X^3/3 + X^5/5)
-    | lgen(R,Y,atan(X)) )).
-
-cnf(atan_lower_bound_case_13,axiom,
-    ( ~ 0 <= X
-    | ~ X <= 1
-    | ~ lgen(R, Y, X - X^3/3 + X^5/5 - X^7/7 + X^9/9 - X^11/11 + X^13/13 - X^15/15 + X^17/17 - X^19/19 +X^21/21-X^23/23+X^25/25-X^27/27+X^29/29-X^31/31+X^33/33-X^35/35+X^37/37-X^39/39+X^41/41-X^43/43+X^45/45-X^47/47)
-    | lgen(R,Y,atan(X)) )).
-
-cnf(atan_lower_bound_case_14,axiom,
-    ( ~ 1 < X
-    | ~ lgen(R, Y, 669880491493322878/426459285655703125 - 1/X + 1/(3*X^3) - 1/(5*X^5))
-    | lgen(R,Y,atan(X)) )).
-
-cnf(atan_lower_bound_case_15,axiom,
-    ( ~ 1 < X
-    | ~ lgen(R, Y, (1/2)*392699/125000-1/X-1/(1472*X^23)+3/(352*X^22)-65/(1344*X^21)+13/(80*X^20)-215/(608*X^19)+73/(144*X^18)-247/(544*X^17)+13/(64*X^16)-1/(960*X^15)+3/(224*X^14)-5/(64*X^13)+1/(11*X^11)-1/(9*X^9)+1/(7*X^7)-1/(5*X^5)+1/(3*X^3))
-    | lgen(R,Y,atan(X)) )).
-
-%---- Atan Lower Bound Definitions
-% Source: Herbert A. Medina, A Sequence of Polynomials for Approximating Arctangent
-
-cnf(atan_lower_bound_case_21,axiom,
-    ( ~ X < -1
-    | ~ lgen(R, Y, -(1/2)*pi-1/X+1/(3*X^3)-1/(5*X^5)+1/(7*X^7)-5/(48*X^9)+1/(20*X^10)+43/(176*X^11)+1/(4*X^12)+27/(208*X^13)+1/(28*X^14)+1/(240*X^15))
-    | lgen(R,Y,atan(X)) )).
-
-cnf(atan_lower_bound_case_22,axiom,
-    ( ~ -1 <= X
-    | ~ X <= 0
-    | ~ lgen(R, Y, X-(1/3)*X^3+(1/4)*X^5+(1/6)*X^6+(1/28)*X^7)
-    | lgen(R,Y,atan(X)) )).
-
-cnf(atan_lower_bound_case_23,axiom,
-    ( ~ 0 <= X
-    | ~ X <= 1
-    | ~ lgen(R, Y, X-X^3/3+X^5/5-X^7/7+5*X^9/48+X^10/20-43*X^11/176+X^12/4-27*X^13/208+X^14/28-X^15/240)
-    | lgen(R,Y,atan(X)) )).
-
-cnf(atan_lower_bound_case_24,axiom,
-    ( ~ 1 < X
-    | ~ lgen(R, Y, (1/2)*pi-1/X+1/(3*X^3)-1/(4*X^5)+1/(6*X^6)-1/(28*X^7))
-    | lgen(R,Y,atan(X)) )).
-
 %---- Atan Lower Bound Definitions
 % Source: F. Backeljauw, A. Cuyt, A Continued Fractions Package for Special Functions
 
 cnf(atan_lower_bound_case_31,axiom,
-    ( ~ X < -1
-    | ~ lgen(R, Y, -(1/2)*pi-(7/5)*(33+170*X^2+165*X^4)*X/(5+105*X^2+315*X^4+231*X^6))
-    | lgen(R,Y,atan(X)) )).
+     ( ~ X < -1
+     | ~ lgen(R, Y, -(1/2)*pi-(7/5)*(33+170*X^2+165*X^4)*X/(5+105*X^2+315*X^4+231*X^6))
+     | lgen(R,Y,atan(X)) )).
 
 cnf(atan_lower_bound_case_32,axiom,
-    ( ~ -1 <= X
-    | ~ X <= 0
-    | ~ lgen(R, Y, (1/15)*(64*X^4+735*X^2+945)*X/(15*X^4+70*X^2+63))
-    | lgen(R,Y,atan(X)) )).
+     ( ~ -1 <= X
+     | ~ X <= 0
+     | ~ lgen(R, Y, (1/15)*(64*X^4+735*X^2+945)*X/(15*X^4+70*X^2+63))
+     | lgen(R,Y,atan(X)) )).
 
 cnf(atan_lower_bound_case_33,axiom,
-    ( ~ 0 <= X
-    | ~ X <= 1
-    | ~ lgen(R, Y, (7/5)*(33*X^4+170*X^2+165)*X/(5*X^6+105*X^4+315*X^2+231))
-    | lgen(R,Y,atan(X)) )).
+     ( ~ 0 <= X
+     | ~ X <= 1
+     | ~ lgen(R, Y, (7/5)*(33*X^4+170*X^2+165)*X/(5*X^6+105*X^4+315*X^2+231))
+     | lgen(R,Y,atan(X)) )).
 
 cnf(atan_lower_bound_case_34,axiom,
-    ( ~ 1 < X
-    | ~ lgen(R, Y, (1/2)*pi-(1/15)*(64+735*X^2+945*X^4)/(X*(15+70*X^2+63*X^4)))
-    | lgen(R,Y,atan(X)) )).
+     ( ~ 1 < X
+     | ~ lgen(R, Y, (1/2)*pi-(1/15)*(64+735*X^2+945*X^4)/(X*(15+70*X^2+63*X^4)))
+     | lgen(R,Y,atan(X)) )).
+
 
