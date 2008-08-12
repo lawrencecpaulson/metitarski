@@ -1,18 +1,13 @@
 %----  Exp Upper Bound Problem
 
-%----  3  0 <= X <= 1 ==> exp (X) <= 1 + X + X^2
+fof(exp_upper_bound_problem_3,conjecture, ! [X] : ((0 <= X & X <= 17/10) => exp(X) <= 1 + X + X^2)).
 
 % Source: Ln.thy
 % Author: Jeremy Avigad
 % lemma: exp_bound
 % [0 <= x; x <= 1] ==> exp x <= 1 + x + x^2
 
-% With antisym and the second bound axiom only User: 14.320  System: 0.026  Real: 14.352
-%User: 0.775  System: 0.005  Real: 0.781
-
-cnf(exp_upper_bound_problem_3_1,negated_conjecture,( 0 <= u )).
-cnf(exp_upper_bound_problem_3_2,negated_conjecture,( u <= 1 )).
-cnf(exp_upper_bound_problem_3_3,negated_conjecture,( ~ exp(u) <= 1 + u + u^2)).
+% Extended the interval. Maple reports that the true upper limit is 1.793282133.
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

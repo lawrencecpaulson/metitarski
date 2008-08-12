@@ -1,18 +1,13 @@
 %----  Exp Upper Bound Problem
 
-%----  8   0 <= X <= 1 ==> exp (X-X^2) <= (1 + X)
+fof(exp_upper_bound_problem_8,conjecture, ! [X] : (0 <= X => exp(X-X^2) <= 1+X)).
 
 % Source: Ln.thy
 % Author: Jeremy Avigad
 % lemma: aux4
 % [0 <= x; x <= 1] ==> exp (x-x^2) <= 1 + x
 
-% Needs QEPCAD? 
-% RCF cannot prove this theorem: exists u. (~((u*(u*(u*(u*(1+(u*(u*2)))))))<=(u*(u*(3+(u*(2+(u*(u*(3+(u*u)))))))))) /\(~((6+(u*(u*(9+(u*(u*(6+(u*u))))))))<=(u*(6+(u*(u*(7+(u*(u*3)))))))) /\(~(u<=(u*u)) /\((0<=u) /\(u<=1))))).
-
-cnf(exp_upper_bound_problem_7_3,negated_conjecture,( 0 <= u)).
-cnf(exp_upper_bound_problem_7_4,negated_conjecture,( u <= 1)).
-cnf(exp_upper_bound_problem_7_5,negated_conjecture,( ~ exp(u-u^2) <= 1+u)).
+% We can actually prove a stronger form of the problem.
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

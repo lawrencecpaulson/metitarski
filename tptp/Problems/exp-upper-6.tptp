@@ -1,18 +1,10 @@
 %----  Exp Upper Bound Problem
 
-%----  6   0 <= X <= 1 ==> exp (X) <= (4 + 7 X) / 4
+fof(exp_upper_bound_problem_6,conjecture, ! [X] : ((0 < X & X < 1) => exp(X) < 1 + 7*X/4)).
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.2.38 1/4 |z| < |e^z-1| < 7/4 |z| (0 < |z| < 1)
-
-% timed out
-% RCF cannot prove this theorem: <<(exists u. (true /\(~((u*(u*(600+(u*(u*(120+(u*(u*7))))))))<=(u*(360+(u*(u*(340+(u*(u*31)))))))) 
-% /\((~((120+(u*(u*(60+(u*(u*5))))))<=(u*(120+(u*(u*(20+(u*u))))))) /\true) /\((~(u<=0) \/false) 
-% /\(((0<=u) \/false) /\(((u<=1) \/false) /\true)))))))>>
-
-cnf(exp_upper_bound_problem_6_1,negated_conjecture,( 0 <= u)).
-cnf(exp_upper_bound_problem_6_2,negated_conjecture,( u <= 1)).
-cnf(exp_upper_bound_problem_6_3,negated_conjecture,( ~ exp(u) <= (4 + 7*u)/4)).
+% We have taken the right hand inequality, for positive z.
 
 include('Axioms/general.ax').
 include('Axioms/exp-upper.ax').
