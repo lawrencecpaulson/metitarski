@@ -16,8 +16,12 @@ fof(atan_problem_3,conjecture,(! [X] : ((2/10 <= X & X <= 57/128) => atan ((22*X
 % 2. for all w. 57/128>= w \/ w >= 629/512 ==> -pi >= argument (G) \/ argument (G) >= -3pi/4.
 % 3. for all w. w >= 101/512 ==> -3 >= gain (G) \/ gain(G) >= 3.
 
-% Something is wrong with this problem: the denominator goes to zero
-%      when u = +/- 0.19876!   (There are also two imaginary roots.)
+% The argument is (Email Exchange: Ruth Letham <Ruth.Letham@fife.gov.uk>, Thu, 24 Jul 2008 09:44:38 +0100):
+
+% For w in [0,0.198...) argument(G) = -arctan( (650w^3 - 1029w + 22w^5)/(81w^4+24595w^2-98) )
+% For w = 0.198... argument(G) = -Pi
+% For w in (0.198..., infinity) argument(G) = -arctan( (650w^3 - 1029w + 22w^5)/(81w^4+24595w^2-98) ) - Pi
+
 %cnf(atan_problem_3_0,negated_conjecture,(4/10 <= u)).
 %cnf(atan_problem_4_1,negated_conjecture,(629/512 <= u | u <= 57/128)).
 %cnf(atan_problem_4_1,negated_conjecture,(629/512 <= u)).
