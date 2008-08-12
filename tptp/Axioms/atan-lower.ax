@@ -1,5 +1,10 @@
 %---- Atan Lower Bounds
 
+cnf(atan_lower_bound_case_01,axiom,
+    ( ~ X < -1
+    | ~ lgen(R, Y, -325932436/204778788 - 1/X + 1/(3*X^3))
+    | lgen(R,Y,atan(X)) )).
+
 cnf(atan_lower_bound_case_02,axiom,
     ( ~ X <= 0
     | ~ lgen(R, Y, X)

@@ -1,6 +1,12 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_3,conjecture,(! [X] : ((2/10 <= X & (X <= 157/128 | 129/32 <= X)) => (-pi <= - atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) - pi | - atan ((22*X^5 + 650*X^3 -1029*X)/(81*X^4+2495*X^2-98)) - pi <= -(5/4)*pi) ) )).
+%fof(atan_problem_3,conjecture,(! [X] : ((2/10 <= X & (X <= 157/128 | 129/32 <= X)) => (-pi <= - atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) - pi | - atan ((22*X^5 + 650*X^3 -1029*X)/(81*X^4+2495*X^2-98)) - pi <= -(5/4)*pi) ) )).
+
+fof(atan_problem_3,conjecture,(! [X] : ((129/32 <= X) => (7853/10000 <= atan ((22*X^5 + 650*X^3 -1029*X)/(81*X^4+2495*X^2-98)) ) ) )).
+
+%fof(atan_problem_3,conjecture,(! [X] : ((2/10 <= X & X <= 157/128) => (atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) <= 0) ))).
+
+%fof(atan_problem_3,conjecture,(! [X] : ((0 <= X & X <= 198/1000) => (atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) <= pi) ))).
 
 % Source: Applications of Real Number Theorem Proving in PVS
 % Author: H. Gottliebsen, R. Hardy, O. Lightfoot, and U. Martin
@@ -9,13 +15,15 @@ fof(atan_problem_3,conjecture,(! [X] : ((2/10 <= X & (X <= 157/128 | 129/32 <= X
 % 2. for all w. 57/128>= w \/ w >= 629/512 ==> -pi >= argument (G) \/ argument (G) >= -3pi/4.
 % 3. for all w. w >= 101/512 ==> -3 >= gain (G) \/ gain(G) >= 3.
 
+% The argument is (Email Exchange: Ruth Letham <Ruth.Letham@fife.gov.uk>, Thu, 24 Jul 2008 09:44:38 +0100):
+
+% For w in [0,0.198...) argument(G) = -arctan( (650w^3 - 1029w + 22w^5)/(81w^4+24595w^2-98) )
+% For w = 0.198... argument(G) = -Pi
+% For w in (0.198..., infinity) argument(G) = -arctan( (650w^3 - 1029w + 22w^5)/(81w^4+24595w^2-98) ) - Pi
+
 % Something is wrong with this problem: the denominator goes to zero
 %      when u = +/- 0.19876!   (There are also two imaginary roots.)
 
-%cnf(atan_problem_4_1,negated_conjecture,(157/128 <= u)).
-%cnf(atan_problem_3_0,negated_conjecture,(129/32 <= u)).
-%cnf(atan_problem_4_2,negated_conjecture,(~ -pi - atan ((22*u^5 + 650*u^3 - 1029*u)/(81*u^4+2495*u^2-98)) <= -5*pi/4)).
-%cnf(atan_problem_4_3,negated_conjecture,(~ atan ((22*u^5 + 650*u^3 - 1029*u)/(81*u^4+2495*u^2-98)) <= -pi)).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
