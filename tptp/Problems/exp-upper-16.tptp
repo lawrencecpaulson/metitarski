@@ -1,14 +1,12 @@
 %----  Exp Upper Bound Problem
 
-%----  16   0 <= X < 3 ==> exp (X) <= (9+X)^9/9^8(9-X^2) 
+fof(exp_upper_bound_problem_16,conjecture, ! [X] : ((-3 < X & X < 3) => exp(X) <= (9+X)^9 / (9^8 * (9-X^2)))).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.3-(3) 0 <= e^x - (1+x/n)^n <= e^x x^2/n, n>=1, 0<=x<=n
 % n = 9
 
-cnf(exp_upper_bound_problem_16_1,negated_conjecture,( 0 <= u)).
-cnf(exp_upper_bound_problem_16_2,negated_conjecture,( u < 3)).
-cnf(exp_upper_bound_problem_16_3,negated_conjecture,( ~ exp(u) <= (9+u)^9 / (9^8 * (9-u^2)))).
+% Limits relaxed 2008-08-13
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

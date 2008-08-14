@@ -1,16 +1,12 @@
 %----  Exp Upper Bound Problem
 
-%----  13w   1 <= X < 4 ==> exp (X) <= (X^3 + 6X^2 + 18X + 24)/(24-6X) 
+fof(exp_upper_bound_problem_13,conjecture, ! [X] : ((1 <= X & X < 4) => exp(X) <= (5*X^3 + 6*X^2 + 18*X + 24) / (24-6*X))).
+
+% Corrected 2008-08-13
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.6: e^x <= n/n-x . x^n/n! + sum (v=0 to n-1) x^v/v! (0 <= x < n)
 % n=4
-
-% Checked via gnuplot, 19-12-2007. Graphs suggest it may be provable with n>=2.
-
-cnf(exp_upper_bound_problem_13_1,negated_conjecture,( 1 <= u)).
-cnf(exp_upper_bound_problem_13_2,negated_conjecture,( u < 4)).
-cnf(exp_upper_bound_problem_13_3,negated_conjecture,( ~ exp(u) <= (u^3 + 6*u^2 + 18*u + 24) / (24-6*u))).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

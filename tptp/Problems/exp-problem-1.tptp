@@ -5,6 +5,7 @@ fof(exp_problem_1,conjecture, ! [X] : ((0 <= X & X <= 1) => exp(X) - (1+X) <= X^
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.3-(3) 0 <= e^x - (1+x/n)^n <= e^x x^2/n, n>=1, 0<=x<=n
 % n = 1 
+% See also exp-upper-14
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

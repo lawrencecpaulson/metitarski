@@ -1,14 +1,13 @@
 %----  Exp Upper Bound Problem
 
-%----  15   0 <= X < 2 ==> exp (X) <= (4+X)^4/4^3(4-X^2) 
+fof(exp_upper_bound_problem_15,conjecture, ! [X] : ((-2 < X & X < 2) => exp(X) <= (4+X)^4 / (4^3 * (4-X^2)))).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.3-(3) 0 <= e^x - (1+x/n)^n <= e^x x^2/n, n>=1, 0<=x<=n
+% We simplify the right-hand inequality, obtaining e^x <= (1+x/n)^n / (1 - x^2/n)
 % n = 4
 
-cnf(exp_upper_bound_problem_15_1,negated_conjecture,( 0 <= u)).
-cnf(exp_upper_bound_problem_15_2,negated_conjecture,( u < 2)).
-cnf(exp_upper_bound_problem_15_3,negated_conjecture,( ~ exp(u) <= (4+u)^4 / (4^3 * (4-u^2)))).
+% Limits relaxed 2008-08-13
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

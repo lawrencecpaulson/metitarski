@@ -1,17 +1,12 @@
 %----  Exp Upper Bound Problem
 
-%----  12   0 <= X < 3 ==> exp (X) <= (X^2+5X+6)/(6-2X) 
+fof(exp_upper_bound_problem_12,conjecture, ! [X] : ((0 <= X & X < 3) => exp(X) <= (X^2 + 4*X + 6) / (6-2*X))).
+
+% Corrected 2008-08-13
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
-% 3.6.6: e^x <= n/n-x . x^n/n! + sum (v=0 to n-1) x^v/v! (0 <= x < n)
+% 3.6.6: e^x <= n/(n-x) (x^n/n!) + sum (k=0 to n-1) x^k/k!  (0 <= x < n)
 % n=3
-
-%Appears to need QEPCAD
-%exists u. (~((u*(u*(12+(u*(u*(5+(u*(u*(6+(u*u))))))))))<=(u*(6+(u*(u*(9+(u*(u*(6+(u*(u*3))))))))))) /\((~~(u<=1) /\(~(6<=(u*2)) /\~((6+(u*(u*3)))<=(u*(6+(u*u)))))) /\(~(u<=0) /\((0<=u) /\(u<3)))))
-
-cnf(exp_upper_bound_problem_12_1,negated_conjecture,( 0 <= u)).
-cnf(exp_upper_bound_problem_12_2,negated_conjecture,( u < 3)).
-cnf(exp_upper_bound_problem_12_3,negated_conjecture,( ~ exp(u) <= (u^2 + 5*u + 6) / (6-2*u))).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
