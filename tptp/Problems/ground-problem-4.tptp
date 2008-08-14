@@ -1,12 +1,10 @@
 %---- Ground Problem
 
-%---- 4 exp(1) < (1+1/2)^3   
+fof(ground_problem_4,conjecture, exp(1) < (1+1/2)^3 ).
 
 % Inequalities, P.P.Korovkin
 % Problem 11: (1+1/n)^n<e<(1+1/n)^(n+1)
 % n=2
-
-cnf(ground_problem_4,negated_conjecture,(~ exp(1) < (1+1/2)^3 )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

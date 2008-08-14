@@ -1,12 +1,10 @@
 %---- Ground Problem
 
-%---- 14 ln(1+1/2) < 1/2   
+fof(ground_problem_14,conjecture, ln(1+1/2) < 1/2).
 
 % Inequalities, P.P.Korovkin
 % Problem 3: 1/n+1 < ln(1+1/n) < 1/n
 % n=2
-
-cnf(ground_problem_14,negated_conjecture,(~ ln(1+1/2) < 1/2)).
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').

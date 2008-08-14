@@ -1,12 +1,10 @@
 %---- Ground Problem
 
-%---- 10 exp(3) < 4^4/6
+fof(ground_problem_10,conjecture, exp(3) < 4^4/6).
 
 % Inequalities, P.P.Korovkin
 % Problem 12: n^n/n!<e^n<(n+1)^(n+1)/n!
 % n=3
-
-cnf(ground_problem_10,negated_conjecture,(~ exp(3) < 4^4/6)).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

@@ -9,10 +9,6 @@ fof(abs_problem_3,conjecture, ! [X] : ((0 < X & X <= 1/2) => abs(ln(1-X)) <= 3*X
 % Graphs for that problem suggest that we need a lower bound with n=4.
 % NOT PROVED. But provable with u <= 48/100 instead of u <= 1/2.
 
-cnf(abs_problem_3_1,negated_conjecture,(0 < u)).
-cnf(abs_problem_3_2,negated_conjecture,(u <= 1/2 )).
-cnf(abs_problem_3_3,negated_conjecture,(~ abs(ln(1-u)) <= (3*u)/2)).
-
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').

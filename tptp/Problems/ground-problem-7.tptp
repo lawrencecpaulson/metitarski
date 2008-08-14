@@ -1,12 +1,10 @@
 %---- Ground Problem
 
-%---- 7 2 < exp(2)    
+fof(ground_problem_7,conjecture, 2 < exp(2)).
 
 % Inequalities, P.P.Korovkin
 % Problem 12: n^n/n!<e^n<(n+1)^(n+1)/n!
 % n=2
-
-cnf(ground_problem_7,negated_conjecture,(~ 2 < exp(2))).
 
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').
