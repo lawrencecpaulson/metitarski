@@ -1,6 +1,6 @@
 %---- Arctan Error Analysis
 
-fof(atan_error_analysis_1,conjecture, ! [X] : ((0 <= X & X < 1) => abs (atan(X)-(-245220854/(10^11) + (1066294780/(10^9) - 2759921995/(10^10)*X)*X)) <= 25/(100)) ).
+fof(atan_error_analysis_1,conjecture, ! [X] : ((0 <= X & X < 1) => abs (atan(X) - (-0.00245220854 + X*(1.066294780 - X*0.2759921995))) <= 0.002452221107) ).
 
 % Source: Elementary Functions, Algorithms and Implementation, J-M. Muller, 1997.
 % Section 3.3 page 33, Table 3.3.

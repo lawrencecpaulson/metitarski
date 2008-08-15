@@ -1,10 +1,6 @@
 %---- Arctan Error Analysis
 
-%---- 3   -1 <= X <= 1 ==> |atan (X) - (X/(1+0.28X^2))| <= 5*10^-3 (original)(wrong)!!!
-
-% corrected using Maple:
-
-fof(atan_error_analysis_3,conjecture, ! [X] : ((abs(X) <= 1) => abs(atan(X)-(X/(1+(28/100)*X^2))) <= 1637524914/10^10) ).
+fof(atan_error_analysis_3,conjecture, ! [X] : ((abs(X) <= 1) => abs(atan(X) - (X/(1 + 0.28*X^2))) <= 0.005) ).
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.4.48 -1 <= x <= 1 arctan(x) = x/(1+0.28x^2) + epsilon (x)

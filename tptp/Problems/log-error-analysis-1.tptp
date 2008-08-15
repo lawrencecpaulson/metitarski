@@ -1,15 +1,10 @@
 %---- Log Error Analysis
 
-%---- 1   0 <= X <= 1/128 ==> |ln ((1+X/2)/(1-X/2)) - X - 0.0833339964 X^3| <= 0.48 * 10^-13 (original)
+fof(log_error_analysis_1,conjecture, ! [X] : ((0 <= X & X <= 1/128) => abs(ln ((1+X/2)/(1-X/2)) - X - 0.0833339964 * X^3) <= 4.8 * 10^-14)).
 
 % Source: Elementary Functions, Algorithms and Implementation, J-M. Muller, 1997.
 % Section 4.2.2 page 57, Table 4.6.
 % Approximation to ln((1+r/2)/(1-r/2)) on [0,1/128].
-
-
-cnf(log_error_analysis_1_1,negated_conjecture,(0 <= u)).
-cnf(log_error_analysis_1_1,negated_conjecture,(u <= 1/128)).
-cnf(log_error_analysis_1_2,negated_conjecture,(~ abs(ln ((1+u/2)/(1-u/2)) - u - 833339964/(10^10) * u^3) <= 5000/(10^13))).
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').
