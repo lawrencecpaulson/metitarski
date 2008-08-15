@@ -600,6 +600,18 @@ local
        punctParser #"]") >>
       (fn ((),(h,(t,()))) => h :: t);
 
+  fun makeDecimal (a,b) =
+    let val n = String.size b
+	val i = Option.valOf (Int.fromString a)
+	val j = Option.valOf (Int.fromString b)
+	val tenn = Useful.exp op* 10 n 1
+    in  (Int.toString (i*tenn+j), Int.toString tenn)  end; 
+
+  fun decimalParser input =
+      (numberParser ++ (punctParser #".") ++ numberParser >>
+       (fn (a, ((), b)) => makeDecimal (a,b))
+      ) input
+
   fun termParser input =
       iParser basicTermParser input
 
@@ -617,6 +629,7 @@ local
 
   and nonFunctionArgumentsTermParser input =
       ((varParser >> Term.Var) ||
+       (decimalParser >> (fn(m,n) => Term.Fn ("rational",[Term.Fn(m,[]), Term.Fn(n,[])]) )) ||
        (constantParser >> (fn n => Term.Fn (n,[]))) ||
        ((punctParser #"(" ++ termParser ++ punctParser #")") >> (fn ((),(t,())) => t)) ) input
 
@@ -1102,7 +1115,7 @@ local
 		  (names,roles,axioms,conjecture)
 	    end
 	end
-      | addCnfFormula (FofFormula _, acc) = acc;
+    | addCnfFormula (FofFormula _, acc) = acc;
 in
   fun destCnfProblem ({comments,formulas} : problem) =
       let
