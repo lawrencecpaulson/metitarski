@@ -2,6 +2,8 @@
 %----  Chua  1.199043742+2.789288834*exp(-0.9830484921e-1*t)+0.1166742473e-1*exp(-0.2724000395e-2*t)*cos(0.2336204200e-1*t)+0.5404794122e-1*exp(-0.2724000395e-2*t)*sin(0.2336204200e-1*t) <= 4
 
 % Source: 
+1. W. Denman, M. H. Zaki, A Bond Graph Approach for Constraint based Verification of Analog Circuits
+2. M. P. Kennedy, Three Steps to Chaos--Part II: A Chua's Circuit Primer
 
 cnf(Chua_1,negated_conjecture,(0 <= u)).
 cnf(Chua_2,negated_conjecture,(u <= 2)).
