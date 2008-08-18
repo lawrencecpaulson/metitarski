@@ -1,10 +1,8 @@
-
-%----  MUTANT-1  17500.*exp(-0.2777778000e-3*t) < 27488
+fof(MUTANT,conjecture, ! [X] : (0 <= X => 17500*exp(-0.0002777778*X) < 27488)).
 
 % Source: 
-
-cnf(MUTANT_1,negated_conjecture,(0 <= u)).
-cnf(MUTANT_3,negated_conjecture,(~ 17500*exp(-2777778/10000000000*u) < 27488)).
+%   Benchmarks for Safety Verification of Hybrid Systems
+%   Stefan Ratschan and Zhikun She, http://hsolver.sourceforge.net/benchmarks/
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

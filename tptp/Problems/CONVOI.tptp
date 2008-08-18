@@ -1,11 +1,8 @@
-
-%----  CONVOI  0 < 12.00000000-14.23903466*exp(-.3176721962*t)+1.257487365*10^(-45)*exp(-1.341163902*t)*(2.575798973*10^45*cos(1.161541400*t)-1.227345908*10^44*sin(1.161541400*t))
+fof(CONVOI,conjecture, ! [X] : ((0 <= X & X <= 2) => 0 < 12 - 14.23903466*exp(-0.3176721962*X) + 1.257487365*10^-45*exp(-1.341163902*X)*(2.575798973*10^45*cos(1.1615414*X) - 1.227345908*10^44*sin(1.1615414*X)))).
 
 % Source: 
-
-cnf(NAVIGATION_1,negated_conjecture,(0 <= u)).
-cnf(NAVIGATION_1,negated_conjecture,(u <= 2)).
-cnf(NAVIGATION_2,negated_conjecture,(~ 0 < 12-1423903466*10^(-8)*exp(-3176721962/10000000000*u)+1257487365*10^(-54)*exp(-1341163902*10^(-9)*u)*(2575798973*10^(36)*cos(11615414*10^(-7)*u)-1227345908*10^(35)*sin(11615414*10^(-7)*u)))).
+%   Benchmarks for Safety Verification of Hybrid Systems
+%   Stefan Ratschan and Zhikun She, http://hsolver.sourceforge.net/benchmarks/
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

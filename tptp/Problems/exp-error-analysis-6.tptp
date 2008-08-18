@@ -1,14 +1,11 @@
 %---- Exp Error Analysis
 
-%---- 6 0 <= X <= 0.693 ==> |exp (-X) - (1 - 0.9998684 X + 0.4982926 X^2 - 0.1595332 X^3 + 0.0293641 X^4)| <= 3*10^-5 (Original)
-% NO: According to Maple, it is 3.15*10^-6
-
-fof(exp_error_analysis_6,conjecture, ! [X] : ((0 <= X & X <= 693/(10^3)) => abs(exp(-X) - (1 - 9998684/(10^7) * X + 4982926/(10^7) * X^2 - 1595332/(10^7) * X^3 + 293641/(10^7) * X^4)) <= 316/(10^8))).
+fof(exp_error_analysis_6,conjecture, ! [X] : ((0 <= X & X <= 0.693) => abs(exp(-X) - (1 - 0.9998684 * X + 0.4982926 * X^2 - 0.1595332 * X^3 + 0.0293641 * X^4)) <= 3.16*10^-6)).
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.2.44 0 <= x <= ln 2 = 0.693
 % e^-x = 1 + a1 x + a2 x^2 + a3 x^3 + a4 x^4 + epsilon (x)
-% |epsilon (x)| <= 3 * 10^-5
+% |epsilon (x)| <= 3 * 10^-5    [NO: According to Maple, it is 3.15*10^-6]
 % a1 = - 0.9998684 a2 = 0.4982926 a3 = - 0.1595332 a4 = 0.0293641
 
 include('Axioms/general.ax').

@@ -1,11 +1,8 @@
-
-%----  MUTANT-2  -5249.999999*exp(-0.2777778000e-3*t)+45249.97887*exp(-0.2777798000e-4*t)+0.2113025018e-1*exp(-0.1027778512e-1*t) < 49963.5
+fof(MUTANT,conjecture, ! [X] : ((0 <= X & X <= 8) => -5249.999999*exp(-0.0002777778*X) + 45249.97887*exp(-0.00002777798*X) + 0.02113025018*exp(-0.01027778512*X) < 49963.5)).
 
 % Source: 
-
-cnf(MUTANT_1,negated_conjecture,(0 <= u)).
-cnf(MUTANT_1,negated_conjecture,(u <= 8)).
-cnf(MUTANT_3,negated_conjecture,(~ -5249999999/10000000*exp(-2777778/10000000000*u)+4524997887/100000*exp(-2777798/100000000000*u)+2113025018/100000000000*exp(-1027778512/100000000000*u) < 499635/10)).
+%   Benchmarks for Safety Verification of Hybrid Systems
+%   Stefan Ratschan and Zhikun She, http://hsolver.sourceforge.net/benchmarks/
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

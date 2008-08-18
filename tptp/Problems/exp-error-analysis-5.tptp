@@ -1,6 +1,6 @@
 %---- Exp Error Analysis
 
-fof(exp_error_analysis_5,conjecture, ! [X] : ((0 <= X & X <= 693/(10^3)) => abs(exp(-X) - (1 - 9664/(10^4) * X + 3536/(10^4) * X^2)) <= 3/(10^3))).
+fof(exp_error_analysis_5,conjecture, ! [X] : ((0 <= X & X <= 0.693) => abs(exp(-X) - (1 - 0.9664 * X + 0.3536 * X^2)) <= 3*10^-3)).
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.2.43 0 <= x <= ln 2 = 0.693

@@ -1,11 +1,8 @@
-
-%----  NAVIGATION-1  1 <= .6923076923*exp(-1.300000000*t)+2.807692308-1.*exp(-1.100000000*t) 
+fof(NAVIGATION,conjecture, ! [X] : ((0 <= X & X <= 3) => 1 <= 0.6923076923*exp(-1.3*X) + 2.807692308 - exp(-1.1*X))).
 
 % Source: 
-
-cnf(NAVIGATION_1,negated_conjecture,(0 <= u)).
-cnf(NAVIGATION_1,negated_conjecture,(u <= 3)).
-cnf(NAVIGATION_2,negated_conjecture,(~ 1 <= (6923076923*10^(-10)*exp(-13*10^(-1)*u)+2807692308*10^(-9)-1*exp(-11*10^(-1)*u)))).
+%   Benchmarks for Safety Verification of Hybrid Systems
+%   Stefan Ratschan and Zhikun She, http://hsolver.sourceforge.net/benchmarks/
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

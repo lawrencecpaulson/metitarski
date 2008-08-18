@@ -1,6 +1,6 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_1,conjecture, ! [X,Z] : ((0 < X & X<=1 & 0 <= Z & Z^2 = 75 + 80 * X^2) => atan (X) > 8*X*173205/100000/(3*173205/100000 + Z)) ).
+fof(atan_problem_1,conjecture, ! [X,Z] : ((0 < X & X<=1 & 0 <= Z & Z^2 = 75 + 80 * X^2) => atan (X) > 8*X*1.73205/(3*1.73205 + Z)) ).
 
 % When converting to first order format it was necessary to approximate sqrt(3)
 % by a fraction in order to eliminate a variable. The conversion to clause form 
