@@ -1,20 +1,14 @@
 %---- Log Lower Bound Problem
 
-%---- 7   -1/2 <= X <= 1/2 ==> X - 2 X^2 <= ln (1+X)    (original)
-%---- 7   -1/2 <= X ==> X - 2 X^2 <= ln (1+X) 
+fof(log_lower_bound_problem_7,conjecture, ! [X] : (-1/2 <= X => X - 2*X^2 <= ln(1+X))).
 
 % Source: Ln.thy
 % Author: Jeremy Avigad
 % lemma: abs_ln_one_plus_x_minus_x_bound:
 % |x| <= 1/2 ==> |ln(1+x) - x| <= 2 x^2
 
-% User: 0.433  System: 0.003  Real: 0.445
-% User: 1.634  System: 0.007  Real: 1.643
-
 % bounds relaxed 2008-01-07
-
-cnf(log_lower_bound_problem_7_1,negated_conjecture,(-(1/2) <= u)).
-cnf(log_lower_bound_problem_7_3,negated_conjecture,(~ u - 2*u^2 <= ln(1+u))).
+% Identical to log-lower-3 modulo a change of variable.
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').

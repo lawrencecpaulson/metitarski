@@ -1,16 +1,12 @@
 %---- Log Lower Bound Problem
 
-%---- 12w   0 <= X <= 12/25 ==> -3/2 X <= ln (1-X) 
+fof(log_lower_bound_problem_12,conjecture, ! [X] : ((0 <= X & X <= 0.48) => -3*X/2 <= ln(1-X))).
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.1.35 |ln (1-x)| <= 3 x / 2 (0 < x <= 0.5828)
 
 % Identical to log-lower-4 modulo a change of variable.
 % Graphs for that problem suggest that we need a lower bound with n=4.
-
-cnf(log_lower_bound_problem_12_1,negated_conjecture,(0 <= u)).
-cnf(log_lower_bound_problem_12_2,negated_conjecture,(u <= 12/25)).
-cnf(log_lower_bound_problem_12_3,negated_conjecture,(~ (-3*u)/2 <= ln(1-u))).
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').

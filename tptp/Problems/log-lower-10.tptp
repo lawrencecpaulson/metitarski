@@ -1,20 +1,14 @@
 %---- Log Lower Bound Problem
 
-%---- 10   -3 <= X <= 0 ==> -X - X^2 <= ln (1-X)    (original)
-%---- 10   X <= 0 ==> -X - X^2 <= ln (1-X) 
+fof(log_lower_bound_problem_10,conjecture, ! [X] : (X <= 0 => -X - X^2 <= ln(1-X))).
 
 % Source: Ln.thy
 % Author: Jeremy Avigad
 % lemma: abs_ln_one_plus_x_minus_x_bound_nonneg:
 % [0 <= x; x <= 1] ==> |ln(1+x) - x| <= x^2
 
-% User: 0.505  System: 0.002  Real: 0.514
-% User: 0.771  System: 0.007  Real: 0.779
-
 % bounds relaxed 2008-01-07
-
-cnf(log_lower_bound_problem_10_2,negated_conjecture,(u <= 0)).
-cnf(log_lower_bound_problem_10_3,negated_conjecture,(~ -u - u^2 <= ln(1-u))).
+% Identical to log-lower-6 modulo a change of variable.
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
