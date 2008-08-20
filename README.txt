@@ -1,9 +1,7 @@
-MetiTarski release 0.7  29-07-2008
-
 Please note that this software is in a rudimentary state! Hints and bugfixes welcomed.
 
-THIS VERSION requires QEPCAD B version 1.49 (released 29-02-2008), which can be obtained 
-from
+THIS VERSION requires QEPCAD B version 1.49 (released 29-02-2008) or later, which can be
+obtained from
 	http://www.cs.usna.edu/~qepcad/B/QEPCAD.html
 
 To build, you need Poly/ML. The Makefile probably will require modification to
@@ -24,7 +22,7 @@ problems of directory "include1", type
 
 You can add further axiom files to all problems by naming them in this command.
 
-To run Metitarski on an individual problem, use the binary executable, metit. 
+To run MetiTarski on an individual problem, use the binary executable, metit. 
 here is an example:
 
 	 metit --verbose 0 --show proof atan-problem-15.tptp 
@@ -33,7 +31,7 @@ Here we see two options being given. The first suppresses all prover output
 apart from the final result. The second requests the prover to display the final proof.
 The default value of "verbose" is 1, whilst 2 presents more detail.
 
-To run Metitarski on a problem directory, use the script runmetit. 
+To run MetiTarski on a problem directory, use the Perl script runmetit. 
 
 	runmetit.pl --time 10 --proofs
 
@@ -44,7 +42,8 @@ produces proofs as new files having the same names as the original problems.
 Other options are documented in the script itself.
 
 Problem syntax uses TPTP format extended with infix notation for arithmetic formulas.
-They follow standard conventions. Both clause form and first-order format are accepted.
+Decimal notation is accepted: a decimal such as 1.23 abbreviates the fraction 123/100.
+To express a floating point number, write an expression such as 1.8*10^-18.
 Unfortunately, the parser is rudimentary and you may find it difficult to diagnose
 syntax errors.
 
