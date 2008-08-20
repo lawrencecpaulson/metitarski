@@ -1,6 +1,6 @@
 %----  Exp Upper Bound Problem
 
-fof(exp_upper_bound_problem_1,conjecture, ! [X] : ((-159/100 < X & X < 0) => exp(X) < 1 + X/2)).
+fof(exp_upper_bound_problem_1,conjecture, ! [X] : ((-1.593 < X & X < 0) => exp(X) < 1 + X/2)).
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.2.37 e^(-x) < 1-x/2 (0 < x <= 1.5936)

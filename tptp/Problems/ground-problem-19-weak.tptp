@@ -1,6 +1,6 @@
 %---- Ground Problem
 
-fof(ground_problem_19,conjecture, exp(pi*105/100) > pow(pi, exp(1)) ).
+fof(ground_problem_19,conjecture, exp(pi*1.05) > pow(pi, exp(1)) ).
 
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.16 (a) e^pi > pi^e

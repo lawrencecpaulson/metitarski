@@ -1,15 +1,11 @@
 %---- Sine Error Analysis
 
-%---- 6   0 <= X <= pi/2 ==> |sin(X)/X - (1 - 0.16605 X^2 + 0.00761 X^4)| <= 2 * 10^-4
+fof(sin_error_analysis_6,conjecture, ! [X] : ((0 < X & X <= pi/2) => abs(sin(X)/X - (1 - 0.16605 * X^2 + 0.00761 * X^4)) <= 2*10^-4)).
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.3.96 0 <= x <= pi/2 sin(x)/x = 1 + a2 x^2 + a4 x^4 + epsilon (x)
 % |epsilon(x)| <= 2*10^-4
 % a2 = - 0.16605 a4 = 0.00761
-
-cnf(sin_error_analysis_6_1,negated_conjecture,(0 < u)).
-cnf(sin_error_analysis_6_2,negated_conjecture,(u <= pi/2 )).
-cnf(sin_error_analysis_6_3,negated_conjecture,(~ abs(sin (u)/u - (1 - 16605/(10^5) * u^2 + 761/(10^5) * u^4)) <= 2/(10^4) )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

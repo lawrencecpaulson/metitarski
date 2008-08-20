@@ -1,12 +1,10 @@
 %---- Square Root Problem
 
-%---- 3   sin (6*pi/180) + sqrt (2) <= 211/100
+fof(sqrt_problem_3,conjecture, sin (6*pi / 180) + sqrt (2) < 2.11).
 
 % Source: examples.pvs
 % Interval package
 % lemma: sin6sqrt2
-
-cnf(sqrt_problem_3_1,negated_conjecture,(~ sin (6 * pi / 180) + sqrt (2) < 211/100)).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
