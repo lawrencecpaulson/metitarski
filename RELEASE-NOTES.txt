@@ -1,0 +1,13 @@
+MetiTarski release 0.8  22-07-2008
+
+* Better support for first-order format. 
+ 
+* Introduction of decimal notation: a decimal such as 1.23 abbreviates the fraction 123/100.
+
+* Many of the problems have been converted into first-order format, with decimal notation.
+
+* Improved bounds for the atan (arctangent) function.
+
+MetiTarski release 0.7  29-07-2008
+
+* First public release.
