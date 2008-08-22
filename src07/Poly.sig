@@ -18,7 +18,7 @@ val metis_poly_lit : Literal.literal -> Formula.formula * Formula.formula list
 val truthOf : bool -> Formula.formula
 val arith_simplify_term : Term.term -> Term.term
 val is_algebraic : Term.term -> bool
-val is_elementary : string -> bool
+val is_special_function : string -> bool
 val is_ground : Term.term -> bool
 val is_ground_algebraic : Term.term -> bool
 val is_ground_algebraic_literal : Literal.literal -> bool

@@ -293,7 +293,7 @@ local
     | sz n vs (Fn (_,[]) :: tms) = sz n vs tms
     | sz n vs (Fn ("rational",_) :: tms) = sz n vs tms
     | sz n vs (Fn (f,args) :: tms) = 
-        if mem f ["*","+","-","^"]  then sz (n+10) vs (args @ tms)
+        if mem f ["*","+","-","^"]  then sz (n+7) vs (args @ tms)
         else if f = "/"  then sz (n+40) vs (args @ tms)
         else if f = "abs"  then sz (n+600) vs (args @ tms)
         else sz (n+100) vs (args @ tms);

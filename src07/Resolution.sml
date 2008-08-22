@@ -139,12 +139,13 @@ fun qepcad_arith_simplify_clause cl =
      qepcad_simp_lits_helper cl [] (LiteralSet.toList (Clause.literals cl))
   end; 
 
-fun is_elementary_term (Term.Fn(f,_)) = Poly.is_elementary f
-  | is_elementary_term _ = false;
+fun is_special_function_term (Term.Var _)    = false 
+  | is_special_function_term (Term.Fn(f,[])) = false
+  | is_special_function_term (Term.Fn(f,_))  = Poly.is_special_function f;
 
 (*It seems natural to include the further condition Poly.is_ground u. However, it does not help.
 Perhaps this is because we only perform splitting if no other inferences are possible.*)
-fun is_elem_prod (Term.Fn("*", [t,u])) = is_elementary_term t andalso not (Poly.is_numeric u)
+fun is_elem_prod (Term.Fn("*", [t,u])) = is_special_function_term t andalso not (Poly.is_numeric u)
   | is_elem_prod _ = false;
 
 fun find_split ([], _) = NONE
@@ -156,7 +157,7 @@ fun find_split ([], _) = NONE
                           else find_split (llits, (pol,atm)::rlits) 
         | _ => find_split (llits, (pol,atm)::rlits);
 
-fun is_isolated_elem_atom (pol, ("<=",[t,u])) = is_elementary_term t orelse is_elementary_term u
+fun is_isolated_elem_atom (pol, ("<=",[t,u])) = is_special_function_term t orelse is_special_function_term u
   | is_isolated_elem_atom _ = false;
 
 fun make_split (cl, (pol,atm), lits) =
@@ -173,7 +174,7 @@ fun make_split (cl, (pol,atm), lits) =
 		       thm = Thm.arith (Thm.magic (LiteralSet.fromList lits) [thm])};
   in  case atm of
        ("<=",[(Term.Fn("*", [t,u])), v]) =>
-         if is_elementary_term t then
+         if is_special_function_term t then
            List.mapPartial (total new)
              [((pol, ("<=",[t, Poly.mk_quo(v,u)])) :: leLit(u,zero) :: lits),
               ((pol, ("<=",[Poly.mk_quo(v,u), t])) :: leLit(zero,u) :: lits),

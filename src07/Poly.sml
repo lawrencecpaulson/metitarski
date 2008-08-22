@@ -134,12 +134,32 @@ fun horner_mul pol1 pol2 =
 and horner_cmul pol1 (Fn("+",[d, Fn("*",[y, q])])) =
       horner_add (horner_mul pol1 d)
 		 (Fn("+",[Fn("0", []),
-			  Fn("*", [y, horner_mul pol1 q])]));
+			  Fn("*", [y, horner_mul pol1 q])]))
+  | horner_cmul pol1 pol2 = die ("horner_cmul: pol1 = " ^ Term.toString pol1 ^ "  pol2 = " ^ Term.toString pol2);
 
 fun horner_pow p n = 
   if n > 0 then funpow n (horner_mul p) one
   else if n = 0 then one
   else horner_atom (Fn("/",[one, horner_pow p (~n)]));
+
+(* ------------------------------------------------------------------------- *)
+(* Numeric evaluation, also known as constant folding.                       *)
+(* ------------------------------------------------------------------------- *)
+
+fun numeric_eval_apply "*" [x,y] = metis_rational2 Rat.mult x y
+  | numeric_eval_apply "/" [x,y] = metis_rational2 Rat.mult x (metis_rational1 Rat.inv y)
+  | numeric_eval_apply "rational" [x,y] = metis_rational2 Rat.mult x (metis_rational1 Rat.inv y)
+  | numeric_eval_apply "+" [x,y] = metis_rational2 Rat.add x y
+  | numeric_eval_apply "-" [x,y] = metis_rational2 Rat.add x (metis_rational1 Rat.neg y)
+  | numeric_eval_apply "^" [x,y] = metis_rational2 Rat.exp x y
+  | numeric_eval_apply "-" [x] = metis_rational1 Rat.neg x
+  | numeric_eval_apply _ _ = raise Option;
+
+fun eval_Fn (fname, args) =
+  numeric_eval_apply fname args
+  handle Option      => Fn (fname, args);
+
+fun eval_term (Fn (f,ts)) = eval_Fn (f, map eval_term ts);
 
 (* ------------------------------------------------------------------------- *)
 (* Convert Metis term into canonical polynomial representative.              *)
@@ -154,20 +174,23 @@ fun metis_poly_term tm =
       (case IntInf.fromString ns of
 	  SOME n => horner_pow (metis_poly_term p) n
 	| NONE => raise Error ("polynate: not a constant integer exponent : " ^ ns))
-  | Fn("/",[s,Fn("-",[t])]) => metis_poly_term (Fn("/",[Fn("-",[s]),t]))
-  | Fn("/",[s,t]) => 
+  | Fn("/",[s,t]) => horner_div (eval_term s) (eval_term t)
+  | Fn("*",[s,t]) => horner_mul (metis_poly_term s) (metis_poly_term t)
+  | Fn("+",[s,t]) => horner_add (metis_poly_term s) (metis_poly_term t)
+  | Fn("-",[s,t]) => horner_sub (metis_poly_term s) (metis_poly_term t)
+  | Fn("-",[t]) => horner_neg (metis_poly_term t)
+  | _ => horner_atom tm
+and horner_div s (Fn("-",[t])) = horner_div (Fn("-",[s])) t
+  | horner_div s t = 
      (case dest_numeric s of
           SOME 0 => s  (*zero!*)
         | _ => 
       case dest_numeric t of
           SOME 0 => t  (*division by zero yields zero!*)
-        | SOME n => horner_mul (metis_poly_term s) (mk_rational (Rat.inv (Rat.rat_of_intinf n)))
-        | NONE => horner_atom tm)
-  | Fn("*",[s,t]) => horner_mul (metis_poly_term s) (metis_poly_term t)
-  | Fn("+",[s,t]) => horner_add (metis_poly_term s) (metis_poly_term t)
-  | Fn("-",[s,t]) => horner_sub (metis_poly_term s) (metis_poly_term t)
-  | Fn("-",[t]) => horner_neg (metis_poly_term t)
-  | _ => horner_atom tm; 
+        | SOME n => horner_mul (metis_poly_term s) (mk_rational (Rat.inv (Rat.rat_of_intinf n))) 
+                    (*the product s*(1/n)   *)
+        | NONE => (metis_rational2 Rat.mult s t 
+                   handle Option => horner_atom (Fn("/",[s,t]))));
 
 (*Extract the positive terms*)
 fun positive_poly (Fn ("-", [Fn (ns, [])])) = Fn("0",[])
@@ -188,32 +211,17 @@ fun negative_poly (Fn ("-", [Fn (ns, [])])) = Fn (ns, [])
         | NONE => Fn("0",[]));
 
 (* ------------------------------------------------------------------------- *)
-(* Do likewise for Metis atom so the RHS is zero.                                  *)
+(* Do likewise for Metis atom so the RHS is zero.                            *)
 (* ------------------------------------------------------------------------- *)
-
-fun truthOf true =  Formula.True
-  | truthOf false = Formula.False;
-
-fun numeric_simp_apply "*" [x,y] = metis_rational2 Rat.mult x y
-  | numeric_simp_apply "/" [x,y] = metis_rational2 Rat.mult x (metis_rational1 Rat.inv y)
-  | numeric_simp_apply "rational" [x,y] = metis_rational2 Rat.mult x (metis_rational1 Rat.inv y)
-  | numeric_simp_apply "+" [x,y] = metis_rational2 Rat.add x y
-  | numeric_simp_apply "-" [x,y] = metis_rational2 Rat.add x (metis_rational1 Rat.neg y)
-  | numeric_simp_apply "^" [x,y] = metis_rational2 Rat.exp x y
-  | numeric_simp_apply "-" [x] = metis_rational1 Rat.neg x;
-
-fun simp_Fn (fname, args) =
-  numeric_simp_apply fname args
-  handle Option      => Fn (fname, args);
 
 fun simp_Not Formula.True = Formula.False
   | simp_Not Formula.False = Formula.True
   | simp_Not (Formula.Not p) = p
   | simp_Not p = Formula.Not p;
 
-fun simp_mk_neg (Fn ("+",[s,t])) = simp_Fn ("+",[simp_mk_neg s, simp_mk_neg t])
-  | simp_mk_neg (Fn ("*",[s,t])) = simp_Fn ("*",[s, simp_mk_neg t])  (*coeff is in t*)
-  | simp_mk_neg t = simp_Fn ("-",[t])   
+fun simp_mk_neg (Fn ("+",[s,t])) = eval_Fn ("+",[simp_mk_neg s, simp_mk_neg t])
+  | simp_mk_neg (Fn ("*",[s,t])) = eval_Fn ("*",[s, simp_mk_neg t])  (*coeff is in t*)
+  | simp_mk_neg t = eval_Fn ("-",[t])   
 
 fun mk_prod_right (Fn ("*",[s,t])) u = mk_prod (s, mk_prod_right t u)  (*coeff is in t*)
   | mk_prod_right t u = mk_prod (t,u);   
@@ -229,7 +237,7 @@ fun arith_simplify_product (c,[]) = mk_rational c
         else mk_prod_right t (mk_rational c)
       end;
 
-fun is_elementary f = mem f ["ln","exp","sin","cos","atan","sqrt"];
+fun is_special_function f = not (mem f ["+","-","*","/","rational","abs"]);
       
 (*Simplify 0+t = t, s+0 = s, s*0 = 0, s*1 = s, etc. [Couldn't we just use demodulators?]
   Also, constant folding for terms.*)
@@ -237,24 +245,24 @@ fun arith_simplify_term (Fn ("+",[s,t])) =
      (case (arith_simplify_term s, arith_simplify_term t) of
           (Fn("0",[]), t') => t'
         | (s', Fn("0",[])) => s'
-        | (s', t') => simp_Fn ("+",[s',t']))
+        | (s', t') => eval_Fn ("+",[s',t']))
   | arith_simplify_term (Fn ("-",[s,t])) =
      (case (arith_simplify_term s, arith_simplify_term t) of
           (Fn("0",[]), t') => Fn ("-",[t'])
         | (s', Fn("0",[])) => s'
-        | (s', t') => simp_Fn ("-",[s',t']))
+        | (s', t') => eval_Fn ("-",[s',t']))
   | arith_simplify_term (Fn ("/",[s,t])) =
      (case (arith_simplify_term s, arith_simplify_term t) of
           (s', Fn("1",[])) => s'
-        | (s', t') => simp_Fn ("/",[s',t']))
+        | (s', t') => eval_Fn ("/",[s',t']))
   | arith_simplify_term (Fn ("rational",[s,t])) = Fn ("/",[s,t])
   | arith_simplify_term (Fn ("^",[s,t])) =
      (case (arith_simplify_term s, arith_simplify_term t) of
           (s', Fn("1",[])) => s'
-        | (s', t') => simp_Fn ("^",[s',t']))
-  | arith_simplify_term (t as Fn(f,[u])) =  (*simplify function arguments*)
-      if is_elementary f
-      then Fn(f, [arith_simplify_term (metis_poly_term u)])
+        | (s', t') => eval_Fn ("^",[s',t']))
+  | arith_simplify_term (t as Fn(f,args)) =  (*simplify function arguments*)
+      if is_special_function f
+      then Fn(f, map (arith_simplify_term o metis_poly_term) args)
       else arith_simplify_product (factors t (Rat.one, []))
   | arith_simplify_term t = arith_simplify_product (factors t (Rat.one, []))
 and factors (Fn ("*",[s,t])) (c,ts) =
@@ -282,7 +290,7 @@ fun nontriv_inv (nu,de,divs) =
 (*Try to force any term into a rational form, i.e. with / above. Result is a 
   numerator, a denominator and a list of terms that must not be zero.
   The latter are not all denominator terms but just those involved in cross-multiplication.
-  We avoid calling simp_Fn everywhere because it causes a few proofs to fail. Possibly very large
+  We avoid calling eval_Fn everywhere because it causes a few proofs to fail. Possibly very large
   integers are involved.*)
 fun rational_fn (Fn ("+",[Fn("0",[]), t])) = rational_fn t 
       (*Catch degenerate cases to avoid getting spurious denominator terms*)
@@ -292,18 +300,18 @@ fun rational_fn (Fn ("+",[Fn("0",[]), t])) = rational_fn t
   | rational_fn (Fn ("/",[t1,t2])) =
       let val (nu1,de1,divs1) = nontriv (rational_fn t1)
           and (nu2,de2,divs2) = nontriv_inv (rational_fn t2)
-      in  (Fn ("*",[nu1,de2]), simp_Fn ("*",[de1,nu2]), TermSet.union divs1 divs2)  end
+      in  (Fn ("*",[nu1,de2]), eval_Fn ("*",[de1,nu2]), TermSet.union divs1 divs2)  end
   | rational_fn (Fn (a,[t1,t2])) =
       let val (nu1,de1,divs1) = nontriv (rational_fn t1)
           and (nu2,de2,divs2) = nontriv (rational_fn t2)
       in  case a of
       	     "+" => (Fn ("+", [Fn ("*",[nu1,de2]), Fn ("*",[nu2,de1])]),
-      	             simp_Fn ("*",[de1,de2]),
+      	             eval_Fn ("*",[de1,de2]),
       	             TermSet.addList (TermSet.union divs1 divs2) [de1,de2])
       	   | "-" => (Fn ("-", [Fn ("*",[nu1,de2]), Fn ("*",[nu2,de1])]),
-      	             simp_Fn ("*",[de1,de2]),
+      	             eval_Fn ("*",[de1,de2]),
       	             TermSet.addList (TermSet.union divs1 divs2) [de1,de2])
-      	   | "*" => (Fn ("*",[nu1,nu2]), simp_Fn ("*",[de1,de2]), TermSet.union divs1 divs2)
+      	   | "*" => (Fn ("*",[nu1,nu2]), eval_Fn ("*",[de1,de2]), TermSet.union divs1 divs2)
       	   | _ => (Fn (a,[t1,t2]), one, TermSet.empty)
       end
   | rational_fn (Fn ("-",[t])) = 
@@ -318,9 +326,9 @@ fun map_accum f [] = ([], [])
       in  (y::ys, zs1@zs2)
       end;
 
-fun simp_mk_quo (Fn ("+",[s,t]), r) = simp_Fn ("+",[simp_mk_quo (s,r), simp_mk_quo (t,r)])
-  | simp_mk_quo (Fn ("*",[s,t]), r) = simp_Fn ("*",[s, simp_mk_quo (t,r)])  (*coeff is in t*)
-  | simp_mk_quo (Fn ("-",[t]), r) = simp_Fn ("-",[simp_mk_quo (t,r)])   
+fun simp_mk_quo (Fn ("+",[s,t]), r) = eval_Fn ("+",[simp_mk_quo (s,r), simp_mk_quo (t,r)])
+  | simp_mk_quo (Fn ("*",[s,t]), r) = eval_Fn ("*",[s, simp_mk_quo (t,r)])  (*coeff is in t*)
+  | simp_mk_quo (Fn ("-",[t]), r) = eval_Fn ("-",[simp_mk_quo (t,r)])   
   | simp_mk_quo (t,r) = 
 	(case dest_rational t of
 	    SOME r' => mk_rational (Rat.mult (r', Rat.inv r))
@@ -350,15 +358,18 @@ fun simp_rational t =
 		    | NONE => Fn ("/",[nu,de]))
       in  (arith_simplify_term u, TermSet.toList divs)  end;
 
-fun numeric_simp_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
-  | numeric_simp_apply_lit "<" [x,y] = truthOf (Rat.lt(x,y))
-  | numeric_simp_apply_lit "<=" [x,y] = truthOf (Rat.le(x,y))
-  | numeric_simp_apply_lit _ _ = raise Option;
+fun truthOf true =  Formula.True
+  | truthOf false = Formula.False;
+
+fun numeric_eval_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
+  | numeric_eval_apply_lit "<" [x,y] = truthOf (Rat.lt(x,y))
+  | numeric_eval_apply_lit "<=" [x,y] = truthOf (Rat.le(x,y))
+  | numeric_eval_apply_lit _ _ = raise Option;
 
 (*Simplify an atomic expression, which can only be = or <=.  Negate both sides to simplify.*)
 fun simp_Atom (fname, [Fn("-",[s]), Fn("-",[t])]) = simp_Atom (fname, [t,s])
   | simp_Atom (fname, args) =
-      numeric_simp_apply_lit fname (map (valOf o dest_rational) args) 
+      numeric_eval_apply_lit fname (map (valOf o dest_rational) args) 
       handle Option => Formula.Atom (fname, args);
 
 fun make_eqzero_literal t = simp_Atom ("=", [t, Fn("0",[])]);
