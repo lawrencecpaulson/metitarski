@@ -24,24 +24,21 @@ cnf(atan_lower_bound_case_04,axiom,
 % Source: F. Backeljauw, A. Cuyt, A Continued Fractions Package for Special Functions
 
 cnf(atan_lower_bound_case_31,axiom,
-     ( ~ X < -1
-     | ~ lgen(R, Y, -(1/2)*pi-(7/5)*(33+170*X^2+165*X^4)*X/(5+105*X^2+315*X^4+231*X^6))
+     ( ~ lgen(R, Y, -(1/2)*pi-(7/5)*(33+170*X^2+165*X^4)*X/(5+105*X^2+315*X^4+231*X^6))
      | lgen(R,Y,atan(X)) )).
 
 cnf(atan_lower_bound_case_32,axiom,
-     ( ~ -1 <= X
-     | ~ X <= 0
+     ( ~ X <= 0
      | ~ lgen(R, Y, (1/15)*(64*X^4+735*X^2+945)*X/(15*X^4+70*X^2+63))
      | lgen(R,Y,atan(X)) )).
 
 cnf(atan_lower_bound_case_33,axiom,
      ( ~ 0 <= X
-     | ~ X <= 1
      | ~ lgen(R, Y, (7/5)*(33*X^4+170*X^2+165)*X/(5*X^6+105*X^4+315*X^2+231))
      | lgen(R,Y,atan(X)) )).
 
 cnf(atan_lower_bound_case_34,axiom,
-     ( ~ 1 < X
+     ( ~ 0 <= X
      | ~ lgen(R, Y, (1/2)*pi-(1/15)*(64+735*X^2+945*X^4)/(X*(15+70*X^2+63*X^4)))
      | lgen(R,Y,atan(X)) )).
 
