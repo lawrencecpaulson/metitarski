@@ -16,9 +16,9 @@ Directory tptp contains axiom and problem files. The problem files use the
 "include" directive to insert axioms relevant to the functions mentioned in
 those problems. In order to expand these directives, you must change to
 directory tptp and invoke the addaxioms script. Example, to generate the
-problems of directory "include1", type
+problems of directory "TestDir", type
 
-	addaxioms.pl --in Problems --outdir include1
+	addaxioms.pl --in Problems --outdir TestDir
 
 You can add further axiom files to all problems by naming them in this command.
 
