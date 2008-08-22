@@ -20,8 +20,10 @@ fun timeap f x =
     in TextIO.print (end_timing start); result end;
 
 fun pr x = timeap Tptp.prove {filename=x};
+(*
 fun pr x = timeap prove x;
+*)
 
 Useful.traceLevel := 2; 
 (*PolyML.profiling 2;*)
-PolyML.exception_trace (fn () => pr "/Users/lp15/Arith/metis-rcf/tptp/test4/abs-problem-5-sqrt-weak.tptp");  
+PolyML.exception_trace (fn () => pr "/Users/lp15/Arith/metis-rcf/tptp/trying/abs-problem-1.tptp");  
