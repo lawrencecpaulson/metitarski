@@ -1,14 +1,20 @@
 %---- Inverse Tangent Problem
 
-%fof(atan_problem_3,conjecture,(! [X] : ((2/10 <= X & (X <= 157/128 | 129/32 <= X)) => (-pi <= - atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) - pi | - atan ((22*X^5 + 650*X^3 -1029*X)/(81*X^4+2495*X^2-98)) - pi <= -(5/4)*pi) ) )).
+% fof(atan_problem_15,conjecture, ! [X] : ((X = 101/512) => (-3*pi/4  < ((-pi - atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98))) )) ) ).
 
-% fof(atan_problem_3,conjecture,(! [X] : ((2/10 <= X & (X <= 157/128 | 129/32 <= X)) => ((7853/10000 <= atan ((22*X^5 + 650*X^3 -1029*X)/(81*X^4+2495*X^2-98)) ) | (atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) <= 0) )) )).
+% fof(atan_problem_15,conjecture, ! [X] : ((X = 1139/512) => (20 * ln (25*sqrt(484*X^10 + 35161*X^8 + 781414*X^6 + 4871449*X^4 + 569821*X^2 + 9604) / (121*X^6 + 7550*X^4 + 117845*X^2 + 2401)) < ((-12/pi)*(-pi - atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98))) - 18)) ) ).
 
-fof(atan_problem_3,conjecture,(! [X] : ((129/32 <= X) => (0.7853 <= atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) ) ) )).
+fof(atan_problem_3_4,conjecture,(! [X] : ((157/128 <= X & X <= 129/32) => (0 <= atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) & atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) <= pi/4) ))).
 
-%fof(atan_problem_3,conjecture,(! [X] : ((2/10 <= X & X <= 157/128) => (atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) <= 0) ))).
+% proved in 8139.463 secs.
 
-%fof(atan_problem_3,conjecture,(! [X] : ((0 <= X & X <= 0.198) => (atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) <= pi) ))).
+% fof(atan_problem_3,conjecture,(! [X] : (((0 <= X & X <= 0.198) | (0.2 <= X & ( X <= 157/128 | 129/32 <= X))) => ((0.7853 <= atan ((22*X^5 + 650*X^3 -1029*X)/(81*X^4+2495*X^2-98)) ) | (atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) <= 0) | (atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) <= pi))) )).
+
+% fof(atan_problem_3_1,conjecture,(! [X] : ((129/32 <= X) => (0.7853 <= atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) ) ) )).
+
+% fof(atan_problem_3_2,conjecture,(! [X] : ((2/10 <= X & X <= 157/128) => (atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) <= 0) ))).
+
+% fof(atan_problem_3_3,conjecture,(! [X] : ((0 <= X & X <= 0.198) => (atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) <= pi) ))).
 
 % Source: Applications of Real Number Theorem Proving in PVS
 % Author: H. Gottliebsen, R. Hardy, O. Lightfoot, and U. Martin
@@ -23,7 +29,7 @@ fof(atan_problem_3,conjecture,(! [X] : ((129/32 <= X) => (0.7853 <= atan ((22*X^
 % For w = 0.198... argument(G) = -Pi
 % For w in (0.198..., infinity) argument(G) = -arctan( (650w^3 - 1029w + 22w^5)/(81w^4+24595w^2-98) ) - Pi
 
-% Something is wrong with this problem: the denominator goes to zero
+% The denominator goes to zero
 %      when u = +/- 0.19876!   (There are also two imaginary roots.)
 
 
@@ -31,5 +37,10 @@ include('Axioms/general.ax').
 include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
+include('Axioms/ln-lower.ax').
+include('Axioms/ln-upper.ax').
+include('Axioms/ln-general.ax').
+include('Axioms/sqrt-lower.ax').
+include('Axioms/sqrt-upper.ax').
 include('Axioms/pi.ax').
 

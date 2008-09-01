@@ -24,8 +24,8 @@ fun varname x = "V" ^ String.translate (fn c => if c = #"_" then "" else str c) 
 fun qepcad_print_term t =
   case t of
     Term.Var x => varname x
-  | Term.Fn("rational",_) => Rat.string_of_rat (Option.valOf (Poly.dest_rational t))
-  | Term.Fn("/", _) =>       Rat.string_of_rat (Option.valOf (Poly.dest_rational t))
+  | Term.Fn("rational",_) => Rat.string_of_rat (Option.valOf (KnuthBendixOrder.dest_rational t))
+  | Term.Fn("/", _) =>       Rat.string_of_rat (Option.valOf (KnuthBendixOrder.dest_rational t))
   | Term.Fn (s,[]) =>   (*FIXME: why not just return s? Problem with sign?*)
        (case (IntInf.fromString s) of NONE => s
 	  | SOME n => Rat.string_of_rat (Rat.rat_of_intinf n))

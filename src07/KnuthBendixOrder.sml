@@ -6,7 +6,7 @@
 structure KnuthBendixOrder :> KnuthBendixOrder =
 struct
 
-open Useful;
+open Useful Term;
 
 (* ------------------------------------------------------------------------- *)
 (* The weight of all constants must be at least 1, and there must be at most *)
@@ -19,8 +19,55 @@ type kbo =
       subterm_coeff : Name.name -> int,
       precedence    : Term.function * Term.function -> order};
 
-(* Default weight = uniform *)
 
+
+
+
+(* ------------------------------------------------------------------------------- *)
+(* Basic arithmetic operations on Metis canonical polynomials.                     *)
+(* ------------------------------------------------------------------------------- *)
+
+fun mk_numeric n = Fn (IntInf.toString n, []);
+
+fun dest_numeric (Fn (fname,[])) = IntInf.fromString fname
+  | dest_numeric _               = NONE;
+
+(*metis_numeral1 IntInf.~ (Fn("~1",[]));
+Option.valOf (dest_numeric (Fn("~1",[]))) < 0;*)
+
+val is_numeric = Option.isSome o dest_numeric;
+
+(**** Function "rational" expresses rational numbers to represent coefficients. Its two
+  operands MUST BE INTEGER LITERALS.  The alternative would be to include rationals in our 
+  actual data structures. Integers are represented as before, by constants.*)
+
+fun mk_rational r = 
+  case Rat.quotient_of_rat r of
+      (m',1) => mk_numeric m'
+    | (m',n') => Fn("rational",[mk_numeric m', mk_numeric n']);
+
+
+fun is_rational (Fn ("rational",[s,t])) = true
+  | is_rational (Fn ("/",args)) = List.all is_numeric args
+  | is_rational (Fn (fname,[])) = Option.isSome (IntInf.fromString fname)
+  | is_rational _ = false;
+
+fun dest_ratquo (s,t) =
+      SOME (Rat.rat_of_quotient (Option.valOf (dest_numeric s), Option.valOf (dest_numeric t)))
+      handle Option => NONE
+
+
+fun dest_rational (Fn("rational",[s,t])) = dest_ratquo (s,t)
+  | dest_rational (Fn("/",[s,t])) = dest_ratquo (s,t)
+  | dest_rational (Fn (fname,[])) = Option.map Rat.rat_of_intinf (IntInf.fromString fname)
+  | dest_rational _ = NONE;
+
+
+
+
+
+
+(* Default weight = uniform *)
 val uniformWeight : Term.function -> int = K 1;
 
 (*LCP: Metis-RCF requires high weights for some functions.*)
@@ -38,7 +85,12 @@ fun non_uniformWeight "ln"  = 500  (*or omega^2 ?*)
   | non_uniformWeight "abs" = 1000  (*gives markedly better results for slowest abs problems*)
   | non_uniformWeight "lgen" = 200
   | non_uniformWeight "/" = 50     (*or omega?*)
-  | non_uniformWeight _ = 1; 
+  | non_uniformWeight _ = 1;
+
+(*
+  | non_uniformWeight c = if (Option.isSome (IntInf.fromString c)) then 1 else 100;
+*)
+
 
 (*LCP: Extended KBO has a subterm coefficient function.*)
 fun subterm_coeff "ln"  = 100
@@ -121,10 +173,16 @@ fun compare {weight,subterm_coeff,precedence} =
               | GREATER =>
                     if vars_less (tm2, vars tm2) (tm1, vars tm1)
                     then SOME GREATER else NONE
-          end
-
+          end;
+      fun rationalCmp tm1 tm2 =
+          if (is_rational tm1) andalso not (is_rational tm2) then
+             SOME LESS
+          else if not (is_rational tm1) andalso (is_rational tm2) then
+             SOME GREATER
+          else weightCmp tm1 tm2;
     in
-      fn (tm1,tm2) => weightCmp tm1 tm2
+(*      fn (tm1,tm2) => weightCmp tm1 tm2 *)
+      fn (tm1,tm2) => rationalCmp tm1 tm2
     end;
 
 

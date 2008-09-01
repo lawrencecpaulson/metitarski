@@ -5,48 +5,11 @@
 structure Poly :> Poly =
 struct
 
-open Useful Term;
-
-(* ------------------------------------------------------------------------------- *)
-(* Basic arithmetic operations on Metis canonical polynomials.                     *)
-(* ------------------------------------------------------------------------------- *)
-
-fun mk_numeric n = Fn (IntInf.toString n, []);
-
-fun dest_numeric (Fn (fname,[])) = IntInf.fromString fname
-  | dest_numeric _               = NONE;
-
-(*metis_numeral1 IntInf.~ (Fn("~1",[]));
-Option.valOf (dest_numeric (Fn("~1",[]))) < 0;*)
-
-val is_numeric = Option.isSome o dest_numeric;
+open Useful Term KnuthBendixOrder;
 
 fun metis_numeral1 f t = mk_numeric(f (Option.valOf (dest_numeric t)));
-
 fun metis_numeral2 f m n = mk_numeric(f (Option.valOf (dest_numeric m)) (Option.valOf (dest_numeric n)));
 
-(**** Function "rational" expresses rational numbers to represent coefficients. Its two
-  operands MUST BE INTEGER LITERALS.  The alternative would be to include rationals in our 
-  actual data structures. Integers are represented as before, by constants.*)
-
-fun mk_rational r = 
-  case Rat.quotient_of_rat r of
-      (m',1) => mk_numeric m'
-    | (m',n') => Fn("rational",[mk_numeric m', mk_numeric n']);
-
-fun dest_ratquo (s,t) =
-      SOME (Rat.rat_of_quotient (Option.valOf (dest_numeric s), Option.valOf (dest_numeric t)))
-      handle Option => NONE
-
-fun is_rational (Fn ("rational",[s,t])) = true
-  | is_rational (Fn ("/",args)) = List.all is_numeric args
-  | is_rational (Fn (fname,[])) = Option.isSome (IntInf.fromString fname)
-  | is_rational _ = false;
-
-fun dest_rational (Fn("rational",[s,t])) = dest_ratquo (s,t)
-  | dest_rational (Fn("/",[s,t])) = dest_ratquo (s,t)
-  | dest_rational (Fn (fname,[])) = Option.map Rat.rat_of_intinf (IntInf.fromString fname)
-  | dest_rational _ = NONE;
 
 fun metis_rational1 f t =
   mk_rational (f (Option.valOf (dest_rational t)));
@@ -59,6 +22,8 @@ fun mk_prod (s,t) = Fn("*",[s,t]);
 fun mk_quo (s,t) = Fn("/",[s,t]);
 
 val one = Fn("1",[]);
+
+
 
 (*Preserves the order of the factors*)
 fun list_prod [] = one
