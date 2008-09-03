@@ -62,6 +62,7 @@ my $proofpresent=0;
 my $starttime = time;
 my $cputime_fmt = ";%7.$decimals" . "f seconds";
 my $maxweightUsed=0;
+my $maxTime=0;
 
 foreach my $file (@ARGV) {
   my ($probname)=split(/\./, $file);   #problem name is filename minus extension
@@ -88,10 +89,14 @@ foreach my $file (@ARGV) {
   printf $cputime_fmt, $cputime if ($outcome eq "proved");
   print "\n";
   $nproblems++;
-  $nproved++ if ($outcome eq "proved")
+  if ($outcome eq "proved") {
+    $nproved++;
+    $maxTime = $cputime if (defined $cputime and $cputime > $maxTime);
+  }
 }
 
 print "Maximum weight in proof search: $maxweightUsed\n";
+printf "Maximum cputime: %7.1f\n", $maxTime;
 
 printf "Proved %g problems out of %g or %2.0f percent\n", 
   $nproved, $nproblems, 100 * $nproved / $nproblems;
