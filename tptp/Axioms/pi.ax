@@ -1,9 +1,9 @@
 %---- Pi Upper Bound
 
-cnf(pi_upper_bound_case_1,axiom, pi < 3.1415927).
+cnf(pi_upper_bound,axiom, pi < 3.1415927).
 
 %---- Pi Lower Bound
 
-cnf(pi_lower_bound_case_2,axiom, 3.1415926 < pi).
+cnf(pi_lower_bound,axiom, 3.1415926 < pi).
 
 % pi = 3.14159265358979...
