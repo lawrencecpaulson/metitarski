@@ -42,6 +42,7 @@ cnf(atan_lower_bound_case_34,axiom,
      | ~ lgen(R, Y, (1/2)*pi-(1/15)*(64+735*X^2+945*X^4)/(X*(15+70*X^2+63*X^4)))
      | lgen(R,Y,atan(X)) )).
 
+
 %---- Atan Lower Bound Definitions
 % Source: F. Backeljauw, A. Cuyt, A Continued Fractions Package for Special Functions
 
@@ -63,5 +64,4 @@ cnf(atan_lower_bound_case_34,axiom,
      ( ~ 0 <= X
      | ~ lgen(R, Y, (1/2)*pi-(1/35)*(256+5943*X^2+19250*X^4+15015*X^6)/(X*(35+315*X^2+693*X^4+429*X^6)))
      | lgen(R,Y,atan(X)) )).
-
 

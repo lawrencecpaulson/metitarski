@@ -3,8 +3,6 @@
 
 % fof(Nichols_Plot_Inverted_Pendalum_Meets_2_4,conjecture,(! [X] : ((57/128 <= X & X <= 629/512) => (-pi/4 <= atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) & atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) <= 0) ))).
 
-% proved in 8139.463 secs.
-
 
 % Source 1: Applications of Real Number Theorem Proving in PVS
 % Author: H. Gottliebsen, R. Hardy, O. Lightfoot, and U. Martin

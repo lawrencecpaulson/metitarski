@@ -15,12 +15,6 @@ fof(Nichols_Plot_Inverted_Pendalum_Fails_3_1,conjecture, ! [X] : (55/256 <= X =>
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-upper.ax').
-include('Axioms/ln-lower.ax').
-include('Axioms/ln-upper.ax').
-include('Axioms/ln-general.ax').
 include('Axioms/sqrt-lower.ax').
 include('Axioms/sqrt-upper.ax').
-include('Axioms/pi.ax').
 
