@@ -154,7 +154,8 @@ and horner_div s (Fn("-",[t])) = horner_div (Fn("-",[s])) t
           SOME 0 => t  (*division by zero yields zero!*)
         | SOME n => horner_mul (metis_poly_term s) (mk_rational (Rat.inv (Rat.rat_of_intinf n))) 
                     (*the product s*(1/n)   *)
-        | NONE => (metis_rational2 Rat.mult s (metis_rational1 Rat.inv t)
+        | NONE => (metis_rational2 Rat.mult s (metis_rational1 Rat.inv t) 
+
                    handle Option => horner_atom (Fn("/",[s,t]))));
 
 (*Extract the positive terms*)
@@ -220,7 +221,7 @@ fun arith_simplify_term (Fn ("+",[s,t])) =
      (case (arith_simplify_term s, arith_simplify_term t) of
           (s', Fn("1",[])) => s'
         | (s', t') => eval_Fn ("/",[s',t']))
-  | arith_simplify_term (t as Fn ("rational",_)) = t  (*rationals are already simplified*)
+  | arith_simplify_term (t as Fn ("rational",_)) = t  (*rationals are already simplified*)  
   | arith_simplify_term (Fn ("^",[s,t])) =
      (case (arith_simplify_term s, arith_simplify_term t) of
           (s', Fn("1",[])) => s'

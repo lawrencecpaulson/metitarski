@@ -1,6 +1,6 @@
 %---- Analysis of an Inverted Pendalum that Fails to Meet its Requirements
 
-% fof(Nichols_Plot_Inverted_Pendalum_Fails_1_1,conjecture,(! [X] : ((517/128 <= X) => (0.7852 <= atan ((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660)) ) ) )).
+fof(Nichols_Plot_Inverted_Pendalum_Fails_1_1,conjecture,(! [X] : ((517/128 <= X) => (0.7852 <= atan ((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660)) ) ) )).
 
 
 % Source: Formal Methods for Control Engineering: A Validated Decision Procedure for Nichols Plot Analysis
