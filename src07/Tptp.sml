@@ -602,10 +602,10 @@ local
 
   fun makeDecimal (a,b) =
     let val n = String.size b
-	val i = Option.valOf (Int.fromString a)
-	val j = Option.valOf (Int.fromString b)
+	val i = Option.valOf (IntInf.fromString a)
+	val j = Option.valOf (IntInf.fromString b)
 	val tenn = Useful.exp op* 10 n 1
-    in  (Int.toString (i*tenn+j), Int.toString tenn)  end; 
+    in  Rat.rat_of_quotient (i*tenn+j, tenn)  end; 
 
   fun decimalParser input =
       (numberParser ++ (punctParser #".") ++ numberParser >>
@@ -629,7 +629,7 @@ local
 
   and nonFunctionArgumentsTermParser input =
       ((varParser >> Term.Var) ||
-       (decimalParser >> (fn(m,n) => Term.Fn ("rational",[Term.Fn(m,[]), Term.Fn(n,[])]) )) ||
+       (decimalParser >> Poly.mk_rational) ||
        (constantParser >> (fn n => Term.Fn (n,[]))) ||
        ((punctParser #"(" ++ termParser ++ punctParser #")") >> (fn ((),(t,())) => t)) ) input
 
