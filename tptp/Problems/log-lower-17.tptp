@@ -1,7 +1,6 @@
 %---- Log Lower Bound Problem
 
-%---- 17   -1 < X <= 0 ==> X/sqrt(1+X) <= ln (1+X)
-%---- 17   0 <= Y /\ Y^2 = 1+X /\ -1 < X <= 0 ==> X/Y <= ln (1+X) 
+fof(log_lower_bound_problem_17,conjecture, ! [X,Y] : ((-1 < X & X <= 0 & 0 <= Y & Y^2 = 1+X) => X/Y <= ln(1+X))).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.
@@ -13,13 +12,6 @@
 % At best we can handle ln(Y) for Y >= 1/2 (or Y >= 2^(-k) for some k).
 
 % Checked via gnuplot, 20-12-2007. Graphs show that even with n=3 our bounds are too loose!
-% Provable in 4.5 secs if we add -1/3 < u.
-
-cnf(log_lower_bound_problem_17_1,negated_conjecture,(-1 < u)).
-cnf(log_lower_bound_problem_17_2,negated_conjecture,(u <= 0)).
-cnf(log_lower_bound_problem_17_3,negated_conjecture,(0 <= v)).
-cnf(log_lower_bound_problem_17_4,negated_conjecture,(v^2 = 1+u)).
-cnf(log_lower_bound_problem_17_5,negated_conjecture,(~ u/v <= ln(1+u))).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

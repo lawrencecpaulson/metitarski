@@ -1,6 +1,6 @@
 %---- Log Lower Bound Problem
 
-%---- 17s   -1 < X <= 0 ==> X/sqrt(1+X) <= ln (1+X)
+fof(log_lower_bound_problem_17,conjecture, ! [X] : ((-1/3 < X & X <= 0) => X/sqrt(1+X) <= 1/2 + ln(1+X))).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.
@@ -14,9 +14,6 @@
 % Checked via gnuplot, 20-12-2007. Graphs show that even with n=3 our bounds are too loose!
 % Easily provable if it is weakened. This version needs both -1/3 < u and 1/2 in the conclusion.
 
-cnf(log_lower_bound_problem_17_1,negated_conjecture,(-1/3 < u)).
-cnf(log_lower_bound_problem_17_sqrt_2,negated_conjecture,(u <= 0)).
-cnf(log_lower_bound_problem_17_sqrt_3,negated_conjecture,(~ u/sqrt(1+u) <= 1/2 + ln(1+u))).
 include('Axioms/general.ax').
 include('Axioms/division.ax').
 include('Axioms/ln-lower.ax').

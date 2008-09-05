@@ -1,11 +1,6 @@
 %---- Log Lower Bound Problem
 
-%---- 21   1 < X ==> 4 (X-1) - 2 ln X < 2X ln X 
-
-% Source: 
-
-cnf(log_lower_bound_problem_21_1,negated_conjecture,(1 < u)).
-cnf(log_lower_bound_problem_21_2,negated_conjecture,(~ 4 * (u-1) - 2 * ln (u) < 2 * u * ln (u) )).
+fof(log_lower_bound_problem_21,conjecture, ! [X] : (1 < X => 4*(X-1) - 2*ln(X) < 2*X*ln(X))).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').

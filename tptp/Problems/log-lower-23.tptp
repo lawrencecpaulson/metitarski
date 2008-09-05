@@ -1,12 +1,9 @@
 %---- Log Lower Bound Problem
 
-%---- 23   0 < X ==> ln (1+X) > X-X^2/2+X^3/3-X^4/4 
+fof(log_lower_bound_problem_23,conjecture, ! [X] : (0 < X => X - X^2/2 + X^3/3 - X^4/4 < ln(1+X))).
 
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.3.14 (b) x-x^2/2+x^3/3-x^4/4 < ln (1+x)
-
-cnf(log_lower_bound_problem_23_1,negated_conjecture,(0 < u)).
-cnf(log_lower_bound_problem_23_2,negated_conjecture,(~ ln(1+u) > u-u^2/2+u^3/3-u^4/4 )).
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
