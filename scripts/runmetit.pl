@@ -65,7 +65,8 @@ my $maxweightUsed=0;
 my $maxTime=0;
 
 foreach my $file (@ARGV) {
-  my ($probname)=split(/\./, $file);   #problem name is filename minus extension
+  my (@pathcomps)=split(/\//, $file);   #components of pathname: last is filename
+  my ($probname)=split(/\./, $pathcomps[-1]);   #problem name is filename minus extension
   my $outcome = "timed out";  my $cputime;
   open RCF, "(ulimit -S -t $timelim; $metit $switches $file) |" or die "unable to launch metit: $!";
   while (<RCF>) {
