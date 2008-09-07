@@ -1,4 +1,4 @@
-%---- Analysis of an Inverted Pendalum that Meets its Requirements
+%---- Analysis of an Inverted Pendulum that Meets its Requirements
 
 
 fof(Nichols_Plot_Disk_Drive_Meets_3_2,conjecture, ! [X] : ((0 < X & X <= 1347/128) => (28*130)*10^10 / sqrt(9*X^10 + 3.090036*10^8*X^8 + 1.03001236*10^16*X^6 + 1.000412*10^22*X^4 + 4*10^24*X^2) >= 1.41)).
