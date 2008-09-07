@@ -1,6 +1,7 @@
-%---- Square Root Problem
+%---- Analysis of an Inverted Pendulum that Meets its Requirements
 
-fof(Nichols_Plot_Inverted_Pendalum_Meets_3_1,conjecture, ! [X] : (101/512 <= X => 25 * sqrt(484*X^10 + 35161*X^8 + 781414*X^6 + 4871449*X^4 + 569821*X^2 + 9604) / (121*X^6 + 7550*X^4 + 117845*X^2 + 2401) <= 0.71)).
+fof(Nichols_Plot_Inverted_Pendulum_Fails_3_1,conjecture, ! [X] : (55/256 <= X => 4250*sqrt(15132100*X^10 + 1024027285*X^8 + 21404723599*X^6 + 129098541721*X^4 + 15328072984*X^2 + 277555600) / (3783025*X^6 + 217230815*X^4 + 3120782021*X^2 + 69388900) <= 0.71)).
+
 
 % Source 1: Applications of Real Number Theorem Proving in PVS
 % Author: H. Gottliebsen, R. Hardy, O. Lightfoot, and U. Martin
@@ -14,6 +15,6 @@ fof(Nichols_Plot_Inverted_Pendalum_Meets_3_1,conjecture, ! [X] : (101/512 <= X =
 
 include('Axioms/general.ax').
 include('Axioms/division.ax').
-include('Axioms/sqrt-general.ax').
 include('Axioms/sqrt-lower.ax').
 include('Axioms/sqrt-upper.ax').
+

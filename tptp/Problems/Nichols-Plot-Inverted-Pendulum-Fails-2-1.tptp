@@ -1,6 +1,8 @@
-%---- Analysis of an Inverted Pendalum that Fails to Meet its Requirements
+%---- Analysis of an Inverted Pendulum that Fails its Requirements
 
-fof(Nichols_Plot_Inverted_Pendalum_Fails_1_3,conjecture,(! [X] : ((0 <= X & X <= 0.202) => (atan ((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660)) <= pi) ))).
+fof(Nichols_Plot_Inverted_Pendulum_Fails_2_1,conjecture,(! [X] : ((633/512 <= X) => (0 <= atan ((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660)) ) ) )).
+
+% proved in 2733.676 secs.
 
 % Source: Formal Methods for Control Engineering: A Validated Decision Procedure for Nichols Plot Analysis
 % Author: R. Hardy (PhD. thesis, University of St. Andrews)
@@ -18,7 +20,6 @@ fof(Nichols_Plot_Inverted_Pendalum_Fails_1_3,conjecture,(! [X] : ((0 <= X & X <=
 
 % Something is wrong with this problem: the denominator goes to zero
 %      when u = +/- 0.2022677445!   (There are also two imaginary roots.)
-
 
 
 include('Axioms/general.ax').

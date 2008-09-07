@@ -1,7 +1,6 @@
-%---- Analysis of an Inverted Pendalum that Meets its Requirements
+%---- Analysis of an Inverted Pendulum that Meets its Requirements
 
-fof(Nichols_Plot_Inverted_Pendalum_Fails_2_5,conjecture, ! [X] : ((X = 57/128) => ((20/ln(10) * ln (4250*sqrt(15132100*X^10 + 1024027285*X^8 + 21404723599*X^6 + 129098541721*X^4 + 15328072984*X^2 + 277555600) / (3783025*X^6 + 217230815*X^4 + 3120782021*X^2 + 69388900)) >= ((-12/pi)*(-pi - atan ((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660))) - 18)) & (20/ln(10) * ln (4250*sqrt(15132100*X^10 + 1024027285*X^8 + 21404723599*X^6 + 129098541721*X^4 + 15328072984*X^2 + 277555600) / (3783025*X^6 + 217230815*X^4 + 3120782021*X^2 + 69388900)) <= ((12/pi)*(-pi - atan ((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660))) + 18)))) ).
-
+fof(Nichols_Plot_Inverted_Pendulum_Meets_3_2,conjecture, ! [X] : ((X = 101/512) => (-3*pi/4  < ((-pi - atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98))) )) ) ).
 
 % Source 1: Applications of Real Number Theorem Proving in PVS
 % Author: H. Gottliebsen, R. Hardy, O. Lightfoot, and U. Martin
@@ -27,10 +26,5 @@ include('Axioms/general.ax').
 include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
-include('Axioms/ln-lower.ax').
-include('Axioms/ln-upper.ax').
-include('Axioms/ln-general.ax').
-include('Axioms/sqrt-lower.ax').
-include('Axioms/sqrt-upper.ax').
 include('Axioms/pi.ax').
 
