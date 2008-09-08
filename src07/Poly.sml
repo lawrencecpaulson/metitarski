@@ -5,11 +5,48 @@
 structure Poly :> Poly =
 struct
 
-open Useful Term KnuthBendixOrder;
+open Useful Term;
+
+(* ------------------------------------------------------------------------------- *)
+(* Basic arithmetic operations on Metis canonical polynomials.                     *)
+(* ------------------------------------------------------------------------------- *)
+
+fun mk_numeric n = Fn (IntInf.toString n, []);
+
+fun dest_numeric (Fn (fname,[])) = IntInf.fromString fname
+  | dest_numeric _               = NONE;
+
+(*metis_numeral1 IntInf.~ (Fn("~1",[]));
+Option.valOf (dest_numeric (Fn("~1",[]))) < 0;*)
+
+val is_numeric = Option.isSome o dest_numeric;
 
 fun metis_numeral1 f t = mk_numeric(f (Option.valOf (dest_numeric t)));
+
 fun metis_numeral2 f m n = mk_numeric(f (Option.valOf (dest_numeric m)) (Option.valOf (dest_numeric n)));
 
+(**** Function "rational" expresses rational numbers to represent coefficients. Its two
+  operands MUST BE INTEGER LITERALS.  The alternative would be to include rationals in our 
+  actual data structures. Integers are represented as before, by constants.*)
+
+fun mk_rational r = 
+  case Rat.quotient_of_rat r of
+      (m',1) => mk_numeric m'
+    | (m',n') => Fn("rational",[mk_numeric m', mk_numeric n']);
+
+fun dest_ratquo (s,t) =
+      SOME (Rat.rat_of_quotient (Option.valOf (dest_numeric s), Option.valOf (dest_numeric t)))
+      handle Option => NONE
+
+fun is_rational (Fn ("rational",[s,t])) = true
+  | is_rational (Fn ("/",args)) = List.all is_numeric args
+  | is_rational (Fn (fname,[])) = Option.isSome (IntInf.fromString fname)
+  | is_rational _ = false;
+
+fun dest_rational (Fn("rational",[s,t])) = dest_ratquo (s,t)
+  | dest_rational (Fn("/",[s,t])) = dest_ratquo (s,t)
+  | dest_rational (Fn (fname,[])) = Option.map Rat.rat_of_intinf (IntInf.fromString fname)
+  | dest_rational _ = NONE;
 
 fun metis_rational1 f t =
   mk_rational (f (Option.valOf (dest_rational t)));
@@ -22,8 +59,6 @@ fun mk_prod (s,t) = Fn("*",[s,t]);
 fun mk_quo (s,t) = Fn("/",[s,t]);
 
 val one = Fn("1",[]);
-
-
 
 (*Preserves the order of the factors*)
 fun list_prod [] = one
@@ -154,8 +189,7 @@ and horner_div s (Fn("-",[t])) = horner_div (Fn("-",[s])) t
           SOME 0 => t  (*division by zero yields zero!*)
         | SOME n => horner_mul (metis_poly_term s) (mk_rational (Rat.inv (Rat.rat_of_intinf n))) 
                     (*the product s*(1/n)   *)
-        | NONE => (metis_rational2 Rat.mult s (metis_rational1 Rat.inv t) 
-
+        | NONE => (metis_rational2 Rat.mult s (metis_rational1 Rat.inv t)
                    handle Option => horner_atom (Fn("/",[s,t]))));
 
 (*Extract the positive terms*)
@@ -221,7 +255,7 @@ fun arith_simplify_term (Fn ("+",[s,t])) =
      (case (arith_simplify_term s, arith_simplify_term t) of
           (s', Fn("1",[])) => s'
         | (s', t') => eval_Fn ("/",[s',t']))
-  | arith_simplify_term (t as Fn ("rational",_)) = t  (*rationals are already simplified*)  
+  | arith_simplify_term (t as Fn ("rational",_)) = t  (*rationals are already simplified*)
   | arith_simplify_term (Fn ("^",[s,t])) =
      (case (arith_simplify_term s, arith_simplify_term t) of
           (s', Fn("1",[])) => s'
@@ -415,70 +449,3 @@ fun metis_poly_lit (pol, (a,ts)) =
 val metis_poly_formula = metis_poly_lit o Literal.fromFormula;
 
 end;
-
-(*
-PolyML.Compiler.debug := true;  
-open Poly;
-open PolyML.Debug;
-fun printTm t = print (Term.toString t ^ "\n");
-printTm (metis_poly_term (Term.fromString "-1"));
-printTm (metis_poly_term (Term.fromString "(-1+u)^2"));
-printTm (metis_poly_term (Term.fromString "(u + v)^6"));
-printTm (metis_poly_term (Term.fromString "-6 * ((u + (v^2))^2)"));
-printTm (metis_poly_term (Term.fromString "-6 * ((u + (v^2))^2)"));
-printTm (metis_poly_term (Term.fromString "6 * ((x^2 + (y^2))^2)"));
-printTm (metis_poly_term (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
-printTm (metis_poly_term (Term.fromString "(u + v)^3 + ln(u)"));
-printTm (metis_poly_term (Term.fromString "exp(u) + u + v + v + ln(u)"));
-printTm (metis_poly_term (Term.fromString "(u + ln(u))^6"));
-
-printTm (metis_poly_term (Term.fromString "(1+x)^2"));
-printTm (metis_poly_term (Term.fromString "6 * ((x + (y^2))^2)"));
-printTm (metis_poly_term (Term.fromString "6 * ((x^2 + (y^2))^2)"));
-printTm (metis_poly_term (Term.fromString "6 * ((w^2 + (x^2) + (y^2) + (z^2))^2)"));
-
-printTm (arith_simplify_term (Term.fromString "~1+u*(u*(6+0))"));
-printTm (arith_simplify_term (Term.fromString "(6+u*0)"));
-printTm (arith_simplify_term (Term.fromString "(6+u*~1)"));
-printTm (arith_simplify_term (Term.fromString "(0+u*~1+v)"));
-printTm (arith_simplify_term (Term.fromString "0 + v * 1 + u * (0 + u * 0)"));
-printTm (arith_simplify_term (Term.fromString "1 + v * 0 + u * (0 + u * 1)"));
-printTm (arith_simplify_term (Term.fromString "0 + u * (0 + u * 0) + v * 1"));
-printTm (arith_simplify_term (Term.fromString "u * (0 + u * 0) + v * 1"));
-printTm (arith_simplify_term (Term.fromString "u * 0 + v"));
-printTm (arith_simplify_term (Term.fromString "1 + u * (0 + u * 1) + v * 0"));
-
-printTm (flat_sum (metis_poly_term (Term.fromString "u + ln(u) + v")));
-printTm (flat_sum (metis_poly_term (Term.fromString "exp(u) + ln(u) + v")));
-printTm (flat_sum (metis_poly_term (Term.fromString "exp(u)*2 - (ln(u) + v)")));
-
-fun printFm t = print (Formula.toString t ^ "\n");
-fun printFm2 (t,xs) = (printFm t, xs);
-printFm2 (metis_polyformula (Formula.fromString "~(abs u / (1 + abs u) <= abs (ln (1 + u)))"));
-
-printFm (metis_polyformula (Formula.fromString "($X <= $_12 / $_13 * $Z)"));
-printFm (metis_polyformula (Formula.fromString "0 / 0 <= 0"));
-printFm (metis_polyformula (Formula.fromString "$u - 1 = $u^2"));
-printFm (metis_polyformula (Formula.fromString "$X <= $Y / $U * $Z"));
-printTm (metis_poly_term (Term.fromString "$X - ($Y / $U * $Z)"));
-val fm = (Formula.fromString "$X <= $Y / $U * $Z");
-val Formula.Atom (a,[s,t])=fm;
-metis_poly_term (Fn("-",[s,t]));
-printFm (metis_polyformula (Formula.fromString "1/2 <= 1 + u"));
-printFm (metis_polyformula (Formula.fromString "u - 1 = u^2"));
-printFm (metis_polyformula (Formula.fromString "v - 1 <= u^2"));
-printFm (metis_polyformula (Formula.fromString "v - 1 <= u^2"));
-printFm (metis_polyformula (Formula.fromString "u^2 <= v - 1"));
-printFm (metis_polyformula (Formula.fromString "v - 1 = u^2"));
-printFm (metis_polyformula (Formula.fromString "u - 1 = v^2"));
-printFm (metis_polyformula (Formula.fromString "u + u^2 - 1 = v^2"));
-printFm (metis_polyformula (Formula.fromString "v + v^2 - 1 = u^2"));
-printFm (metis_polyformula (Formula.fromString "x + x^2 - 1 = y^2"));
-printFm (metis_polyformula (Formula.fromString "y + y^2 - 1 = x^2"));
-printFm (metis_polyformula (Formula.fromString " ~(1) + u * (4 + u * (5 + u * 2)) = 0"));
-printFm (metis_polyformula (Formula.fromString " u^2 = ~(1) + u * (4 + u * (5 + u * 2))"));
-printFm (metis_polyformula (Formula.fromString "u + u^2 - ln(x) = v^2"));
-printFm (metis_polyformula (Formula.fromString "- ln(x) < v^2 + exp(ln(v))"));
-metis_polyformula (Formula.fromString "~4 <= 0");
-metis_polyformula (Formula.fromString "-4 <= 0");
-*)

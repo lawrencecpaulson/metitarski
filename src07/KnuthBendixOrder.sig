@@ -18,14 +18,6 @@ type kbo =
 
 val default : kbo
 
-val mk_numeric : Int.int -> Term.term
-val dest_numeric : Term.term -> Int.int option
-val is_numeric : Term.term -> bool
-
-val mk_rational : Rat.rat -> Term.term
-val dest_rational : Term.term -> Rat.rat option
-val is_rational : Term.term -> bool
-
 val compare : kbo -> Term.term * Term.term -> order option
 
 end

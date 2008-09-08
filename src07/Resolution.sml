@@ -145,7 +145,7 @@ fun is_special_function_term (Term.Var _)    = false
 
 (*It seems natural to include the further condition Poly.is_ground u. However, it does not help.
 Perhaps this is because we only perform splitting if no other inferences are possible.*)
-fun is_elem_prod (Term.Fn("*", [t,u])) = is_special_function_term t andalso not (KnuthBendixOrder.is_numeric u)
+fun is_elem_prod (Term.Fn("*", [t,u])) = is_special_function_term t andalso not (Poly.is_numeric u)
   | is_elem_prod _ = false;
 
 fun find_split ([], _) = NONE
