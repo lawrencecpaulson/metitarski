@@ -2,9 +2,6 @@
 
 fof(Nichols_Plot_Disk_Drive_Meets_1_1,conjecture,(! [X] : ((1763 <= X) => ((-1.6) <= atan ((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000)))) ) )).
 
-% proved in 981.752 secs.
-
-
 % Source: Formal Methods for Control Engineering: A Validated Decision Procedure for Nichols Plot Analysis
 % Author: R. Hardy (PhD. thesis, University of St. Andrews)
 % Chapter 8: Case Studies, 8.3 Disk Drive Read System, 8.3.2 Analysis of a Disk Drive Reader that Meets its Requirements

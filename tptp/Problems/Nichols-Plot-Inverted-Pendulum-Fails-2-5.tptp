@@ -15,12 +15,12 @@ fof(Nichols_Plot_Inverted_Pendulum_Fails_2_5,conjecture, ! [X] : ((X = 57/128) =
 
 % The argument is (Email Exchange: Ruth Letham <Ruth.Letham@fife.gov.uk>, Thu, 24 Jul 2008 09:44:38 +0100):
 
-% For w in [0,0.198...) argument(G) = -arctan( (650w^3 - 1029w + 22w^5)/(81w^4+24595w^2-98) )
-% For w = 0.198... argument(G) = -Pi
-% For w in (0.198..., infinity) argument(G) = -arctan( (650w^3 - 1029w + 22w^5)/(81w^4+24595w^2-98) ) - Pi
+% For w in [0,0.2022677445) argument(G) = -arctan( ((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660)) )
+% For w = 0.2022677445 argument(G) = -Pi
+% For w in (0.2022677445, infinity) argument(G) = -arctan( (105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660) ) - Pi
 
-% The denominator goes to zero
-%      when u = +/- 0.19876!   (There are also two imaginary roots.)
+% Something is wrong with this problem: the denominator goes to zero
+%      when u = +/- 0.2022677445!   (There are also two imaginary roots.)
 
 
 include('Axioms/general.ax').

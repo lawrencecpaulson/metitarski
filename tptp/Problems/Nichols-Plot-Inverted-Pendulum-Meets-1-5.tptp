@@ -1,20 +1,7 @@
 %---- Analysis of an Inverted Pendulum that Meets its Requirements
 
-% fof(Nichols_Plot_Inverted_Pendulum_Meets_1_5,conjecture, ! [X] : ((X = 1139/512) => ((10/ln(10)) * ln ((25^2)*(484*X^10 + 35161*X^8 + 781414*X^6 + 4871449*X^4 + 569821*X^2 + 9604) / (121*X^6 + 7550*X^4 + 117845*X^2 + 2401)^2) < ((-12/pi)*(-pi - atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98))) - 18)) ) ).
+fof(Nichols_Plot_Inverted_Pendulum_Meets_1_5,conjecture, ! [X] : ((X = 1139/512) => (20/ln(10) * ln (25*sqrt(484*X^10 + 35161*X^8 + 781414*X^6 + 4871449*X^4 + 569821*X^2 + 9604) / (121*X^6 + 7550*X^4 + 117845*X^2 + 2401)) < ((-12/pi)*(-pi - atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98))) - 18)) ) ).
 
-% fof(Nichols_Plot_Inverted_Pendulum_Meets_1_5,conjecture, ! [X] : ((X = 1139/512) => (20/ln(10) * ln (25*sqrt(484*X^10 + 35161*X^8 + 781414*X^6 + 4871449*X^4 + 569821*X^2 + 9604) / (121*X^6 + 7550*X^4 + 117845*X^2 + 2401)) < ((-12/pi)*(-pi - atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98))) - 18)) ) ).
-
-% fof(Nichols_Plot_Inverted_Pendulum_Meets_1_5,conjecture, ! [X] : ((X = 1139/512) => (10/ln(10) * ln (0.2426757433) < ((-12/pi)*(-pi - atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98))) - 18)) ) ).
-
-% fof(Nichols_Plot_Inverted_Pendulum_Meets_1_5,conjecture, 10/ln(10) * ln (0.2426757433) > (-12/pi) * atan (0.4261557708) - 6).
-
-fof(Nichols_Plot_Inverted_Pendulum_Meets_1_5,conjecture, ! [X] : ((X = 1139/512) => (10/ln(10) * ln (0.2426757433) > ((-12/pi)*(-pi - atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98))) - 18)) ) ).
-
-% fof(Nichols_Plot_Inverted_Pendulum_Meets_1_5,conjecture, -6.149736330 > ((-12/pi)*(-pi - atan (- 0.4261557708)) - 18)).
-
-% fof(Nichols_Plot_Inverted_Pendulum_Meets_1_5,conjecture,-6.149736330 > (-12/pi) * atan (0.4261557708) - 6).
-
-% fof(Nichols_Plot_Inverted_Pendulum_Meets_1_5,conjecture, atan (0.4261557708) > 0.03920087954).
 
 % Source 1: Applications of Real Number Theorem Proving in PVS
 % Author: H. Gottliebsen, R. Hardy, O. Lightfoot, and U. Martin
@@ -44,6 +31,7 @@ include('Axioms/atan-upper.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/ln-general.ax').
+include('Axioms/sqrt-general.ax').
 include('Axioms/sqrt-lower.ax').
 include('Axioms/sqrt-upper.ax').
 include('Axioms/pi.ax').
