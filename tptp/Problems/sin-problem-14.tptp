@@ -22,7 +22,6 @@ cnf(sin_problem_14_1,negated_conjecture,(~ u * (sin (u) - u + u^3/6) >= 0)).
 
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sin.ax').
 
 

@@ -18,4 +18,3 @@ cnf(log_upper_bound_problem_9_3,negated_conjecture,(~ ln(1-u) <= -u)).
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').
-

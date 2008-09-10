@@ -13,7 +13,6 @@ fof(Nichols_Plot_Inverted_Pendulum_Meets_3_1,conjecture, ! [X] : (101/512 <= X =
 % 3. for all w. w >= 101/512 ==> -3 >= gain (G) \/ gain(G) >= 3.
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sqrt-general.ax').
 include('Axioms/sqrt-lower.ax').
 include('Axioms/sqrt-upper.ax').

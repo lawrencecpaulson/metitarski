@@ -5,7 +5,6 @@ fof(atan_problem_12,conjecture, ! [X] : (0 < X => atan(X) > pi/2 - 1/X)).
 % Source: Nicolas Brunel and Xiao-Jing Wang, What Determines the Frequency of Fast Network Oscillations With Irregular Neural Discharges? I. Synaptic Dynamics and Excitation-Inhibition Balance
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/pi.ax').

@@ -9,7 +9,6 @@ fof(atan_problem_2,conjecture, ! [X,Y,Z,S] : ((Y < X & Z != 0 & 0 <= S & S^2 = (
 % The large number of variables makes this problem difficult.
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
 

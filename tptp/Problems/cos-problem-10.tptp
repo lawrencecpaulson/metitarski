@@ -7,7 +7,6 @@ fof(cos_problem_10,conjecture, ! [X] : (3 <= X => (cos (pi/(X+1))^2) <= cos (pi/
 % For a >= 3, the inequality is reversed.
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/cos.ax').
 include('Axioms/pi.ax').
 

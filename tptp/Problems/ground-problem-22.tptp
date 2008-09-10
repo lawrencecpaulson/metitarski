@@ -6,4 +6,3 @@ fof(ground_problem_22,conjecture, ln(8) > 2 ).
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
-include('Axioms/division.ax').

@@ -7,7 +7,6 @@ fof(log_lower_bound_problem_22,conjecture, ! [X] : (0 < X => ln(1+X) > 2*(X/(2+X
 % n = 1
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/ln-general.ax').

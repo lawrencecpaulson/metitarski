@@ -10,7 +10,6 @@ cnf(sin_problem_9_3,negated_conjecture,(v <= 2*pi/3)).
 cnf(sin_problem_9_4,negated_conjecture,(~ sin (u) / 3 + sin (3*u) / 6 > 0)).
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sin.ax').
 include('Axioms/pi.ax').
 

@@ -10,5 +10,4 @@ fof(exp_upper_bound_problem_3,conjecture, ! [X] : ((0 <= X & X <= 17/10) => exp(
 % Extended the interval. Maple reports that the true upper limit is 1.793282133.
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/exp-upper.ax').

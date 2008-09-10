@@ -7,7 +7,6 @@ fof(sin_error_analysis_4,conjecture, ! [X] : (abs(X) <= 1/32 => abs(sin (X) - X 
 % epsilon weakened from 0.45 * 10^-21 to 1.726 * 10^-18 on 20-08-2008 (according to Maple)
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sin.ax').
 include('Axioms/pi.ax').
 include('Axioms/abs.ax').

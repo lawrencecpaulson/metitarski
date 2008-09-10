@@ -13,7 +13,6 @@ cnf(sin_problem_1_4,negated_conjecture,(~ 2 / pi < sin (u) / u)).
 
 include('Axioms/general.ax').
 include('Axioms/abs.ax').
-include('Axioms/division.ax').
 include('Axioms/sin.ax').
 include('Axioms/pi.ax').
 

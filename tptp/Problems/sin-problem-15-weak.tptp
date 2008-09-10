@@ -13,7 +13,6 @@ cnf(sin_problem_15_3,negated_conjecture,(v < 2449/1000)).
 cnf(sin_problem_15_4,negated_conjecture,(~ (v - v^3/6)/(u - u^3/6) < 1/70 + sin(v) / sin(u))).
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sin.ax').
 
 

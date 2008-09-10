@@ -9,6 +9,5 @@ cnf(sqrt_problem_5_1,negated_conjecture,(0 < u)).
 cnf(sqrt_problem_5_2,negated_conjecture,(~ sqrt(1+u) < 1 + u/2 - u^2/8 + u^3/16)).
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sqrt-upper.ax').
 

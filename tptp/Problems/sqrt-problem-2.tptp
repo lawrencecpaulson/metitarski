@@ -7,5 +7,4 @@ fof(sqrt_problem_2,conjecture, sqrt(2) + sqrt(3) <= 3.15).
 % lemma: sqrt23
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sqrt-upper.ax').

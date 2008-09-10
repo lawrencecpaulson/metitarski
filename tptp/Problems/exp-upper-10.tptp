@@ -9,4 +9,3 @@ fof(exp_upper_bound_problem_10,conjecture, ! [X,Y] : ((X < 1 & (X-1)*Y = X) => e
 
 include('Axioms/general.ax').
 include('Axioms/exp-upper.ax').
-include('Axioms/division.ax').

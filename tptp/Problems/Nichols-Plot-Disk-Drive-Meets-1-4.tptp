@@ -25,7 +25,6 @@ fof(Nichols_Plot_Disk_Drive_Meets_1_4,conjecture,(! [X] : ((15839/128 <= X & X <
 
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/pi.ax').

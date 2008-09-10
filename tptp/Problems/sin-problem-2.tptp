@@ -10,7 +10,6 @@ cnf(sin_problem_2_2,negated_conjecture,(u <= pi/2)).
 cnf(sin_problem_2_3,negated_conjecture,(~ sin (u) <= u)).
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sin.ax').
 include('Axioms/pi.ax').
 

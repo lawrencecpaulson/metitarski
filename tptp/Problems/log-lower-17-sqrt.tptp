@@ -15,6 +15,5 @@ fof(log_lower_bound_problem_17,conjecture, ! [X] : ((-1 < X & X <= 0) => X/sqrt(
 % Checked via gnuplot, 20-12-2007. Graphs show that even with n=3 our bounds are too loose!
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/sqrt-lower.ax').

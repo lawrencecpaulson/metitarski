@@ -25,7 +25,6 @@ fof(Nichols_Plot_Inverted_Pendulum_Meets_2_4,conjecture,(! [X] : ((57/128 <= X &
 
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/pi.ax').

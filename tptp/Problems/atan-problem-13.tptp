@@ -15,6 +15,5 @@ fof(atan_problem_13,conjecture, ! [X] : (1.631039454 <= X => (-3/2 <= atan ((797
 % [w1,1,w1,2], and [w1,3,inf] corresponds to the interval X(w) in [-1.5,0.5].
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').

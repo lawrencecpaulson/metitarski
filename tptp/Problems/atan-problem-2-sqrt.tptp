@@ -9,6 +9,5 @@ fof(atan_problem_2,conjecture, ! [X,Y,Z] : ((Y < X & Z != 0) => (Y-X) / sqrt((X^
 % The large number of variables makes this problem difficult.
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
 

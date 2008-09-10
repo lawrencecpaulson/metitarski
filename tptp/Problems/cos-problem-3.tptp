@@ -8,7 +8,6 @@ fof(cos_problem_3,conjecture, ! [X] : (abs(X) < 1 => abs(cos(X)) <= 1) ).
 % Of course, restricting this problem to the reals makes it trivial.
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/abs.ax').
 include('Axioms/cos.ax').
 include('Axioms/pi.ax').

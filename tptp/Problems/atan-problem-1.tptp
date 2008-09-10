@@ -9,7 +9,6 @@ fof(atan_problem_1,conjecture, ! [X,Y,Z] : ((0 < X & 0 < Y & Y^2 = 3 & 0 < Z & Z
 % The large number of variables makes this problem difficult.
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/pi.ax').

@@ -5,7 +5,6 @@ fof(NAVIGATION,conjecture, ! [X] : ((0 <= X & X <= 3) => 1 <= 0.6923076923*exp(-
 %   Stefan Ratschan and Zhikun She, http://hsolver.sourceforge.net/benchmarks/
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/exp-general.ax').
 include('Axioms/exp-lower.ax').
 include('Axioms/exp-upper.ax').

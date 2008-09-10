@@ -8,4 +8,3 @@ fof(ground_problem_15,conjecture, 1/4 < ln(1+1/3)).
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
-include('Axioms/division.ax').

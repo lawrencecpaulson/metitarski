@@ -9,7 +9,6 @@ cnf(log_upper_bound_problem_25_1,negated_conjecture,(0 < u)).
 cnf(log_upper_bound_problem_25_2,negated_conjecture,(~ ln(u) <= u/exp(1))).
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/exp-upper.ax').
 include('Axioms/exp-lower.ax').

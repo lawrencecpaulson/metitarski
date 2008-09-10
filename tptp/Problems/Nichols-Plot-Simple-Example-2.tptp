@@ -14,7 +14,6 @@ fof(atan_problem_15,conjecture, ! [X] : ((X = 0.7764324880) => 55 + 8 * atan ((7
 % w in [w1,1-0.01,w1,2+0.01] 55+8*X(w) > Y(w).
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/pi.ax').

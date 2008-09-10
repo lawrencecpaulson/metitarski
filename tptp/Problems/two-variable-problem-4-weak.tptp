@@ -15,4 +15,3 @@ cnf(two_variable_problem_4_2,negated_conjecture,(~ u * v <= 1 + u * ln (u) + exp
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').
 include('Axioms/ln-lower.ax').
-include('Axioms/division.ax').

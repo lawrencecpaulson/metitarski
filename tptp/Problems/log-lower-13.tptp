@@ -9,5 +9,4 @@ fof(log_lower_bound_problem_13,conjecture, ! [X] : (1/2 <= X => (3*X^2 - 2*X - 1
 % bounds relaxed 2008-01-07
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/ln-lower.ax').

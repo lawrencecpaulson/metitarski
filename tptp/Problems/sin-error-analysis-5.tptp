@@ -8,7 +8,6 @@ fof(sin_error_analysis_5,conjecture, ! [X] : (abs(X) <= 1/32 => abs(sin (X) - X 
 % It would appear that the published information is incorrect.
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sin.ax').
 include('Axioms/abs.ax').
 

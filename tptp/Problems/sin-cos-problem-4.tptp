@@ -7,7 +7,6 @@ fof(sin_cos_problem_4,conjecture, ![X] : ((0 < X & X < 3.14159/2) => 1/3 * tan(X
 % Must avoid pi/2, else division by zero.
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sin.ax').
 include('Axioms/cos.ax').
 

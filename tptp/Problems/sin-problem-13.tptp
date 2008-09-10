@@ -22,7 +22,6 @@ cnf(sin_problem_13_1,negated_conjecture,(~ -u * (sin (u) - u) >= 0)).
 
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sin.ax').
 include('Axioms/pi.ax').
 

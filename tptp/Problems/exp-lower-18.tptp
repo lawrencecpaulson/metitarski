@@ -7,5 +7,4 @@ fof(exp_lower_bound_problem_18,conjecture, ! [X] : (4 < X => (X^4+4*X^3+12*X^2+2
 % n = 4
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/exp-lower.ax').

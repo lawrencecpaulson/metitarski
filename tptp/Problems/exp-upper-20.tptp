@@ -7,5 +7,4 @@ fof(exp_upper_bound_problem_20,conjecture, ! [X] : ((0 <= X & X < 4) => exp(X) <
 % n = 4
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/exp-upper.ax').

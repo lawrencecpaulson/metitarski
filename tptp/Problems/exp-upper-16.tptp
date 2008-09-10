@@ -9,5 +9,4 @@ fof(exp_upper_bound_problem_16,conjecture, ! [X] : ((-3 < X & X < 3) => exp(X) <
 % Limits relaxed 2008-08-13
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/exp-upper.ax').

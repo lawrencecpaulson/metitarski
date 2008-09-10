@@ -10,5 +10,4 @@ fof(exp_upper_bound_problem_8,conjecture, ! [X] : (0 <= X => exp(X-X^2) <= 1+X))
 % We can actually prove a stronger form of the problem.
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/exp-upper.ax').

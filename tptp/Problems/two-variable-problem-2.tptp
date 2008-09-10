@@ -13,4 +13,3 @@ cnf(two_variable_problem_1_3,negated_conjecture,(~ exp((u*v)/(u+v)) < exp(u))).
 
 include('Axioms/general.ax').
 include('Axioms/exp-general.ax').
-include('Axioms/division.ax').

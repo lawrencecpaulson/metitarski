@@ -9,7 +9,6 @@ cnf(sin_problem_10_1,negated_conjecture,(3/2 < u)).
 cnf(sin_problem_10_2,negated_conjecture,(~ sin (1/(u-1)) - 2 * sin (1/u) + sin (1/(u+1)) > 0)).
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sin.ax').
 include('Axioms/pi.ax').
 

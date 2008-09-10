@@ -21,7 +21,6 @@ fof(Nichols_Plot_Disk_Drive_Meets_1_1,conjecture,(! [X] : ((1763 <= X) => ((-1.6
 
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/pi.ax').

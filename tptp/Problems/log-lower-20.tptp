@@ -13,5 +13,4 @@ fof(log_lower_bound_problem_20,conjecture, ! [X,Y] : ((0 < X & X <= 1 & Y^3 = X)
 % Needs bounds valid for all x>0 !
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/ln-lower.ax').

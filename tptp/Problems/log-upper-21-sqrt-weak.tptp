@@ -12,7 +12,6 @@ cnf(log_upper_bound_problem_21_sqrt_1,negated_conjecture,(1/3 <= u)).
 cnf(log_upper_bound_problem_21_sqrt_3,negated_conjecture,(~ ln((u+1)/u) <= 1/3 + 1/sqrt(u^2+u))).
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/sqrt-upper.ax').
 include('Axioms/sqrt-lower.ax').

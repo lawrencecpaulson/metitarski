@@ -3,7 +3,6 @@ fof(HEATING,conjecture, ! [X] : (0 <= X => 14 < 18.37810945 - 3.333333333*exp(-0
 % Source: 
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/exp-general.ax').
 include('Axioms/exp-lower.ax').
 include('Axioms/exp-upper.ax').

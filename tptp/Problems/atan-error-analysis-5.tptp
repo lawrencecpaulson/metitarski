@@ -10,7 +10,6 @@ fof(atan_error_analysis_5,conjecture, ! [X] : ((abs(X) <= 1/30) => abs (atan (X)
 
 include('Axioms/abs.ax').
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/pi.ax').

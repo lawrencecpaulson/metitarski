@@ -13,4 +13,3 @@ include('Axioms/sqrt-upper.ax').
 include('Axioms/exp-general.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/ln-lower.ax').
-include('Axioms/division.ax').

@@ -3,6 +3,5 @@
 fof(log_lower_bound_problem_21,conjecture, ! [X] : (1 < X => 4*(X-1) - 2*ln(X) < 2*X*ln(X))).
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').

@@ -10,6 +10,5 @@ cnf(log_upper_bound_problem_26_2,negated_conjecture,(~ u = 1)).
 cnf(log_upper_bound_problem_26_3,negated_conjecture,(~ u*ln(u)/(u^2-1) <= 513/1000)).
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/ln-lower.ax').

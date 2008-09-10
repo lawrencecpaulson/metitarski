@@ -16,7 +16,6 @@ cnf(sin_problem_16_1,negated_conjecture,(v < w)).
 cnf(sin_problem_16_1,negated_conjecture,(~ sin (v) / sin (u) < (v - v^3/6 + v^5/120) / (u - u^3/6 + u^5/120))).
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sin.ax').
 
 

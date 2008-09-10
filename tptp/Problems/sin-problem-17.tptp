@@ -10,7 +10,6 @@ cnf(sin_problem_17_2,negated_conjecture,(u <= 15707/10000)).
 cnf(sin_problem_17_3,negated_conjecture,(~ 1/(sin (u))^2 <= 1/u^2 + 1 - 4/pi^2)).
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sin.ax').
 include('Axioms/pi.ax').
 

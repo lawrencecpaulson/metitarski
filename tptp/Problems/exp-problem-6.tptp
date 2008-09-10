@@ -8,6 +8,5 @@ fof(exp_problem_6,conjecture, ! [X] : (0 <= X => exp(X) - (1+X+X^2/2+X^3/3) <= e
 % See also exp-upper-19
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/exp-upper.ax').
 include('Axioms/exp-lower.ax').

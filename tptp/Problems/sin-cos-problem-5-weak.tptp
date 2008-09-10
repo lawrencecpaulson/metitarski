@@ -12,6 +12,5 @@ cnf(sin_cos_problem_5_1a,negated_conjecture,(u < 6)).
 cnf(sin_cos_problem_5_2,negated_conjecture,(~ u*(2+cos (u)) > 3*sin (u))).
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sin.ax').
 include('Axioms/cos.ax').

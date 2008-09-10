@@ -5,7 +5,6 @@ fof(atan_problem_8,conjecture, ! [X] : (0 <= X => abs(atan (X) - X) <= X^3/3) ).
 % Source:  Internet
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/abs.ax').

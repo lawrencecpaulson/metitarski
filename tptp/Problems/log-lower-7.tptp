@@ -12,4 +12,3 @@ fof(log_lower_bound_problem_7,conjecture, ! [X] : (-1/2 <= X => X - 2*X^2 <= ln(
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
-include('Axioms/division.ax').

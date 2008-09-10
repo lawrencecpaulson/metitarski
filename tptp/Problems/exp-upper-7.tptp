@@ -7,5 +7,4 @@ fof(exp_upper_bound_problem_7,conjecture, ! [X] : (-1 < X => exp(-X) <= 1/(1+X))
 % By a change of variable, we obtain a problem with a negative argument.
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/exp-upper.ax').

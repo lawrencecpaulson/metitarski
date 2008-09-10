@@ -23,7 +23,6 @@ fof(Nichols_Plot_Disk_Drive_Meets_2_6,conjecture, ! [X] : ((X = 63357/512) => (2
 
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/ln-lower.ax').

@@ -9,7 +9,6 @@ fof(sin_cos_problem_3,conjecture, ![X] : ((0 < X & X < pi/2) => X / (pi-2*X) <= 
 % Must avoid pi/2, else division by zero.
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sin.ax').
 include('Axioms/cos.ax').
 include('Axioms/pi.ax').

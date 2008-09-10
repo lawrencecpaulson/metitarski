@@ -16,4 +16,3 @@ cnf(log_upper_bound_problem_22_sqrt_3,negated_conjecture,(~ ln(u) <= 2*(sqrt(u)-
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/sqrt-lower.ax').
-include('Axioms/division.ax').

@@ -19,7 +19,6 @@ cnf(atan_problem_14_3,negated_conjecture,(~ -15/10 <= atan ((797*u^6 + 14382*u^4
 %cnf(atan_problem_14_3,negated_conjecture,(~ -15/10 <= atan ((797*u^6 + 14382*u^4 + 755*u^2 - 3194) / (800*u^8 + 48035*u^6 + 12054*u^4 - 1597*u^2 + 55)) | ~ atan ((797*u^6 + 14382*u^4 + 755*u^2 - 3194) / (800*u^8 + 48035*u^6 + 12054*u^4 - 1597*u^2 + 55)) <= 5/10)).
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/pi.ax').

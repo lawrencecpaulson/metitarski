@@ -10,4 +10,3 @@ fof(log_lower_bound_problem_8,conjecture, ! [X] : ((-1/2 <= X & X <= 0) => (3*X)
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
-include('Axioms/division.ax').

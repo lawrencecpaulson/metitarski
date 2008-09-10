@@ -7,7 +7,6 @@ fof(FOCUS,conjecture, ! [X,Y] : ((0 <= X & X <= 0.35 & 2.5 <= Y & Y <= 3) => 2 <
 %   Stefan Ratschan and Zhikun She, http://hsolver.sourceforge.net/benchmarks/
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/exp-general.ax').
 include('Axioms/exp-lower.ax').
 include('Axioms/exp-upper.ax').

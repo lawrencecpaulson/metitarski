@@ -11,4 +11,3 @@ fof(log_lower_bound_problem_2,conjecture, ! [X] : (1 <= X => - (X^2) + 3*X - 2 <
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
-include('Axioms/division.ax').

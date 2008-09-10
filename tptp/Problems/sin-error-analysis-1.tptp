@@ -6,7 +6,6 @@ fof(sin_error_analysis_1,conjecture, ! [X] : ((0 < X & X <= pi/8) => abs((X - 0.
 % Section 3.5 page 39, Example 3.
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/sin.ax').
 include('Axioms/pi.ax').
 include('Axioms/abs.ax').

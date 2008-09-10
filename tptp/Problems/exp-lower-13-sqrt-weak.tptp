@@ -15,4 +15,3 @@ fof(exp_lower_bound_problem_13,conjecture, ! [X] : (1/16 <= X => (2 + X^2 + X*sq
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').
 include('Axioms/sqrt-upper.ax').
-include('Axioms/division.ax').

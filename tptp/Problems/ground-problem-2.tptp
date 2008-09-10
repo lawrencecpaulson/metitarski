@@ -7,5 +7,4 @@ fof(ground_problem_2,conjecture, exp(1) < 4).
 % n=1
 
 include('Axioms/general.ax').
-include('Axioms/division.ax').
 include('Axioms/exp-upper.ax').
