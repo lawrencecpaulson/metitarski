@@ -2,35 +2,13 @@
 % Bounds for |x|>1 are based on the formula   arctan x = pi/2 - arctan (1/x)
 % Bounds for x < 0 are based on the formula   arctan x = - arctan (-x)
 
-%---- Simple Taylor Formulas
-
-cnf(atan_upper_bound_case_00,axiom,
-    ( ~ X < -1
-    | ~ lgen(R, -(pi/2) - 1/X, Y)
-    | lgen(R,atan(X),Y) )).
-
-cnf(atan_upper_bound_case_01,axiom,
-    ( ~ X <= 0
-    | ~ lgen(R, X - X^3/3, Y)
-    | lgen(R,atan(X),Y) )).
-
-cnf(atan_upper_bound_case_02,axiom,
-     ( ~ 0 <= X
-     | ~ lgen(R, X, Y)
-     | lgen(R,atan(X),Y) )).
-
-cnf(atan_upper_bound_case_03,axiom,
-    ( ~ 1 < X
-    | ~ lgen(R, pi/2 - 1/X + 1/(3*X^3), Y)
-    | lgen(R,atan(X),Y) )).
-
 %---- Atan Continued Fractions
 % Source: F. Backeljauw, A. Cuyt, A Continued Fractions Package for Special Functions
 
-% the third approximant (reciprocal)
+% the first approximant (reciprocal)
 cnf(atan_upper_bound_case_11,axiom,
      ( ~ X < -1
-     | ~ lgen(R, -(pi/2) - (1/3)*(4+15*X^2)/(X*(3+5*X^2)), Y)
+     | ~ lgen(R, -(pi/2) - 1/X, Y)
      | lgen(R,atan(X),Y) )).
 
 % the second approximant
@@ -39,11 +17,11 @@ cnf(atan_upper_bound_case_12,axiom,
      | ~ lgen(R, 3*X/(X^2+3), Y)
      | lgen(R,atan(X),Y) )).
 
-% the third approximant
+% the first approximant
 cnf(atan_upper_bound_case_13,axiom,
-    ( ~ 0 <= X 
-    | ~ lgen(R, (1/3)*(4*X^2+15)*X/(3*X^2+5), Y)
-    | lgen(R,atan(X),Y) )).
+     ( ~ 0 <= X 
+     | ~ lgen(R, X, Y)
+     | lgen(R,atan(X),Y) )).
 
 % the second approximant (reciprocal)
 cnf(atan_upper_bound_case_14,axiom,

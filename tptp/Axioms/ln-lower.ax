@@ -1,52 +1,34 @@
-%---- Log Lower Bound Definitions
+%---- Log Lower Bounds
 
-% These were formerly restricted to [1/2,1], but hold apparently for all X>0
-% Munoz and Lester define lnlower(x,n) = -lnupper(1/x,n). We have proved (November 2007)
-% that ln(y) <= lnupper(y,n) for all y>0. Thus -lnupper(1/x,n) <= -ln(1/x) for all x>0
+% Munoz and Lester define lnlower(x,n) = -lnupper(1/x,n). We have 
+%   ln(y) <= lnupper(y,n) for all y>0. Thus -lnupper(1/x,n) <= -ln(1/x) for all x>0
 % and lnlower(x,n) = -lnupper(1/x,n) <= -ln(1/x) = ln(x).
 
-% Can input to Maple by 
-%   lnl := proc (x, n) options operator, arrow; sum(((x-1)/x)^i/i, i = 1 .. 2*n+1) end proc
+% The original upper bounds are based on continued fractions.
 
 % Agrees with ln(X) when X=1.
-% Maple: lnl(X,0);
-cnf(log_lower_bound_case_0,axiom,
+cnf(log_lower_bound_cf1,axiom,
     ( ~ 0 < X
     | ~ lgen(R, Y, (X-1)/X)
     | lgen(R,Y,ln(X)) )).
 
-% Maple: lnl(X,1);
-cnf(log_lower_bound_case_1,axiom,
+cnf(log_lower_bound_cf3,axiom,
     ( ~ 0 < X
-    | ~ lgen(R, Y, (11*X^3 - 18*X^2 + 9*X - 2) / (6*X^3))
+    | ~ lgen(R, Y, (1/2)*(1+5*X)*(X-1)/(X*(2+X)))
     | lgen(R,Y,ln(X)) )).
 
-% Maple: lnl(X,2);
-cnf(log_lower_bound_case_2,axiom,
+cnf(log_lower_bound_cf5,axiom,
     ( ~ 0 < X
-    | ~ lgen(R, Y, (137*X^5 - 300*X^4 + 300*X^3 - 200*X^2 + 75*X - 12) / (60*X^5))
+    | ~ lgen(R, Y, (1/3)*(10*X^2+19*X+1)*(X-1)/(X*(X^2+6*X+3)))
     | lgen(R,Y,ln(X)) )).
 
-cnf(log_lower_bound_case_3,axiom,
+cnf(log_lower_bound_cf7,axiom,
     ( ~ 0 < X
-    | ~ lgen(R, Y, (1089*X^7 - 2940*X^6 + 4410*X^5 - 4900*X^4 + 3675*X^3 - 1764*X^2 + 490*X - 60) / (420*X^7))
+    | ~ lgen(R, Y, (1/12)*(47*X^3+239*X^2+131*X+3)*(X-1)/(X*(X^3+12*X^2+18*X+4)))
     | lgen(R,Y,ln(X)) )).
 
-% From Maple
-cnf(log_lower_bound_case_4,axiom,
+cnf(log_lower_bound_cf9,axiom,
     ( ~ 0 < X
-    | ~ lgen(R, Y, (X-1)*(280 - 2555*X - 40751*X^5 + 10405*X^2 + 7129*X^8 - 24875*X^3 + 38629*X^4 - 15551*X^7 + 29809*X^6) / (2520*X^9))
-    | lgen(R,Y,ln(X)) )).
-
-cnf(log_lower_bound_case_5,axiom,
-    ( ~ 0 < X
-    | ~ lgen(R, Y, (X-1)*(- 430297*X^3 + 876503*X^4 - 27972*X - 1257937*X^5 + 541091*X^8 + 1303391*X^6 + 2520 - 983509*X^7 - 221209*X^9 + 83711*X^10 + 141428*X^2) / (27720*X^11))
-    | lgen(R,Y,ln(X)) )).
-
-% Based on log_upper_bound_alt_4, using ln(1/x) = - ln(x)
-% Not too bad, right down to zero.
-cnf(log_lower_bound_alt_4,axiom,
-    ( ~ 0 < X
-    | ~ lgen(R, Y, (X-1)*(25*X^3 + 65*X^2 + 35*X+3) / (4*X*(3*X+1)*(X+1)*(X+3)))
+    | ~ lgen(R, Y, (1/30)*(6+481*X+1881*X^2+1281*X^3+131*X^4)*(X-1)/(X*(5+40*X+60*X^2+20*X^3+X^4)))
     | lgen(R,Y,ln(X)) )).
 
