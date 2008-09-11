@@ -1,0 +1,12 @@
+%---- Two Variable Problem
+
+%---- 9  1/2*(X+Y) > (Y-X) / ln (Y/X) 
+
+% Source: D. S. Mitrinovic, J. E. Pecaric, A. M. Fink, Classical and New Inequalities in Analysis, Kluwer Academic Publishers, 1993. 
+
+cnf(two_variable_problem_9_1,negated_conjecture,(~ (1/2)*(u+v) > (v-u)/ln(v/u) )).
+
+include('Axioms/general.ax').
+include('Axioms/ln-general.ax').
+include('Axioms/ln-lower.ax').
+include('Axioms/ln-upper.ax').
