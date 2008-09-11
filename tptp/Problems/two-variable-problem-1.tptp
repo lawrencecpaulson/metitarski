@@ -1,13 +1,9 @@
 %---- Two Variable Problem
 
-%---- 1  0 < Y < X  ==> (1/2) ln (X / Y) > (X - Y) / (X + Y)
+fof(two_variable_problem_1,conjecture, ! [X,Y] : ((0 < Y & Y < X) => (X-Y)/(X+Y) < ln(X/Y)/2) ).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.17: If 0 < y < x, then x+y/2 > (x-y)/(log x - log y) or 1/2 log x/y > x-y/x+y for 0 < y < x
-
-cnf(two_variable_problem_1_1,negated_conjecture,(0 < v)).
-cnf(two_variable_problem_1_2,negated_conjecture,(v < u)).
-cnf(two_variable_problem_1_3,negated_conjecture,(~ (u-v)/(u+v) < ln(u/v)/2)).
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').

@@ -1,7 +1,6 @@
 %---- Log Upper Bound Problem
 
-%---- 6  0 <= X <= 3 ==> ln (1+X) <= X + X^2   (original)
-%---- 6  -1 < X ==> ln (1+X) <= X + X^2 
+fof(log_upper_bound_problem_6,conjecture, ! [X] : (-1 < X => ln(1+X) <= X + X^2) ).
 
 % Source: Ln.thy
 % Author: Jeremy Avigad
@@ -9,9 +8,6 @@
 % [0 <= x; x <= 1] ==> |ln (1+x) - x| <= x^2
 
 % bounds relaxed 2008-01-04; easy, because ln(1+u) <= u.
-
-cnf(log_upper_bound_problem_6_1,negated_conjecture,(-1 < u )).
-cnf(log_upper_bound_problem_6_3,negated_conjecture,(~ ln(1+u) <= u + u^2)).
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').

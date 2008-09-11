@@ -1,18 +1,12 @@
 %---- Log Upper Bound Problem
 
-%---- 1   1 <= X <= 4 ==> ln (X) <= X - 1 (original)
-%---- 1   1/20 <= X ==> ln (X) <= X - 1
+fof(log_upper_bound_problem_1,conjecture, ! [X] : (0 < X => ln(X) <= X-1) ).
+
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
-% 4.1.36 ln x <= x - 1 (x > 0)
-
-% User: 0.341  System: 0.000  Real: 0.350
-% User: 0.341  System: 0.004  Real: 0.345
-% User: 0.598  System: 0.007  Real: 0.608
+% 4.1.36 ln x <= x - 1   (x > 0)
 
 % TRIVIAL because we have the very same upper bound!
-cnf(log_upper_bound_problem_1_1,negated_conjecture,(1/20 <= u)).
-cnf(log_upper_bound_problem_1_3,negated_conjecture,(~ ln(u) <= u-1)).
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').

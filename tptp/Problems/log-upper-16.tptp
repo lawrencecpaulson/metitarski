@@ -1,6 +1,6 @@
 %---- Log Upper Bound Problem
 
-%---- 16  1/3 <= X ==> ln(1+X/X) <= (12X^2 + 12X + 1) / (12X^3 + 18X^2 + 6X)
+fof(log_upper_bound_problem_16,conjecture, ! [X] : (1/3 <= X => ln((1+X)/X) <= (12*X^2 + 12*X + 1) / (12*X^3 + 18*X^2 + 6*X)) ).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.19: For x > 0, 2 / 2x+1 < log(1+1/x) < 2 / 2x+1 (1 + 1 / 12x - 1 / 12 (x+1))
@@ -10,13 +10,7 @@
 % Via a change of variables, it gives an upper bound on y, where y = (1+X)/X.
 % [And thus X = 1/(y-1).]
 
-% Checked via gnuplot, 20-12-2007. Graphs show that even with n=3 our bounds are too loose!
-% Easily proved (0.4 seconds) if we relax the problem to
-%   ln(w) <= 1/6 + (12*u^2 + 12*u + 1) / (12*u^3 + 18*u^2 + 6*u)
-% Also proved if we assume 3 <= u.
-
-cnf(log_upper_bound_problem_16_1,negated_conjecture,(1/3 <= u)).
-cnf(log_upper_bound_problem_16_3,negated_conjecture,(~ ln((1+u)/u) <= (12*u^2 + 12*u + 1) / (12*u^3 + 18*u^2 + 6*u))).
+% Checked via gnuplot, 20-12-2007. Even with n=3 the Taylor series bounds are too loose!
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').

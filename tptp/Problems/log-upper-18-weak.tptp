@@ -1,7 +1,6 @@
 %---- Log Upper Bound Problem
 
-%---- 18w   0 <= X <= 3 ==> ln (1+X) <= 1/12 + X / sqrt(1+X)
-%---- 18w   0 <= Y /\ Y^2 = 1+X /\ 0 <= X <= 3 ==> ln (1+X) <= 1/12 + X/Y 
+fof(log_upper_bound_problem_18,conjecture, ! [X,Y] : ((0 <= X & X <= 450 & 0 <= Y & Y^2 = 1+X) => ln(1+X) <= X/Y) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.
@@ -10,13 +9,7 @@
 % Related to log-lower-17
 
 % Checked via gnuplot, 20-12-2007. Graphs show that even with n=3 our bounds are too loose!
-% This weaker version limits the range of u and adds 1/12 to the right-hand side.
-
-cnf(log_upper_bound_problem_18_1,negated_conjecture,(0 <= u)).
-cnf(log_upper_bound_problem_18_2,negated_conjecture,(u <= 3)).
-cnf(log_upper_bound_problem_18_3,negated_conjecture,(0 <= v)).
-cnf(log_upper_bound_problem_18_4,negated_conjecture,(v^2 = (1+u))).
-cnf(log_upper_bound_problem_18_5,negated_conjecture,(~ ln(1+u) <= 1/12 + u/v)).
+% This weaker version limits the range of X.
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').

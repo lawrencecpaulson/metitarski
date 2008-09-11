@@ -1,7 +1,6 @@
 %---- Log Upper Bound Problem
 
-%---- 20   1 <= X <= 4 ==> ln X <= (X-1)(1 + X^(1/3)) / (X + X^(1/3)) 
-%---- 20   Y^3 = X /\ 1 <= X <= 4 ==> ln X <= (X-1)(1+Y)/(X+Y) 
+fof(log_upper_bound_problem_20,conjecture, ! [X,Y] : ((1 <= X & X <= 20 & Y^3 = X) => ln(X) <= (X*Y + X - Y - 1) / (X+Y)) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.
@@ -9,14 +8,8 @@
 
 % Related to log-lower-20
 
-% Checked via gnuplot, 21-12-2007. Graphs show it to be MUCH too difficult for our bounds.
-% Provable in 0.8 secs if we add u <= 17/15
-% Or in 0.4 secs if we weaken the conclusion to ln(u) <= (u*v + u - v) / (u+v)
-
-cnf(log_upper_bound_problem_20_1,negated_conjecture,(1 <= u)).
-cnf(log_upper_bound_problem_20_2,negated_conjecture,(u <= 4)).
-cnf(log_upper_bound_problem_20_3,negated_conjecture,(v^3 = u)).
-cnf(log_upper_bound_problem_20_4,negated_conjecture,(~ ln(u) <= (u*v + u - v - 1) / (u+v))).
+% Checked via gnuplot, 21-12-2007. Graphs show it to be difficult.
+% Using continued fraction bounds, this version is easily provable.
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').

@@ -1,7 +1,6 @@
 %---- Log Upper Bound Problem
 
-%---- 11  -1/2 <= X <= 1/2 ==> ln (1-X) <= 2 X^2 - X   (original)
-%---- 11  X < 1 ==> ln (1-X) <= 2 X^2 - X
+fof(log_upper_bound_problem_11,conjecture, ! [X] : (X < 1 => ln(1-X) <= 2*X^2 - X) ).
 
 % Source: Ln.thy
 % Author: Jeremy Avigad
@@ -9,9 +8,6 @@
 % |x| <= 1/2 ==> |ln (1+x) - x| <= 2 x^2
 
 % bounds relaxed 2008-01-04; easy, because ln(1+u) <= u.
-
-cnf(log_upper_bound_problem_11_1,negated_conjecture,(u < 1)).
-cnf(log_upper_bound_problem_11_3,negated_conjecture,(~ ln(1-u) <= 2*u^2 - u)).
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').

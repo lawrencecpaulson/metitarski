@@ -1,24 +1,12 @@
 %---- Log Upper Bound Problem
 
-%---- 13  1 <= X <= 4 ==> ln X <= (X-1)/(2X+1)
-% Wrong; in particular, for 1 <= X <= 2, we DON'T have X-1 <= (X-1)/(2X+1).
-% If X>e,  ln X > 1.
-
-%Corrected as:
-%---- 13  1 <= X <= 4 ==> ln X <= (2X^3 + 12X^2 - 3X - 11) / (6X^2 + 15X + 6)   (original)
-%---- 13  0 < X <= 4 ==> ln X <= (2X^3 + 12X^2 - 3X - 11) / (6X^2 + 15X + 6)
+fof(log_upper_bound_problem_13,conjecture, ! [X] : (0 < X => ln(X) <= (2*X^3 + 12*X^2 - 3*X - 11) / (6*X^2 + 15*X + 6)) ).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.23 If x > 1, then (x-1) sum (k=0 to n-1) 1 / n+(k+1)(x-1) < log x < (x-1) sum (k=0 to n-1) 1 / n+k(x-1)
 % n = 3
 
-% bounds relaxed 2008-01-04
-% The u<=4 is essential with our existing ln upper bounds, which rise steeply above 4, 
-%    even though the conjecture is actually valid for all u>0.
-
-cnf(log_upper_bound_problem_13_1,negated_conjecture,(0 < u )).
-cnf(log_upper_bound_problem_13_2,negated_conjecture,(u <= 4 )).
-cnf(log_upper_bound_problem_13_3,negated_conjecture,(~ ln(u) <= (2*u^3 + 12*u^2 - 3*u - 11) / (6*u^2 + 15*u + 6))).
+% bounds relaxed 2008-01-04 and 2008-09-11
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').
