@@ -1,4 +1,20 @@
-MetiTarski release 0.8  22-07-2008
+MetiTarski release 0.9  12-09-2008
+
+* Fixed a soundness bug concerning the normalisation of quotients.
+
+* Corrected serious errors in the atan upper bound definitions.
+
+* Improved bounds for the atan and log functions using continued fractions.
+
+* Improved reasoning about rational numbers (they are smaller than Skolem constants in KBO).
+
+* Eliminated the axiom file division.ax, combining it with general.ax.
+
+* Added Nichols Plot problems.
+
+* More of the problems have been converted to first-order format. 
+ 
+MetiTarski release 0.8  22-08-2008
 
 * More of the problems have been converted to first-order format. 
  
