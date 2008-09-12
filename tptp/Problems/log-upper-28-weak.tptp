@@ -1,17 +1,13 @@
 %---- Log Upper Bound Problem
 
-%---- 28w   1/8 < X < 4 ==> 1/2 + (X-1)^2 >= X ln^2 X    (X <> 1)
+fof(log_upper_bound_problem_28,conjecture, ! [X] : ((1/8 < X & ~ X = 1 & X < 400) => X*(ln(X))*(ln(X)) <= 1/8 + (X-1)^2) ).
 
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.18 (b) For x > 0, establish the following inequalities: (x-1)^2 >= x ln^2 x
 
 % Difficult: they are very close for x=1. With our bounds no proof is likely for all x>0.
 % This weakened version excludes x=1 to allow division by ln(x).
-
-cnf(log_upper_bound_problem_28_1,negated_conjecture,(1/8 < u)).
-cnf(log_upper_bound_problem_28_1,negated_conjecture,(~ u=1)).
-cnf(log_upper_bound_problem_28_1,negated_conjecture,(u<4)).
-cnf(log_upper_bound_problem_28_2,negated_conjecture,(~ u*(ln(u))*(ln(u)) <= 1/2 + (u-1)^2 )).
+% bounds relaxed 2008-09-12
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').

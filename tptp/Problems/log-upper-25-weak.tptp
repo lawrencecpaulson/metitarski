@@ -1,12 +1,11 @@
 %---- Log Upper Bound Problem
 
-%---- 25w   0 < X ==> ln X < 1/4 + X/e
+fof(log_upper_bound_problem_25,conjecture, ! [X] : (0 < X => ln(X) <= 1/1200 + X/exp(1)) ).
+
+% Reduced "padding" from 1/4 to 1/1200, 2008-09-12.
 
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.15 ln x < x/e for x>0, for x<>e. Thus ln x <= x/e. Needs a good log upper bound.
-
-cnf(log_upper_bound_problem_25_1,negated_conjecture,(0 < u)).
-cnf(log_upper_bound_problem_25_2,negated_conjecture,(~ ln(u) <= 1/4 + u/exp(1))).
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').

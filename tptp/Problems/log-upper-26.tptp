@@ -1,13 +1,9 @@
 %---- Log Problem (Upper Bound if x>1, Lower Bound if x<1)
 
-%---- 26   0 < X /\ X # 1 ==> X ln X / (X^2-1) < 1/2
+fof(log_upper_bound_problem_26,conjecture, ! [X] : ((0 < X & ~ X = 1) => X*ln(X)/(X^2-1) <= 1/2) ).
 
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.15 (d) x ln x /(x^2-1) < 1/2 for x>0, x<>1.
-
-cnf(log_upper_bound_problem_26_1,negated_conjecture,(0 < u)).
-cnf(log_upper_bound_problem_26_2,negated_conjecture,(~ u = 1)).
-cnf(log_upper_bound_problem_26_3,negated_conjecture,(~ u*ln(u)/(u^2-1) < 1/2)).
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').

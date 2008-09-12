@@ -1,13 +1,10 @@
 %---- Log Upper Bound Problem
 
-%---- 29   0 < X ==> (X+1)*ln(1+X) < X + X^2/2
+fof(log_upper_bound_problem_29,conjecture, ! [X] : (0 < X => (X+1) * ln (1+X) < X + X^2/2) ).
+% bounds relaxed 2008-09-12
 
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.19 (a) x+x^2/2-x^3/6 < (1+x) ln (1+x) < x+x^2/2 for x > 0.
-
-cnf(log_upper_bound_problem_29_1,negated_conjecture,(2 < u)).
-cnf(log_upper_bound_problem_29_1,negated_conjecture,(u < 4)).
-cnf(log_upper_bound_problem_29_2,negated_conjecture,(~ (u+1) * ln (1+u) < u + u^2/2 )).
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').

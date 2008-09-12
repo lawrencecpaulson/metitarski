@@ -1,16 +1,12 @@
 %---- Log Upper Bound Problem
 
-%---- 30w   0 < X < 3.1 ==> ln(1+cosX) < 1 + ln 2 - X^2/4
+fof(log_upper_bound_problem_30,conjecture, ! [X] : ((0 < X & X < 3.1) => ln (1+cos(X)) < 1 + ln(2) - X^2/4) ).
 
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.19 (b) ln (1+cos x) < ln 2 - x^2/4 for x in (0,pi)
 % Impossible with our methods, e.g. since ln (1+cos(pi)) is undefined.
 
 % The weak version steers clear of pi and requires a BIG offset, 1.
-
-cnf(log_upper_bound_problem_30_1,negated_conjecture,(0 < u)).
-cnf(log_upper_bound_problem_30_1,negated_conjecture,(u < 31/10)).
-cnf(log_upper_bound_problem_30_2,negated_conjecture,(~ ln (1+cos(u)) < 1 + ln(2) - u^2/4 )).
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').
