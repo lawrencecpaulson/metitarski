@@ -15,7 +15,7 @@ cnf(log_upper_bound_cf3,axiom,
 
 cnf(log_upper_bound_cf5,axiom,
     ( ~ 0 < X
-    | ~ lgen(R, (1/3)*((X-1)^2+21*X+9)*(X-1)/(3*(X-1)^2+12*X-2), Y) 
+    | ~ lgen(R, (1/3)*(X^2+19*X+10)*(X-1)/(3*X^2+6*X+1), Y) 
     | lgen(R,ln(X),Y) )).
 
 cnf(log_upper_bound_cf7,axiom,
