@@ -16,9 +16,3 @@ cnf(log_monotone2,axiom,
     ( X <= Y
     | Y <= 0
     | ~ ln(X) <= ln(Y) )).
-
-cnf(log_10_lower,axiom,
-    ( 2.302585092 <= ln(10) )).
-
-cnf(log_10_upper,axiom,
-    ( ln(10) <= 2.302585094 )).

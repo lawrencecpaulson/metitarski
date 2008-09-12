@@ -13,10 +13,7 @@
 
 cnf(atan_problem_14_1,negated_conjecture,(0.4231452940 <= u)).
 cnf(atan_problem_14_2,negated_conjecture,(u <= 0.7664324880)).
-%cnf(atan_problem_14_1,negated_conjecture,(44/100 <= u)).
-%cnf(atan_problem_14_2,negated_conjecture,(u <= 47/100)).
-cnf(atan_problem_14_3,negated_conjecture,(~ -15/10 <= atan ((797*u^6 + 14382*u^4 + 755*u^2 - 3194) / (800*u^8 + 48035*u^6 + 12054*u^4 - 1597*u^2 + 55)) )).
-%cnf(atan_problem_14_3,negated_conjecture,(~ -15/10 <= atan ((797*u^6 + 14382*u^4 + 755*u^2 - 3194) / (800*u^8 + 48035*u^6 + 12054*u^4 - 1597*u^2 + 55)) | ~ atan ((797*u^6 + 14382*u^4 + 755*u^2 - 3194) / (800*u^8 + 48035*u^6 + 12054*u^4 - 1597*u^2 + 55)) <= 5/10)).
+cnf(atan_problem_14_3,negated_conjecture,(~ -1.5 <= atan ((797*u^6 + 14382*u^4 + 755*u^2 - 3194) / (800*u^8 + 48035*u^6 + 12054*u^4 - 1597*u^2 + 55)) | ~ atan ((797*u^6 + 14382*u^4 + 755*u^2 - 3194) / (800*u^8 + 48035*u^6 + 12054*u^4 - 1597*u^2 + 55)) <= 5/10)).
 
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').

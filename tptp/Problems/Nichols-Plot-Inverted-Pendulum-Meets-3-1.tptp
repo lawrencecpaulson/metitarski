@@ -1,8 +1,7 @@
 %---- Square Root Problem
 
-% fof(Nichols_Plot_Inverted_Pendulum_Meets_3_1,conjecture, ! [X] : (101/512 <= X => 25 * sqrt(484*X^10 + 35161*X^8 + 781414*X^6 + 4871449*X^4 + 569821*X^2 + 9604) / (121*X^6 + 7550*X^4 + 117845*X^2 + 2401) <= 0.71)).
+fof(Nichols_Plot_Inverted_Pendulum_Meets_3_1,conjecture, ! [X] : (101/512 <= X => 25 * sqrt(484*X^10 + 35161*X^8 + 781414*X^6 + 4871449*X^4 + 569821*X^2 + 9604) / (121*X^6 + 7550*X^4 + 117845*X^2 + 2401) <= 0.71)).
 
-fof(Nichols_Plot_Inverted_Pendulum_Meets_3_1,conjecture, ! [X] : (101/512 <= X => 10/ln(10)*ln(25^2*(484*X^10 + 35161*X^8 + 781414*X^6 + 4871449*X^4 + 569821*X^2 + 9604) / (121*X^6 + 7550*X^4 + 117845*X^2 + 2401)^2) <= -3)).
 
 % Source 1: Applications of Real Number Theorem Proving in PVS
 % Author: H. Gottliebsen, R. Hardy, O. Lightfoot, and U. Martin
