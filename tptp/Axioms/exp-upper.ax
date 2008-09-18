@@ -7,30 +7,6 @@
 %A Dictionary of Inequalities, P. S. Bullen, 1998, page 83:
 % exp(x) < 1 + x + ... + x^n/n!  provided n is even and x < 0.
 
-% Taylor series up to term 2. Poor if x < -1.
-% Agrees with exp(X) when X=0.
-cnf(exp_upper_taylor_2,axiom,
-    ( ~ X <= 0
-    | ~ lgen(R, 1 + X + X^2/2, Y)
-    | lgen(R,exp(X),Y) )).
-
-% Taylor series up to term 4. Poor if x < -2.
-% Agrees with exp(X) when X=0.
-cnf(exp_upper_taylor_4,axiom,
-    ( ~ X <= 0
-    | ~ lgen(R, 1 + X + X^2/2 + X^3/6 + X^4/24, Y)
-    | lgen(R,exp(X),Y) )).
-
-cnf(exp_upper_taylor_6,axiom,
-    ( ~ X <= 0
-    | ~ lgen(R, 1 + X + X^2/2 + X^3/6 + X^4/24 + X^5/120 + X^6/720, Y)
-    | lgen(R,exp(X),Y) )).
-
-cnf(exp_upper_taylor_8,axiom,
-    ( ~ X <= 0
-    | ~ lgen(R, 1 + X + X^2/2 + X^3/6 + X^4/24 + X^5/120 + X^6/720 + X^7/5040 + X^8/40320, Y)
-    | lgen(R,exp(X),Y) )).
-
 % Positive upper bounds hold because exptay(-x,n) <= exp(-x) = 1/exp(x) for odd n and all x.
 % Therefore, exp(x) <= 1/exptay(-x,n) provided the denominator is positive.
 % For n=3, the denominator goes to zero at 2 * sinh(asinh(1)/3) + 1 = 1.596 and is
@@ -40,26 +16,11 @@ cnf(exp_upper_taylor_8,axiom,
 %   operator expupper;
 %   for all x,n let expupper(x,n) = 1/exptay(-x,n);
 
-% Reciprocal Taylor series up to term 3
-% Agrees with exp(X) when X=0.
-% REDUCE: expupper(x,3);
-cnf(exp_upper_recip_taylor_3,axiom,
-    ( ~ X <= 3/2
-    | ~ lgen(R, 6 / (-(X^3) + 3*X^2 - 6*X + 6), Y)
-    | lgen(R,exp(X),Y) )).
-
 % Square of reciprocal Taylor series up to term 3
 % REDUCE: expupper(x/2,3)^2;
 cnf(exp_upper_bound_case_3,axiom,
     ( ~ X <= 3
     | ~ 2304 / (-(X^3) + 6*X^2 - 24*X + 48)^2 <= Y
-    | lgen(R,exp(X),Y) )).
-
-% Cube of reciprocal Taylor series up to term 3
-% REDUCE: expupper(x/3,3)^3;
-cnf(exp_upper_bound_case_4,axiom,
-    ( ~ X <= 9/2
-    | ~ 4251528 / (-(X^3) + 9*X^2 - 54*X + 162)^3 <= Y
     | lgen(R,exp(X),Y) )).
 
 % Fourth power of reciprocal Taylor series up to term 3
@@ -69,12 +30,16 @@ cnf(exp_upper_bound_case_5,axiom,
     | ~ 21743271936 / (-(X^3) + 12*X^2 - 96*X + 384)^4 <= Y
     | lgen(R,exp(X),Y) )).
 
-%----  Exp Upper Bounds Extended
+%----  Exp Continued Fractions
 
-% Reciprocal Taylor series up to term 5
-% Agrees with exp(X) when X=0.
-cnf(exp_upper_bound_case_2_2,axiom,
-    ( ~ X <= 2
-    | ~ lgen(R, 120 / (-1*X^5 + 5*X^4 - 20*X^3 + 60*X^2 - 120*X + 120), Y)
+cnf(exp_upper_bound_cf6,axiom,
+    ( ~ X <= 0
+    | ~ lgen(R, (X^6 + 42*X^5 + 840*X^4 + 10080*X^3 + 75600*X^2 + 332640*X + 665280) / (X^6 - 42*X^5 + 840*X^4 - 10080*X^3 + 75600*X^2 - 332640*X + 665280), Y)
+    | lgen(R,exp(X),Y) )).
+
+cnf(exp_upper_bound_cf7,axiom,
+    ( ~ 0 <= X
+    | ~ X <= 9.5
+    | ~ lgen(R, -(X^7 + 56*X^6 + 1512*X^5 + 25200*X^4 + 277200*X^3 + 1995840*X^2 + 8648640*X + 17297280) / (X^7 - 56*X^6 + 1512*X^5 - 25200*X^4 + 277200*X^3 - 1995840*X^2 + 8648640*X - 17297280), Y)
     | lgen(R,exp(X),Y) )).
 

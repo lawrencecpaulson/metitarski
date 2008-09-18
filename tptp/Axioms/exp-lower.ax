@@ -14,32 +14,20 @@ cnf(exp_lower_taylor_1,axiom,
     ( ~ lgen(R,Y,1+X)
     | lgen(R,Y,exp(X)) )).
 
-% Taylor series up to term 3
-% Agrees with exp(X) when X=0.
-cnf(exp_lower_taylor_3,axiom,
-    ( ~ lgen(R, Y, 1 + X + X^2/2 + X^3/6)
-    | lgen(R,Y,exp(X)) )).
-
-% Taylor series up to term 5
-cnf(exp_lower_taylor_5,axiom,
-    ( ~ lgen (R, Y, 1 + X + X^2/2 + X^3/6 + X^4/24 + X^5/120)
-    | lgen(R,Y,exp(X)) )).
-
-% Taylor series up to term 7
-cnf(exp_lower_taylor_7,axiom,
-    ( ~ lgen (R, Y, 1 + X + X^2/2 + X^3/6 + X^4/24 + X^5/120 + X^6/720 + X^7/5040)
-    | lgen(R,Y,exp(X)) )).
-
-% Based on the Taylor series up to term 3
-% Formerly restricted to -3<=X<=-2, but it holds for all X since x<=y implies x^3 <= y^3.
-% Agrees with exp(X) when X=0.
-cnf(exp_lower_taylor_3_cubed,axiom,
-    ( ~ lgen(R, Y, (1 + X/3 + (1/2)*(X/3)^2 + (1/6)*(X/3)^3)^3)
-    | lgen(R,Y,exp(X)) )).
-
 % Based on the Taylor series up to term 5
-% ************THE BEST APPROXIMATION AMONG THE LIST************
 % Formerly restricted to -3<=X<=-2, but it holds for all X. Excellent from -8 to 8.
 cnf(exp_lower_taylor_5_cubed,axiom,
     ( ~ lgen(R, Y, (1 + X/3 + (1/2)*(X/3)^2 + (1/6)*(X/3)^3 + (1/24)*(X/3)^4 + (1/120)*(X/3)^5)^3)
+    | lgen(R,Y,exp(X)) )).
+
+%----  Exp Continued Fractions
+
+cnf(exp_lower_bound_cf5,axiom,
+    ( ~ X <= 0
+    | ~ lgen(R, Y, -(X^5 + 30*X^4 + 420*X^3 + 3360*X^2 + 15120*X + 30240) / (X^5 - 30*X^4 + 420*X^3 - 3360*X^2 + 15120*X - 30240))
+    | lgen(R,Y,exp(X)) )).
+
+cnf(exp_lower_bound_cf6,axiom,
+    ( ~ 0 <= X
+    | ~ lgen(R, Y, (X^6 + 42*X^5 + 840*X^4 + 10080*X^3 + 75600*X^2 + 332640*X + 665280) / (X^6 - 42*X^5 + 840*X^4 - 10080*X^3 + 75600*X^2 - 332640*X + 665280))
     | lgen(R,Y,exp(X)) )).
