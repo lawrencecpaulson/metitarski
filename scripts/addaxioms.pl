@@ -28,12 +28,12 @@ my @axioms = ();
 
 foreach my $axfile (@ARGV) {
   print "Reading axiom file $axfile\n";
-  open AXFILE, "$axfile" or die "unable to open the input file $axfile: $!";
+  open AXFILE, "$axfile" or die "\nFATAL ERROR:\nUnable to open the input file $axfile: $!";
   @axioms = (@axioms,"%%%%AXIOMS FROM $axfile\n",<AXFILE>, "\n");   
   close AXFILE;
 }
 
-opendir INDIR, $indir or die "unable to open the directory $indir: $!";
+opendir INDIR, $indir or die "\nFATAL ERROR:\nUnable to open the directory $indir: $!";
 
 mkdir "$outdir", 0755 or $replace or die "Can't make directory $outdir: $!\n";
 
@@ -50,7 +50,7 @@ foreach my $file (readdir INDIR) {
     last if /%%%%AXIOMS/;  #removes any existing axioms added by this script
     if (/^include *\( *'([^'()]*)' *\) *\.$/) {
       print "INCLUDE directive: $1\n";
-      open AXFILE, "$1" or die "unable to open the input file $1: $!";
+      open AXFILE, "$1" or die "\nFATAL ERROR:\nUnable to open the input file $1: $!";
       @localaxioms = (@localaxioms,"%%%%AXIOMS INCLUDED FROM $1\n",<AXFILE>, "\n");   
       close AXFILE;
     } else {
