@@ -11,5 +11,3 @@ cnf(sin_problem_6_2,negated_conjecture,(~ abs (sin (u)) <= 6/5 * abs (u))).
 include('Axioms/general.ax').
 include('Axioms/abs.ax').
 include('Axioms/sin.ax').
-include('Axioms/pi.ax').
-

@@ -10,5 +10,4 @@ cnf(sin_problem_10_2,negated_conjecture,(~ sin (1/(u-1)) - 2 * sin (1/u) + sin (
 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').
-include('Axioms/pi.ax').
 

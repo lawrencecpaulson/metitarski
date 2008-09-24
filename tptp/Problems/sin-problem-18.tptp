@@ -12,6 +12,3 @@ cnf(sin_problem_17_3,negated_conjecture,(~ u+v-(u+v)^3/6+(u+v)^4/24*sin (1/(u+v)
 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').
-include('Axioms/pi.ax').
-
-

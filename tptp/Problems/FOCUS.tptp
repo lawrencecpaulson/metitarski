@@ -11,4 +11,3 @@ include('Axioms/exp-general.ax').
 include('Axioms/exp-lower.ax').
 include('Axioms/exp-upper.ax').
 include('Axioms/cos.ax').
-include('Axioms/pi.ax').

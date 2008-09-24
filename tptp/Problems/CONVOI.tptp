@@ -1,4 +1,4 @@
-fof(CONVOI,conjecture, ! [X] : ((0 <= X & X <= 2) => 0 < 12 - 14.23903466*exp(-0.3176721962*X) + 1.257487365*10^-45*exp(-1.341163902*X)*(2.575798973*10^45*cos(1.1615414*X) - 1.227345908*10^44*sin(1.1615414*X)))).
+fof(CONVOI,conjecture, ! [X] : ((0 <= X & X <= 2) => 0 < 12 - 14.2*exp(-0.318*X) + (3.25*cos(1.16*X) - 0.155*sin(1.16*X))*exp(-1.34*X))).
 
 % Source: 
 %   Benchmarks for Safety Verification of Hybrid Systems
@@ -10,4 +10,3 @@ include('Axioms/exp-lower.ax').
 include('Axioms/exp-upper.ax').
 include('Axioms/sin.ax').
 include('Axioms/cos.ax').
-include('Axioms/pi.ax').
