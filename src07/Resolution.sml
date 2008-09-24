@@ -139,58 +139,6 @@ fun qepcad_arith_simplify_clause cl =
      qepcad_simp_lits_helper cl [] (LiteralSet.toList (Clause.literals cl))
   end; 
 
-fun is_special_function_term (Term.Var _)    = false 
-  | is_special_function_term (Term.Fn(f,[])) = false
-  | is_special_function_term (Term.Fn(f,_))  = Poly.is_special_function f;
-
-(*It seems natural to include the further condition Poly.is_ground u. However, it does not help.
-Perhaps this is because we only perform splitting if no other inferences are possible.*)
-fun is_elem_prod (Term.Fn("*", [t,u])) = is_special_function_term t andalso not (Poly.is_numeric u)
-  | is_elem_prod _ = false;
-
-fun find_split ([], _) = NONE
-  | find_split ((pol,atm)::llits, rlits) =
-      case atm of
-          ("<=",[t,u]) => if is_elem_prod t then SOME ((pol,atm), llits@rlits)
-                          else if is_elem_prod u then (*move affected term to lhs*)
-                              SOME ((pol,("<=", map Poly.simp_mk_neg [u, t])), llits@rlits)
-                          else find_split (llits, (pol,atm)::rlits) 
-        | _ => find_split (llits, (pol,atm)::rlits);
-
-fun is_isolated_elem_atom (pol, ("<=",[t,u])) = is_special_function_term t orelse is_special_function_term u
-  | is_isolated_elem_atom _ = false;
-
-fun make_split (cl, (pol,atm), lits) =
-  let val _ = chatting 1 andalso 
-              chat ("\nSPLITTING " ^ clause_to_string cl ^ 
-                    "\n...at literal " ^ literal_to_string (pol,atm) ^ "\n")
-      fun leLit (t,u) = (true, ("<=",[t,u]))
-      fun neqLit (t,u) = (false, ("=",[t,u]))
-      val zero = Term.Fn("0",[])
-      val {parameters,thm,...} = Clause.dest cl
-      fun new lits = 
-	    Clause.mk {parameters = parameters, 
-		       id = Clause.newId(), 
-		       thm = Thm.arith (Thm.magic (LiteralSet.fromList lits) [thm])};
-  in  case atm of
-       ("<=",[(Term.Fn("*", [t,u])), v]) =>
-         if is_special_function_term t then
-           List.mapPartial (total new)
-             [((pol, ("<=",[t, Poly.mk_quo(v,u)])) :: leLit(u,zero) :: lits),
-              ((pol, ("<=",[Poly.mk_quo(v,u), t])) :: leLit(zero,u) :: lits),
-              ((pol, ("<=",[zero,v])) :: neqLit(u,zero) :: lits)]
-         else die "make_split: not elementary function"
-     | _ => die "make_split: bad literal"
-  end;
-		   
-fun quotient_split_clause cl =
-  let val lits = (LiteralSet.toList o Clause.literals) cl
-  in
-    case find_split (lits, []) of
-        NONE => []
-      | SOME ((pol,atm), lits') => make_split (cl, (pol,atm), lits')
-  end; 
-
 (*A clause whose ground algebraic part, when negated, is inconsistent with the other algebraic 
   clauses is a logical consequence of them and is therefore redundant.*)
 fun clause_is_new cl =
@@ -226,14 +174,14 @@ fun iterate resolution =
       case Waiting.remove waiting of
         NONE =>
         Decided (Satisfiable (map Clause.thm (Active.saturated active)))
-      | SOME ((d,cl),waiting) =>
+      | SOME ((w,(d,cl)),waiting) =>
         if Clause.isContradiction cl then
           Decided (Contradiction (Clause.thm cl))
         else
           let
-	    val _ = chatting 1 andalso chat ("\nGIVEN CLAUSE:\n" ^ clause_to_string cl ^ "\n")
+	    val _ = chatting 1 andalso 
+	            chat ("\nGIVEN CLAUSE (" ^ Int.toString (Real.round w) ^ "):\n" ^ clause_to_string cl ^ "\n")
             val (active,cls) = Active.add active cl
-            val cls = if null cls then quotient_split_clause cl else cls
             val cls = map qepcad_arith_simplify_clause cls
             val cls = if subsumption then List.filter clause_is_new cls else cls
             val algebraic_cls = List.filter is_ground_algebraic_clause cls

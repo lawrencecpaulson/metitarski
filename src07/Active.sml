@@ -15,6 +15,79 @@ open Useful;
 fun chatting l = tracing {module = "Active", level = l};
 
 (* ------------------------------------------------------------------------- *)
+(* Splitting of literals.                                                    *)
+(* ------------------------------------------------------------------------- *)
+
+(*A literal can be split provided no inferences are possible. *)
+
+fun is_special_function_term (Term.Var _)    = false 
+  | is_special_function_term (Term.Fn(f,[])) = false
+  | is_special_function_term (Term.Fn(f,_))  = Poly.is_special_function f;
+
+(*It seems natural to include the further condition Poly.is_ground u. However, it does not help.
+Perhaps this is because we only perform splitting if no other inferences are possible.*)
+fun is_elem_prod (Term.Fn("*", [t,u])) = is_special_function_term t andalso not (Poly.is_numeric u)
+  | is_elem_prod _ = false;
+
+fun find_splits ([], _) = []
+  | find_splits ((pol,atm)::llits, rlits) =
+      case atm of
+          ("<=",[t,u]) => 
+            if is_elem_prod t 
+            then ((pol,atm), llits@rlits) :: find_splits (llits, (pol,atm)::rlits) 
+            else if is_elem_prod u 
+            then (*move affected term to lhs*)
+                 ((pol,("<=", map Poly.simp_mk_neg [u, t])), llits@rlits) :: find_splits (llits, (pol,atm)::rlits) 
+            else find_splits (llits, (pol,atm)::rlits) 
+        | _ => find_splits (llits, (pol,atm)::rlits);
+
+val kboCmp = KnuthBendixOrder.compare KnuthBendixOrder.default;
+
+fun find_min [] = NONE
+  | find_min [pair] = SOME pair
+  | find_min (pair1::pair2::pairs) =
+      case (pair1,pair2) of
+        (((_,("<=", [Term.Fn("*", [_,u1]),_])), _), 
+         ((_,("<=", [Term.Fn("*", [_,u2]),_])), _)) =>
+	    if kboCmp (u1,u2) = SOME LESS 
+	    then find_min (pair1::pairs) 
+	    else find_min (pair2::pairs);
+           
+fun make_split (cl, (pol,atm), lits) =
+  let val _ = chatting 1 andalso 
+              chat ("\nSPLITTING " ^ PP.pp_to_string 72 Clause.pp cl ^ 
+                    "\n...at literal " ^ PP.pp_to_string 72 Literal.pp (pol,atm) ^ "\n")
+      fun leLit (t,u) = (true, ("<=",[t,u]))
+      fun neqLit (t,u) = (false, ("=",[t,u]))
+      val zero = Term.Fn("0",[])
+      val {parameters,thm,...} = Clause.dest cl
+      fun new lits = 
+	    Clause.mk {parameters = parameters, 
+		       id = Clause.newId(), 
+		       thm = Thm.arith (Thm.magic (LiteralSet.fromList lits) [thm])};
+  in  case atm of
+       ("<=",[(Term.Fn("*", [t,u])), v]) =>
+         if is_special_function_term t then
+           List.mapPartial (total new)
+             [[(true, ("=",[u,zero])),
+               (false, ("<=",[zero,u])), 
+               (false, ("<=",[u,zero]))],
+              ((pol, ("<=",[t, Poly.mk_quo(v,u)])) :: leLit(u,zero) :: lits),
+              ((pol, ("<=",[Poly.mk_quo(v,u), t])) :: leLit(zero,u) :: lits),
+              ((pol, ("<=",[zero,v])) :: neqLit(u,zero) :: lits)]
+         else die "make_split: not elementary function"
+     | _ => die "make_split: bad literal"
+  end;
+		   
+fun quotient_split_clause cl acc =
+  let val lits = (LiteralSet.toList o Clause.literals) cl
+  in 
+    case find_min (find_splits (lits, [])) of
+        NONE => acc
+      | SOME ((pol,atm), lits') => make_split (cl, (pol,atm), lits') @ acc
+  end; 
+
+(* ------------------------------------------------------------------------- *)
 (* Helper functions.                                                         *)
 (* ------------------------------------------------------------------------- *)
 
@@ -510,6 +583,7 @@ fun deduce active cl =
       val acc = LiteralSet.foldl (deduceResolution literals cl) acc lits
       val acc = foldl (deduceParamodulationWith subterms cl) acc eqns
       val acc = foldl (deduceParamodulationInto equations cl) acc subtms
+      val acc = quotient_split_clause cl acc
     in
       rev acc
     end;
