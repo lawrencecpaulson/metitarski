@@ -4,6 +4,7 @@
 # env OPTS="--time 10" runmetit.pl [-t seconds] *.p
 
 use strict;
+use English;
 use Getopt::Long;
 
 $SIG{'HUP'} = 'IGNORE';
@@ -59,7 +60,6 @@ print "Session ", $suffix, "\n" if (defined($suffix));
 my $nproblems=0;  #total number of problems
 my $nproved=0;    #number proved
 my $proofpresent=0;
-my $starttime = time;
 my $cputime_fmt = ";%7.$decimals" . "f seconds";
 my $maxweightUsed=0;
 my $maxTime=0;
@@ -102,9 +102,15 @@ printf "Maximum cputime: %7.1f\n", $maxTime;
 printf "Proved %g problems out of %g or %2.0f percent\n", 
   $nproved, $nproblems, 100 * $nproved / $nproblems;
 
-($sec,$min,$hour) = gmtime(time - $starttime);
+$sec = time - $BASETIME;
+use integer;
+$min  = $sec / 60;  $sec = $sec % 60;
+$hour = $min / 60;  $min   = $min   % 60;
+my $day  = $hour / 24; $hour  = $hour  % 24;
 
-printf "Elapsed time %d:%02d:%02d\n", $hour, $min, $sec;
+print "Elapsed time";
+printf " %d days", $day if ($day > 0);
+printf " %d:%02d:%02d\n", $hour, $min, $sec;
 system "/bin/rm", $metit;
 
 unless ($stdout) {
