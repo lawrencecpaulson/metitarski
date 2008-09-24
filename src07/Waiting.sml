@@ -39,7 +39,7 @@ datatype waiting =
 (* ------------------------------------------------------------------------- *)
 
 val default : parameters =
-     {symbolsWeight = 0.9,
+     {symbolsWeight = 1.0,
       literalsWeight = 0.2,  (*Many of our proofs involve clauses with six literals or more*)
       models = []};  (*LCP: Getting rid of models makes a big, overall improvement*)
 
@@ -259,7 +259,7 @@ fun remove (Waiting {parameters,clauses,models}) =
             Waiting
               {parameters = parameters, clauses = clauses, models = models}
       in
-        SOME (dcl,waiting)
+        SOME ((w,dcl),waiting)
       end;
 
 end

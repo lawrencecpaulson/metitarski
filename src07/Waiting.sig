@@ -72,6 +72,6 @@ val add : waiting -> distance * Clause.clause list -> waiting
 (* Removing the lightest clause.                                             *)
 (* ------------------------------------------------------------------------- *)
 
-val remove : waiting -> ((distance * Clause.clause) * waiting) option
+val remove : waiting -> ((real * (distance * Clause.clause)) * waiting) option
 
 end
