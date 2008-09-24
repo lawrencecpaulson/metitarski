@@ -174,7 +174,8 @@ fun rhs ((_,atm) : literal) = Atom.rhs atm;
 (* Special support for terms with type annotations.                          *)
 (* ------------------------------------------------------------------------- *)
 
-fun typedSymbols ((_,atm) : literal) = Atom.typedSymbols atm;
+fun typedSymbols ((true,atm as ("=",_)) : literal) = 1000 + Atom.typedSymbols atm
+  | typedSymbols ((_,atm) : literal) = Atom.typedSymbols atm;
 
 fun nonVarTypedSubterms ((_,atm) : literal) = Atom.nonVarTypedSubterms atm;
 
