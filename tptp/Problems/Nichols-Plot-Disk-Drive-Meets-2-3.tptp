@@ -1,6 +1,6 @@
 %---- Analysis of a Disk Drive Reader that Meets its Requirements
 
-fof(Nichols_Plot_Disk_Drive_Meets_2_3,conjecture,(! [X] : ((0 < X & X <= 9745/512) => (atan ((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000))) <= -pi/4) ))).
+fof(Nichols_Plot_Disk_Drive_Meets_2_3,conjecture,(! [X] : ((0 < X & X <= 9745/512) => (arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000))) <= -pi/4) ))).
 
 % Source: Formal Methods for Control Engineering: A Validated Decision Procedure for Nichols Plot Analysis
 % Author: R. Hardy (PhD. thesis, University of St. Andrews)

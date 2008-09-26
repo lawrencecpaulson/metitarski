@@ -1,7 +1,7 @@
 %---- Analysis of a Disk Drive Reader that Meets its Requirements
 
 
-fof(Nichols_Plot_Disk_Drive_Meets_1_4,conjecture,(! [X] : ((15839/128 <= X & X <= 354991/512) => (0 <= atan ((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000))) & atan ((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000))) <= pi/4) ))).
+fof(Nichols_Plot_Disk_Drive_Meets_1_4,conjecture,(! [X] : ((15839/128 <= X & X <= 354991/512) => (0 <= arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000))) & arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000))) <= pi/4) ))).
 
 % proved in 27152.393 secs.
 

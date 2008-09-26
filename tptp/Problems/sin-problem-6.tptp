@@ -1,12 +1,9 @@
 %---- Sine Problem
 
-%---- 6   |X| < 1 ==> |sin (X)| <= 6/5 |X|
+fof(sin_problem_6,conjecture, ! [X] : (abs(X) < 1 => abs(sin(X)) <= 6/5 * abs(X))).
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.3.88 |cos z| < 2, |sin z| <= 6/5 |z| (|z|<1) 
-
-cnf(sin_problem_6_1,negated_conjecture,(abs (u) < 1)).
-cnf(sin_problem_6_2,negated_conjecture,(~ abs (sin (u)) <= 6/5 * abs (u))).
 
 include('Axioms/general.ax').
 include('Axioms/abs.ax').

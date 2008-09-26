@@ -1,6 +1,6 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_12,conjecture, ! [X] : (0 < X => atan(X) > pi/2 - 1/X)).
+fof(atan_problem_12,conjecture, ! [X] : (0 < X => arctan(X) > pi/2 - 1/X)).
 
 % Source: Nicolas Brunel and Xiao-Jing Wang, What Determines the Frequency of Fast Network Oscillations With Irregular Neural Discharges? I. Synaptic Dynamics and Excitation-Inhibition Balance
 

@@ -1,20 +1,13 @@
 %---- Sine Problem
 
-%---- 3   0 <= X <= pi ==> sin (X) / X <= 1
-% Wrong: Clearly the point is division by zero. Might work with 0 < X.
-% Corrected as:
-%---- 3   0 < X <= pi ==> sin (X) / X <= 1
+fof(sin_problem_3,conjecture, ! [X] : ((0 < X & X <= pi) => sin(X) / X <= 1)).
 
 % Source 1: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
-% 4.3.81 cos x <= sin x / x <= 1 (0 <= x <= pi)
+% 4.3.81 cos x <= sin x / x <= 1 (0 < x <= pi)
 
 % Source 2: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities.
 % (a) If 0 < |x| <= pi/2, then cos x < sin x / x < 1
-
-cnf(sin_problem_3_1,negated_conjecture,(0 < u)).
-cnf(sin_problem_3_2,negated_conjecture,(u <= pi)).
-cnf(sin_problem_3_3,negated_conjecture,(~ sin (u) / u <= 1)).
 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').

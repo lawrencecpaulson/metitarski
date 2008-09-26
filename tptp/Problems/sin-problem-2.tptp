@@ -1,13 +1,9 @@
 %---- Sine Problem
 
-%---- 2   0 <= X <= pi/2 ==> sin (X) <= X
+fof(sin_problem_2,conjecture, ! [X] : ((0 <= X & X <= pi/2) => sin(X) <= X)).
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.3.80 sin x <= x <= tan x (0 <= x <= pi/2)
-
-cnf(sin_problem_2_1,negated_conjecture,(0 <= u)).
-cnf(sin_problem_2_2,negated_conjecture,(u <= pi/2)).
-cnf(sin_problem_2_3,negated_conjecture,(~ sin (u) <= u)).
 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').

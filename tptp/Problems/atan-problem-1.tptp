@@ -1,6 +1,6 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_1,conjecture, ! [X,Y,Z] : ((0 < X & 0 < Y & Y^2 = 3 & 0 < Z & Z^2 = 75 + 80 * X^2) => atan (X) > 8*X*Y/(3*Y + Z)) ).
+fof(atan_problem_1,conjecture, ! [X,Y,Z] : ((0 < X & 0 < Y & Y^2 = 3 & 0 < Z & Z^2 = 75 + 80 * X^2) => arctan(X) > 8*X*Y/(3*Y + Z)) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities.

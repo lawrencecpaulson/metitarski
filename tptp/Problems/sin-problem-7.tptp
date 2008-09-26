@@ -1,14 +1,9 @@
 %---- Sine Problem
 
-%---- 7   0 <= X < Y <= pi/2 ==> X / Y <= sin (X) / sin (Y)
+fof(sin_problem_7,conjecture, ! [X,Y] : ((0 <= X & X < Y & Y <= pi/2) => X/Y <= sin(X) / sin(Y) )).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.4.1: If 0 <= a < b <= pi/2, then a/b <= sin a / sin b <= pi/2 a/b
-
-cnf(sin_problem_7_1,negated_conjecture,(0 <= u)).
-cnf(sin_problem_7_2,negated_conjecture,(u < v)).
-cnf(sin_problem_7_3,negated_conjecture,(v <= pi/2)).
-cnf(sin_problem_7_4,negated_conjecture,(~ u/v <= sin (u) / sin (v))).
 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').

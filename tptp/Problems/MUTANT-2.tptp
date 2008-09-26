@@ -1,4 +1,4 @@
-fof(MUTANT,conjecture, ! [X] : ((0 <= X & X <= 8) => -5249.999999*exp(-0.0002777778*X) + 45249.97887*exp(-0.00002777798*X) + 0.02113025018*exp(-0.01027778512*X) < 49963.5)).
+fof(MUTANT,conjecture, ! [X] : ((0 <= X & X <= 8) => -5250*exp(-0.000278*X) + 45250*exp(-0.000278*X) + 0.0211*exp(-0.0103*X) < 49964)).
 
 % Source: 
 %   Benchmarks for Safety Verification of Hybrid Systems

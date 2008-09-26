@@ -1,6 +1,6 @@
 %---- Analysis of an Inverted Pendulum that Meets its Requirements
 
-fof(Nichols_Plot_Inverted_Pendulum_Meets_1_5,conjecture, ! [X] : ((X = 157/128) => ((10/2.302585094) * ln ((25^2)*(484*X^10 + 35161*X^8 + 781414*X^6 + 4871449*X^4 + 569821*X^2 + 9604) / (121*X^6 + 7550*X^4 + 117845*X^2 + 2401)^2) < ((-12/pi)*(-pi - atan ((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98))) - 18)) ) ).
+fof(Nichols_Plot_Inverted_Pendulum_Meets_1_5,conjecture, ! [X] : ((X = 157/128) => ((10/2.30) * ln ((25^2)*(484*X^10 + 35161*X^8 + 781414*X^6 + 4871449*X^4 + 569821*X^2 + 9604) / (121*X^6 + 7550*X^4 + 117845*X^2 + 2401)^2) < ((-12/pi)*(-pi - arctan((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98))) - 18)) ) ).
 
 
 % Source 1: Applications of Real Number Theorem Proving in PVS

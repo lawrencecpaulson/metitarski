@@ -1,0 +1,6 @@
+%---- Log Problem
+
+fof(log_problem_1,conjecture, ! [X] : (1 < X => 1 <= ln(2.79 + ln(X)))).
+
+include('Axioms/general.ax').
+include('Axioms/ln-lower.ax').

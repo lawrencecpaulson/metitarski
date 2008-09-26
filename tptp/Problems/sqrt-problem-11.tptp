@@ -1,12 +1,9 @@
 %---- Square Root Problem
 
-%---- 7 0 < X ==> sqrt(1+X) < 1 + X/2 - X^2/8 + X^3/16
+fof(sqrt_problem_11,conjecture, ! [X] : (0 < X => sqrt(1+X) < 1 + X/2 - X^2/8 + X^3/16)).
 
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.3.14 (c) For x>0, establish the following inequality: 1+1/2x-1/8x^2 < sqrt(1+x) < 1+1/2x-1/8x^2+1/16x^3
-
-cnf(sqrt_problem_5_1,negated_conjecture,(0 < u)).
-cnf(sqrt_problem_5_2,negated_conjecture,(~ sqrt(1+u) < 1 + u/2 - u^2/8 + u^3/16)).
 
 include('Axioms/general.ax').
 include('Axioms/sqrt-upper.ax').

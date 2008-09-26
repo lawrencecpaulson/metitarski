@@ -1,6 +1,6 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_13,conjecture, ! [X] : (1.631039454 <= X => (-3/2 <= atan ((797*X^6 + 14382*X^4 + 755*X^2 - 3194) / (800*X^8 + 48035*X^6 + 12054*X^4 - 1597*X^2 + 55)) & atan ((797*X^6 + 14382*X^4 + 755*X^2 - 3194) / (800*X^8 + 48035*X^6 + 12054*X^4 - 1597*X^2 + 55)) <= 1/2)) ).
+fof(atan_problem_13,conjecture, ! [X] : (1.63 <= X => (-3/2 <= arctan((797*X^6 + 14382*X^4 + 755*X^2 - 3194) / (800*X^8 + 48035*X^6 + 12054*X^4 - 1597*X^2 + 55)) & arctan((797*X^6 + 14382*X^4 + 755*X^2 - 3194) / (800*X^8 + 48035*X^6 + 12054*X^4 - 1597*X^2 + 55)) <= 1/2)) ).
 
 % This problem is a conjunction, which the theorem prover treats as two separate problems.
 % The clausal version was treated as a single problem.

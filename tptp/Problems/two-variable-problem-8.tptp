@@ -1,20 +1,11 @@
 %---- Two Variable Problem
 
-%---- 8  0 < a,b,X ==> ln (1+X/a) ln(1+b/X) < b/a
+fof(two_variable_problem_8,conjecture, ! [X,Y,Z] : ((0 < X & 0 < Y & 0 < Z) => ln(1+X/Y) * ln(1+Z/X) < Z/Y)).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.
 % (g) If a,b,x >= 0 then log (1+x/a) log (1+b/x) < b/a
 %   [not a/b as the text says]
-
-% This problem can be proved in about five seconds if we delete
-%   the extended upper bounds, especially those with n=3.
-%    Otherwise it takes 200 seconds or more.
-
-cnf(two_variable_problem_8_1,negated_conjecture,(0 < u)).
-cnf(two_variable_problem_8_2,negated_conjecture,(0 < v)).
-cnf(two_variable_problem_8_3,negated_conjecture,(0 < w)).
-cnf(two_variable_problem_8_4,negated_conjecture,(~ ln (1+u/v) * ln (1+w/u) < w/v)).
 
 include('Axioms/general.ax').
 include('Axioms/ln-general.ax').
