@@ -22,7 +22,7 @@ datatype inferenceType =
   | Equality
   | Arith
   | Decision
-  | Magic
+  | Split
 
 type thm
 
@@ -101,7 +101,7 @@ val toString : thm -> string
 (* ------------------------------------------------------------------------- *)
 
 val axiom : clause -> thm
-val magic : clause -> thm list -> thm
+val split : clause -> thm list -> thm
 
 (* ------------------------------------------------------------------------- *)
 (*                                                                           *)

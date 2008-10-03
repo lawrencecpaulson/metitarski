@@ -14,7 +14,7 @@ datatype inference =
     Axiom of LiteralSet.set
   | Arith of LiteralSet.set * Thm.thm
   | Decision of LiteralSet.set * Thm.thm list
-  | Magic of LiteralSet.set * Thm.thm list
+  | Split of LiteralSet.set * Thm.thm list
   | Assume of Atom.atom
   | Subst of Subst.subst * Thm.thm
   | Resolve of Atom.atom * Thm.thm * Thm.thm

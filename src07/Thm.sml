@@ -24,7 +24,7 @@ datatype inferenceType =
   | Equality
   | Arith
   | Decision
-  | Magic
+  | Split
 
 datatype thm = Thm of clause * (inferenceType * thm list);
 
@@ -43,21 +43,31 @@ fun inference (Thm (_,inf)) = inf;
 fun some_ge0 (true, ("<=",[Term.Fn("0",[]), t])) = SOME t
   | some_ge0 _ = NONE;
 
+fun some_gt0 (false, ("<=",[t, Term.Fn("0",[])])) = SOME t
+  | some_gt0 _ = NONE;
+
 fun some_le0 (true, ("<=",[t, Term.Fn("0",[])])) = SOME t
   | some_le0 _ = NONE;
+
+fun some_lt0 (false, ("<=",[Term.Fn("0",[]), t])) = SOME t
+  | some_lt0 _ = NONE;
 
 (*A clause that contains literals of the form x<=0 and x>=0 is a tautology. 
   These frequently arise from the division axioms.*)
 fun isOrderTaut th =
   let val lits = (LiteralSet.toList o clause) th
       val ge_ts = List.mapPartial some_ge0 lits
+      val gt_ts = List.mapPartial some_gt0 lits
       val le_ts = List.mapPartial some_le0 lits
+      val lt_ts = List.mapPartial some_lt0 lits
       fun pos (Term.Fn("*", [t,u])) = (pos t andalso pos u) orelse (neg t andalso neg u)
-        | pos (Term.Fn("exp", [t])) = true
+        | pos (Term.Fn("/", [t,u])) = (pos t andalso pos u) orelse (neg t andalso neg u)
+        | pos (Term.Fn("exp", [t])) = true              (*exp(t) is always positive*)
         | pos t = Useful.mem t le_ts (*we can assume the negation of other literals*)
       and neg (Term.Fn("*", [t,u])) = (pos t andalso neg u) orelse (neg t andalso pos u)
+        | neg (Term.Fn("/", [t,u])) = (pos t andalso neg u) orelse (neg t andalso pos u)
         | neg t = Useful.mem t ge_ts
-  in List.exists pos ge_ts orelse List.exists neg le_ts end;
+  in  List.exists pos (ge_ts@gt_ts) orelse List.exists neg (le_ts@lt_ts) end;
 
 local
   fun chk (_,NONE) = NONE
@@ -119,7 +129,7 @@ fun freeVars (Thm (cl,_)) = LiteralSet.freeVars cl;
 fun inferenceTypeToString Axiom = "Axiom"
   | inferenceTypeToString Arith = "Arith"
   | inferenceTypeToString Decision = "Decision"
-  | inferenceTypeToString Magic = "Magic"
+  | inferenceTypeToString Split = "Split"
   | inferenceTypeToString Assume = "Assume"
   | inferenceTypeToString Subst = "Subst"
   | inferenceTypeToString Factor = "Factor"
@@ -162,7 +172,7 @@ fun axiom cl = Thm (cl,(Axiom,[]));
 
 fun arith cl th = Thm (cl,(Arith,[th]));
 
-fun magic cl ths = Thm (cl,(Magic,ths));
+fun split cl ths = Thm (cl,(Split,ths));
 
 (* ------------------------------------------------------------------------- *)
 (*                                                                           *)

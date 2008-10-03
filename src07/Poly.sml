@@ -79,6 +79,9 @@ fun priority_aux x y =
       NONE => Term.compare (x,y)  (*Why first KBO? To isolate log and exp, with their big weights*)
     | SOME c => c;
 
+(*We discourage taking quotients as "variables" the Horner normal form transformation. 
+  Special functions are to be preferred. Empirical results indicate that this improves
+  performance for a significant number of problems.*)
 fun priority x y = 
   case (x,y) of
       (Fn("/",_), Fn("/",_)) => priority_aux x y

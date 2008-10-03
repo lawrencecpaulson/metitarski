@@ -213,7 +213,7 @@ fun exquant vars = String.concat (map (fn v => "(E " ^ v ^ ") ") vars);
 fun call_qepcad' [] fm = false    (*no variables, so abandon*)
   | call_qepcad' vars fm = 
    let
-     val _ = chatting 1 andalso chat ("\nCalling QEPCAD\n" ^ Formula.toString fm ^ "\n")
+     val _ = chatting 2 andalso chat ("\nCalling QEPCAD\n" ^ Formula.toString fm ^ "\n")
      val (proc,from_qep,to_qep) = open_qepcad();
      fun respond_to_prompt p s = 
 	  (chatting 3 andalso chat ("Prompt: " ^ p ^ "\n  sending to QEPCAD: " ^ s ^ "\n");

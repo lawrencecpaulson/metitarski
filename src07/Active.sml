@@ -64,7 +64,7 @@ fun make_split (cl, (pol,atm), lits) =
       fun new lits = 
 	    Clause.mk {parameters = parameters, 
 		       id = Clause.newId(), 
-		       thm = Thm.arith (Thm.magic (LiteralSet.fromList lits) [thm])};
+		       thm = Thm.arith (Thm.split (LiteralSet.fromList lits) [thm])};
   in  case atm of
        ("<=",[(Term.Fn("*", [t,u])), v]) =>
          if is_special_function_term t then
