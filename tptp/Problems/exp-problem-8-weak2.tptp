@@ -10,4 +10,3 @@ fof(exp_problem_8,conjecture, ! [X] : ((0 < X & X < 11) => X * exp(X/2) < exp(X)
 include('Axioms/general.ax').
 include('Axioms/exp-upper.ax').
 include('Axioms/exp-lower.ax').
-include('Axioms/exp-general.ax').

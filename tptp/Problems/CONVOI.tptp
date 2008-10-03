@@ -5,7 +5,6 @@ fof(CONVOI,conjecture, ! [X] : ((0 <= X & X <= 2) => 0 < 12 - 14.2*exp(-0.318*X)
 %   Stefan Ratschan and Zhikun She, http://hsolver.sourceforge.net/benchmarks/
 
 include('Axioms/general.ax').
-include('Axioms/exp-general.ax').
 include('Axioms/exp-lower.ax').
 include('Axioms/exp-upper.ax').
 include('Axioms/sin.ax').
