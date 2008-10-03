@@ -1,6 +1,3 @@
-cnf(exp_positive,axiom,
-    ( 0 < exp(Y) )).
-
 %---- Monotonicity
 
 cnf(exp_monotone1,axiom,
