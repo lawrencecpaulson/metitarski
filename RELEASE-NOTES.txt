@@ -1,3 +1,15 @@
+* Corrected serious errors in the exp upper bound definitions.
+
+* Moved the most accurate approximations to separate files of extended bounds in order to improve performance for the harder problems, many of which do not require accuracy at all.
+
+* Refinements to heuristics, particularly concerning case splitting on signs.
+
+* Simplification of some problems, using a maximum of three significant digits for control and hybrid systems.
+
+* Numerous minor adjustments to the axioms, particularly for exponentials.
+
+* Now all problems are in first-order format!
+ 
 MetiTarski release 0.9  12-09-2008
 
 * Fixed a soundness bug concerning the normalisation of quotients.
