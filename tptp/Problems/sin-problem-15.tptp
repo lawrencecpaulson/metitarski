@@ -9,5 +9,4 @@ fof(sin_problem_15,conjecture, ! [X,Y,Z] : ((0 < X & X < Y & Y < Z & Z^2 = 6) =>
 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').
-
-
+include('Axioms/sin-extended.ax').

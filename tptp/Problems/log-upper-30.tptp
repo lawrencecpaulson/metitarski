@@ -10,4 +10,5 @@ include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/cos.ax').
+include('Axioms/cos-extended.ax').
 include('Axioms/pi.ax').

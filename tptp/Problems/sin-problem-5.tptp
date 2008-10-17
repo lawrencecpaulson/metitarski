@@ -7,5 +7,6 @@ fof(sin_problem_5,conjecture, ! [X] : ((0 < X & X < 1) => sin(pi*X) / (X*(1-X)) 
 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').
+include('Axioms/sin-extended.ax').
 include('Axioms/pi.ax').
 

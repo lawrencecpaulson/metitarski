@@ -9,4 +9,5 @@ fof(sin_cos_problem_2,conjecture, ![X] : ((0 <= X & X < 3.14159/2) => X <= tan(X
 include('Axioms/general.ax').
 include('Axioms/sin.ax').
 include('Axioms/cos.ax').
+include('Axioms/tan.ax').
 

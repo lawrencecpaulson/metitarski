@@ -7,6 +7,7 @@ fof(ground_problem_19,conjecture, exp(pi*1.05) > pow(pi, exp(1)) ).
 
 % Not trivial: the lhs is 23.14069263, the rhs is 22.45915772, the difference
 %    is only 0.6815349144.
+% Our proof is by the monotonicity of the exponential function
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').
@@ -14,3 +15,4 @@ include('Axioms/exp-general.ax').
 include('Axioms/exp-lower.ax').
 include('Axioms/exp-upper.ax').
 include('Axioms/pi.ax').
+include('Axioms/pow.ax').

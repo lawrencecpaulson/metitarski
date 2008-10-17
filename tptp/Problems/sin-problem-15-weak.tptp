@@ -9,5 +9,6 @@ fof(sin_problem_15,conjecture, ! [X,Y] : ((0 < X & X < Y & Y < 2.449) => (Y - Y^
 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').
+include('Axioms/sin-extended.ax').
 
 

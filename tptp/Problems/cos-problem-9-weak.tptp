@@ -8,5 +8,6 @@ fof(cos_problem_9,conjecture, ! [X] : ((2 < X & X <= 3) => cos(pi/X) <= 1/80 + c
 
 include('Axioms/general.ax').
 include('Axioms/cos.ax').
+include('Axioms/cos-extended.ax').
 include('Axioms/pi.ax').
 

@@ -7,5 +7,6 @@ fof(sin_problem_7,conjecture, ! [X,Y] : ((0 <= X & X < Y & Y <= pi/2) => X/Y <= 
 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').
+include('Axioms/sin-extended.ax').
 include('Axioms/pi.ax').
 

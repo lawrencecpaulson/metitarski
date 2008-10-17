@@ -9,5 +9,6 @@ fof(cos_error_analysis_5,conjecture, ! [X] : (abs(X) <= 1/32 => abs(cos(X) - 1 +
 
 include('Axioms/general.ax').
 include('Axioms/cos.ax').
+include('Axioms/cos-extended.ax').
 include('Axioms/abs.ax').
 
