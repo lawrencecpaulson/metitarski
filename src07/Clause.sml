@@ -247,11 +247,11 @@ fun rewrite rewr (cl as Clause {parameters,id,thm}) =
 *)
 
 fun arith_normalize th = 
-  let val _ = chatting 2 andalso chat ("\nNormalizing " ^ Thm.toString th)
-      val th' = Thm.arith th
+  let val th' = Thm.arith th
       val _ = chatting 2 andalso 
-              (if Thm.equal th' th then chat " ... (no change)\n" 
-               else chat ("\nAfter normalization:  " ^ Thm.toString th' ^ "\n"))
+              (Thm.equal th' th orelse
+               chat ("\nNormalized " ^ Thm.toString th ^ 
+                     "\n  Result:  " ^ Thm.toString th' ^ "\n"))
   in  th'  end;
 
 
