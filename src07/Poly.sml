@@ -277,6 +277,20 @@ and factors (Fn ("*",[s,t])) (c,ts) =
 	       SOME r => (Rat.mult (r,c), ts) 
 	     | NONE => (c, t::ts));
 
+(*Reverse the Horner transformation, producing a sum of products [UNUSED]*)
+fun monomials (Fn ("+",[s,t])) ms = monomials s (monomials t ms)
+  | monomials (Fn ("*",[s,t])) ms =
+      let val ns = monomials t []              (*the second factor is likely to be a sum*)
+          fun times x = Fn ("*",[s,x])
+      in map times ns @ ms end
+  | monomials (Fn("0",[])) ms = ms
+  | monomials t ms = t::ms;
+
+fun flat_sum t = 
+  case monomials t [] of
+      [] => mk_numeric 0
+    | m::ms => List.foldl mk_sum m ms;
+
 (*We leave rational denominators alone: otherwise enormous numbers can be generated.*)
 
 fun nontriv (nu,de,divs) =
@@ -346,6 +360,8 @@ fun delfirst (x,[]) =  raise Error "delfirst"
   
 fun delfact ts cans = list_prod (TermSet.foldl delfirst ts cans);
 
+(*Given a rational function, cancel common factors. They are added to the third argument,
+  which accumulates terms that we are assuming to be nonzero.*)
 fun cancel_common (nu,de,divs) =
   let val nus = addfacts [] nu
       and des = addfacts [] de
@@ -354,6 +370,7 @@ fun cancel_common (nu,de,divs) =
       else (delfact nus cans, delfact des cans, TermSet.union cans divs) 
   end;
 
+(*Simplify a rational function when the denominator is a rational number.*)
 fun simp_rational t =
       let val (nu,de,divs) = cancel_common (rational_fn t)
           val u = (case dest_rational de of
@@ -377,7 +394,7 @@ fun simp_Atom (fname, [Fn("-",[s]), Fn("-",[t])]) = simp_Atom (fname, [t,s])
 
 fun make_eqzero_literal t = simp_Atom ("=", [t, Fn("0",[])]);
 
-(*Flatten an arithmetic expression to a single rational function*)
+(*Invoke a predicate, flattening each arithmetic expression to a single rational function*)
 fun simplify_Atom (fname, args) = 
       let val (rats,divs) = map_accum simp_rational args
           val divs = List.filter (fn l => l <> Formula.False)
@@ -436,19 +453,17 @@ fun affix_sign true (fm,divs) = (fm, divs)
      
 fun metis_poly_lit_aux (pol, (a,[s,t])) = 
       affix_sign pol (mk_relation (a, metis_poly_term (Fn("-",[s,t]))))
-  | metis_poly_lit_aux (pol, ("lgen",[Fn("0",[]),s,t])) = 
-      metis_poly_lit_aux (pol, ("<=",[s,t]))
-  | metis_poly_lit_aux (pol, ("lgen",[Fn("1",[]),s,t])) = 
-      metis_poly_lit_aux (not pol, ("<=",[t,s]))
   | metis_poly_lit_aux (pol, (a,ts)) = 
       affix_sign pol (simplify_Atom (a, map metis_poly_term ts))  (*SOME OTHER PREDICATE?*);
 
 (*We simplify only ground literals. This policy seems natural and on the whole 
   it appears to benefit the success rate and solution times.*)
-fun metis_poly_lit (pol, (a,ts)) = 
-  if List.all is_ground ts then metis_poly_lit_aux (pol, (a,ts)) 
-  else affix_sign pol (Formula.Atom (a,ts), []);
-
-val metis_poly_formula = metis_poly_lit o Literal.fromFormula;
+fun metis_poly_lit (pol, ("lgen",[Fn("0",[]),s,t])) = 
+      metis_poly_lit (pol, ("<=",[s,t]))
+  | metis_poly_lit (pol, ("lgen",[Fn("1",[]),s,t])) = 
+      metis_poly_lit (not pol, ("<=",[t,s]))
+  | metis_poly_lit (pol, (a,ts)) = 
+      if List.all is_ground ts then metis_poly_lit_aux (pol, (a,ts)) 
+      else affix_sign pol (Formula.Atom (a,ts), []);
 
 end;
