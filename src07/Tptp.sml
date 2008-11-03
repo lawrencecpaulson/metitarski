@@ -6,7 +6,8 @@
 structure Tptp :> Tptp =
 struct
 
-val orthodox = false;   (*True = Standard TPTP, False = infix notation*)
+val standardTPTP = false;   (*True = Standard TPTP, False = infix notation*)
+val fullProofs = false;     (*True = include variable instantiations in proofs*)
 
 open Useful;
 
@@ -237,10 +238,11 @@ local
      | basic pp (Term.Fn (c,[])) = Parser.addString pp (fixMinus c)
      | basic pp (Term.Fn ("-",[tm])) = (Parser.addString pp "-"; molecule pp (tm,false))
      | basic pp (Term.Fn ("rational",[x,y])) = 
-	 (Parser.beginBlock pp Parser.Inconsistent 1;
-	  Parser.addString pp "[";
-	  Parser.ppSequence "/" term pp [x,y];
-	  Parser.addString pp "]";
+	 (Parser.beginBlock pp Parser.Inconsistent 0;
+          term pp x;
+	  Parser.addString pp "/";
+       	  Parser.addBreak pp (0,0);
+          term pp y;
 	  Parser.endBlock pp)
      | basic pp (Term.Fn (f,tms)) = funargs pp f tms
 
@@ -272,7 +274,7 @@ in
        Parser.endBlock pp);
 end;
 
-val ppTerm = if orthodox then ppTerm_plain else ppTerm_infix;
+val ppTerm = if standardTPTP then ppTerm_plain else ppTerm_infix;
 
 fun ppAtom pp atm = ppTerm pp (Term.Fn atm);
 
@@ -982,7 +984,7 @@ in
         and rels = formulasRelations formulas
 
         val maps = 
-            if orthodox then
+            if standardTPTP then
 	      {functionMap = mappingToTptp (!functionMapping),
 	       relationMap = mappingToTptp (!relationMapping)}
             else (*Preserve the symbols such as +, *, / that are used internally.*)
@@ -1492,7 +1494,7 @@ in
   fun ppProof avoid prefix names roles proofs p prf =
       let
         val maps =
-            if orthodox then
+            if standardTPTP then
 	      {functionMap = mappingToTptp (!functionMapping),
 	       relationMap = mappingToTptp (!relationMapping)}
             else (*Preserve the symbols such as +, *, / that are used internally.*)
@@ -1506,9 +1508,12 @@ in
               val name = Thm.inferenceTypeToString (Proof.inferenceType inf)
               val name = String.map Char.toLower name
             in
-              Parser.addString p (name ^ ",");
-              Parser.addBreak p (1,0);
-              Parser.ppBracket "[" "]" (ppInfInfo maps sub) p inf;
+              Parser.addString p name;
+              if fullProofs then
+		 (Parser.addString p ",";
+		  Parser.addBreak p (1,0);
+		  Parser.ppBracket "[" "]" (ppInfInfo maps sub) p inf)
+	      else ();
               case Proof.parents inf of
                 [] => ()
               | ths =>
