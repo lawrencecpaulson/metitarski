@@ -17,7 +17,7 @@ my $maxweight = 0;
 my $decimals=1;   #number of decimal places for runtimes
 my $suffix;
 GetOptions ('time=i' => \$timelim, 'decimals=i' => \$decimals, 'maxweight=i' => \$maxweight, 'stdout' => \$stdout, 'proofs' => \$proofs, 'verbose=i' => \$verbose, 'suffix=s' => \$suffix)
-  or die "usage: [--time=i] [--stdout] [--verbose] <files>\n";
+  or die "usage: [--time=i] [--stdout] [--verbose=i] [--suffix=s] <files>\n";
 
 my $options=$ENV{'OPTS'};
 
