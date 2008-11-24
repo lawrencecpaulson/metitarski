@@ -58,6 +58,7 @@ fun mk_sum (s,t) = Fn("+",[s,t]);
 fun mk_prod (s,t) = Fn("*",[s,t]);
 fun mk_quo (s,t) = Fn("/",[s,t]);
 
+val zero = Fn("0",[])
 val one = Fn("1",[]);
 
 (*Preserves the order of the factors*)

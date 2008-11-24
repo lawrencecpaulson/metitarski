@@ -2,6 +2,7 @@ signature Poly =
 sig
 
 val map_accum: ('a -> 'b * 'c list) -> 'a list -> 'b list * 'c list
+val delfirst : ''a * ''a list -> ''a list
 
 val mk_numeric : Int.int -> Term.term
 val dest_numeric : Term.term -> Int.int option
@@ -9,9 +10,12 @@ val mk_rational : Rat.rat -> Term.term
 val is_rational : Term.term -> bool
 val dest_rational : Term.term -> Rat.rat option
 val is_numeric : Term.term -> bool
+val zero : Term.term
+val one : Term.term
 val mk_sum : Term.term * Term.term -> Term.term
 val mk_prod : Term.term * Term.term -> Term.term
 val mk_quo : Term.term * Term.term -> Term.term
+val list_prod : Term.term list -> Term.term
 val simp_mk_neg : Term.term -> Term.term
 val metis_poly_term : Term.term -> Term.term
 val metis_poly_lit : Literal.literal -> Formula.formula * Formula.formula list

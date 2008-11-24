@@ -18,74 +18,174 @@ fun chatting l = tracing {module = "Active", level = l};
 (* Splitting of literals.                                                    *)
 (* ------------------------------------------------------------------------- *)
 
-(*A literal can be split provided no inferences are possible. *)
-
 fun is_special_function_term (Term.Var _)    = false 
   | is_special_function_term (Term.Fn(f,[])) = false
   | is_special_function_term (Term.Fn(f,_))  = Poly.is_special_function f;
 
-(*It seems natural to include the further condition Poly.is_ground u. However, it does not help.
-Perhaps this is because we only perform splitting if no other inferences are possible.*)
+(*It seems natural to include the further condition Poly.is_ground u. However, it did not help when we only performed splitting if no other inferences were possible.*)
 fun is_elem_prod (Term.Fn("*", [t,u])) = is_special_function_term t andalso not (Poly.is_numeric u)
   | is_elem_prod _ = false;
 
-fun find_splits ([], _) = []
-  | find_splits ((pol,atm)::llits, rlits) =
-      case atm of
-          ("<=",[t,u]) => 
-            if is_elem_prod t 
-            then ((pol,atm), llits@rlits) :: find_splits (llits, (pol,atm)::rlits) 
-            else if is_elem_prod u 
-            then (*move affected term to lhs*)
-                 ((pol,("<=", map Poly.simp_mk_neg [u, t])), llits@rlits) :: find_splits (llits, (pol,atm)::rlits) 
-            else find_splits (llits, (pol,atm)::rlits) 
-        | _ => find_splits (llits, (pol,atm)::rlits);
+fun has_split (pol, ("<=",[t,u])) = is_elem_prod t orelse is_elem_prod u
+  | has_split _                   = false;
 
 val kboCmp = KnuthBendixOrder.compare KnuthBendixOrder.default;
 
-fun find_min [] = NONE
-  | find_min [pair] = SOME pair
-  | find_min (pair1::pair2::pairs) =
-      case (pair1,pair2) of
-        (((_,("<=", [Term.Fn("*", [_,u1]),_])), _), 
-         ((_,("<=", [Term.Fn("*", [_,u2]),_])), _)) =>
-	    if kboCmp (u1,u2) = SOME LESS 
-	    then find_min (pair1::pairs) 
-	    else find_min (pair2::pairs);
+(*We prefer to split on a maximal term.*)
+fun find_max [] = NONE
+  | find_max [lit] = SOME lit
+  | find_max (lit1::lit2::lits) =
+      case (lit1,lit2) of
+        ((_,atm1), (_,atm2)) =>
+	    if kboCmp (Term.Fn atm1, Term.Fn atm2) = SOME GREATER 
+	    then find_max (lit1::lits) 
+	    else find_max (lit2::lits);
            
+fun orient_split (atm as ("<=",[t,u])) =
+  if is_elem_prod t then atm
+  else if is_elem_prod u 
+  then (*move affected term to lhs*)
+       ("<=", map Poly.simp_mk_neg [u, t])
+  else die "make_split: bad literal";
+
+fun leLit (t,u) = (true, ("<=",[t,u]));
+
+fun eq0Lit t = (true, ("=",[t,Poly.zero]));
+
+fun new_split cl lits =
+  let val {parameters,thm,...} = Clause.dest cl
+  in 
+      SOME (Clause.mk {parameters = parameters, 
+		       id = Clause.newId(), 
+		       thm = Thm.arith (Thm.split (LiteralSet.fromList lits) [thm])})
+  end handle Error _ => NONE;
+
 fun make_split (cl, (pol,atm), lits) =
   let val _ = chatting 1 andalso 
               chat ("\nSPLITTING " ^ PP.pp_to_string 72 Clause.pp cl ^ 
                     "\n...at literal " ^ PP.pp_to_string 72 Literal.pp (pol,atm) ^ "\n")
-      fun leLit (t,u) = (true, ("<=",[t,u]))
-      fun neqLit (t,u) = (false, ("=",[t,u]))
-      val zero = Term.Fn("0",[])
-      val {parameters,thm,...} = Clause.dest cl
-      fun new lits = 
-	    Clause.mk {parameters = parameters, 
-		       id = Clause.newId(), 
-		       thm = Thm.arith (Thm.split (LiteralSet.fromList lits) [thm])};
-  in  case atm of
-       ("<=",[(Term.Fn("*", [t,u])), v]) =>
-         if is_special_function_term t then
-           List.mapPartial (total new)
-             [[(true, ("=",[u,zero])),
-               (false, ("<=",[zero,u])), 
-               (false, ("<=",[u,zero]))],
-              ((pol, ("<=",[t, Poly.mk_quo(v,u)])) :: leLit(u,zero) :: lits),
-              ((pol, ("<=",[Poly.mk_quo(v,u), t])) :: leLit(zero,u) :: lits),
-              ((pol, ("<=",[zero,v])) :: neqLit(u,zero) :: lits)]
-         else die "make_split: not elementary function"
-     | _ => die "make_split: bad literal"
+      val lits = Poly.delfirst ((pol,atm),lits)
+      val ("<=",[(Term.Fn("*", [t,u])), v]) = orient_split atm
+      open Poly
+  in 
+      if is_special_function_term t then
+	List.mapPartial (new_split cl)
+	  [[(true, ("=",[u,zero])),
+	    (false, ("<=",[zero,u])), 
+	    (false, ("<=",[u,zero]))],
+	   ((pol, ("<=",[t, mk_quo(v,u)])) :: leLit(u,zero) :: lits),
+	   ((pol, ("<=",[mk_quo(v,u), t])) :: leLit(zero,u) :: lits),
+	   ((pol, ("<=",[zero,v])) :: Literal.negate (eq0Lit u)  :: lits)]
+      else die "make_split: not elementary function"
   end;
 		   
 fun quotient_split_clause cl acc =
   let val lits = (LiteralSet.toList o Clause.literals) cl
+      val largelits = (LiteralSet.toList o Clause.largestLiterals) cl
   in 
-    case find_min (find_splits (lits, [])) of
+    case find_max (List.filter has_split largelits) of
         NONE => acc
-      | SOME ((pol,atm), lits') => make_split (cl, (pol,atm), lits') @ acc
+      | SOME (pol,atm) => make_split (cl, (pol,atm), lits) @ acc
   end; 
+
+(* ------------------------------------------------------------------------- *)
+(* Squares.                                                                  *)
+(* ------------------------------------------------------------------------- *)
+
+fun dest_prod0 (Term.Fn("*",[s,t])) = SOME (s,t)
+  | dest_prod0 _                    = NONE;
+
+fun dest_prod t = if Poly.is_algebraic t then NONE else dest_prod0 t;
+
+fun factors (Term.Fn ("-",[s])) = Term.Fn ("~1", []) :: factors s
+  | factors (Term.Fn ("*",[s,t])) = factors s @ factors t
+  | factors t = [t];
+
+fun findsq us [] = NONE
+  | findsq us (t::ts) =
+      if mem t ts andalso not (Poly.is_algebraic t)
+      then SOME (t, Poly.list_prod (rev us @ Poly.delfirst (t,ts)))
+      else findsq (t::us) ts;
+
+(*Given t, returns (x,u) where t = x^2 u, or NONE. *)
+fun find_square t = findsq [] (factors t);
+
+val has_square = Option.isSome o find_square;
+val has_prod = Option.isSome o dest_prod;
+
+fun has_square_lit (pol,("<=",[t,u])) =
+      ((t = Poly.zero andalso has_square u)
+       orelse
+       (u = Poly.zero andalso has_square t))
+  | has_square_lit (pol,("=",[t,u])) =
+      ((t = Poly.zero andalso has_prod u)
+       orelse
+       (u = Poly.zero andalso has_prod t))
+  | has_square_lit _ = false;
+
+fun square_split_clauses ((true, ("<=",[t,u])), lits) = 
+      if t = Poly.zero then
+        case find_square u of
+            	NONE => []
+              | SOME (x,y) => [ eq0Lit x :: leLit (Poly.zero, y) :: lits ]
+      else if u = Poly.zero then
+        case find_square t of
+            	NONE => []
+              | SOME (x,y) => [ eq0Lit x :: leLit (y, Poly.zero) :: lits ]
+      else []
+  | square_split_clauses ((true, ("=",[t,u])), lits) = 
+      if t = Poly.zero then 
+        if u = Poly.zero then []
+        else square_split_clauses ((true, ("=",[u,t])), lits)
+      else if u = Poly.zero then
+        case dest_prod t of
+            	NONE => []
+              | SOME (x,y) => [ eq0Lit x :: eq0Lit y :: lits ]
+      else []
+  | square_split_clauses ((false, ("<=",[t,u])), lits) = 
+      if t = Poly.zero then
+        case find_square u of
+            	NONE => []
+              | SOME (x,y) => [ Literal.negate (eq0Lit x) :: lits,
+                                Literal.negate (leLit (Poly.zero, y)) :: lits ]
+      else if u = Poly.zero then
+        case find_square t of
+            	NONE => []
+              | SOME (x,y) => [ Literal.negate (eq0Lit x) :: lits,
+                                Literal.negate (leLit (y, Poly.zero)) :: lits ]
+      else []
+  | square_split_clauses ((false, ("=",[t,u])), lits) = 
+      if t = Poly.zero then 
+        if u = Poly.zero then [lits]   (*literal is 0<>0 *)
+        else square_split_clauses ((false, ("=",[u,t])), lits)
+      else if u = Poly.zero then
+        if Poly.is_algebraic t then []
+        else
+        case dest_prod t of
+            	NONE => []
+              | SOME (x,y) => [ Literal.negate (eq0Lit x) :: lits,
+                                Literal.negate (eq0Lit y) :: lits]
+      else []
+  | square_split_clauses _ = [];      
+
+fun split_square_lit (cl, (pol,atm), lits) =
+  let val _ = chatting 1 andalso 
+              chat ("\nSQUARE RULE " ^ PP.pp_to_string 72 Clause.pp cl ^ 
+                    "\n...at literal " ^ PP.pp_to_string 72 Literal.pp (pol,atm) ^ "\n")
+      val lits = Poly.delfirst ((pol,atm),lits)
+  in 
+      List.mapPartial (new_split cl) (square_split_clauses ((pol,atm), lits))
+  end;
+
+fun square_split_clause cl acc =
+  let val lits = (LiteralSet.toList o Clause.literals) cl
+      val largelits = (LiteralSet.toList o Clause.largestLiterals) cl
+  in 
+    case find_max (List.filter has_square_lit largelits) of
+        NONE => acc
+      | SOME (pol,atm) => split_square_lit (cl, (pol,atm), lits) @ acc
+  end; 
+
 
 (* ------------------------------------------------------------------------- *)
 (* Helper functions.                                                         *)
@@ -584,6 +684,7 @@ fun deduce active cl =
       val acc = foldl (deduceParamodulationWith subterms cl) acc eqns
       val acc = foldl (deduceParamodulationInto equations cl) acc subtms
       val acc = quotient_split_clause cl acc
+      val acc = square_split_clause cl acc
     in
       rev acc
     end;
