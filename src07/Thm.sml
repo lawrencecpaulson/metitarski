@@ -172,8 +172,6 @@ val toString = Parser.toString pp;
 
 fun axiom cl = Thm (cl,(Axiom,[]));
 
-fun arith cl th = Thm (cl,(Arith,[th]));
-
 fun split cl ths = Thm (cl,(Split,ths));
 
 (* ------------------------------------------------------------------------- *)
