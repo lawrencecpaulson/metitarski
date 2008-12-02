@@ -1,7 +1,7 @@
 signature Poly =
 sig
 
-val map_accum: ('a -> 'b * 'c list) -> 'a list -> 'b list * 'c list
+val map_accum: ('a -> 'b * TermSet.set) -> 'a list -> 'b list * TermSet.set
 val delfirst : ''a * ''a list -> ''a list
 
 val mk_numeric : Int.int -> Term.term
@@ -18,7 +18,9 @@ val mk_quo : Term.term * Term.term -> Term.term
 val list_prod : Term.term list -> Term.term
 val simp_mk_neg : Term.term -> Term.term
 val metis_poly_term : Term.term -> Term.term
-val metis_poly_lit : Literal.literal -> Formula.formula * Formula.formula list
+val metis_poly_lit : Literal.literal -> Formula.formula * TermSet.set
+val metis_poly_lits : Literal.literal list -> Formula.formula list
+
 val truthOf : bool -> Formula.formula
 val arith_simplify_term : Term.term -> Term.term
 val is_algebraic : Term.term -> bool

@@ -196,24 +196,6 @@ and horner_div s (Fn("-",[t])) = horner_div (Fn("-",[s])) t
         | NONE => (metis_rational2 Rat.mult s (metis_rational1 Rat.inv t)
                    handle Option => horner_atom (Fn("/",[s,t]))));
 
-(*Extract the positive terms*)
-fun positive_poly (Fn ("-", [Fn (ns, [])])) = Fn("0",[])
-  | positive_poly (Fn("*",[s,t])) = Fn("*",[s, positive_poly t])
-  | positive_poly (Fn("+",[s,t])) = Fn("+",[positive_poly s, positive_poly t])
-  | positive_poly t = 
-     (case dest_rational t of
-          SOME r => if Rat.ge0 r then t else Fn("0",[]) 
-        | NONE => t);
-
-(*Extract the negative terms, while making them positive*)
-fun negative_poly (Fn ("-", [Fn (ns, [])])) = Fn (ns, [])
-  | negative_poly (Fn("*",[s,t])) = Fn("*",[s, negative_poly t])
-  | negative_poly (Fn("+",[s,t])) = Fn("+",[negative_poly s, negative_poly t])
-  | negative_poly t = 
-     (case dest_rational t of
-          SOME r => if Rat.ge0 r then Fn("0",[])  else metis_rational1 Rat.neg t
-        | NONE => Fn("0",[]));
-
 (* ------------------------------------------------------------------------- *)
 (* Do likewise for Metis atom so the RHS is zero.                            *)
 (* ------------------------------------------------------------------------- *)
@@ -337,12 +319,11 @@ fun rational_fn (Fn ("+",[Fn("0",[]), t])) = rational_fn t
       in  (Fn ("-",[nu]), de, divs)  end
   | rational_fn t = (t, one, TermSet.empty);
 
-fun map_accum f [] = ([], [])
+fun map_accum f [] = ([], TermSet.empty)
   | map_accum f (t::ts) =
       let val (ys,zs1) = map_accum f ts
           val (y,zs2) = f t
-      in  (y::ys, zs1@zs2)
-      end;
+      in  (y::ys, TermSet.union zs1 zs2)  end;
 
 fun simp_mk_quo (Fn ("+",[s,t]), r) = eval_Fn ("+",[simp_mk_quo (s,r), simp_mk_quo (t,r)])
   | simp_mk_quo (Fn ("*",[s,t]), r) = eval_Fn ("*",[s, simp_mk_quo (t,r)])  (*coeff is in t*)
@@ -377,7 +358,7 @@ fun simp_rational t =
           val u = (case dest_rational de of
 		      SOME r => simp_mk_quo (nu,r)
 		    | NONE => Fn ("/",[nu,de]))
-      in  (arith_simplify_term u, TermSet.toList divs)  end;
+      in  (arith_simplify_term u, divs)  end;
 
 fun truthOf true =  Formula.True
   | truthOf false = Formula.False;
@@ -393,13 +374,9 @@ fun simp_Atom (fname, [Fn("-",[s]), Fn("-",[t])]) = simp_Atom (fname, [t,s])
       numeric_eval_apply_lit fname (map (valOf o dest_rational) args) 
       handle Option => Formula.Atom (fname, args);
 
-fun make_eqzero_literal t = simp_Atom ("=", [t, Fn("0",[])]);
-
 (*Invoke a predicate, flattening each arithmetic expression to a single rational function*)
 fun simplify_Atom (fname, args) = 
       let val (rats,divs) = map_accum simp_rational args
-          val divs = List.filter (fn l => l <> Formula.False)
-                                 (map (make_eqzero_literal o arith_simplify_term) divs)
       in  (simp_Atom (fname, rats), divs)  end;
 
 val algebraic_ops = ["*","+","-","rational"];
@@ -436,26 +413,19 @@ fun divide_coeff (a, t, u) =
 	  | NONE => simplify_Atom(a, [t, simp_mk_neg u]))
    | _ => simplify_Atom(a, [t, simp_mk_neg u]);
 
-fun mk_relation (a,t) =
-  if is_algebraic t then
-      let val pos = positive_poly t
-	  and neg = negative_poly t
-      in
-	  if a="=" andalso is_numeric pos then simplify_Atom(a,[neg,pos])
-	  else simplify_Atom(a,[pos,neg])
-      end
-  else
-    case t of
-       Fn ("+",[t1,t2]) => divide_coeff (a, t2, t1)  (*t2 is "biggest" term in hnf*)
-     | _ => simplify_Atom(a,[t, Fn("0",[])]);     
+fun mk_relation (a, Fn ("+",[t1,t2])) = (*t2 is "biggest" term in Horner nf*)
+      divide_coeff (a, t2, t1)     
+  | mk_relation (a,t) = simplify_Atom(a, [t, Fn("0",[])]);     
 
-fun affix_sign true (fm,divs) = (fm, divs)
-  | affix_sign false (fm,divs) = (simp_Not fm, divs);
+fun affix_sign true  fm = fm
+  | affix_sign false fm = simp_Not fm;
      
+infix ##;
+
 fun metis_poly_lit_aux (pol, (a,[s,t])) = 
-      affix_sign pol (mk_relation (a, metis_poly_term (Fn("-",[s,t]))))
+      (affix_sign pol ## I) (mk_relation (a, metis_poly_term (Fn("-",[s,t]))))
   | metis_poly_lit_aux (pol, (a,ts)) = 
-      affix_sign pol (simplify_Atom (a, map metis_poly_term ts))  (*SOME OTHER PREDICATE?*);
+      (affix_sign pol ## I) (simplify_Atom (a, map metis_poly_term ts))  (*SOME OTHER PREDICATE?*);
 
 (*We simplify only ground literals. This policy seems natural and on the whole 
   it appears to benefit the success rate and solution times.*)
@@ -465,6 +435,16 @@ fun metis_poly_lit (pol, ("lgen",[Fn("0",[]),s,t])) =
       metis_poly_lit (not pol, ("<=",[t,s]))
   | metis_poly_lit (pol, (a,ts)) = 
       if List.all is_ground ts then metis_poly_lit_aux (pol, (a,ts)) 
-      else affix_sign pol (Formula.Atom (a,ts), []);
+      else (affix_sign pol (Formula.Atom (a,ts)), TermSet.empty);
+
+fun make_eqzero_literal t = simp_Atom ("=", [t, Fn("0",[])]);
+
+fun simp_divs divs = 
+  List.filter (fn l => l <> Formula.False)
+    (map (make_eqzero_literal o arith_simplify_term) (TermSet.toList divs))
+
+fun metis_poly_lits cl_lits =
+  let val (lits,zlits) = map_accum metis_poly_lit cl_lits
+  in  lits @ simp_divs zlits  end; 
 
 end;

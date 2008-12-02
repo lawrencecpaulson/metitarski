@@ -268,10 +268,10 @@ fun fromFormula (Formula.Atom atm) = SOME (true,atm)
   | fromFormula _ = raise Error "Thm.fromFormula";
 
 fun arith (th as Thm (cl,_)) =
-  let val (lits,zlits) = Poly.map_accum Poly.metis_poly_lit (LiteralSet.toList cl)
+  let val lits = Poly.metis_poly_lits (LiteralSet.toList cl)
       val cl' = if List.exists (fn l => l = Formula.True) lits 
                 then raise Error "Thm.arith" (*Tautology, therefore reject*)
-                else LiteralSet.fromList (List.mapPartial fromFormula (lits@zlits))
+                else LiteralSet.fromList (List.mapPartial fromFormula lits)
   in
     if LiteralSet.equal cl cl' then th else Thm (cl',(Arith,[th]))
   end; 
