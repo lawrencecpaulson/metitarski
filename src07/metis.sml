@@ -81,7 +81,7 @@ end;
 (*LCP:  version numbering and date stamp*)
 val dateString = Date.fmt "%d %b %Y" (Date.fromTimeLocal (Time.now()));
 
-val versionString = "Metis-RCF 0.8 (built "^ dateString ^")"^"\n";
+val versionString = "MetiTarski 1.0 (built "^ dateString ^")"^"\n";
 
 val programOptions =
     {name = PROGRAM,
