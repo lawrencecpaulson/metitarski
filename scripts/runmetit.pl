@@ -35,7 +35,7 @@ $switches .= " --maxweight $maxweight" if ($maxweight);
 @ARGV = glob "*.tptp" if (@ARGV == 0); #no filenames given?  Default is all .tptp files
 @ARGV = sort {lc $a cmp lc $b} @ARGV;  #ignore case
 
-my $logfilename = "STATUS-RCF-$yyyymmdd-$timelim";
+my $logfilename = "STATUS-Metit-$yyyymmdd-$timelim";
 if (defined($suffix)) {
   $logfilename .= "-$suffix.log"
 } else {
@@ -67,13 +67,14 @@ my $maxTime=0;
 foreach my $file (@ARGV) {
   my (@pathcomps)=split(/\//, $file);   #components of pathname: last is filename
   my ($probname)=split(/\./, $pathcomps[-1]);   #problem name is filename minus extension
-  my $outcome = "timed out";  my $cputime;
-  open RCF, "(ulimit -S -t $timelim; $metit $switches $file) |" or die "unable to launch metit: $!";
-  while (<RCF>) {
+  my $outcome = "timed out";  my $cputime;  my $qepcadtime;
+  open Metit, "(ulimit -S -t $timelim; $metit $switches $file) |" or die "unable to launch metit: $!";
+  while (<Metit>) {
       print if ($verbose || /ERROR/);
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
       $outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
       $cputime = "$1" if (/Processor time:\s+([0-9:.]+)/);
+      $qepcadtime = "$1" if (/\s+([0-9:.]+) \(QEPCAD\)/);
       $maxweightUsed = $1 if (/Maximum weight in proof search:\s+([0-9:.]+)/ and $1 > $maxweightUsed);
       if (/SZS output start CNFRefutation/) {
         $proofpresent=1;
@@ -85,9 +86,10 @@ foreach my $file (@ARGV) {
         close TSTP;
       }
   }
-  close RCF;
+  close Metit;
   print $probname, "; ", $outcome;
   printf $cputime_fmt, $cputime if ($outcome eq "proved");
+  printf "$cputime_fmt (QEPCAD)", $qepcadtime if (defined $cputime and $qepcadtime > 1 + $cputime/2);
   print "\n";
   $nproblems++;
   if ($outcome eq "proved") {
