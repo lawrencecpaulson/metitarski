@@ -11,6 +11,8 @@ open Useful;
 
 fun chatting l = tracing {module = "Resolution", level = l};
 
+val write_trace_file = false;
+
 (* ---------------------------------------------------------------------- *)
 (* Generate the Textual Formula for qepcad.                               *)
 (* ---------------------------------------------------------------------- *)
@@ -155,6 +157,20 @@ end;
 (*Signal: subprocess cpu time limit exceeded*)
 val sigxcpu = Posix.Signal.fromWord (SysWord.fromInt 24);
 
+(** Code to generate trace output in a separate file. **)
+val qe_trace = ref (NONE : TextIO.outstream option);
+
+fun open_qe_trace() = case !qe_trace of
+    SOME os => os
+  | NONE =>
+      let val {base,...} = OS.Path.splitBaseExt
+                             (List.last (CommandLine.arguments ()) handle Empty => "XXX")
+          val os = TextIO.openOut(base ^ ".trace");
+      in  qe_trace := SOME os; os  
+      end;
+
+(** Code to manage the separate process that runs QEPCAD **)
+
 val qe_proc = ref (NONE : ((TextIO.instream, TextIO.outstream) Unix.proc * TextIO.instream * TextIO.outstream) option);
 
 fun open_qepcad() = case !qe_proc of
@@ -230,6 +246,11 @@ fun call_qepcad' [] fm = false    (*no variables, so abandon*)
                    respond_to_prompt "Before Solution" "solution T";
                    strings_in_stream ["FALSE","TRUE"] from_qep)
    in
+      if write_trace_file then
+	  TextIO.output(open_qe_trace(), 
+			Formula.toString (Formula.listMkExists(vars,fm)) ^ 
+			"\nRESULT = " ^ result ^ "\n")
+      else ();
       respond_to_prompt "Before Solution" "continue";  result = "FALSE"
    end
    handle IO.Io {name,function,...} => 
