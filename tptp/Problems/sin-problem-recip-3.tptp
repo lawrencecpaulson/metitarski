@@ -1,0 +1,10 @@
+% 2008-10-24: addaxioms.pl --indir Problems/ --out test0
+%---- Sine Problem
+
+fof(sin_recip_3,conjecture, ! [X] : (~ X = 0 => 0 < 0.012 + X^3*sin(1/X))).
+
+% Source: composed to investigate division by zero and range reduction 
+
+include('Axioms/general.ax').
+include('Axioms/sin.ax').
+include('Axioms/sin-extended.ax').
