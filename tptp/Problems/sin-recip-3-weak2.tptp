@@ -1,5 +1,4 @@
-% 2008-10-24: addaxioms.pl --indir Problems/ --out test0
-%---- Sine Problem
+%---- Sine Problem with Reciprocal
 
 fof(sin_recip_3,conjecture, ! [X] : (abs(X) > 0.15 => 0 < 0.012 + X^3*sin(1/X))).
 

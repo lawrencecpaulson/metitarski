@@ -1,7 +1,6 @@
-% 2008-10-24: addaxioms.pl --indir Problems/ --out test0
-%---- Sine Problem
+%---- Sine Problem with Reciprocal
 
-fof(sin_recip_1,conjecture, ! [X] : (~ abs(X) > 0.1 => 0 < 0.22 + X*sin(1/X))).
+fof(sin_recip_1,conjecture, ! [X] : (abs(X) > 0.131 => 0 < 0.22 + X*sin(1/X))).
 
 % Source: composed to investigate division by zero and range reduction 
 
