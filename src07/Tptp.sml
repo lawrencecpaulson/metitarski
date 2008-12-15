@@ -783,11 +783,11 @@ local
   and unitaryFormulaParser input =
       (quantifiedFormulaParser ||
        unaryFormulaParser ||
-       ((punctParser #"(" ++ fofFormulaParser ++ punctParser #")") >>
-        (fn ((),(f,())) => f)) ||
        (atomParser >>
         (fn Boolean b => Formula.mkBoolean b
-          | Literal l => Literal.toFormula l))) input
+          | Literal l => Literal.toFormula l)) ||
+       ((punctParser #"(" ++ fofFormulaParser ++ punctParser #")") >>
+        (fn ((),(f,())) => f))) input
 
   and quantifiedFormulaParser input =
       ((quantifierParser ++ varListParser ++ punctParser #":" ++
