@@ -11,8 +11,6 @@ all: build test
 
 #The Metis files
 MSRC = src07/Portable.sig  src07/PortablePolyML.sml  src07/PortableSmlNJ.sml	\
-       src07/PP.sig src07/PP.sml	\
-       src07/random_word.ML	\
        src07/Useful.sig src07/Useful.sml	\
        src07/Lazy.sig src07/Lazy.sml	\
        src07/Set.sig src07/RandomSet.sml src07/Set.sml	\
@@ -23,7 +21,8 @@ MSRC = src07/Portable.sig  src07/PortablePolyML.sml  src07/PortableSmlNJ.sml	\
        src07/Sharing.sig src07/Sharing.sml	\
        src07/Stream.sig src07/Stream.sml	\
        src07/Heap.sig src07/Heap.sml	\
-       src07/Parser.sig src07/Parser.sml	\
+       src07/Print.sig src07/Print.sml \
+       src07/Parse.sig src07/Parse.sml \
        src07/Options.sig src07/Options.sml	\
        src07/Name.sig src07/Name.sml	\
        src07/Term.sig src07/Term.sml	\

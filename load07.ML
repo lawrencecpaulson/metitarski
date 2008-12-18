@@ -5,11 +5,10 @@ val cd = OS.FileSys.chDir;
 
 cd "src07";
 
-use"random_word.ML"; 
 use "Portable.sig";
+use"Random.sig"; use"Random.sml"; 
 if poly then use "PortablePolyML.sml"
         else use "PortableSmlNJ.sml";
-use"PP.sig"; use"PP.sml"; 
 use"Useful.sig"; use"Useful.sml"; 
 use"Lazy.sig"; use"Lazy.sml"; 
 use"Set.sig"; use"RandomSet.sml"; use"Set.sml"; 
@@ -20,9 +19,10 @@ use"KeyMap.sig"; use"KeyMap.sml";
 use"Sharing.sig"; use"Sharing.sml"; 
 use"Stream.sig"; use"Stream.sml"; 
 use"Heap.sig"; use"Heap.sml"; 
-use"Parser.sig"; use"Parser.sml"; 
-use"Options.sig"; use"Options.sml"; 
+use"Print.sig"; use"Print.sml"; 
+use"Parse.sig"; use"Parse.sml"; 
 use"Name.sig"; use"Name.sml"; 
+use"NameArity.sig"; use"NameArity.sml"; 
 use"Term.sig"; use"Term.sml"; 
 use"Subst.sig"; use"Subst.sml"; 
 use"Atom.sig"; use"Atom.sml"; 
@@ -49,4 +49,5 @@ use"Active.sig"; use"Active.sml";
 use"Waiting.sig"; use"Waiting.sml"; 
 use"Resolution.sig"; use"Resolution.sml";
 use"Tptp.sig"; use"Tptp.sml"; 
+use"Options.sig"; use"Options.sml"; 
 use"metis.sml"; 
