@@ -11,10 +11,11 @@ sig
 (* one unary function with weight 0.                                         *)
 (* ------------------------------------------------------------------------- *)
 
+(*LCP: Many extensions: the notion of subterm coefficient*)
 type kbo =
-     {weight : Name.name -> int,
-      subterm_coeff : Name.name -> int,  (*LCP: extension to KBO*)
-      precedence : Term.function * Term.function -> order}
+     {weight        : string -> int,
+      subterm_coeff : string -> int,
+      precedence : Term.function * Term.function -> order};
 
 val default : kbo
 

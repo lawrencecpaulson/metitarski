@@ -8,6 +8,7 @@ struct
 
 open Useful;
 
+(*Setting it to false delivers inferior results, although it makes fewer QEPCAD calls.*)
 val subsumption = true;
 
 val algebraic_clauses : Clause.clause list ref = ref [];
@@ -22,14 +23,11 @@ val minimize_proofs = false;
 
 fun chatting l = tracing {module = "Resolution", level = l};
 
-fun literal_to_string cl =
-  PP.pp_to_string 72 Literal.pp cl;
+fun literal_to_string cl = Print.toString Literal.pp cl;
 
-fun clause_to_string cl =
-  PP.pp_to_string 72 Clause.pp cl;
+fun clause_to_string cl = Print.toString Clause.pp cl;
 
-fun clauses_to_string cls =
-  PP.pp_to_string 72 (Parser.ppList Clause.pp) cls;
+fun clauses_to_string cls = Print.toString (Print.ppList Clause.pp) cls;
 
 (* ------------------------------------------------------------------------- *)
 (* Parameters.                                                               *)
@@ -92,11 +90,11 @@ fun active (Resolution {active = a, ...}) = a;
 fun waiting (Resolution {waiting = w, ...}) = w;
 
 val pp =
-    Parser.ppMap
+    Print.ppMap
       (fn Resolution {active,waiting,...} =>
           "Resolution(" ^ Int.toString (Active.size active) ^
           "<-" ^ Int.toString (Waiting.size waiting) ^ ")")
-      Parser.ppString;
+      Print.ppString;
 
 (* ------------------------------------------------------------------------- *)
 (* Simplification of clauses.                                                *)
@@ -166,14 +164,14 @@ datatype state =
 fun iterate resolution =
     let
       val Resolution {parameters,active,waiting} = resolution
-(*TRACE2
-      val () = Parser.ppTrace Active.pp "Resolution.iterate: active" active
-      val () = Parser.ppTrace Waiting.pp "Resolution.iterate: waiting" waiting
+(*MetisTrace2
+      val () = Print.trace Active.pp "Resolution.iterate: active" active
+      val () = Print.trace Waiting.pp "Resolution.iterate: waiting" waiting
 *)
     in
       case Waiting.remove waiting of
         NONE =>
-        Decided (Satisfiable (map Clause.thm (Active.saturated active)))
+        Decided (Satisfiable (map Clause.thm (Active.saturation active)))
       | SOME ((w,(d,cl)),waiting) =>
         if Clause.isContradiction cl then
           Decided (Contradiction (Clause.thm cl))

@@ -20,7 +20,7 @@ fun chatting l = tracing {module = "Clause", level = l};
 
 val newId =
     let
-      val r = ref 1
+      val r = ref 1        (*LCP*)
     in
       fn () => case r of ref n => let val () = r := n + 1 in n end
     end;
@@ -52,17 +52,17 @@ datatype clause = Clause of clauseInfo;
 val showId = ref false;
 
 local
-  val ppIdThm = Parser.ppPair Parser.ppInt Thm.pp;
+  val ppIdThm = Print.ppPair Print.ppInt Thm.pp;
 in
-  fun pp p (Clause {id,thm,...}) =
-      if !showId then ppIdThm p (id,thm) else Thm.pp p thm;
+  fun pp (Clause {id,thm,...}) =
+      if !showId then ppIdThm (id,thm) else Thm.pp thm;
 end;
 
 (* ------------------------------------------------------------------------- *)
 (* Basic operations.                                                         *)
 (* ------------------------------------------------------------------------- *)
 
-val default : parameters = 
+val default : parameters =
     {ordering = KnuthBendixOrder.default,
      orderLiterals = UnsignedLiteralOrder, (*LCP: changed from PositiveLiteralOrder*)
      orderTerms = true};
@@ -147,13 +147,13 @@ fun largestLiterals (Clause {parameters,thm,...}) =
       LiteralSet.foldr addLit LiteralSet.empty litSet
     end;
 
-(*TRACE6
+(*MetisTrace6
 val largestLiterals = fn cl =>
     let
       val ppResult = LiteralSet.pp
-      val () = Parser.ppTrace pp "Clause.largestLiterals: cl" cl
+      val () = Print.trace pp "Clause.largestLiterals: cl" cl
       val result = largestLiterals cl
-      val () = Parser.ppTrace ppResult "Clause.largestLiterals: result" result
+      val () = Print.trace ppResult "Clause.largestLiterals: result" result
     in
       result
     end;
@@ -223,10 +223,10 @@ fun rewrite rewr (cl as Clause {parameters,id,thm}) =
             Rewrite.rewriteIdRule rewr cmp id th
           end
 
-(*TRACE4
-      val () = Parser.ppTrace Rewrite.pp "Clause.rewrite: rewr" rewr
-      val () = Parser.ppTrace Parser.ppInt "Clause.rewrite: id" id
-      val () = Parser.ppTrace pp "Clause.rewrite: cl" cl
+(*MetisTrace4
+      val () = Print.trace Rewrite.pp "Clause.rewrite: rewr" rewr
+      val () = Print.trace Print.ppInt "Clause.rewrite: id" id
+      val () = Print.trace pp "Clause.rewrite: cl" cl
 *)
 
       val thm =
@@ -236,17 +236,17 @@ fun rewrite rewr (cl as Clause {parameters,id,thm}) =
 
       val result = Clause {parameters = parameters, id = id, thm = thm}
 
-(*TRACE4
-      val () = Parser.ppTrace pp "Clause.rewrite: result" result
+(*MetisTrace4
+      val () = Print.trace pp "Clause.rewrite: result" result
 *)
     in
       result
     end
-(*DEBUG
+(*MetisDebug
     handle Error err => raise Error ("Clause.rewrite:\n" ^ err);
 *)
 
-fun arith_normalize th = 
+fun arith_normalize th = (*LCP*)
   let val th' = Thm.arith th
       val _ = chatting 2 andalso 
               (Thm.equal th' th orelse
@@ -268,12 +268,12 @@ fun factor (cl as Clause {parameters,thm,...}) =
       map apply (Rule.factor' lits)
     end;
 
-(*TRACE5
+(*MetisTrace5
 val factor = fn cl =>
     let
-      val () = Parser.ppTrace pp "Clause.factor: cl" cl
+      val () = Print.trace pp "Clause.factor: cl" cl
       val result = factor cl
-      val () = Parser.ppTrace (Parser.ppList pp) "Clause.factor: result" result
+      val () = Print.trace (Print.ppList pp) "Clause.factor: result" result
     in
       result
     end;
@@ -281,40 +281,40 @@ val factor = fn cl =>
 
 fun resolve (cl1,lit1) (cl2,lit2) =
     let
-(*TRACE5
-      val () = Parser.ppTrace pp "Clause.resolve: cl1" cl1
-      val () = Parser.ppTrace Literal.pp "Clause.resolve: lit1" lit1
-      val () = Parser.ppTrace pp "Clause.resolve: cl2" cl2
-      val () = Parser.ppTrace Literal.pp "Clause.resolve: lit2" lit2
+(*MetisTrace5
+      val () = Print.trace pp "Clause.resolve: cl1" cl1
+      val () = Print.trace Literal.pp "Clause.resolve: lit1" lit1
+      val () = Print.trace pp "Clause.resolve: cl2" cl2
+      val () = Print.trace Literal.pp "Clause.resolve: lit2" lit2
 *)
       val Clause {parameters, thm = th1, ...} = cl1
       and Clause {thm = th2, ...} = cl2
       val sub = Literal.unify Subst.empty lit1 (Literal.negate lit2)
-(*TRACE5
-      val () = Parser.ppTrace Subst.pp "Clause.resolve: sub" sub
+(*MetisTrace5
+      val () = Print.trace Subst.pp "Clause.resolve: sub" sub
 *)
       val lit1 = Literal.subst sub lit1
       val lit2 = Literal.negate lit1
       val th1 = Thm.subst sub th1
       and th2 = Thm.subst sub th2
       val _ = isLargerLiteral parameters (Thm.clause th1) lit1 orelse
-(*TRACE5
+(*MetisTrace5
               (trace "Clause.resolve: th1 violates ordering\n"; false) orelse
 *)
               raise Error "resolve: clause1: ordering constraints"
       val _ = isLargerLiteral parameters (Thm.clause th2) lit2 orelse
-(*TRACE5
+(*MetisTrace5
               (trace "Clause.resolve: th2 violates ordering\n"; false) orelse
 *)
               raise Error "resolve: clause2: ordering constraints"
       val th = Thm.resolve lit1 th1 th2
-      val th = arith_normalize th
-(*TRACE5
-      val () = Parser.ppTrace Thm.pp "Clause.resolve: th" th
+      val th = arith_normalize th (*LCP*)
+(*MetisTrace5
+      val () = Print.trace Thm.pp "Clause.resolve: th" th
 *)
       val cl = Clause {parameters = parameters, id = newId (), thm = th}
-(*TRACE5
-      val () = Parser.ppTrace pp "Clause.resolve: cl" cl
+(*MetisTrace5
+      val () = Print.trace pp "Clause.resolve: cl" cl
 *)
     in
       cl
@@ -322,11 +322,11 @@ fun resolve (cl1,lit1) (cl2,lit2) =
 
 fun paramodulate (cl1,lit1,ort,tm1) (cl2,lit2,path,tm2) =
     let
-(*TRACE5
-      val () = Parser.ppTrace pp "Clause.paramodulate: cl1" cl1
-      val () = Parser.ppTrace Literal.pp "Clause.paramodulate: lit1" lit1
-      val () = Parser.ppTrace pp "Clause.paramodulate: cl2" cl2
-      val () = Parser.ppTrace Literal.pp "Clause.paramodulate: lit2" lit2
+(*MetisTrace5
+      val () = Print.trace pp "Clause.paramodulate: cl1" cl1
+      val () = Print.trace Literal.pp "Clause.paramodulate: lit1" lit1
+      val () = Print.trace pp "Clause.paramodulate: cl2" cl2
+      val () = Print.trace Literal.pp "Clause.paramodulate: lit2" lit2
 *)
       val Clause {parameters, thm = th1, ...} = cl1
       and Clause {thm = th2, ...} = cl2
@@ -336,12 +336,12 @@ fun paramodulate (cl1,lit1,ort,tm1) (cl2,lit2,path,tm2) =
       and th1 = Thm.subst sub th1
       and th2 = Thm.subst sub th2
       val _ = isLargerLiteral parameters (Thm.clause th1) lit1 orelse
-(*TRACE5
+(*MetisTrace5
               (trace "Clause.paramodulate: cl1 ordering\n"; false) orelse
 *)
               raise Error "paramodulate: with clause: ordering constraints"
       val _ = isLargerLiteral parameters (Thm.clause th2) lit2 orelse
-(*TRACE5
+(*MetisTrace5
               (trace "Clause.paramodulate: cl2 ordering\n"; false) orelse
 *)
               raise Error "paramodulate: into clause: ordering constraints"
@@ -351,14 +351,14 @@ fun paramodulate (cl1,lit1,ort,tm1) (cl2,lit2,path,tm2) =
             Rewrite.LeftToRight => eqn
           | Rewrite.RightToLeft => Rule.symEqn eqn
       val _ = isLargerTerm parameters l_r orelse
-(*TRACE5
+(*MetisTrace5
               (trace "Clause.paramodulate: eqn ordering\n"; false) orelse
 *)
               raise Error "paramodulate: equation: ordering constraints"
       val th = Rule.rewrRule eqn lit2 path th2
-      val th = arith_normalize th
-(*TRACE5
-      val () = Parser.ppTrace Thm.pp "Clause.paramodulate: th" th
+      val th = arith_normalize th (*LCP*)
+(*MetisTrace5
+      val () = Print.trace Thm.pp "Clause.paramodulate: th" th
 *)
     in
       Clause {parameters = parameters, id = newId (), thm = th}

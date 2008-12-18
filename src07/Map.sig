@@ -30,13 +30,19 @@ val insertList : ('key,'a) map -> ('key * 'a) list -> ('key,'a) map
 
 val get : ('key,'a) map -> 'key -> 'a  (* raises Error *)
 
-(* Union and intersect prefer keys in the second map *)
+(* Merge, union and intersect prefer keys in the second map *)
+
+val merge :
+    {first : 'key * 'a -> 'c option,
+     second : 'key * 'b -> 'c option,
+     both : ('key * 'a) * ('key * 'b) -> 'c option} ->
+    ('key,'a) map -> ('key,'b) map -> ('key,'c) map
 
 val union :
     ('a * 'a -> 'a option) -> ('key,'a) map -> ('key,'a) map -> ('key,'a) map
 
 val intersect :
-    ('a * 'a -> 'a option) -> ('key,'a) map -> ('key,'a) map -> ('key,'a) map
+    ('a * 'a -> 'b option) -> ('key,'a) map -> ('key,'a) map -> ('key,'b) map
 
 val delete : ('key,'a) map -> 'key -> ('key,'a) map  (* raises Error *)
 

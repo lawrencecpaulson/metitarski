@@ -80,6 +80,8 @@ val symbols : term -> int
 
 val compare : term * term -> order
 
+val equal : term -> term -> bool
+
 (* ------------------------------------------------------------------------- *)
 (* Subterms.                                                                 *)
 (* ------------------------------------------------------------------------- *)
@@ -94,7 +96,7 @@ val replace : term -> path * term -> term
 
 val find : (term -> bool) -> term -> path option
 
-val ppPath : path Parser.pp
+val ppPath : path Print.pp
 
 val pathToString : path -> string
 
@@ -105,6 +107,8 @@ val pathToString : path -> string
 val freeIn : var -> term -> bool
 
 val freeVars : term -> NameSet.set
+
+val freeVarsList : term list -> NameSet.set
 
 (* ------------------------------------------------------------------------- *)
 (* Fresh variables.                                                          *)
@@ -122,6 +126,8 @@ val variantNum : NameSet.set -> var -> var
 (* Special support for terms with type annotations.                          *)
 (* ------------------------------------------------------------------------- *)
 
+val hasTypeName : Name.name
+
 val isTypedVar : term -> bool
 
 val typedSymbols : term -> int
@@ -131,6 +137,8 @@ val nonVarTypedSubterms : term -> (path * term) list
 (* ------------------------------------------------------------------------- *)
 (* Special support for terms with an explicit function application operator. *)
 (* ------------------------------------------------------------------------- *)
+
+val combName : Name.name
 
 val mkComb : term * term -> term
 
@@ -149,24 +157,24 @@ val stripComb : term -> term * term list
 (* Infix symbols *)
 
 (*LCP:  modified parsing*)
-val tm_infixes : Parser.infixities 
-val infixes : Parser.infixities 
+val tm_infixes : Print.infixes 
+val infixes : Print.infixes 
 
 (* The negation symbol *)
 
-val negation : Name.name ref
+val negation : string ref
 
 (* Binder symbols *)
 
-val binders : Name.name list ref
+val binders : string list ref
 
 (* Bracket symbols *)
 
-val brackets : (Name.name * Name.name) list ref
+val brackets : (string * string) list ref
 
 (* Pretty printing *)
 
-val pp : term Parser.pp
+val pp : term Print.pp
 
 val toString : term -> string
 
@@ -174,6 +182,6 @@ val toString : term -> string
 
 val fromString : string -> term
 
-val parse : term Parser.quotation -> term
+val parse : term Parse.quotation -> term
 
 end

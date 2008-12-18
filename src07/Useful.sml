@@ -81,10 +81,6 @@ fun exp m =
       f
     end;
 
-val equal = fn x => fn y => x = y;
-
-val notEqual = fn x => fn y => x <> y;
-
 (* ------------------------------------------------------------------------- *)
 (* Pairs                                                                     *)
 (* ------------------------------------------------------------------------- *)
@@ -118,6 +114,61 @@ fun mjoin (f : 's -> ('s -> 'a * 's) * 's) = bind f I;
 fun mwhile c b = let fun f a = if c a then bind (b a) f else unit a in f end;
 
 (* ------------------------------------------------------------------------- *)
+(* Equality.                                                                 *)
+(* ------------------------------------------------------------------------- *)
+
+val equal = fn x => fn y => x = y;
+
+val notEqual = fn x => fn y => x <> y;
+
+fun listEqual xEq =
+    let
+      fun xsEq [] [] = true
+        | xsEq (x1 :: xs1) (x2 :: xs2) = xEq x1 x2 andalso xsEq xs1 xs2
+        | xsEq _ _ = false
+    in
+      xsEq
+    end;
+
+(* ------------------------------------------------------------------------- *)
+(* Comparisons.                                                              *)
+(* ------------------------------------------------------------------------- *)
+
+fun mapCompare f cmp (a,b) = cmp (f a, f b);
+
+fun revCompare cmp x_y =
+    case cmp x_y of LESS => GREATER | EQUAL => EQUAL | GREATER => LESS;
+
+fun prodCompare xCmp yCmp ((x1,y1),(x2,y2)) =
+    case xCmp (x1,x2) of
+      LESS => LESS
+    | EQUAL => yCmp (y1,y2)
+    | GREATER => GREATER;
+
+fun lexCompare cmp =
+    let
+      fun lex ([],[]) = EQUAL
+        | lex ([], _ :: _) = LESS
+        | lex (_ :: _, []) = GREATER
+        | lex (x :: xs, y :: ys) =
+          case cmp (x,y) of
+            LESS => LESS
+          | EQUAL => lex (xs,ys)
+          | GREATER => GREATER
+    in
+      lex
+    end;
+
+fun optionCompare _ (NONE,NONE) = EQUAL
+  | optionCompare _ (NONE,_) = LESS
+  | optionCompare _ (_,NONE) = GREATER
+  | optionCompare cmp (SOME x, SOME y) = cmp (x,y);
+
+fun boolCompare (false,true) = LESS
+  | boolCompare (true,false) = GREATER
+  | boolCompare _ = EQUAL;
+
+(* ------------------------------------------------------------------------- *)
 (* Lists                                                                     *)
 (* ------------------------------------------------------------------------- *)
 
@@ -132,14 +183,6 @@ fun singleton a = [a];
 fun first f [] = NONE
   | first f (x :: xs) = (case f x of NONE => first f xs | s => s);
 
-fun index p =
-  let
-    fun idx _ [] = NONE
-      | idx n (x :: xs) = if p x then SOME n else idx (n + 1) xs
-  in
-    idx 0
-  end;
-
 fun maps (_ : 'a -> 's -> 'b * 's) [] = unit []
   | maps f (x :: xs) =
     bind (f x) (fn y => bind (maps f xs) (fn ys => unit (y :: ys)));
@@ -152,8 +195,6 @@ fun mapsPartial (_ : 'a -> 's -> 'b option * 's) [] = unit []
           bind
             (mapsPartial f xs)
             (fn ys => unit (case yo of NONE => ys | SOME y => y :: ys)));
-
-fun enumerate l = fst (maps (fn x => fn m => ((m, x), m + 1)) l 0);
 
 fun zipWith f =
     let
@@ -177,7 +218,7 @@ fun cartwith f =
         aux xsCopy (f x y :: res) xt ys
   in
     fn xs => fn ys =>
-    let val xs' = rev xs in aux xs' [] xs' (rev ys) end
+       let val xs' = rev xs in aux xs' [] xs' (rev ys) end
   end;
 
 fun cart xs ys = cartwith pair xs ys;
@@ -197,6 +238,71 @@ fun dropWhile p =
     in
       f
     end;
+
+fun divideWhile p =
+    let
+      fun f acc [] = (rev acc, [])
+        | f acc (l as x :: xs) = if p x then f (x :: acc) xs else (rev acc, l)
+    in
+      f []
+    end;
+
+fun groups f =
+    let
+      fun group acc row x l =
+          case l of
+            [] =>
+            let
+              val acc = if null row then acc else rev row :: acc
+            in
+              rev acc
+            end
+          | h :: t =>
+            let
+              val (eor,x) = f (h,x)
+            in
+              if eor then group (rev row :: acc) [h] x t
+              else group acc (h :: row) x t
+            end
+    in
+      group [] []
+    end;
+
+fun groupsBy eq =
+    let
+      fun f (x_y as (x,_)) = (not (eq x_y), x)
+    in
+      fn [] => []
+       | h :: t =>
+         case groups f h t of
+           [] => [[h]]
+         | hs :: ts => (h :: hs) :: ts
+    end;
+
+local
+  fun fstEq ((x,_),(y,_)) = x = y;
+
+  fun collapse l = (fst (hd l), map snd l);
+in
+  fun groupsByFst l = map collapse (groupsBy fstEq l);
+end;
+
+fun groupsOf n =
+    let
+      fun f (_,i) = if i = 1 then (true,n) else (false, i - 1)
+    in
+      groups f (n + 1)
+    end;
+
+fun index p =
+  let
+    fun idx _ [] = NONE
+      | idx n (x :: xs) = if p x then SOME n else idx (n + 1) xs
+  in
+    idx 0
+  end;
+
+fun enumerate l = fst (maps (fn x => fn m => ((m, x), m + 1)) l 0);
 
 local
   fun revDiv acc l 0 = (acc,l)
@@ -246,44 +352,6 @@ fun subset s t = List.all (fn x => mem x t) s;
 
 fun distinct [] = true
   | distinct (x :: rest) = not (mem x rest) andalso distinct rest;
-
-(* ------------------------------------------------------------------------- *)
-(* Comparisons.                                                              *)
-(* ------------------------------------------------------------------------- *)
-
-fun mapCompare f cmp (a,b) = cmp (f a, f b);
-
-fun revCompare cmp x_y =
-    case cmp x_y of LESS => GREATER | EQUAL => EQUAL | GREATER => LESS;
-
-fun prodCompare xCmp yCmp ((x1,y1),(x2,y2)) =
-    case xCmp (x1,x2) of
-      LESS => LESS
-    | EQUAL => yCmp (y1,y2)
-    | GREATER => GREATER;
-
-fun lexCompare cmp =
-    let
-      fun lex ([],[]) = EQUAL
-        | lex ([], _ :: _) = LESS
-        | lex (_ :: _, []) = GREATER
-        | lex (x :: xs, y :: ys) =
-          case cmp (x,y) of
-            LESS => LESS
-          | EQUAL => lex (xs,ys)
-          | GREATER => GREATER
-    in
-      lex
-    end;
-
-fun optionCompare _ (NONE,NONE) = EQUAL
-  | optionCompare _ (NONE,_) = LESS
-  | optionCompare _ (_,NONE) = GREATER
-  | optionCompare cmp (SOME x, SOME y) = cmp (x,y);
-
-fun boolCompare (true,false) = LESS
-  | boolCompare (false,true) = GREATER
-  | boolCompare _ = EQUAL;
 
 (* ------------------------------------------------------------------------- *)
 (* Sorting and searching.                                                    *)
@@ -509,10 +577,6 @@ in
       end;
 end;
 
-(***
-fun pluralize {singular,plural} = fn 1 => singular | _ => plural;
-***)
-
 fun mkPrefix p s = p ^ s;
 
 fun destPrefix p =
@@ -525,6 +589,20 @@ fun destPrefix p =
     end;
 
 fun isPrefix p = can (destPrefix p);
+
+fun stripSuffix pred s =
+    let
+      fun f 0 = ""
+        | f n =
+          let
+            val n' = n - 1
+          in
+            if pred (String.sub (s,n')) then f n'
+            else String.substring (s,0,n)
+          end
+    in
+      f (size s)
+    end;
 
 (* ------------------------------------------------------------------------- *)
 (* Tables.                                                                   *)

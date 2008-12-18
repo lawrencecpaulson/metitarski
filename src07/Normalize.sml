@@ -91,41 +91,43 @@ datatype formula =
   | Forall of NameSet.set * count * NameSet.set * formula;
 
 fun compare f1_f2 =
-    case f1_f2 of
-      (True,True) => EQUAL
-    | (True,_) => LESS
-    | (_,True) => GREATER
-    | (False,False) => EQUAL
-    | (False,_) => LESS
-    | (_,False) => GREATER
-    | (Literal (_,l1), Literal (_,l2)) => Literal.compare (l1,l2)
-    | (Literal _, _) => LESS
-    | (_, Literal _) => GREATER
-    | (And (_,_,s1), And (_,_,s2)) => Set.compare (s1,s2)
-    | (And _, _) => LESS
-    | (_, And _) => GREATER
-    | (Or (_,_,s1), Or (_,_,s2)) => Set.compare (s1,s2)
-    | (Or _, _) => LESS
-    | (_, Or _) => GREATER
-    | (Xor (_,_,p1,s1), Xor (_,_,p2,s2)) =>
-      (case boolCompare (p1,p2) of
-         LESS => LESS
-       | EQUAL => Set.compare (s1,s2)
-       | GREATER => GREATER)
-    | (Xor _, _) => LESS
-    | (_, Xor _) => GREATER
-    | (Exists (_,_,n1,f1), Exists (_,_,n2,f2)) =>
-      (case NameSet.compare (n1,n2) of
-         LESS => LESS
-       | EQUAL => compare (f1,f2)
-       | GREATER => GREATER)
-    | (Exists _, _) => LESS
-    | (_, Exists _) => GREATER
-    | (Forall (_,_,n1,f1), Forall (_,_,n2,f2)) =>
-      (case NameSet.compare (n1,n2) of
-         LESS => LESS
-       | EQUAL => compare (f1,f2)
-       | GREATER => GREATER);
+    if Portable.pointerEqual f1_f2 then EQUAL
+    else
+      case f1_f2 of
+        (True,True) => EQUAL
+      | (True,_) => LESS
+      | (_,True) => GREATER
+      | (False,False) => EQUAL
+      | (False,_) => LESS
+      | (_,False) => GREATER
+      | (Literal (_,l1), Literal (_,l2)) => Literal.compare (l1,l2)
+      | (Literal _, _) => LESS
+      | (_, Literal _) => GREATER
+      | (And (_,_,s1), And (_,_,s2)) => Set.compare (s1,s2)
+      | (And _, _) => LESS
+      | (_, And _) => GREATER
+      | (Or (_,_,s1), Or (_,_,s2)) => Set.compare (s1,s2)
+      | (Or _, _) => LESS
+      | (_, Or _) => GREATER
+      | (Xor (_,_,p1,s1), Xor (_,_,p2,s2)) =>
+        (case boolCompare (p1,p2) of
+           LESS => LESS
+         | EQUAL => Set.compare (s1,s2)
+         | GREATER => GREATER)
+      | (Xor _, _) => LESS
+      | (_, Xor _) => GREATER
+      | (Exists (_,_,n1,f1), Exists (_,_,n2,f2)) =>
+        (case NameSet.compare (n1,n2) of
+           LESS => LESS
+         | EQUAL => compare (f1,f2)
+         | GREATER => GREATER)
+      | (Exists _, _) => LESS
+      | (_, Exists _) => GREATER
+      | (Forall (_,_,n1,f1), Forall (_,_,n2,f2)) =>
+        (case NameSet.compare (n1,n2) of
+           LESS => LESS
+         | EQUAL => compare (f1,f2)
+         | GREATER => GREATER);
 
 val empty = Set.empty compare;
 
@@ -169,7 +171,7 @@ fun polarity True = true
   | polarity (Exists _) = true
   | polarity (Forall _) = false;
 
-(*DEBUG
+(*MetisDebug
 val polarity = fn f =>
     let
       val res1 = compare (f, negate f) = LESS
@@ -599,9 +601,9 @@ in
     | toClause l = LiteralSet.singleton (toLiteral l);
 end;
 
-val pp = Parser.ppMap toFormula Formula.pp;
+val pp = Print.ppMap toFormula Formula.pp;
 
-val toString = Parser.toString pp;
+val toString = Print.toString pp;
 
 (* ------------------------------------------------------------------------- *)
 (* Negation normal form.                                                     *)
@@ -615,22 +617,24 @@ fun nnf fm = toFormula (fromFormula fm);
 
 val newSkolemFunction =
     let
-      val counter : int NameMap.map ref = ref (NameMap.new ())
+      val counter : int StringMap.map ref = ref (StringMap.new ())
     in
       fn n =>
-      let
-        val ref m = counter
-        val i = Option.getOpt (NameMap.peek m n, 0)
-        val () = counter := NameMap.insert m (n, i + 1)
-      in
-        skolemPrefix ^ n ^ (if i = 0 then "" else "C" ^ Int.toString i)
-      end
+         let
+           val ref m = counter
+           val s = Name.toString n
+           val i = Option.getOpt (StringMap.peek m s, 0)
+           val () = counter := StringMap.insert m (s, i + 1)
+           val i = if i = 0 then "" else "C" ^ Int.toString i
+         in
+           skolemPrefix ^ s ^ i
+         end
     end;
 
 fun skolemize fv bv fm =
     let
       val fv = NameSet.transform Term.Var fv
-               
+
       fun mk (v,s) = Subst.insert s (v, Term.Fn (newSkolemFunction v, fv))
     in
       subst (NameSet.foldl mk Subst.empty bv) fm
@@ -650,7 +654,7 @@ local
                 in
                   (NameSet.add a v', Subst.insert s (v, Term.Var v'))
                 end
-              
+
             val avoid = NameSet.union (NameSet.union avoid fv) bv
 
             val (_,sub) = NameSet.foldl ren (avoid,Subst.empty) captured
@@ -660,11 +664,11 @@ local
       end;
 
   fun cnfFm avoid fm =
-(*TRACE5
+(*MetisTrace5
       let
         val fm' = cnfFm' avoid fm
-        val () = Parser.ppTrace pp "Normalize.cnfFm: fm" fm
-        val () = Parser.ppTrace pp "Normalize.cnfFm: fm'" fm'
+        val () = Print.trace pp "Normalize.cnfFm: fm" fm
+        val () = Print.trace pp "Normalize.cnfFm: fm'" fm'
       in
         fm'
       end
@@ -710,7 +714,7 @@ local
         minBreakSet countClauses countXor2 countFalse XorSet s best
       | Exists (_,_,_,f) => minBreak countClauses f best
       | Forall (_,_,_,f) => minBreak countClauses f best
-                            
+
   and minBreakSet countClauses count2 count0 mkSet fmSet best =
       let
         fun cumulatives fms =
@@ -792,14 +796,14 @@ in
         else
           let
             val (cl',def) = minBreak countClauses fm (cl,NONE)
-(*TRACE1
+(*MetisTrace1
             val () =
                 case def of
                   NONE => ()
                 | SOME d =>
-                  Parser.ppTrace pp ("defCNF: before = " ^ Real.toString cl ^
-                                     ", after = " ^ Real.toString cl' ^
-                                     ", definition") d
+                  Print.trace pp ("defCNF: before = " ^ Real.toString cl ^
+                                  ", after = " ^ Real.toString cl' ^
+                                  ", definition") d
 *)
           in
             def
@@ -986,7 +990,7 @@ in
               (case Map.peek formula fm of
                  NONE => NONE
                | SOME (fm,p) => try_simp_top fm (combineProofs prf p))
-              
+
         and simp_sub fm prf =
             case fm of
               And (_,_,s) =>
@@ -1027,15 +1031,16 @@ in
       end;
 end;
 
-(*TRACE2
-val simplify = fn simp => fn fm =>
+(*MetisTrace2
+val simplify = fn simp => fn fm_prf =>
     let
-      val fm' = simplify simp fm
+      val (fm,_) = fm_prf
+      val fm_prf' as (fm',_) = simplify simp fm_prf
       val () = if compare (fm,fm') = EQUAL then ()
-               else (Parser.ppTrace pp "Normalize.simplify: fm" fm;
-                     Parser.ppTrace pp "Normalize.simplify: fm'" fm')
+               else (Print.trace pp "Normalize.simplify: fm" fm;
+                     Print.trace pp "Normalize.simplify: fm'" fm')
     in
-      fm'
+      fm_prf'
     end;
 *)
 
@@ -1048,12 +1053,12 @@ val newDefinitionRelation =
       val counter : int ref = ref 0
     in
       fn () =>
-      let
-        val ref i = counter
-        val () = counter := i + 1
-      in
-        definitionPrefix ^ "_" ^ Int.toString i
-      end
+         let
+           val ref i = counter
+           val () = counter := i + 1
+         in
+           definitionPrefix ^ "_" ^ Int.toString i
+         end
     end;
 
 fun newDefinition def =
@@ -1115,9 +1120,9 @@ local
             val simp = simplifyAdd simp fm_prf
             fun add (f,l) =
                 (toClause f, prf) :: l
-(*DEBUG
+(*MetisDebug
                 handle Error err =>
-                  (Parser.ppTrace pp "Normalize.def_cnf_formula: f" f;
+                  (Print.trace pp "Normalize.def_cnf_formula: f" f;
                    raise Bug ("Normalize.cnfStateAdd.def_cnf_formula: "^err))
 *)
           in
@@ -1129,11 +1134,11 @@ local
           end
 
   and def_cnf_inconsistent defs prf =
-          let
+      let
         val cls = [(LiteralSet.empty,prf)]
-          in
+      in
         ({definitions = defs, clauses = cls}, CnfInconsistent)
-          end;
+      end;
 in
   fun cnfStateAdd (fm,prf) (CnfState simp) =
       def_cnf [] [] simp [(fromFormula fm, prf)]

@@ -11,29 +11,14 @@ val fullProofs = false;     (*True = include variable instantiations in proofs*)
 
 open Useful;
 
-(* ------------------------------------------------------------------------- *)
-(* Helper functions.                                                         *)
-(* ------------------------------------------------------------------------- *)
-
-fun isHdTlString hp tp s =
-    let
-      fun ct 0 = true
-        | ct i = tp (String.sub (s,i)) andalso ct (i - 1)
-
-      val n = size s
-    in
-      n > 0 andalso hp (String.sub (s,0)) andalso ct (n - 1)
-    end;
-
-(* ------------------------------------------------------------------------- *)
-(* Mapping TPTP functions and relations to different names.                  *)
-(* ------------------------------------------------------------------------- *)
-
 (*LCP:  modified parsing*)
 val tm_infixes = Term.tm_infixes;
 val infixes = Term.infixes;
+(* ------------------------------------------------------------------------- *)
+(* Default TPTP function and relation name mapping.                          *)
+(* ------------------------------------------------------------------------- *)
 
-val functionMapping = ref
+val defaultFunctionMapping =
     [(* Mapping TPTP functions to infix symbols *)
      {name = "*", arity = 2, tptp = "multiply"},
      {name = "/", arity = 2, tptp = "divide"},
@@ -48,7 +33,7 @@ val functionMapping = ref
      {name = ".", arity = 2, tptp = "apply"},
      {name = "<=", arity = 0, tptp = "less_equal"}];
 
-val relationMapping = ref
+val defaultRelationMapping =
     [(* Mapping TPTP relations to infix symbols *)
      {name = "=", arity = 2, tptp = "="},  (* this preserves the = symbol *)
      {name = "==", arity = 2, tptp = "equalish"},
@@ -57,61 +42,327 @@ val relationMapping = ref
      (* Expanding HOL symbols to TPTP alphanumerics *)
      {name = "{}", arity = 1, tptp = "bool"}];
 
-fun mappingToTptp x =
+(* ------------------------------------------------------------------------- *)
+(* Helper functions.                                                         *)
+(* ------------------------------------------------------------------------- *)
+
+fun isHdTlString hp tp s =
     let
-      fun mk ({name,arity,tptp},m) = NameArityMap.insert m ((name,arity),tptp)
+      fun ct 0 = true
+        | ct i = tp (String.sub (s,i)) andalso ct (i - 1)
+
+      val n = size s
     in
-      foldl mk (NameArityMap.new ()) x
+      n > 0 andalso hp (String.sub (s,0)) andalso ct (n - 1)
     end;
 
-fun mappingFromTptp x =
+fun stripSuffix pred s =
     let
-      fun mk ({name,arity,tptp},m) = NameArityMap.insert m ((tptp,arity),name)
+      fun f 0 = ""
+        | f n =
+          let
+            val n' = n - 1
+          in
+            if pred (String.sub (s,n')) then f n'
+            else String.substring (s,0,n)
+          end
     in
-      foldl mk (NameArityMap.new ()) x
+      f (size s)
     end;
 
-fun findMapping mapping (name_arity as (n,_)) =
-    Option.getOpt (NameArityMap.peek mapping name_arity, n);
+fun variant avoid s =
+    if not (StringSet.member s avoid) then s
+    else
+      let
+        val s = stripSuffix Char.isDigit s
 
-fun mapTerm functionMap =
+        fun var i =
+            let
+              val s_i = s ^ Int.toString i
+            in
+              if not (StringSet.member s_i avoid) then s_i else var (i + 1)
+            end
+      in
+        var 0
+      end;
+
+(* ------------------------------------------------------------------------- *)
+(* Mapping to legal TPTP names.                                              *)
+(* ------------------------------------------------------------------------- *)
+
+local
+  fun isTptpChar #"_" = true
+    | isTptpChar c = Char.isAlphaNum c;
+
+  val isTptpInitialChar = Char.isAlpha;
+
+  fun explodeTptp s =
+      let
+        val l = explode s
+        val l = List.filter isTptpChar l
+        val l = dropWhile (not o isTptpInitialChar) l
+      in
+        l
+      end;
+
+  fun mkTptpName isLower emp s =
+      let
+        val s =
+            case explodeTptp s of
+              [] => emp
+            | c :: cs =>
+              let
+                val first = if isLower then Char.toLower else Char.toUpper
+
+                val c = first c
+              in
+                implode (c :: cs)
+              end
+      in
+        s
+      end;
+in
+  val mkTptpVarName = mkTptpName false "X"
+  and mkTptpConstName = mkTptpName true "c"
+  and mkTptpFnName = mkTptpName true "f"
+  and mkTptpPropName = mkTptpName true "p"
+  and mkTptpRelName = mkTptpName true "r";
+end;
+
+(* ------------------------------------------------------------------------- *)
+(* Mapping to legal TPTP variable names.                                     *)
+(* ------------------------------------------------------------------------- *)
+
+datatype varToTptp = VarToTptp of StringSet.set * string NameMap.map;
+
+val emptyVarToTptp = VarToTptp (StringSet.empty, NameMap.new ());
+
+fun addVarToTptp vm v =
     let
-      val mapName = findMapping functionMap
-
-      fun mapTm (tm as Term.Var _) = tm
-        | mapTm (Term.Fn (f,a)) = Term.Fn (mapName (f, length a), map mapTm a)
+      val VarToTptp (avoid,mapping) = vm
     in
-      mapTm
+      if NameMap.inDomain v mapping then vm
+      else
+        let
+          val s = variant avoid (mkTptpVarName (Name.toString v))
+
+          val avoid = StringSet.add avoid s
+          and mapping = NameMap.insert mapping (v,s)
+        in
+          VarToTptp (avoid,mapping)
+        end
     end;
 
-fun mapAtom {functionMap,relationMap} (p,a) =
-    (findMapping relationMap (p, length a), map (mapTerm functionMap) a);
+local
+  fun add (v,vm) = addVarToTptp vm v;
+in
+  val addListVarToTptp = List.foldl add;
 
-fun mapLit maps (p,a) : Literal.literal = (p, mapAtom maps a);
+  val addSetVarToTptp = NameSet.foldl add;
+end;
 
-fun mapLitSet maps =
+val fromListVarToTptp = addListVarToTptp emptyVarToTptp;
+
+val fromSetVarToTptp = addSetVarToTptp emptyVarToTptp;
+
+fun getVarToTptp vm v =
     let
-      fun inc (lit,set) = LiteralSet.add set (mapLit maps lit)
+      val VarToTptp (_,mapping) = vm
     in
-      LiteralSet.foldl inc LiteralSet.empty
+      case NameMap.peek mapping v of
+        SOME s => s
+      | NONE => raise Bug "Tptp.getVarToTptp: unknown var"
     end;
 
-fun mapFof maps =
-    let
-      open Formula
+(* ------------------------------------------------------------------------- *)
+(* Mapping from TPTP variable names.                                         *)
+(* ------------------------------------------------------------------------- *)
 
-      fun form True = True
-        | form False = False
-        | form (Atom a) = Atom (mapAtom maps a)
-        | form (Not p) = Not (form p)
-        | form (And (p,q)) = And (form p, form q)
-        | form (Or (p,q)) = Or (form p, form q)
-        | form (Imp (p,q)) = Imp (form p, form q)
-        | form (Iff (p,q)) = Iff (form p, form q)
-        | form (Forall (v,p)) = Forall (v, form p)
-        | form (Exists (v,p)) = Exists (v, form p)
+fun getVarFromTptp s = Name.fromString s;
+
+(* ------------------------------------------------------------------------- *)
+(* Mapping to TPTP function and relation names.                              *)
+(* ------------------------------------------------------------------------- *)
+
+datatype nameToTptp = NameToTptp of string NameArityMap.map;
+
+local
+  val emptyNames : string NameArityMap.map = NameArityMap.new ();
+
+  fun addNames ({name,arity,tptp},mapping) =
+      NameArityMap.insert mapping ((name,arity),tptp);
+
+  val fromListNames = List.foldl addNames emptyNames;
+in
+  fun mkNameToTptp mapping = NameToTptp (fromListNames mapping);
+end;
+
+local
+  fun singleQuote s = "'" ^ s ^ "'";
+in
+  fun getNameToTptp zeroToTptp plusToTptp (NameToTptp mapping) na =
+      case NameArityMap.peek mapping na of
+        SOME s => s
+      | NONE =>
+        let
+          val (n,a) = na
+          val s = Name.toString n
+          val toTptp = if a = 0 then zeroToTptp else plusToTptp
+          val s = if toTptp s = s then s else singleQuote s
+        in
+          s
+        end;
+end;
+
+(* ------------------------------------------------------------------------- *)
+(* Mapping from TPTP function and relation names.                            *)
+(* ------------------------------------------------------------------------- *)
+
+datatype nameFromTptp = NameFromTptp of (string * int, Name.name) Map.map;
+
+local
+  val stringArityCompare = prodCompare String.compare Int.compare;
+
+  val emptyStringArityMap = Map.new stringArityCompare;
+
+  fun addStringArityMap ({name,arity,tptp},mapping) =
+      Map.insert mapping ((tptp,arity),name);
+
+  val fromListStringArityMap =
+      List.foldl addStringArityMap emptyStringArityMap;
+in
+  fun mkNameFromTptp mapping = NameFromTptp (fromListStringArityMap mapping);
+end;
+
+fun getNameFromTptp (NameFromTptp mapping) sa =
+    case Map.peek mapping sa of
+      SOME n => n
+    | NONE =>
+      let
+        val (s,_) = sa
+      in
+        Name.fromString s
+      end;
+
+(* ------------------------------------------------------------------------- *)
+(* Mapping to and from TPTP variable, function and relation names.           *)
+(* ------------------------------------------------------------------------- *)
+
+datatype tptpMapping =
+    TptpMapping of
+      {varTo : varToTptp,
+       fnTo : nameToTptp,
+       relTo : nameToTptp,
+       fnFrom : nameFromTptp,
+       relFrom : nameFromTptp};
+
+fun mkTptpMapping mapping =
+    let
+      val {functionMapping,relationMapping} = mapping
+
+      val varTo = emptyVarToTptp
+      val fnTo = mkNameToTptp functionMapping
+      val relTo = mkNameToTptp relationMapping
+
+      val fnFrom = mkNameFromTptp functionMapping
+      val relFrom = mkNameFromTptp relationMapping
     in
-      form
+      TptpMapping
+        {varTo = varTo,
+         fnTo = fnTo,
+         relTo = relTo,
+         fnFrom = fnFrom,
+         relFrom = relFrom}
+    end;
+
+fun addVarListTptpMapping mapping vs =
+    let
+      val TptpMapping
+            {varTo,
+             fnTo,
+             relTo,
+             fnFrom,
+             relFrom} = mapping
+
+      val varTo = addListVarToTptp varTo vs
+    in
+      TptpMapping
+        {varTo = varTo,
+         fnTo = fnTo,
+         relTo = relTo,
+         fnFrom = fnFrom,
+         relFrom = relFrom}
+    end;
+
+fun addVarSetTptpMapping mapping vs =
+    let
+      val TptpMapping
+            {varTo,
+             fnTo,
+             relTo,
+             fnFrom,
+             relFrom} = mapping
+
+      val varTo = addSetVarToTptp varTo vs
+    in
+      TptpMapping
+        {varTo = varTo,
+         fnTo = fnTo,
+         relTo = relTo,
+         fnFrom = fnFrom,
+         relFrom = relFrom}
+    end;
+
+fun varToTptp mapping v =
+    let
+      val TptpMapping {varTo,...} = mapping
+    in
+      getVarToTptp varTo v
+    end;
+
+fun fnToTptp mapping fa =
+    let
+      val TptpMapping {fnTo,...} = mapping
+    in
+      getNameToTptp mkTptpConstName mkTptpFnName fnTo fa
+    end;
+
+fun relToTptp mapping ra =
+    let
+      val TptpMapping {relTo,...} = mapping
+    in
+      getNameToTptp mkTptpPropName mkTptpRelName relTo ra
+    end;
+
+fun varFromTptp (_ : tptpMapping) v = getVarFromTptp v;
+
+fun fnFromTptp mapping fa =
+    let
+      val TptpMapping {fnFrom,...} = mapping
+    in
+      getNameFromTptp fnFrom fa
+    end;
+
+fun relFromTptp mapping ra =
+    let
+      val TptpMapping {relFrom,...} = mapping
+    in
+      getNameFromTptp relFrom ra
+    end;
+
+val defaultTptpMapping =
+    let
+      fun lift {name,arity,tptp} =
+          {name = Name.fromString name, arity = arity, tptp = tptp}
+
+      val functionMapping = map lift defaultFunctionMapping
+      and relationMapping = map lift defaultRelationMapping
+
+      val mapping =
+          {functionMapping = functionMapping,
+           relationMapping = relationMapping}
+    in
+      mkTptpMapping mapping
     end;
 
 (* ------------------------------------------------------------------------- *)
@@ -121,14 +372,12 @@ fun mapFof maps =
 fun mkComment "" = "%"
   | mkComment line = "% " ^ line;
 
-fun destComment "" = ""
-  | destComment l =
-    let
-      val _ = String.sub (l,0) = #"%" orelse raise Error "destComment"
-      val n = if size l >= 2 andalso String.sub (l,1) = #" " then 2 else 1
-    in
-      String.extract (l,n,NONE)
-    end;
+fun destComment cs =
+    case cs of
+      [] => ""
+    | #"%" :: #" " :: rest => implode rest
+    | #"%" :: rest => implode rest
+    | _ => raise Error "Tptp.destComment";
 
 val isComment = can destComment;
 
@@ -194,11 +443,6 @@ fun literalSubst sub lit =
       Boolean _ => lit
     | Literal l => Literal (Literal.subst sub l);
 
-fun mapLiteral maps lit =
-    case lit of
-      Boolean _ => lit
-    | Literal l => Literal (mapLit maps l)
-
 fun destLiteral (Literal l) = l
   | destLiteral _ = raise Error "destLiteral";
 
@@ -206,139 +450,154 @@ fun destLiteral (Literal l) = l
 (* Printing formulas using TPTP syntax.                                      *)
 (* ------------------------------------------------------------------------- *)
 
+fun ppVar mapping v =
+    let
+      val s = varToTptp mapping v
+    in
+      Print.addString s
+    end;
 val fixMinus = String.translate (fn c => if c = #"~" then "-" else str c);
 
-val ppVar = Parser.ppString;
+fun ppFnName mapping fa = Print.addString (fnToTptp mapping fa);
 
-local
-   open Parser;
+fun atomic (Term.Var v) = true
+  | atomic (Term.Fn (c,[])) = true
+  | atomic (Term.Fn (_,_)) = false;
 
-   fun atomic (Term.Var v) = true
-     | atomic (Term.Fn (c,[])) = true
-     | atomic (Term.Fn (_,_)) = false;
+val iTokens = Print.tokensInfixes infixes
 
-   val iTokens = infixTokens infixes
+fun destI (Term.Fn (f,[a,b])) =
+      if StringSet.member f iTokens then SOME (f,a,b) else NONE
+  | destI _ = NONE
 
-   fun destI (Term.Fn (f,[a,b])) =
-       if mem f iTokens then SOME (f,a,b) else NONE
-     | destI _ = NONE
+fun isI tm = Option.isSome (destI tm)
 
-   fun isI tm = Option.isSome (destI tm)
+fun ppTerm_infix mapping = 
+  let fun funargs f tms = 
+	    Print.blockProgram Print.Inconsistent (String.size f + 1)
+	       [Print.addString (f ^ "("),
+		Print.ppOpList "," term tms,
+		Print.addString ")"]
+      
+      and basic (Term.Var v) = ppVar mapping v
+	| basic (Term.Fn (c,[])) = Print.addString (fixMinus c)
+	| basic (Term.Fn ("-",[tm])) = 
+	    Print.blockProgram Print.Inconsistent 0
+	       [Print.addString "-",
+		molecule (tm,false)]
+	| basic (Term.Fn ("rational",[x,y])) = 
+	    Print.blockProgram Print.Inconsistent 0
+	       [term x,
+		Print.addString "/",
+		Print.addBreak 0,
+		term y]
+	| basic (Term.Fn (f,tms)) = funargs f tms
+      
+      and molecule (tm,r) =
+	    if isI tm then Print.ppBracket "(" ")" term tm
+	    else basic tm
+	    
+      and term tm = Print.ppInfixes infixes destI molecule (tm,false)
+in Print.block Print.Inconsistent 0 o term end;
 
-   and iPrinter pp = ppInfixes infixes destI pp
+fun ppFnName mapping fa = Print.addString (fnToTptp mapping fa);
 
-   and funargs pp f tms = 
-      (Parser.beginBlock pp Parser.Inconsistent 2;
-       Parser.addString pp (f ^ "(");
-       Parser.ppSequence "," term pp tms;
-       Parser.addString pp ")";
-       Parser.endBlock pp)
+fun ppConst mapping c = ppFnName mapping (c,0);
 
-   and basic pp (Term.Var v) = ppVar pp v
-     | basic pp (Term.Fn (c,[])) = Parser.addString pp (fixMinus c)
-     | basic pp (Term.Fn ("-",[tm])) = (Parser.addString pp "-"; molecule pp (tm,false))
-     | basic pp (Term.Fn ("rational",[x,y])) = 
-	 (Parser.beginBlock pp Parser.Inconsistent 0;
-          term pp x;
-	  Parser.addString pp "/";
-       	  Parser.addBreak pp (0,0);
-          term pp y;
-	  Parser.endBlock pp)
-     | basic pp (Term.Fn (f,tms)) = funargs pp f tms
+fun ppTerm_plain mapping =
+    let
+      fun term tm =
+          case tm of
+            Term.Var v => ppVar mapping v
+          | Term.Fn (f,tms) =>
+            case length tms of
+              0 => ppConst mapping f
+            | a =>
+              Print.blockProgram Print.Inconsistent 2
+                [ppFnName mapping (f,a),
+                 Print.addString "(",
+                 Print.ppOpList "," term tms,
+                 Print.addString ")"]
+    in
+      Print.block Print.Inconsistent 0 o term
+    end;
 
-   and molecule pp (tm,r) =
-         if isI tm then ppBracket "(" ")" term pp tm
-	 else basic pp tm
-	 
-   and term pp tm = iPrinter molecule pp (tm,false)
-  in
-  fun ppTerm_infix pp tm =
-      (Parser.beginBlock pp Parser.Inconsistent 0;
-       term pp tm;
-       Parser.endBlock pp);
-end;
-
-local
-  fun term pp (Term.Var v) = ppVar pp v
-    | term pp (Term.Fn (c,[])) = Parser.addString pp c
-    | term pp (Term.Fn (f,tms)) =
-      (Parser.beginBlock pp Parser.Inconsistent 2;
-       Parser.addString pp (f ^ "(");
-       Parser.ppSequence "," term pp tms;
-       Parser.addString pp ")";
-       Parser.endBlock pp);
-in
-  fun ppTerm_plain pp tm =
-      (Parser.beginBlock pp Parser.Inconsistent 0;
-       term pp tm;
-       Parser.endBlock pp);
-end;
+fun ppRelName mapping ra = Print.addString (relToTptp mapping ra);
 
 val ppTerm = if standardTPTP then ppTerm_plain else ppTerm_infix;
 
-fun ppAtom pp atm = ppTerm pp (Term.Fn atm);
+fun ppProp mapping p = ppRelName mapping (p,0);
+
+fun ppAtom mapping (r,tms) =
+  if standardTPTP then 
+    case length tms of
+      0 => ppProp mapping r
+    | a =>
+      Print.blockProgram Print.Inconsistent 2
+        [ppRelName mapping (r,a),
+         Print.addString "(",
+         Print.ppOpList "," (ppTerm mapping) tms,
+         Print.addString ")"]
+  else ppTerm_infix mapping (Term.Fn (r,tms));
 
 local
-  open Formula;
+  val neg = Print.addString "~ ";   (*LCP: no break*)
 
-  fun fof pp (fm as And _) = assoc_binary pp ("&", stripConj fm)
-    | fof pp (fm as Or _) = assoc_binary pp ("|", stripDisj fm)
-    | fof pp (Imp a_b) = nonassoc_binary pp ("=>",a_b)
-    | fof pp (Iff a_b) = nonassoc_binary pp ("<=>",a_b)
-    | fof pp fm = unitary pp fm
+  fun fof mapping fm =
+      case fm of
+        Formula.And _ => assoc_binary mapping ("&", Formula.stripConj fm)
+      | Formula.Or _ => assoc_binary mapping ("|", Formula.stripDisj fm)
+      | Formula.Imp a_b => nonassoc_binary mapping ("=>",a_b)
+      | Formula.Iff a_b => nonassoc_binary mapping ("<=>",a_b)
+      | _ => unitary mapping fm
 
-  and nonassoc_binary pp (s,a_b) =
-      Parser.ppBinop (" " ^ s) unitary unitary pp a_b
+  and nonassoc_binary mapping (s,a_b) =
+      Print.ppOp2 (" " ^ s) (unitary mapping) (unitary mapping) a_b
 
-  and assoc_binary pp (s,l) = Parser.ppSequence (" " ^ s) unitary pp l
+  and assoc_binary mapping (s,l) = Print.ppOpList (" " ^ s) (unitary mapping) l
 
-  and unitary pp fm =
-      if isForall fm then quantified pp ("!", stripForall fm)
-      else if isExists fm then quantified pp ("?", stripExists fm)
-      else if atom pp fm then ()
-      else if isNeg fm then
-        let
-          fun pr () = Parser.addString pp "~ "
-          val (n,fm) = Formula.stripNeg fm
-        in
-          Parser.beginBlock pp Parser.Inconsistent 2;
-          funpow n pr ();
-          unitary pp fm;
-          Parser.endBlock pp
-        end
-      else
-        (Parser.beginBlock pp Parser.Inconsistent 1;
-         Parser.addString pp "(";
-         fof pp fm;
-         Parser.addString pp ")";
-         Parser.endBlock pp)
+  and unitary mapping fm =
+      case fm of
+        Formula.True => Print.addString "$true"
+      | Formula.False => Print.addString "$false"
+      | Formula.Forall _ => quantified mapping ("!", Formula.stripForall fm)
+      | Formula.Exists _ => quantified mapping ("?", Formula.stripExists fm)
+      | Formula.Not _ =>
+        (case total Formula.destNeq fm of
+           SOME a_b => Print.ppOp2 " !=" (ppTerm mapping) (ppTerm mapping) a_b
+         | NONE =>
+           let
+             val (n,fm) = Formula.stripNeg fm
+           in
+             Print.blockProgram Print.Inconsistent 2
+               [Print.duplicate n neg,
+                unitary mapping fm]
+           end)
+      | Formula.Atom atm =>
+        (case total Formula.destEq fm of
+           SOME a_b => Print.ppOp2 " =" (ppTerm mapping) (ppTerm mapping) a_b
+         | NONE => ppAtom mapping atm)
+      | _ =>
+        Print.blockProgram Print.Inconsistent 1
+          [Print.addString "(",
+           fof mapping fm,
+           Print.addString ")"]
 
-  and quantified pp (q,(vs,fm)) =
-      (Parser.beginBlock pp Parser.Inconsistent 2;
-       Parser.addString pp (q ^ " ");
-       Parser.beginBlock pp Parser.Inconsistent (String.size q);
-       Parser.addString pp "[";
-       Parser.ppSequence "," ppVar pp vs;
-       Parser.addString pp "] :";
-       Parser.endBlock pp;
-       Parser.addBreak pp (1,0);
-       unitary pp fm;
-       Parser.endBlock pp)
-      
-  and atom pp True = (Parser.addString pp "$true"; true)
-    | atom pp False = (Parser.addString pp "$false"; true)
-    | atom pp fm =
-      case total destEq fm of
-        SOME a_b => (Parser.ppBinop " =" ppTerm ppTerm pp a_b; true)
-      | NONE =>
-        case total destNeq fm of
-          SOME a_b => (Parser.ppBinop " !=" ppTerm ppTerm pp a_b; true)
-        | NONE => case fm of Atom atm => (ppAtom pp atm; true) | _ => false;
+  and quantified mapping (q,(vs,fm)) =
+      let
+        val mapping = addVarListTptpMapping mapping vs
+      in
+        Print.blockProgram Print.Inconsistent 2
+          [Print.addString (q ^ " "),
+           Print.blockProgram Print.Inconsistent (String.size q)
+             [Print.addString "[",
+              Print.ppOpList "," (ppVar mapping) vs,
+              Print.addString "] :"],
+           Print.addBreak 1,
+           unitary mapping fm]
+      end;
 in
-  fun ppFof pp fm =
-      (Parser.beginBlock pp Parser.Inconsistent 0;
-       fof pp fm;
-       Parser.endBlock pp);
+  fun ppFof mapping fm = Print.block Print.Inconsistent 0 (fof mapping fm);
 end;
 
 (* ------------------------------------------------------------------------- *)
@@ -373,8 +632,6 @@ val clauseFreeVars =
 
 fun clauseSubst sub lits = map (literalSubst sub) lits;
 
-fun mapClause maps lits = map (mapLiteral maps) lits;
-
 fun clauseToFormula lits = Formula.listMkDisj (map literalToFormula lits);
 
 fun clauseFromFormula fm = map literalFromFormula (Formula.stripDisj fm);
@@ -385,7 +642,7 @@ fun clauseFromLiteralSet cl =
 
 fun clauseFromThm th = clauseFromLiteralSet (Thm.clause th);
 
-val ppClause = Parser.ppMap clauseToFormula ppFof;
+fun ppClause mapping = Print.ppMap clauseToFormula (ppFof mapping);
 
 (* ------------------------------------------------------------------------- *)
 (* TPTP formulas.                                                            *)
@@ -416,10 +673,12 @@ fun formulaRelations (CnfFormula {clause,...}) = clauseRelations clause
 fun formulaFreeVars (CnfFormula {clause,...}) = clauseFreeVars clause
   | formulaFreeVars (FofFormula {formula,...}) = Formula.freeVars formula;
 
-fun mapFormula maps (CnfFormula {name,role,clause}) =
-    CnfFormula {name = name, role = role, clause = mapClause maps clause}
-  | mapFormula maps (FofFormula {name,role,formula}) =
-    FofFormula {name = name, role = role, formula = mapFof maps formula};
+val formulaListFreeVars =
+    let
+      fun add (fm,vs) = NameSet.union vs (formulaFreeVars fm)
+    in
+      List.foldl add NameSet.empty
+    end;
 
 val formulasFunctions =
     let
@@ -441,31 +700,32 @@ fun formulaIsConjecture (CnfFormula {role,...}) = roleIsCnfConjecture role
 (* Parsing and pretty-printing *)
 
 local
-  fun ppGen ppX pp (gen,name,role,x) =
-      (Parser.beginBlock pp Parser.Inconsistent (size gen + 1);
-       Parser.addString pp (gen ^ "(" ^ name ^ ",");
-       Parser.addBreak pp (1,0);
-       Parser.addString pp (role ^ ",");
-       Parser.addBreak pp (1,0);
-       Parser.beginBlock pp Parser.Consistent 1;
-       Parser.addString pp "(";
-       ppX pp x;
-       Parser.addString pp ")";
-       Parser.endBlock pp;
-       Parser.addString pp ").";
-       Parser.endBlock pp);
+  fun ppGen mapping ppX (gen,name,role,x) =
+      Print.blockProgram Print.Inconsistent (size gen + 1)
+        [Print.addString (gen ^ "(" ^ name ^ ","),
+         Print.addBreak 1,
+         Print.addString (role ^ ","),
+         Print.addBreak 1,
+         Print.blockProgram Print.Consistent 1
+           [Print.addString "(",
+            ppX mapping x,
+            Print.addString ")"],
+         Print.addString ")."];
 in
-  fun ppFormula pp (CnfFormula {name,role,clause}) =
-      ppGen ppClause pp ("cnf",name,role,clause)
-    | ppFormula pp (FofFormula {name,role,formula}) =
-      ppGen ppFof pp ("fof",name,role,formula);
+  fun ppFormula mapping fm =
+      case fm of
+        CnfFormula {name,role,clause} =>
+        ppGen mapping ppClause ("cnf",name,role,clause)
+      | FofFormula {name,role,formula} =>
+        ppGen mapping ppFof ("fof",name,role,formula);
 end;
 
-val formulaToString = Parser.toString ppFormula;
+fun formulaToString mapping = Print.toString (ppFormula mapping);
 
 local
-  open Parser;
+  open Parse;
 
+  infixr 9 >>++
   infixr 8 ++
   infixr 7 >>
   infixr 6 ||
@@ -475,10 +735,6 @@ local
     | Punct of char
     | Quote of string;
 
-  fun stringOfToken (AlphaNum s) = s
-    | stringOfToken (Punct c) = str c
-    | stringOfToken (Quote s) = "\"" ^ s ^ "\"";
-  
   fun isAlphaNum #"_" = true
     | isAlphaNum c = Char.isAlphaNum c;
 
@@ -517,493 +773,440 @@ local
     val lexer = (space ++ lexToken ++ space) >> (fn ((),(tok,())) => tok);
   end;
 
-  fun someAlphaNum p =
-      maybe (fn AlphaNum s => if p s then SOME s else NONE | _ => NONE);
+  local
+    fun someAlphaNum p =
+        maybe (fn AlphaNum s => if p s then SOME s else NONE | _ => NONE);
 
-  fun alphaNumParser s = someAlphaNum (equal s) >> K ();
+    fun alphaNumParser s = someAlphaNum (equal s) >> K ();
 
-  val lowerParser = someAlphaNum (fn s => Char.isLower (String.sub (s,0)));
+    val lowerParser = someAlphaNum (fn s => Char.isLower (String.sub (s,0)));
 
-  val upperParser = someAlphaNum (fn s => Char.isUpper (String.sub (s,0)));
+    val upperParser = someAlphaNum (fn s => Char.isUpper (String.sub (s,0)));
 
-  val stringParser = lowerParser || upperParser;
+    val stringParser = lowerParser || upperParser;
 
-  val numberParser = someAlphaNum (List.all Char.isDigit o explode);
+    val numberParser = someAlphaNum (List.all Char.isDigit o explode);
 
-  fun somePunct p =
-      maybe (fn Punct c => if p c then SOME c else NONE | _ => NONE);
+    fun somePunct p =
+        maybe (fn Punct c => if p c then SOME c else NONE | _ => NONE);
 
-  fun punctParser c = somePunct (equal c) >> K ();
+    fun punctParser c = somePunct (equal c) >> K ();
 
-  val quoteParser =
-      let
-        val p = isHdTlString Char.isLower isAlphaNum
+    val quoteParser =
+        let
+          val p = isHdTlString Char.isLower isAlphaNum
 
-        fun q s = if p s then s else "'" ^ s ^ "'"
-      in
-        maybe (fn Quote s => SOME (q s) | _ => NONE)
-      end;
+          fun q s = if p s then s else "'" ^ s ^ "'"
+        in
+          maybe (fn Quote s => SOME (q s) | _ => NONE)
+        end;
 
   fun stringOfPunct (Punct c) = str c
     | stringOfPunct _ = "";
 
-  val iParser = Parser.parseInfixes stringOfPunct tm_infixes (fn (f,a,b) => Term.Fn (stringOfPunct f,[a,b]));
+  val iParser = Parse.parseInfixes stringOfPunct tm_infixes (fn (f,a,b) => Term.Fn (stringOfPunct f,[a,b]));
 
-  local
-    fun f [] = raise Bug "symbolParser"
-      | f [x] = x
-      | f (h :: t) = (h ++ f t) >> K ();
-  in
-    fun symbolParser s = f (map punctParser (explode s));
-  end;
+    local
+      fun f [] = raise Bug "symbolParser"
+        | f [x] = x
+        | f (h :: t) = (h ++ f t) >> K ();
+    in
+      fun symbolParser s = f (map punctParser (explode s));
+    end;
 
-  val definedParser =
-      punctParser #"$" ++ someAlphaNum (K true) >> (fn ((),s) => "$" ^ s);
+    val definedParser =
+        punctParser #"$" ++ someAlphaNum (K true) >> (fn ((),s) => "$" ^ s);
 
-  val systemParser =
-      punctParser #"$" ++ punctParser #"$" ++ someAlphaNum (K true) >>
-      (fn ((),((),s)) => "$$" ^ s);
+    val systemParser =
+        punctParser #"$" ++ punctParser #"$" ++ someAlphaNum (K true) >>
+        (fn ((),((),s)) => "$$" ^ s);
 
-  val nameParser = stringParser || numberParser || quoteParser;
+    val nameParser = stringParser || numberParser || quoteParser;
 
-  val roleParser = lowerParser;
+    val roleParser = lowerParser;
 
-  local
-    fun isProposition s = isHdTlString Char.isLower isAlphaNum s;
-  in
-    val propositionParser =
-        someAlphaNum isProposition ||
-        definedParser || systemParser || quoteParser;
-  end;
+    local
+      fun isProposition s = isHdTlString Char.isLower isAlphaNum s;
+    in
+      val propositionParser =
+          someAlphaNum isProposition ||
+          definedParser ||
+          systemParser ||
+          quoteParser;
+    end;
 
-  local
-    fun isFunction s = isHdTlString Char.isLower isAlphaNum s;
-  in
-    val functionParser =
-        someAlphaNum isFunction ||
-        definedParser || systemParser || quoteParser;
-  end;
+    local
+      fun isFunction s = isHdTlString Char.isLower isAlphaNum s;
+    in
+      val functionParser =
+          someAlphaNum isFunction ||
+          definedParser ||
+          systemParser ||
+          quoteParser;
+    end;
 
-  local
-    fun isConstant s =
-        isHdTlString Char.isLower isAlphaNum s orelse
-        isHdTlString Char.isDigit Char.isDigit s;
-  in
-    val constantParser =
-        someAlphaNum isConstant ||
-        definedParser || systemParser || quoteParser;
-  end;
+    local
+      fun isConstant s =
+          isHdTlString Char.isLower isAlphaNum s orelse
+          isHdTlString Char.isDigit Char.isDigit s;
+    in
+      val constantParser =
+          someAlphaNum isConstant ||
+          definedParser ||
+          systemParser ||
+          quoteParser;
+    end;
 
-  val varParser = upperParser;
+    val varParser = upperParser;
 
-  val varListParser =
-      (punctParser #"[" ++ varParser ++
-       many ((punctParser #"," ++ varParser) >> snd) ++
-       punctParser #"]") >>
-      (fn ((),(h,(t,()))) => h :: t);
+    val varListParser =
+        (punctParser #"[" ++ varParser ++
+         many ((punctParser #"," ++ varParser) >> snd) ++
+         punctParser #"]") >>
+        (fn ((),(h,(t,()))) => h :: t);
 
-  fun makeDecimal (a,b) =
-    let val n = String.size b
-	val i = Option.valOf (IntInf.fromString a)
-	val j = Option.valOf (IntInf.fromString b)
-	val tenn = Useful.exp op* 10 n 1
-    in  Rat.rat_of_quotient (i*tenn+j, tenn)  end; 
+    fun mkVarName mapping v = varFromTptp mapping v;
 
-  fun decimalParser input =
-      (numberParser ++ (punctParser #".") ++ numberParser >>
-       (fn (a, ((), b)) => makeDecimal (a,b))
-      ) input
+    fun mkVar mapping v =
+        let
+          val v = mkVarName mapping v
+        in
+          Term.Var v
+        end
 
-  fun termParser input =
-      iParser basicTermParser input
+    fun mkFn mapping (f,tms) =
+        let
+          val f = fnFromTptp mapping (f, length tms)
+        in
+          Term.Fn (f,tms)
+        end;
 
-  and basicTermParser input =
-      (((punctParser #"-") ++ basicTermParser >> (fn ((), t) => Term.Fn("-",[t]))) ||
-       (functionArgumentsParser >> Term.Fn) ||
-       nonFunctionArgumentsTermParser
-      ) input
+    fun mkConst mapping c = mkFn mapping (c,[]);
 
-  and functionArgumentsParser input =
-      ((functionParser ++ punctParser #"(" ++ termParser ++
-        many ((punctParser #"," ++ termParser) >> snd) ++
-        punctParser #")") >>
-       (fn (f,((),(t,(ts,())))) => (f, t :: ts))) input
+    fun mkAtom mapping (r,tms) =
+        let
+          val r = relFromTptp mapping (r, length tms)
+        in
+          (r,tms)
+        end;
 
-  and nonFunctionArgumentsTermParser input =
-      ((varParser >> Term.Var) ||
-       (decimalParser >> Poly.mk_rational) ||
-       (constantParser >> (fn n => Term.Fn (n,[]))) ||
-       ((punctParser #"(" ++ termParser ++ punctParser #")") >> (fn ((),(t,())) => t)) ) input
+    fun makeDecimal (a,b) =
+      let val n = String.size b
+	  val i = Option.valOf (IntInf.fromString a)
+	  val j = Option.valOf (IntInf.fromString b)
+	  val tenn = Useful.exp op* 10 n 1
+      in  Rat.rat_of_quotient (i*tenn+j, tenn)  end; 
+  
+    fun decimalParser input =
+	(numberParser ++ (punctParser #".") ++ numberParser >>
+	 (fn (a, ((), b)) => makeDecimal (a,b))
+	) input
+  
+    fun termParser mapping input =
+	iParser (basicTermParser mapping) input
+  
+    and basicTermParser mapping input =
+	(((punctParser #"-") ++ basicTermParser mapping >> (fn ((), t) => Term.Fn("-",[t]))) ||
+	 (functionArgumentsParser mapping >> Term.Fn) ||
+	 nonFunctionArgumentsTermParser mapping
+	) input
 
-  val binaryAtomParser =
-      ((punctParser #"=" ++ termParser) >>
-       (fn ((),r) => fn l => Literal.mkEq (l,r))) ||
-      ((symbolParser "!=" ++ termParser) >>
-       (fn ((),r) => fn l => Literal.mkNeq (l,r))) ||
-      ((symbolParser "<" ++ termParser) >>
-       (fn ((),r) => fn l => Literal.mkBinop "<=" (false,r,l))) ||
-      ((symbolParser ">" ++ termParser) >>
-       (fn ((),r) => fn l => Literal.mkBinop "<=" (false,l,r))) ||
-      ((symbolParser "<=" ++ termParser) >>
-       (fn ((),r) => fn l => Literal.mkBinop "<=" (true,l,r))) ||
-      ((symbolParser ">=" ++ termParser) >>
-       (fn ((),r) => fn l => Literal.mkBinop "<=" (true,r,l)));
+    and functionArgumentsParser mapping input =
+        let
+          val commaTmP = (punctParser #"," ++ termParser mapping) >> snd
+        in
+          (functionParser ++ punctParser #"(" ++ termParser mapping ++
+           many commaTmP ++ punctParser #")") >>
+          (fn (f,((),(t,(ts,())))) => (f, t :: ts))
+        end input
+  
+    and nonFunctionArgumentsTermParser mapping input =
+	(varParser >> mkVar mapping ||
+	 (decimalParser >> Poly.mk_rational) ||
+	 (constantParser >> mkConst mapping) ||
+	 ((punctParser #"(" ++ termParser mapping ++ punctParser #")") 
+	  >> (fn ((),(t,())) => t)) ) input
+  
+    fun binaryAtomParser mapping =
+	((punctParser #"=" ++ termParser mapping) >>
+	 (fn ((),r) => fn l => Literal.mkEq (l,r))) ||
+	((symbolParser "!=" ++ termParser mapping) >>
+	 (fn ((),r) => fn l => Literal.mkNeq (l,r))) ||
+	((symbolParser "<" ++ termParser mapping) >>
+	 (fn ((),r) => fn l => Literal.mkBinop "<=" (false,r,l))) ||
+	((symbolParser ">" ++ termParser mapping) >>
+	 (fn ((),r) => fn l => Literal.mkBinop "<=" (false,l,r))) ||
+	((symbolParser "<=" ++ termParser mapping) >>
+	 (fn ((),r) => fn l => Literal.mkBinop "<=" (true,l,r))) ||
+	((symbolParser ">=" ++ termParser mapping) >>
+	 (fn ((),r) => fn l => Literal.mkBinop "<=" (true,r,l)));
+  
+    fun maybeBinaryAtomParser mapping =
+	optional (binaryAtomParser mapping) >>
+	(fn SOME f => (fn a => f (Term.Fn a))
+	  | NONE => (fn a => (true,a)));
 
-  val maybeBinaryAtomParser =
-      optional binaryAtomParser >>
-      (fn SOME f => (fn a => f (Term.Fn a))
-        | NONE => (fn a => (true,a)));
+    fun literalAtomParser mapping =
+	((termParser mapping ++ binaryAtomParser mapping) >>
+	 (fn (a,f) => f a)) ||
+	((functionArgumentsParser mapping ++ maybeBinaryAtomParser mapping) >>
+	 (fn (a,f) => f a)) ||
+	(propositionParser >>
+	 (fn n => (true,(n,[]))));
 
-  val literalAtomParser =
-      ((termParser ++ binaryAtomParser) >>
-       (fn (a,f) => f a)) ||
-      ((functionArgumentsParser ++ maybeBinaryAtomParser) >>
-       (fn (a,f) => f a)) ||
-      (propositionParser >>
-       (fn n => (true,(n,[]))));
+    fun atomParser mapping input =
+        let
+          fun mk (pol,rel) =
+            case rel of
+              ("$true",[]) => Boolean pol
+            | ("$false",[]) => Boolean (not pol)
+            | ("$equal",[l,r]) => Literal (pol, Atom.mkEq (l,r))
+            | (r,tms) => Literal (pol, mkAtom mapping (r,tms))
+        in
+          literalAtomParser mapping >> mk
+        end input;
 
-  val atomParser =
-      literalAtomParser >>
-      (fn (pol,("$true",[])) => Boolean pol
-        | (pol,("$false",[])) => Boolean (not pol)
-        | (pol,("$equal",[a,b])) => Literal (pol, Atom.mkEq (a,b))
-        | lit => Literal lit);
+    fun literalParser mapping input =
+        let
+          val negP = (punctParser #"~" ++ atomParser mapping) >> (negate o snd)
 
-  val literalParser =
-      ((punctParser #"~" ++ atomParser) >> (negate o snd)) ||
-      atomParser;
+          val posP = atomParser mapping
+        in
+          negP || posP
+        end input;
 
-  val disjunctionParser =
-      (literalParser ++ many ((punctParser #"|" ++ literalParser) >> snd)) >>
-      (fn (h,t) => h :: t);
+    fun disjunctionParser mapping input =
+        let
+          val orLitP = (punctParser #"|" ++ literalParser mapping) >> snd
+        in
+          (literalParser mapping ++ many orLitP) >> (fn (h,t) => h :: t)
+        end input;
 
-  val clauseParser =
-      ((punctParser #"(" ++ disjunctionParser ++ punctParser #")") >>
-       (fn ((),(c,())) => c)) ||
-      disjunctionParser;
+    fun clauseParser mapping input =
+        let
+          val disjP = disjunctionParser mapping
+
+          val bracketDisjP =
+              (punctParser #"(" ++ disjP ++ punctParser #")") >>
+              (fn ((),(c,())) => c)
+        in
+          bracketDisjP || disjP
+        end input;
 
 (*
-  An exact transcription of the fof_formula syntax from
+    An exact transcription of the fof_formula syntax from
 
-    TPTP-v3.2.0/Documents/SyntaxBNF,
+      TPTP-v3.2.0/Documents/SyntaxBNF,
 
-  fun fofFormulaParser input =
-      (binaryFormulaParser || unitaryFormulaParser) input
-  
-  and binaryFormulaParser input =
-      (nonAssocBinaryFormulaParser || assocBinaryFormulaParser) input
+    fun fofFormulaParser input =
+        (binaryFormulaParser || unitaryFormulaParser) input
 
-  and nonAssocBinaryFormulaParser input =
-      ((unitaryFormulaParser ++ binaryConnectiveParser ++
-        unitaryFormulaParser) >>
-       (fn (f,(c,g)) => c (f,g))) input
+    and binaryFormulaParser input =
+        (nonAssocBinaryFormulaParser || assocBinaryFormulaParser) input
 
-  and binaryConnectiveParser input =
-      ((symbolParser "<=>" >> K Formula.Iff) ||
-       (symbolParser "=>" >> K Formula.Imp) ||
-       (symbolParser "<=" >> K (fn (f,g) => Formula.Imp (g,f))) ||
-       (symbolParser "<~>" >> K (Formula.Not o Formula.Iff)) ||
-       (symbolParser "~|" >> K (Formula.Not o Formula.Or)) ||
-       (symbolParser "~&" >> K (Formula.Not o Formula.And))) input
+    and nonAssocBinaryFormulaParser input =
+        ((unitaryFormulaParser ++ binaryConnectiveParser ++
+          unitaryFormulaParser) >>
+         (fn (f,(c,g)) => c (f,g))) input
 
-  and assocBinaryFormulaParser input =
-      (orFormulaParser || andFormulaParser) input
+    and binaryConnectiveParser input =
+        ((symbolParser "<=>" >> K Formula.Iff) ||
+         (symbolParser "=>" >> K Formula.Imp) ||
+         (symbolParser "<=" >> K (fn (f,g) => Formula.Imp (g,f))) ||
+         (symbolParser "<~>" >> K (Formula.Not o Formula.Iff)) ||
+         (symbolParser "~|" >> K (Formula.Not o Formula.Or)) ||
+         (symbolParser "~&" >> K (Formula.Not o Formula.And))) input
 
-  and orFormulaParser input =
-      ((unitaryFormulaParser ++
-        atLeastOne ((punctParser #"|" ++ unitaryFormulaParser) >> snd)) >>
-       (fn (f,fs) => Formula.listMkDisj (f :: fs))) input
+    and assocBinaryFormulaParser input =
+        (orFormulaParser || andFormulaParser) input
 
-  and andFormulaParser input =
-      ((unitaryFormulaParser ++
-        atLeastOne ((punctParser #"&" ++ unitaryFormulaParser) >> snd)) >>
-       (fn (f,fs) => Formula.listMkConj (f :: fs))) input
+    and orFormulaParser input =
+        ((unitaryFormulaParser ++
+          atLeastOne ((punctParser #"|" ++ unitaryFormulaParser) >> snd)) >>
+         (fn (f,fs) => Formula.listMkDisj (f :: fs))) input
 
-  and unitaryFormulaParser input =
-      (quantifiedFormulaParser ||
-       unaryFormulaParser ||
-       ((punctParser #"(" ++ fofFormulaParser ++ punctParser #")") >>
-        (fn ((),(f,())) => f)) ||
-       (atomParser >>
-        (fn Boolean b => Formula.mkBoolean b
-          | Literal l => Literal.toFormula l))) input
+    and andFormulaParser input =
+        ((unitaryFormulaParser ++
+          atLeastOne ((punctParser #"&" ++ unitaryFormulaParser) >> snd)) >>
+         (fn (f,fs) => Formula.listMkConj (f :: fs))) input
 
-  and quantifiedFormulaParser input =
-      ((quantifierParser ++ varListParser ++ punctParser #":" ++
-        unitaryFormulaParser) >>
-       (fn (q,(v,((),f))) => q (v,f))) input
+    and unitaryFormulaParser input =
+        (quantifiedFormulaParser ||
+         unaryFormulaParser ||
+         ((punctParser #"(" ++ fofFormulaParser ++ punctParser #")") >>
+          (fn ((),(f,())) => f)) ||
+         (atomParser >>
+          (fn Boolean b => Formula.mkBoolean b
+            | Literal l => Literal.toFormula l))) input
 
-  and quantifierParser input =
-      ((punctParser #"!" >> K Formula.listMkForall) ||
-       (punctParser #"?" >> K Formula.listMkExists)) input
+    and quantifiedFormulaParser input =
+        ((quantifierParser ++ varListParser ++ punctParser #":" ++
+          unitaryFormulaParser) >>
+         (fn (q,(v,((),f))) => q (v,f))) input
 
-  and unaryFormulaParser input =
-      ((unaryConnectiveParser ++ unitaryFormulaParser) >>
-       (fn (c,f) => c f)) input
+    and quantifierParser input =
+        ((punctParser #"!" >> K Formula.listMkForall) ||
+         (punctParser #"?" >> K Formula.listMkExists)) input
 
-  and unaryConnectiveParser input =
-      (punctParser #"~" >> K Formula.Not) input;
+    and unaryFormulaParser input =
+        ((unaryConnectiveParser ++ unitaryFormulaParser) >>
+         (fn (c,f) => c f)) input
+
+    and unaryConnectiveParser input =
+        (punctParser #"~" >> K Formula.Not) input;
 *)
 
 (*
-  This version is supposed to be equivalent to the spec version above,
-  but uses closures to avoid reparsing prefixes.
+    This version is supposed to be equivalent to the spec version above,
+    but passes around a name mapping and uses closures to avoid reparsing
+    prefixes.
 *)
 
-  fun fofFormulaParser input =
-      ((unitaryFormulaParser ++ optional binaryFormulaParser) >>
-       (fn (f,NONE) => f | (f, SOME t) => t f)) input
-  
-  and binaryFormulaParser input =
-      (nonAssocBinaryFormulaParser || assocBinaryFormulaParser) input
+    val binaryConnectiveParser =
+        (symbolParser "<=>" >> K Formula.Iff) ||
+        (symbolParser "=>" >> K Formula.Imp) ||
+        (symbolParser "<=" >> K (fn (f,g) => Formula.Imp (g,f))) ||
+        (symbolParser "<~>" >> K (Formula.Not o Formula.Iff)) ||
+        (symbolParser "~|" >> K (Formula.Not o Formula.Or)) ||
+        (symbolParser "~&" >> K (Formula.Not o Formula.And));
 
-  and nonAssocBinaryFormulaParser input =
-      ((binaryConnectiveParser ++ unitaryFormulaParser) >>
-       (fn (c,g) => fn f => c (f,g))) input
+    val quantifierParser =
+        (punctParser #"!" >> K Formula.listMkForall) ||
+        (punctParser #"?" >> K Formula.listMkExists);
 
-  and binaryConnectiveParser input =
-      ((symbolParser "<=>" >> K Formula.Iff) ||
-       (symbolParser "=>" >> K Formula.Imp) ||
-       (symbolParser "<=" >> K (fn (f,g) => Formula.Imp (g,f))) ||
-       (symbolParser "<~>" >> K (Formula.Not o Formula.Iff)) ||
-       (symbolParser "~|" >> K (Formula.Not o Formula.Or)) ||
-       (symbolParser "~&" >> K (Formula.Not o Formula.And))) input
+    fun fofFormulaParser mapping input =
+        let
+          fun mk (f,NONE) = f
+            | mk (f, SOME t) = t f
+        in
+          (unitaryFormulaParser mapping ++
+           optional (binaryFormulaParser mapping)) >> mk
+        end input
 
-  and assocBinaryFormulaParser input =
-      (orFormulaParser || andFormulaParser) input
+    and binaryFormulaParser mapping input =
+        let
+          val nonAssocP = nonAssocBinaryFormulaParser mapping
 
-  and orFormulaParser input =
-      (atLeastOne ((punctParser #"|" ++ unitaryFormulaParser) >> snd) >>
-       (fn fs => fn f => Formula.listMkDisj (f :: fs))) input
+          val assocP = assocBinaryFormulaParser mapping
+        in
+          nonAssocP || assocP
+        end input
 
-  and andFormulaParser input =
-      (atLeastOne ((punctParser #"&" ++ unitaryFormulaParser) >> snd) >>
-       (fn fs => fn f => Formula.listMkConj (f :: fs))) input
+    and nonAssocBinaryFormulaParser mapping input =
+        let
+          fun mk (c,g) f = c (f,g)
+        in
+          (binaryConnectiveParser ++ unitaryFormulaParser mapping) >> mk
+        end input
 
-  and unitaryFormulaParser input =
-      (quantifiedFormulaParser ||
-       unaryFormulaParser ||
-       (atomParser >>
-        (fn Boolean b => Formula.mkBoolean b
-          | Literal l => Literal.toFormula l)) ||
-       ((punctParser #"(" ++ fofFormulaParser ++ punctParser #")") >>
-        (fn ((),(f,())) => f))) input
+    and assocBinaryFormulaParser mapping input =
+        let
+          val orP = orFormulaParser mapping
 
-  and quantifiedFormulaParser input =
-      ((quantifierParser ++ varListParser ++ punctParser #":" ++
-        unitaryFormulaParser) >>
-       (fn (q,(v,((),f))) => q (v,f))) input
+          val andP = andFormulaParser mapping
+        in
+          orP || andP
+        end input
 
-  and quantifierParser input =
-      ((punctParser #"!" >> K Formula.listMkForall) ||
-       (punctParser #"?" >> K Formula.listMkExists)) input
+    and orFormulaParser mapping input =
+        let
+          val orFmP = (punctParser #"|" ++ unitaryFormulaParser mapping) >> snd
+        in
+          atLeastOne orFmP >>
+          (fn fs => fn f => Formula.listMkDisj (f :: fs))
+        end input
 
-  and unaryFormulaParser input =
-      ((unaryConnectiveParser ++ unitaryFormulaParser) >>
-       (fn (c,f) => c f)) input
+    and andFormulaParser mapping input =
+        let
+          val andFmP = (punctParser #"&" ++ unitaryFormulaParser mapping) >> snd
+        in
+          atLeastOne andFmP >>
+          (fn fs => fn f => Formula.listMkConj (f :: fs))
+        end input
 
-  and unaryConnectiveParser input =
-      (punctParser #"~" >> K Formula.Not) input;
+    and unitaryFormulaParser mapping input =
+        let
+          val quantP = quantifiedFormulaParser mapping
 
-  val cnfParser =
-      (alphaNumParser "cnf" ++ punctParser #"(" ++
-       nameParser ++ punctParser #"," ++
-       roleParser ++ punctParser #"," ++
-       clauseParser ++ punctParser #")" ++
-       punctParser #".") >>
-      (fn ((),((),(n,((),(r,((),(c,((),())))))))) =>
-          CnfFormula {name = n, role = r, clause = c});
+          val unaryP = unaryFormulaParser mapping
 
-  val fofParser =
-      (alphaNumParser "fof" ++ punctParser #"(" ++
-       nameParser ++ punctParser #"," ++
-       roleParser ++ punctParser #"," ++
-       fofFormulaParser ++ punctParser #")" ++
-       punctParser #".") >>
-      (fn ((),((),(n,((),(r,((),(f,((),())))))))) =>
-          FofFormula {name = n, role = r, formula = f});
+          val brackP =
+              (punctParser #"(" ++ fofFormulaParser mapping ++
+               punctParser #")") >>
+              (fn ((),(f,())) => f)
 
-  val formulaParser = cnfParser || fofParser;
+          val atomP =
+              atomParser mapping >>
+              (fn Boolean b => Formula.mkBoolean b
+                | Literal l => Literal.toFormula l)
+        in
+          quantP ||
+          unaryP ||
+          atomP ||
+          brackP
+        end input
+
+    and quantifiedFormulaParser mapping input =
+        let
+          fun mk (q,(vs,((),f))) = q (map (mkVarName mapping) vs, f)
+        in
+          (quantifierParser ++ varListParser ++ punctParser #":" ++
+           unitaryFormulaParser mapping) >> mk
+        end input
+
+    and unaryFormulaParser mapping input =
+        let
+          fun mk (c,f) = c f
+        in
+          (unaryConnectiveParser ++ unitaryFormulaParser mapping) >> mk
+        end input
+
+    and unaryConnectiveParser input =
+        (punctParser #"~" >> K Formula.Not) input;
+
+    fun cnfParser mapping input =
+        let
+          fun mk ((),((),(n,((),(r,((),(c,((),())))))))) =
+              CnfFormula {name = n, role = r, clause = c}
+        in
+          (alphaNumParser "cnf" ++ punctParser #"(" ++
+           nameParser ++ punctParser #"," ++
+           roleParser ++ punctParser #"," ++
+           clauseParser mapping ++ punctParser #")" ++
+           punctParser #".") >> mk
+        end input;
+
+    fun fofParser mapping input =
+        let
+          fun mk ((),((),(n,((),(r,((),(f,((),())))))))) =
+              FofFormula {name = n, role = r, formula = f}
+        in
+          (alphaNumParser "fof" ++ punctParser #"(" ++
+           nameParser ++ punctParser #"," ++
+           roleParser ++ punctParser #"," ++
+           fofFormulaParser mapping ++ punctParser #")" ++
+           punctParser #".") >> mk
+        end input;
+  in
+    fun formulaParser mapping input =
+        let
+          val cnfP = cnfParser mapping
+
+          val fofP = fofParser mapping
+        in
+          cnfP || fofP
+        end input;
+  end;
 
   fun parseChars parser chars =
       let
-        val tokens = Parser.everything (String.implode o Stream.toList) (lexer >> singleton) chars
+        val tokens = Parse.everything (lexer >> singleton) chars
       in
-        Parser.everything (String.concat o map stringOfToken o Stream.toList) (parser >> singleton) tokens
-      end;
-
-  fun canParseString parser s =
-      let
-        val chars = Stream.fromString s
-      in
-        case Stream.toList (parseChars parser chars) of
-          [_] => true
-        | _ => false
-      end
-      handle NoParse => false;
-in
-  val parseFormula = parseChars formulaParser;
-
-  val isTptpRelation = canParseString functionParser
-  and isTptpProposition = canParseString propositionParser
-  and isTptpFunction = canParseString functionParser
-  and isTptpConstant = canParseString constantParser;
-end;
-
-(* ------------------------------------------------------------------------- *)
-(* Converting to and from TPTP names.                                        *)
-(* ------------------------------------------------------------------------- *)
-
-local
-  fun isTptpChar #"_" = true
-    | isTptpChar c = Char.isAlphaNum c;
-
-  val isTptpInitialChar = Char.isAlpha;
-
-  fun explodeTptp s =
-      let
-        val l = explode s
-        val l = List.filter isTptpChar l
-        val l = dropWhile (not o isTptpInitialChar) l
-      in
-        l
+        Parse.everything (parser >> singleton) tokens
       end;
 in
-  fun mkTptpName s n =
-      case explodeTptp n of
-        [] => s
-      | c :: cs => implode (Char.toLower c :: cs);
-
-  fun mkTptpVar n =
-      case explodeTptp n of
-        [] => "X"
-      | c :: cs => implode (Char.toUpper c :: cs);
-
-  fun isTptpVar v = mkTptpVar v = v;
+  fun parseFormula mapping = parseChars (formulaParser mapping);
 end;
-
-fun mkAddTptpVar v (a,s) =
-    let
-      val v' = Term.variantNum a (mkTptpVar v)
-      val a = NameSet.add a v'
-      and s = if v = v' then s else Subst.insert s (v, Term.Var v')
-    in
-      (v',(a,s))
-    end
-
-local
-  fun addTptpVar (v,a_s) = snd (mkAddTptpVar v a_s)
-in                          
-  fun mkTptpVars vs =
-      let
-        val (avoid,vs) = NameSet.partition isTptpVar vs
-      in
-        NameSet.foldl addTptpVar (avoid,Subst.empty) vs
-      end;
-end;
-
-local
-  fun mkTptpFunc (n,0) = if isTptpConstant n then n else mkTptpName "c" n
-    | mkTptpFunc (n,_) = if isTptpFunction n then n else mkTptpName "f" n;
-
-  fun mkTptpRel (n,0) = if isTptpProposition n then n else mkTptpName "p" n
-    | mkTptpRel (n,_) = if isTptpRelation n then n else mkTptpName "r" n;
-
-  fun mkMap set norm mapping =
-      let
-        val mapping = mappingToTptp mapping
-
-        fun mk (n_r,(a,m)) =
-            case NameArityMap.peek mapping n_r of
-              SOME t => (a, NameArityMap.insert m (n_r,t))
-            | NONE =>
-              let
-                val t = norm n_r
-                val (n,_) = n_r
-                val t = if t = n then n else Term.variantNum a t
-              in
-                (NameSet.add a t, NameArityMap.insert m (n_r,t))
-              end
-
-        val avoid =
-            let
-              fun mk ((n,r),s) =
-                  let
-                    val n = Option.getOpt (NameArityMap.peek mapping (n,r), n)
-                  in
-                    NameSet.add s n
-                  end
-            in
-              NameAritySet.foldl mk NameSet.empty set
-            end
-      in
-        snd (NameAritySet.foldl mk (avoid, NameArityMap.new ()) set)
-      end;
-
-  fun alphaFormula fm =
-      let
-        open Formula
-
-        fun alpha _ _ True = True
-          | alpha _ _ False = False
-          | alpha _ s (Atom atm) = Atom (Atom.subst s atm)
-          | alpha a s (Not p) = Not (alpha a s p)
-          | alpha a s (And (p,q)) = And (alpha a s p, alpha a s q)
-          | alpha a s (Or (p,q)) = Or (alpha a s p, alpha a s q)
-          | alpha a s (Imp (p,q)) = Imp (alpha a s p, alpha a s q)
-          | alpha a s (Iff (p,q)) = Iff (alpha a s p, alpha a s q)
-          | alpha a s (Forall (v,p)) = alphaQuant Forall a s v p
-          | alpha a s (Exists (v,p)) = alphaQuant Exists a s v p
-
-        and alphaQuant quant a s v p =
-            let
-              val (v,(a,s)) = mkAddTptpVar v (a,s)
-            in
-              quant (v, alpha a s p)
-            end
-
-        val (avoid,sub) = mkTptpVars (formulaFreeVars fm)
-(*TRACE5
-        val () = Parser.ppTrace Subst.pp "Tptp.alpha: sub" sub
-*)
-      in
-        case fm of
-          CnfFormula {name,role,clause} =>
-          CnfFormula
-            {name = name, role = role, clause = clauseSubst sub clause}
-        | FofFormula {name,role,formula} =>
-          FofFormula
-            {name = name, role = role, formula = alpha avoid sub formula}
-      end;
-
-  fun formulaToTptp maps fm = alphaFormula (mapFormula maps fm);
-in
-  fun formulasToTptp formulas =
-      let
-        val funcs = formulasFunctions formulas
-        and rels = formulasRelations formulas
-
-        val maps = 
-            if standardTPTP then
-	      {functionMap = mappingToTptp (!functionMapping),
-	       relationMap = mappingToTptp (!relationMapping)}
-            else (*Preserve the symbols such as +, *, / that are used internally.*)
-	      {functionMap = mappingToTptp [],
-	       relationMap = mappingToTptp []}
-      in
-        map (formulaToTptp maps) formulas
-      end;
-end;
-
-fun formulasFromTptp formulas =
-    let
-      val functionMap = mappingFromTptp (!functionMapping)
-      and relationMap = mappingFromTptp (!relationMapping)
-                        
-      val maps = {functionMap = functionMap, relationMap = relationMap}
-    in
-      map (mapFormula maps) formulas
-    end;
 
 (* ------------------------------------------------------------------------- *)
 (* Clause information.                                                       *)
@@ -1022,9 +1225,9 @@ val noClauseNames : clauseNames = LiteralSetMap.new ();
 val allClauseNames : clauseNames -> StringSet.set =
     let
       fun add (_,n,s) = StringSet.add s n
-      in
+    in
       LiteralSetMap.foldl add StringSet.empty
-      end;
+    end;
 
 val noClauseRoles : clauseRoles = LiteralSetMap.new ();
 
@@ -1099,38 +1302,38 @@ val clauseOfLits = LiteralSet.fromList o List.mapPartial (total destLiteral);
 
 local
   fun addCnfFormula (CnfFormula {name,role,clause}, acc) =
-      if mem (Boolean true) clause then acc
+      if List.exists (fn Boolean true => true | _ => false) clause then acc
       else
-	let
+        let
 	  val lits = clauseOfLits clause
-	  val (names,roles,axioms,conjecture) = acc
-	in
-	  if LiteralSetMap.inDomain lits names then acc
-	  else
-	    let
-	      val names = LiteralSetMap.insert names (lits,name)
-	      val roles = LiteralSetMap.insert roles (lits,role)
-	      val (axioms,conjecture) =
-		  if roleIsCnfConjecture role then (axioms, lits :: conjecture)
-		  else (lits :: axioms, conjecture)
-	    in
-		  (names,roles,axioms,conjecture)
-	    end
-	end
+          val (names,roles,axioms,conjecture) = acc
+        in
+          if LiteralSetMap.inDomain lits names then acc
+          else
+            let
+              val names = LiteralSetMap.insert names (lits,name)
+              val roles = LiteralSetMap.insert roles (lits,role)
+              val (axioms,conjecture) =
+                  if roleIsCnfConjecture role then (axioms, lits :: conjecture)
+                  else (lits :: axioms, conjecture)
+            in
+              (names,roles,axioms,conjecture)
+            end
+        end
     | addCnfFormula (FofFormula _, acc) = acc;
 in
   fun destCnfProblem ({comments,formulas} : problem) =
       let
-	val names = LiteralSetMap.new ()
-	val roles = LiteralSetMap.new ()
-	val (names,roles,axioms,conjecture) =
-	    foldl addCnfFormula (names,roles,[],[]) formulas
-	val problem = {axioms = rev axioms, conjecture = rev conjecture}
+        val names = LiteralSetMap.new ()
+        val roles = LiteralSetMap.new ()
+        val (names,roles,axioms,conjecture) =
+            foldl addCnfFormula (names,roles,[],[]) formulas
+        val problem = {axioms = rev axioms, conjecture = rev conjecture}
       in
-	{comments = comments,
-	 names = names,
-	 roles = roles,
-	 problem = problem}
+        {comments = comments,
+         names = names,
+         roles = roles,
+         problem = problem}
       end;
 end;
 
@@ -1150,8 +1353,8 @@ local
   fun partitionFofFormula (fm,(axioms,goals)) =
       case fm of
         FofFormula {name,role,formula} =>
-	  if roleIsFofConjecture role then (axioms, (name,formula) :: goals)
-	  else ((name,formula) :: axioms, goals)
+        if roleIsFofConjecture role then (axioms, (name,formula) :: goals)
+        else ((name,formula) :: axioms, goals)
       | CnfFormula _ => (axioms, goals);
 
   fun partitionFofFormulas fms =
@@ -1180,7 +1383,7 @@ local
         fun addClause ((cl,prf),(roles,proofs)) =
             (LiteralSetMap.insert roles (cl,role),
              LiteralSetMap.insert proofs (cl,prf))
-            
+
         val {definitions = defs, clauses} = new
         and {definitions,roles,problem,proofs} : normalizedFof = acc
         val {axioms,conjecture} = problem
@@ -1241,13 +1444,13 @@ in
         val acc = List.foldl (addFof ROLE_AXIOM) acc axioms
       in
         if null goals then [mkProblem acc]
-      else
-        let
+        else
+          let
             fun mk name goal =
                 let
                   val goal = Formula.Not (Formula.generalize goal)
                   val acc = addFof ROLE_NEGATED_CONJECTURE ((name,goal),acc)
-        in
+                in
                   mkProblem acc
                 end
 
@@ -1261,7 +1464,7 @@ in
           in
             List.concat (map split goals)
           end
-        end;
+      end;
 end;
 
 fun normalizeFofToCnf (problem as {comments,...}) =
@@ -1275,22 +1478,22 @@ fun normalizeFofToCnf (problem as {comments,...}) =
       val n = Int.toString (length problems)
 
       fun mk {definitions = _, roles, problem = p, proofs = _} i =
-      let
+          let
             val i = i + 1
             val comments =
                 comments @ ["FOFtoCNF subgoal: " ^ Int.toString i ^ "/" ^ n]
             val prob = mkCnfProblem {comments = comments,
-					  names = names,
-					  roles = roles,
-					  problem = p}
+                                     names = names,
+                                     roles = roles,
+                                     problem = p}
           in
             (prob,i)
           end
 
       val (probs,_) = maps mk problems 0
-      in
+    in
       probs
-      end;
+    end;
 
 fun goal problem =
     if isCnfProblem problem then
@@ -1305,47 +1508,62 @@ fun goal problem =
 local
   fun stripComments acc strm =
       case strm of
-        Stream.NIL => (rev acc, Stream.NIL)
-      | Stream.CONS (line,rest) =>
+        Stream.Nil => (rev acc, Stream.Nil)
+      | Stream.Cons (line,rest) =>
         case total destComment line of
           SOME s => stripComments (s :: acc) (rest ())
         | NONE => (rev acc, Stream.filter (not o isComment) strm);
 in
-  fun read {filename} =
+  fun read {mapping,filename} =
       let
+        (* Estimating parse error line numbers *)
+
         val lines = Stream.fromTextFile {filename = filename}
 
-        val lines = Stream.map chomp lines
-
-        val (comments,lines) = stripComments [] lines
-
-        val chars = Stream.concat (Stream.map Stream.fromString lines)
-
-        val formulas = Stream.toList (parseFormula chars)
-
-        val formulas = formulasFromTptp formulas
+        val {chars,parseErrorLocation} = Parse.initialize {lines = lines}
       in
-        {comments = comments, formulas = formulas}
+        (let
+           (* The character stream *)
+
+           val (comments,chars) = stripComments [] chars
+
+           val chars = Parse.everything Parse.any chars
+
+           (* The formula stream *)
+
+           val formulas = Stream.toList (parseFormula mapping chars)
+         in
+           {comments = comments, formulas = formulas}
+         end
+         handle Parse.NoParse => raise Error "parse error")
+        handle Error err =>
+          raise Error ("error in TPTP file \"" ^ filename ^ "\" " ^
+                       parseErrorLocation () ^ "\n" ^ err)
       end;
 end;
 
 local
   fun mkCommentLine comment = mkComment comment ^ "\n";
 
-  fun formulaStream _ [] () = Stream.NIL
-    | formulaStream start (h :: t) () =
+  fun formulaStream _ _ [] () = Stream.Nil
+    | formulaStream mapping start (h :: t) () =
       let
-        val s = formulaToString h ^ "\n"
+        val s = formulaToString mapping h ^ "\n"
+        val s = if start then s else "\n" ^ s
       in
-        Stream.CONS (if start then s else "\n" ^ s, formulaStream false t)
+        Stream.Cons (s, formulaStream mapping false t)
       end;
 in
-  fun write {filename} {comments,formulas} =
-      Stream.toTextFile
-        {filename = filename}
-        (Stream.append
-           (Stream.map mkCommentLine (Stream.fromList comments))
-           (formulaStream (null comments) (formulasToTptp formulas)));
+  fun write {problem,mapping,filename} =
+      let
+        val {comments,formulas} = problem
+      in
+        Stream.toTextFile
+          {filename = filename}
+          (Stream.append
+             (Stream.map mkCommentLine (Stream.fromList comments))
+             (formulaStream mapping (null comments) formulas))
+      end;
 end;
 
 local
@@ -1393,175 +1611,146 @@ local
         bump
       end;
 
-  fun ppThm prevNames p th =
-      case LiteralSetMap.peek prevNames (Thm.clause th) of
-        SOME name => Parser.addString p name
-      | NONE => raise Error "previous theorem not found";
+  fun ppTermTstp mapping = ppTerm mapping;
 
-  fun mapSubstTerm maps sub tm =
-      let
-        val {functionMap, relationMap = _} = maps
-      in
-        Subst.subst sub (mapTerm functionMap tm)
-      end;
-
-  fun mapSubstAtom maps sub atm = Atom.subst sub (mapAtom maps atm);
-
-  fun mapSubstSubst maps sub =
-      let
-        fun inc (v,tm,s) =
-            let
-              val v =
-                  case Subst.peek sub v of
-                    NONE => v
-                  | SOME vt => Term.destVar vt
-
-              val tm = mapSubstTerm maps sub tm
-            in
-              Subst.insert s (v,tm)
-            end
-      in
-        Subst.foldl inc Subst.empty
-      end;
-
-  fun mapSubstLiteral maps sub lit = Literal.subst sub (mapLit maps lit);
-
-  fun mapSubstClause maps sub cl = clauseSubst sub (mapClause maps cl);
-
-  val ppTermTstp = ppTerm;
-
-  fun ppAtomTstp pp atm =
+  fun ppAtomTstp mapping atm =
       case total Atom.destEq atm of
-        SOME (a,b) => ppAtom pp ("$equal",[a,b])
-      | NONE => ppAtom pp atm;
+        SOME (a,b) => ppAtom mapping (Name.fromString "$equal", [a,b])
+      | NONE => ppAtom mapping atm;
 
-  fun ppLiteralTstp pp (pol,atm) =
-      (if pol then () else Parser.addString pp "~ ";
-       ppAtomTstp pp atm);
+  fun ppLiteralTstp mapping (pol,atm) =
+      Print.sequence
+        (if pol then Print.skip else Print.addString "~ ")
+        (ppAtomTstp mapping atm);
 
-  val ppTermInfo = Parser.ppBracket "$fot(" ")" ppTermTstp;
+  fun ppTermInfo mapping = Print.ppBracket "$fot(" ")" (ppTermTstp mapping);
 
-  val ppAtomInfo = Parser.ppBracket "$cnf(" ")" ppAtomTstp;
+  fun ppAtomInfo mapping = Print.ppBracket "$cnf(" ")" (ppAtomTstp mapping);
 
-  val ppLiteralInfo = Parser.ppBracket "$cnf(" ")" ppLiteralTstp;
+  fun ppLiteralInfo mapping =
+      Print.ppBracket "$cnf(" ")" (ppLiteralTstp mapping);
 
-  val ppAssumeInfo = ppAtomInfo;
+  fun ppAssumeInfo mapping = ppAtomInfo mapping;
 
-  val ppSubstInfo =
-      Parser.ppMap
+  fun ppSubstInfo mapping =
+      Print.ppMap
         Subst.toList
-        (Parser.ppSequence ","
-           (Parser.ppBracket "[" "]" (Parser.ppBinop "," ppVar ppTermInfo)));
+        (Print.ppList
+           (Print.ppBracket "bind(" ")"
+              (Print.ppOp2 "," (ppVar mapping) (ppTermInfo mapping))));
 
-  val ppResolveInfo = ppAtomInfo;
+  fun ppResolveInfo mapping = ppAtomInfo mapping;
 
-  val ppReflInfo = ppTermInfo;
-        
-  fun ppEqualityInfo pp (lit,path,res) =
-      (ppLiteralInfo pp lit;
-       Parser.addString pp ",";
-       Parser.addBreak pp (1,0);
-       Term.ppPath pp path;
-       Parser.addString pp ",";
-       Parser.addBreak pp (1,0);
-       ppTermInfo pp res);
+  fun ppReflInfo mapping = ppTermInfo mapping;
 
-  fun ppInfInfo maps sub pp inf =
+  fun ppEqualityInfo mapping (lit,path,res) =
+      Print.program
+        [ppLiteralInfo mapping lit,
+         Print.addString ",",
+         Print.addBreak 1,
+         Term.ppPath path,
+         Print.addString ",",
+         Print.addBreak 1,
+         ppTermInfo mapping res];
+
+  fun ppInfInfo mapping inf =
       case inf of
         Proof.Axiom _ => raise Bug "ppInfInfo"
-      | Proof.Arith _ => ()
-      | Proof.Decision _ => ()
-      | Proof.Split _ => ()
-      | Proof.Assume a => ppAssumeInfo pp (mapSubstAtom maps sub a)
-      | Proof.Subst (s,_) => ppSubstInfo pp (mapSubstSubst maps sub s)
-      | Proof.Resolve (r,_,_) => ppResolveInfo pp (mapSubstAtom maps sub r)
-      | Proof.Refl t => ppReflInfo pp (mapSubstTerm maps sub t)
-      | Proof.Equality (l,p,t) =>
-        let
-          val l = mapSubstLiteral maps sub l
-          and t = mapSubstTerm maps sub t
-        in
-          ppEqualityInfo pp (l,p,t)
-        end;
+      | Proof.Arith _ => Print.skip
+      | Proof.Decision _ => Print.skip
+      | Proof.Split _ => Print.skip
+      | Proof.Assume a => ppAssumeInfo mapping a
+      | Proof.Subst _ => Print.skip
+      | Proof.Resolve (r,_,_) => ppResolveInfo mapping r
+      | Proof.Refl t => ppReflInfo mapping t
+      | Proof.Equality (l,p,t) => ppEqualityInfo mapping (l,p,t);
 
-  fun ppAxiomProof p prf =
-      (Parser.addString p "fof_to_cnf,";
-       Parser.addBreak p (1,0);
-       Parser.addString p "[],";
-       Parser.addBreak p (1,0);
-       Parser.ppMap StringSet.toList (Parser.ppList Parser.ppString) p prf);
+  fun ppAxiomProof prf =
+      Print.program
+        [Print.addString "fof_to_cnf,",
+         Print.addBreak 1,
+         Print.addString "[],",
+         Print.addBreak 1,
+         Print.ppMap StringSet.toList (Print.ppList Print.ppString) prf];
+
+  fun ppThm prevNames th =
+      case LiteralSetMap.peek prevNames (Thm.clause th) of
+        SOME name => Print.addString name
+      | NONE => raise Error "previous theorem not found";
+
+  fun ppThmSub prevNames mapping (th,s) =
+      if Subst.null s then ppThm prevNames th
+      else Print.ppOp2 " :" (ppThm prevNames) (ppSubstInfo mapping) (th,s);
 in
-  fun ppProof avoid prefix names roles proofs p prf =
+  fun ppProof mapping avoid prefix names roles proofs prf =
       let
-        val maps =
-            if standardTPTP then
-	      {functionMap = mappingToTptp (!functionMapping),
-	       relationMap = mappingToTptp (!relationMapping)}
-            else (*Preserve the symbols such as +, *, / that are used internally.*)
-	      {functionMap = mappingToTptp [],
-	       relationMap = mappingToTptp []}
-
-        val (_,sub) = mkTptpVars (Proof.freeVars prf)
-
-        fun ppInf prevNames p inf =
+        fun ppInf prevNames inf =
             let
               val name = Thm.inferenceTypeToString (Proof.inferenceType inf)
               val name = String.map Char.toLower name
+              val parentSubs =
+                  case inf of
+                    Proof.Subst (s,th) => [(th, if fullProofs then s else Subst.empty)]
+                  | _ => map (fn th => (th,Subst.empty)) (Proof.parents inf)
             in
-              Parser.addString p name;
-              if fullProofs then
-		 (Parser.addString p ",";
-		  Parser.addBreak p (1,0);
-		  Parser.ppBracket "[" "]" (ppInfInfo maps sub) p inf)
-	      else ();
-              case Proof.parents inf of
-                [] => ()
-              | ths =>
-                (Parser.addString p ",";
-                 Parser.addBreak p (1,0);
-                 Parser.ppList (ppThm prevNames) p ths)
+              Print.program
+                ((if fullProofs then
+		    [Print.addString (name ^ ","),
+		     Print.addBreak 1,
+		     Print.ppBracket "[" "]" (ppInfInfo mapping) inf]
+                 else [Print.addString name]) @
+                 (if null parentSubs then []
+                  else
+                    [Print.addString ",",
+                     Print.addBreak 1,
+                     Print.ppList (ppThmSub prevNames mapping) parentSubs]))
             end
 
-        fun ppTaut p inf =
-            (Parser.addString p "tautology,";
-             Parser.addBreak p (1,0);
-             Parser.ppBracket "[" "]" (ppInf noClauseNames) p inf)
-             
-        fun ppStepInfo prevNames p (name,cl,inf) =
+        fun ppTaut inf =
+            Print.program
+              [Print.addString "tautology,",
+               Print.addBreak 1,
+               Print.ppBracket "[" "]" (ppInf noClauseNames) inf]
+
+        fun ppStepInfo prevNames (name,cl,inf) =
             let
               val is_axiom = case inf of Proof.Axiom _ => true | _ => false
+
               val role =
                   case LiteralSetMap.peek roles cl of
                     SOME role => role
                   | NONE => if is_axiom then ROLE_AXIOM else ROLE_PLAIN
-              val cl' = mapSubstClause maps sub (clauseFromLiteralSet cl)
+
+              val cl' = clauseFromLiteralSet cl
             in
-              Parser.addString p (name ^ ",");
-              Parser.addBreak p (1,0);
-              Parser.addString p (role ^ ",");
-              Parser.addBreak p (1,0);
-              Parser.ppBracket "(" ")" ppClause p cl';
-              if is_axiom then
-                case LiteralSetMap.peek proofs cl of
-                  NONE => ()
-                | SOME axiomPrf =>
-                  (Parser.addString p ",";
-                   Parser.addBreak p (1,0);
-                   Parser.ppBracket "inference(" ")" ppAxiomProof p axiomPrf)
-              else
-                let
-                  val is_tautology = null (Proof.parents inf)
-                in
-                  Parser.addString p ",";
-                  Parser.addBreak p (1,0);
-                  if is_tautology then
-                    Parser.ppBracket "introduced(" ")" ppTaut p inf
+              Print.program
+                ([Print.addString (name ^ ","),
+                  Print.addBreak 1,
+                  Print.addString (role ^ ","),
+                  Print.addBreak 1,
+                  Print.ppBracket "(" ")" (ppClause mapping) cl'] @
+                 (if is_axiom then
+                    case LiteralSetMap.peek proofs cl of
+                      NONE => []
+                    | SOME axiomPrf =>
+                      [Print.addString ",",
+                       Print.addBreak 1,
+                       Print.ppBracket "inference(" ")" ppAxiomProof axiomPrf]
                   else
-                    Parser.ppBracket "inference(" ")" (ppInf prevNames) p inf
-                end
+                    let
+                      val is_tautology = null (Proof.parents inf)
+                    in
+                      [Print.addString ",",
+                       Print.addBreak 1,
+                       (if is_tautology then
+                          Print.ppBracket "introduced(" ")" ppTaut inf
+                        else
+                          Print.ppBracket "inference(" ")"
+                            (ppInf prevNames) inf)]
+                    end))
             end
 
-        fun ppStep p ((th,inf),(start,prevNames,i)) =
+        fun ppStep (th,inf) (start,prevNames,i) =
             let
               val cl = Thm.clause th
               val (name,i) =
@@ -1569,25 +1758,27 @@ in
                     SOME name => (name,i)
                   | NONE => newThmName avoid prefix i
             in
-              if start then () else Parser.addNewline p;
-	      Parser.ppBracket
-		"cnf(" ")" (ppStepInfo prevNames) p (name,cl,inf);
-	      Parser.addString p ".";
-              Parser.addNewline p;
-              (false, LiteralSetMap.insert prevNames (cl,name), i)
+              (Print.program
+                 [(if start then Print.skip else Print.addNewline),
+                  Print.ppBracket "cnf(" ")"
+                    (ppStepInfo prevNames) (name,cl,inf),
+                  Print.addString ".",
+                  Print.addNewline],
+                (false, LiteralSetMap.insert prevNames (cl,name), i))
             end
       in
-        Parser.beginBlock p Parser.Consistent 0;
-        List.foldl (ppStep p) (true,noClauseNames,0) prf;
-        Parser.endBlock p
+        Print.block Print.Consistent 0
+          (Print.stream
+             (Stream.maps ppStep (K Stream.Nil) (true,noClauseNames,0)
+                (Stream.fromList prf)))
       end
-(*DEBUG
+(*MetisDebug
       handle Error err => raise Bug ("Tptp.ppProof: shouldn't fail:\n" ^ err);
 *)
 end;
 
-fun writeProof {filename,avoid,prefix,names,roles,proofs} =
-    Stream.toTextFile {filename = filename} o
-    Parser.toStream (ppProof avoid prefix names roles proofs);
+fun writeProof {proof,mapping,filename,avoid,prefix,names,roles,proofs} =
+    Stream.toTextFile {filename = filename}
+      (Print.toStream (ppProof mapping avoid prefix names roles proofs) proof);
 
 end

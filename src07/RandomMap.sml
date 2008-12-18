@@ -181,7 +181,7 @@ fun treeAppend _ t1 E = t1
       in
         mkT p2 (treeAppend cmp t1 l2) k2 v2 r2
       end
-    | EQUAL => raise Bug "RandomSet.treeAppend: equal keys"
+    | EQUAL => raise Bug "RandomMap.treeAppend: equal keys"
     | GREATER =>
       let
         val {priority = p1,
@@ -189,6 +189,41 @@ fun treeAppend _ t1 E = t1
       in
         mkT p1 l1 k1 v1 (treeAppend cmp r1 t2)
       end;
+
+(* mapPartial is the basic function for preserving the tree structure. *)
+(* It applies the argument function to the elements *in order*. *)
+
+fun treeMapPartial cmp _ E = E
+  | treeMapPartial cmp f (T {priority,left,key,value,right,...}) =
+    let
+      val left = treeMapPartial cmp f left
+      and value' = f (key,value)
+      and right = treeMapPartial cmp f right
+    in
+      case value' of
+        NONE => treeAppend cmp left right
+      | SOME value => mkT priority left key value right
+    end;
+
+fun mapPartial f (Map (cmp,tree)) = Map (cmp, treeMapPartial cmp f tree);
+
+(* map is a primitive function for efficiency reasons. *)
+(* It also applies the argument function to the elements *in order*. *)
+
+local
+  fun treeMap _ E = E
+    | treeMap f (T {size,priority,left,key,value,right}) =
+      let
+        val left = treeMap f left
+        and value = f (key,value)
+        and right = treeMap f right
+      in
+        T {size = size, priority = priority, left = left,
+           key = key, value = value, right = right}
+      end;
+in
+  fun map f (Map (cmp,tree)) = Map (cmp, treeMap f tree);
+end;
 
 (* nodePartition splits the node into three parts: the keys comparing less *)
 (* than the supplied key, an optional equal key, and the keys comparing *)
@@ -214,6 +249,69 @@ in
   fun nodePartition cmp x pkey = nodePart cmp pkey [] [] x;
 end;
 
+(* treeUnionDisjoint unions two trees that contain disjoint keys. *)
+
+fun treeUnionDisjoint _ t1 E = t1
+  | treeUnionDisjoint _ E t2 = t2
+  | treeUnionDisjoint cmp (T x1) (T x2) =
+    case nodePriorityOrder cmp (x1,x2) of
+      LESS => nodeUnionDisjoint cmp x2 x1
+    | EQUAL => raise Bug "RandomMap.treeUnionDisjoint: equal keys"
+    | GREATER => nodeUnionDisjoint cmp x1 x2
+
+and nodeUnionDisjoint cmp x1 x2 =
+    let
+      val {priority = p1,
+           left = l1, key = k1, value = v1, right = r1, ...} = x1
+      val (l2,_,r2) = nodePartition cmp x2 k1
+      val l = treeUnionDisjoint cmp l1 l2
+      and r = treeUnionDisjoint cmp r1 r2
+    in
+      mkT p1 l k1 v1 r
+    end;
+
+(* merge first calls treeCombineRemove, to combine the values *)
+(* for equal keys into the first map and remove them from the second map. *)
+(* Note that the combined key is always the one from the second map. *)
+
+local
+  fun treeCombineRemove cmp f1 _ _ t1 E = (treeMapPartial cmp f1 t1, E)
+    | treeCombineRemove cmp _ f2 _ E t2 = (E, treeMapPartial cmp f2 t2)
+    | treeCombineRemove cmp f1 f2 fb (t1 as T x1) (t2 as T x2) =
+      let
+        val {priority = p1,
+             left = l1, key = k1, value = v1, right = r1, ...} = x1
+        val (l2,k2_v2,r2) = nodePartition cmp x2 k1
+        val (l1,l2) = treeCombineRemove cmp f1 f2 fb l1 l2
+        and (r1,r2) = treeCombineRemove cmp f1 f2 fb r1 r2
+      in
+        case k2_v2 of
+          NONE =>
+          ((case f1 (k1,v1) of
+              NONE => treeAppend cmp l1 r1
+            | SOME v => mkT p1 l1 k1 v r1),
+           treeAppend cmp l2 r2)
+        | SOME (k2,v2) =>
+          case fb ((k1,v1),(k2,v2)) of
+            NONE => (treeAppend cmp l1 r1, treeAppend cmp l2 r2)
+          | SOME v => (mkT p1 l1 k2 v r1, treeAppend cmp l2 r2)
+      end;
+in
+  fun merge {first,second,both} (m1 as Map (cmp,t1)) (Map (_,t2)) =
+      let
+        val (t1,t2) = treeCombineRemove cmp first second both t1 t2
+      in
+        Map (cmp, treeUnionDisjoint cmp t1 t2)
+      end;
+end;
+
+(*BasicDebug
+val merge = fn f => fn t1 => fn t2 =>
+    checkWellformed "RandomMap.merge: result"
+      (merge f (checkWellformed "RandomMap.merge: input 1" t1)
+               (checkWellformed "RandomMap.merge: input 2" t2));
+*)
+
 (* union first calls treeCombineRemove, to combine the values *)
 (* for equal keys into the first map and remove them from the second map. *)
 (* Note that the combined key is always the one from the second map. *)
@@ -238,27 +336,9 @@ local
             NONE => (treeAppend cmp l1 r1, treeAppend cmp l2 r2)
           | SOME v => (mkT p1 l1 k2 v r1, treeAppend cmp l2 r2)
       end;
-
-  fun treeUnionDisjoint _ t1 E = t1
-    | treeUnionDisjoint _ E t2 = t2
-    | treeUnionDisjoint cmp (T x1) (T x2) =
-      case nodePriorityOrder cmp (x1,x2) of
-        LESS => nodeUnionDisjoint cmp x2 x1
-      | EQUAL => raise Bug "RandomSet.unionDisjoint: equal keys"
-      | GREATER => nodeUnionDisjoint cmp x1 x2
-  and nodeUnionDisjoint cmp x1 x2 =
-      let
-        val {priority = p1,
-             left = l1, key = k1, value = v1, right = r1, ...} = x1
-        val (l2,_,r2) = nodePartition cmp x2 k1
-        val l = treeUnionDisjoint cmp l1 l2
-        and r = treeUnionDisjoint cmp r1 r2
-      in
-        mkT p1 l k1 v1 r
-      end;
 in
   fun union f (m1 as Map (cmp,t1)) (Map (_,t2)) =
-      if pointerEqual (t1,t2) then m1
+      if pointerEqual (t1,t2) then mapPartial (fn (_,v) => f (v,v)) m1
       else
         let
           val (t1,t2) = treeCombineRemove cmp f t1 t2
@@ -267,7 +347,7 @@ in
         end;
 end;
 
-(*DEBUG
+(*BasicDebug
 val union = fn f => fn t1 => fn t2 =>
     checkWellformed "RandomMap.union: result"
       (union f (checkWellformed "RandomMap.union: input 1" t1)
@@ -296,11 +376,11 @@ local
       end;
 in
   fun intersect f (m1 as Map (cmp,t1)) (Map (_,t2)) =
-      if pointerEqual (t1,t2) then m1
+      if pointerEqual (t1,t2) then mapPartial (fn (_,v) => f (v,v)) m1
       else Map (cmp, treeIntersect cmp f t1 t2);
 end;
 
-(*DEBUG
+(*BasicDebug
 val intersect = fn f => fn t1 => fn t2 =>
     checkWellformed "RandomMap.intersect: result"
       (intersect f (checkWellformed "RandomMap.intersect: input 1" t1)
@@ -321,7 +401,7 @@ in
   fun delete (Map (cmp,tree)) key = Map (cmp, treeDelete cmp tree key);
 end;
  
-(*DEBUG
+(*BasicDebug
 val delete = fn t => fn x =>
     checkWellformed "RandomMap.delete: result"
       (delete (checkWellformed "RandomMap.delete: input" t) x);
@@ -349,7 +429,7 @@ in
       Map (cmp, treeDifference cmp tree1 tree2);
 end;
 
-(*DEBUG
+(*BasicDebug
 val difference = fn t1 => fn t2 =>
     checkWellformed "RandomMap.difference: result"
       (difference (checkWellformed "RandomMap.difference: input 1" t1)
@@ -405,43 +485,6 @@ in
   fun equal veq (Map (cmp,tree1)) (Map (_,tree2)) =
       pointerEqual (tree1,tree2) orelse
       treeEqual cmp veq tree1 tree2;
-end;
-
-(* mapPartial is the basic function for preserving the tree structure. *)
-(* It applies the argument function to the elements *in order*. *)
-
-local
-  fun treeMapPartial cmp _ E = E
-    | treeMapPartial cmp f (T {priority,left,key,value,right,...}) =
-      let
-        val left = treeMapPartial cmp f left
-        and value' = f (key,value)
-        and right = treeMapPartial cmp f right
-      in
-        case value' of
-          NONE => treeAppend cmp left right
-        | SOME value => mkT priority left key value right
-      end;
-in
-  fun mapPartial f (Map (cmp,tree)) = Map (cmp, treeMapPartial cmp f tree);
-end;
-
-(* map is a primitive function for efficiency reasons. *)
-(* It also applies the argument function to the elements *in order*. *)
-
-local
-  fun treeMap _ E = E
-    | treeMap f (T {size,priority,left,key,value,right}) =
-      let
-        val left = treeMap f left
-        and value = f (key,value)
-        and right = treeMap f right
-      in
-        T {size = size, priority = priority, left = left,
-           key = key, value = value, right = right}
-      end;
-in
-  fun map f (Map (cmp,tree)) = Map (cmp, treeMap f tree);
 end;
 
 (* nth picks the nth smallest key/value (counting from 0). *)
@@ -508,7 +551,7 @@ fun inDomain key m = Option.isSome (peek m key);
 fun insert m key_value =
     union (SOME o snd) m (singleton (comparison m) key_value);
 
-(*DEBUG
+(*BasicDebug
 val insert = fn m => fn x =>
     checkWellformed "RandomMap.insert: result"
       (insert (checkWellformed "RandomMap.insert: input" m) x);

@@ -2,7 +2,7 @@ signature Poly =
 sig
 
 val map_accum: ('a -> 'b * TermSet.set) -> 'a list -> 'b list * TermSet.set
-val delfirst : ''a * ''a list -> ''a list
+val delFirstTerm : Term.term * Term.term list -> Term.term list
 
 val mk_numeric : Int.int -> Term.term
 val dest_numeric : Term.term -> Int.int option

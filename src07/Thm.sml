@@ -65,10 +65,10 @@ fun isOrderTaut th =
         | pos (Term.Fn("cosh", [t])) = true             (*cosh(t) is always positive*)
         | pos (Term.Fn("exp", [t])) = true              (*exp(t) is always positive*)
         | pos (Term.Fn("pow", [t,u])) = true
-        | pos t = Useful.mem t le_ts (*we can assume the negation of other literals*)
+        | pos t = List.exists (Term.equal t) le_ts (*assume the negation of other literals*)
       and neg (Term.Fn("*", [t,u])) = (pos t andalso neg u) orelse (neg t andalso pos u)
         | neg (Term.Fn("/", [t,u])) = (pos t andalso neg u) orelse (neg t andalso pos u)
-        | neg t = Useful.mem t ge_ts
+        | neg t = List.exists (Term.equal t) ge_ts
   in  List.exists pos (ge_ts@gt_ts) orelse List.exists neg (le_ts@lt_ts) end;
 
 local
@@ -139,26 +139,21 @@ fun inferenceTypeToString Axiom = "Axiom"
   | inferenceTypeToString Refl = "Refl"
   | inferenceTypeToString Equality = "Equality";
 
-fun ppInferenceType ppstrm inf =
-    Parser.ppString ppstrm (inferenceTypeToString inf);
+fun ppInferenceType inf =
+    Print.ppString (inferenceTypeToString inf);
 
 local
   fun toFormula th =
       Formula.listMkDisj
         (map Literal.toFormula (LiteralSet.toList (clause th)));
 in
-  fun pp ppstrm th =
-    let
-      open PP
-    in
-      begin_block ppstrm INCONSISTENT 3;
-      add_string ppstrm "|- ";
-      Formula.pp ppstrm (toFormula th);
-      end_block ppstrm
-    end;
+  fun pp th =
+      Print.blockProgram Print.Inconsistent 3
+        [Print.addString "|- ",
+         Formula.pp (toFormula th)];
 end;
 
-val toString = Parser.toString pp;
+val toString = Print.toString pp;
 
 (* ------------------------------------------------------------------------- *)
 (* Primitive rules of inference.                                             *)
@@ -217,7 +212,7 @@ fun resolve lit (th1 as Thm (cl1,_)) (th2 as Thm (cl2,_)) =
       Thm (LiteralSet.union cl1' cl2', (Resolve,[th1,th2]))
     end;
 
-(*DEBUG
+(*MetisDebug
 val resolve = fn lit => fn pos => fn neg =>
     resolve lit pos neg
     handle Error err =>
@@ -269,7 +264,7 @@ fun fromFormula (Formula.Atom atm) = SOME (true,atm)
 
 fun arith (th as Thm (cl,_)) =
   let val lits = Poly.metis_poly_lits (LiteralSet.toList cl)
-      val cl' = if List.exists (fn l => l = Formula.True) lits 
+      val cl' = if List.exists (Formula.equal Formula.True) lits 
                 then raise Error "Thm.arith" (*Tautology, therefore reject*)
                 else LiteralSet.fromList (List.mapPartial fromFormula lits)
   in

@@ -113,9 +113,10 @@ fun neg (r as Rat (_, 0, _)) = r
 fun inv (Rat (a, 0, q)) = zero
   | inv (Rat (a, p, q)) = Rat (a, q, p)
 
+(*Integer powers, positive or negative.*)
 fun exp (r, Rat (true, n, 1))  = Useful.exp mult r n one
   | exp (r, Rat (false, n, 1)) = Useful.exp mult (inv r) n one
-  | exp (r, Rat (false, n, 1)) = raise Useful.Error "rat.exp";
+  | exp (r, Rat _) = raise Useful.Error "rat.exp";
 
 fun ge0 (Rat (a, _, _)) = a;
 fun gt0 (Rat (a, p, _)) = a andalso p > 0;

@@ -7,12 +7,19 @@ signature Tptp =
 sig
 
 (* ------------------------------------------------------------------------- *)
-(* Mapping TPTP functions and relations to different names.                  *)
+(* Mapping to and from TPTP variable, function and relation names.           *)
 (* ------------------------------------------------------------------------- *)
 
-val functionMapping : {name : string, arity : int, tptp : string} list ref
+type tptpMapping
 
-val relationMapping : {name : string, arity : int, tptp : string} list ref
+val defaultTptpMapping : tptpMapping
+
+val mkTptpMapping :
+    {functionMapping : {name : Name.name, arity : int, tptp : string} list,
+     relationMapping : {name : Name.name, arity : int, tptp : string} list} ->
+    tptpMapping
+
+val addVarSetTptpMapping : tptpMapping -> NameSet.set -> tptpMapping
 
 (* ------------------------------------------------------------------------- *)
 (* TPTP roles.                                                               *)
@@ -73,6 +80,8 @@ val formulaRelations : formula -> NameAritySet.set
 
 val formulaFreeVars : formula -> NameSet.set
 
+val formulaListFreeVars : formula list -> NameSet.set
+
 val formulaIsConjecture : formula -> bool
 
 (* ------------------------------------------------------------------------- *)
@@ -128,21 +137,27 @@ val normalizeFofToCnf : problem -> problem list
 
 val goal : problem -> Formula.formula
 
-val read : {filename : string} -> problem
+val read : {mapping : tptpMapping, filename : string} -> problem
 
-val write : {filename : string} -> problem -> unit
+val write :
+    {problem : problem,
+     mapping : tptpMapping,
+     filename : string} -> unit
 
-val prove : {filename : string} -> bool
+val prove : {filename : string, mapping : tptpMapping} -> bool
 
 (* ------------------------------------------------------------------------- *)
 (* TSTP proofs.                                                              *)
 (* ------------------------------------------------------------------------- *)
 
-val writeProof : {filename : string,
-                  avoid : StringSet.set,
-                  prefix : string,
-                  names : clauseNames,
-                  roles : clauseRoles,
-                  proofs : clauseProofs} -> Proof.proof -> unit
+val writeProof :
+    {proof : Proof.proof,
+     mapping : tptpMapping,
+     filename : string,
+     avoid : StringSet.set,
+     prefix : string,
+     names : clauseNames,
+     roles : clauseRoles,
+     proofs : clauseProofs} -> unit
 
 end

@@ -120,6 +120,8 @@ val symbols : formula -> int
 
 val compare : formula * formula -> order
 
+val equal : formula -> formula -> bool
+
 (* ------------------------------------------------------------------------- *)
 (* Free variables.                                                           *)
 (* ------------------------------------------------------------------------- *)
@@ -127,6 +129,8 @@ val compare : formula * formula -> order
 val freeIn : Term.var -> formula -> bool
 
 val freeVars : formula -> NameSet.set
+
+val freeVarsList : formula list -> NameSet.set
 
 val specialize : formula -> formula
 
@@ -176,9 +180,9 @@ val splitGoal : formula -> formula list
 (* Parsing and pretty-printing.                                              *)
 (* ------------------------------------------------------------------------- *)
 
-type quotation = formula Parser.quotation
+type quotation = formula Parse.quotation
 
-val pp : formula Parser.pp
+val pp : formula Print.pp
 
 val toString : formula -> string
 

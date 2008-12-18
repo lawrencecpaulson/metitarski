@@ -24,6 +24,8 @@ val size : 'elt set -> int
 
 val member : 'elt -> 'elt set -> bool
 
+val peek : 'elt set -> 'elt -> 'elt option
+
 val add : 'elt set -> 'elt -> 'elt set
 
 val addList : 'elt set -> 'elt list -> 'elt set

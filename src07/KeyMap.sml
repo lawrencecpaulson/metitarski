@@ -32,7 +32,7 @@ val insertList = Map.insertList;
 
 val get = Map.get;
 
-(* Both union and intersect prefer keys in the second map *)
+val merge = Map.merge;
 
 val union = Map.union;
 
@@ -104,6 +104,9 @@ end
 
 structure IntMap =
 KeyMap (IntOrdered);
+
+structure IntPairMap =
+KeyMap (IntPairOrdered);
 
 structure StringMap =
 KeyMap (StringOrdered);

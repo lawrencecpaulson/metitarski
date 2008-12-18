@@ -7,10 +7,24 @@ signature Sharing =
 sig
 
 (* ------------------------------------------------------------------------- *)
+(* Option operations.                                                        *)
+(* ------------------------------------------------------------------------- *)
+
+val mapOption : ('a -> 'a) -> 'a option -> 'a option
+
+val mapsOption : ('a -> 's -> 'a * 's) -> 'a option -> 's -> 'a option * 's
+
+(* ------------------------------------------------------------------------- *)
 (* List operations.                                                          *)
 (* ------------------------------------------------------------------------- *)
 
 val map : ('a -> 'a) -> 'a list -> 'a list
+
+val revMap : ('a -> 'a) -> 'a list -> 'a list
+
+val maps : ('a -> 's -> 'a * 's) -> 'a list -> 's -> 'a list * 's
+
+val revMaps : ('a -> 's -> 'a * 's) -> 'a list -> 's -> 'a list * 's
 
 val updateNth : int * 'a -> 'a list -> 'a list
 

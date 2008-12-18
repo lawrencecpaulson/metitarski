@@ -60,11 +60,14 @@ fun new_split cl lits =
 		       thm = Thm.arith (Thm.split (LiteralSet.fromList lits) [thm])})
   end handle Error _ => NONE;
 
+fun delFirstLit (x,[]) =  raise Error "delFirstLit"
+  | delFirstLit (x,y::ys) = if Literal.equal x y then ys else y :: delFirstLit (x,ys);
+
 fun make_split (cl, (pol,atm), lits) =
   let val _ = chatting 1 andalso 
-              chat ("\nSPLITTING " ^ PP.pp_to_string 72 Clause.pp cl ^ 
-                    "\n...at literal " ^ PP.pp_to_string 72 Literal.pp (pol,atm) ^ "\n")
-      val lits = Poly.delfirst ((pol,atm),lits)
+              chat ("\nSPLITTING " ^ Print.toString Clause.pp cl ^ 
+                    "\n...at literal " ^ Print.toString Literal.pp (pol,atm) ^ "\n")
+      val lits = delFirstLit ((pol,atm),lits)
       val ("<=",[(Term.Fn("*", [t,u])), v]) = orient_split atm
       open Poly
   in 
@@ -103,8 +106,8 @@ fun factors (Term.Fn ("-",[s])) = Term.Fn ("~1", []) :: factors s
 
 fun findsq us [] = NONE
   | findsq us (t::ts) =
-      if mem t ts andalso not (Poly.is_algebraic t)
-      then SOME (t, Poly.list_prod (rev us @ Poly.delfirst (t,ts)))
+      if List.exists (Term.equal t) ts andalso not (Poly.is_algebraic t)
+      then SOME (t, Poly.list_prod (rev us @ Poly.delFirstTerm (t,ts)))
       else findsq (t::us) ts;
 
 (*Given t, returns (x,u) where t = x^2 u, or NONE. *)
@@ -114,51 +117,51 @@ val has_square = Option.isSome o find_square;
 val has_prod = Option.isSome o dest_prod;
 
 fun has_square_lit (pol,("<=",[t,u])) =
-      ((t = Poly.zero andalso has_square u)
+      ((Term.equal t Poly.zero andalso has_square u)
        orelse
-       (u = Poly.zero andalso has_square t))
+       (Term.equal u Poly.zero andalso has_square t))
   | has_square_lit (pol,("=",[t,u])) =
-      ((t = Poly.zero andalso has_prod u)
+      ((Term.equal t Poly.zero andalso has_prod u)
        orelse
-       (u = Poly.zero andalso has_prod t))
+       (Term.equal u Poly.zero andalso has_prod t))
   | has_square_lit _ = false;
 
 fun square_split_clauses ((true, ("<=",[t,u])), lits) = 
-      if t = Poly.zero then
+      if Term.equal t Poly.zero then
         case find_square u of
             	NONE => []
               | SOME (x,y) => [ eq0Lit x :: leLit (Poly.zero, y) :: lits ]
-      else if u = Poly.zero then
+      else if Term.equal u Poly.zero then
         case find_square t of
             	NONE => []
               | SOME (x,y) => [ eq0Lit x :: leLit (y, Poly.zero) :: lits ]
       else []
   | square_split_clauses ((true, ("=",[t,u])), lits) = 
-      if t = Poly.zero then 
-        if u = Poly.zero then []
+      if Term.equal t Poly.zero then 
+        if Term.equal u Poly.zero then []
         else square_split_clauses ((true, ("=",[u,t])), lits)
-      else if u = Poly.zero then
+      else if Term.equal u Poly.zero then
         case dest_prod t of
             	NONE => []
               | SOME (x,y) => [ eq0Lit x :: eq0Lit y :: lits ]
       else []
   | square_split_clauses ((false, ("<=",[t,u])), lits) = 
-      if t = Poly.zero then
+      if Term.equal t Poly.zero then
         case find_square u of
             	NONE => []
               | SOME (x,y) => [ Literal.negate (eq0Lit x) :: lits,
                                 Literal.negate (leLit (Poly.zero, y)) :: lits ]
-      else if u = Poly.zero then
+      else if Term.equal u Poly.zero then
         case find_square t of
             	NONE => []
               | SOME (x,y) => [ Literal.negate (eq0Lit x) :: lits,
                                 Literal.negate (leLit (y, Poly.zero)) :: lits ]
       else []
   | square_split_clauses ((false, ("=",[t,u])), lits) = 
-      if t = Poly.zero then 
-        if u = Poly.zero then [lits]   (*literal is 0<>0 *)
+      if Term.equal t Poly.zero then 
+        if Term.equal u Poly.zero then [lits]   (*literal is 0<>0 *)
         else square_split_clauses ((false, ("=",[u,t])), lits)
-      else if u = Poly.zero then
+      else if Term.equal u Poly.zero then
         if Poly.is_algebraic t then []
         else
         case dest_prod t of
@@ -170,9 +173,9 @@ fun square_split_clauses ((true, ("<=",[t,u])), lits) =
 
 fun split_square_lit (cl, (pol,atm), lits) =
   let val _ = chatting 1 andalso 
-              chat ("\nSQUARE RULE " ^ PP.pp_to_string 72 Clause.pp cl ^ 
-                    "\n...at literal " ^ PP.pp_to_string 72 Literal.pp (pol,atm) ^ "\n")
-      val lits = Poly.delfirst ((pol,atm),lits)
+              chat ("\nSQUARE RULE " ^ Print.toString Clause.pp cl ^ 
+                    "\n...at literal " ^ Print.toString Literal.pp (pol,atm) ^ "\n")
+      val lits = delFirstLit ((pol,atm),lits)
   in 
       List.mapPartial (new_split cl) (square_split_clauses ((pol,atm), lits))
   end;
@@ -285,9 +288,9 @@ local
 in
   fun isSaturated ordering subs cls =
       let
-(*TRACE2
-        val ppCls = Parser.ppList Clause.pp
-        val () = Parser.ppTrace ppCls "Active.checkSaturated: clauses" cls
+(*MetisTrace2
+        val ppCls = Print.ppList Clause.pp
+        val () = Print.trace ppCls "Active.isSaturated: clauses" cls
 *)
         val red = Units.empty
         val rw = Rewrite.new (KnuthBendixOrder.compare ordering)
@@ -299,7 +302,8 @@ in
       end;
 
   fun checkSaturated ordering subs cls =
-      if isSaturated ordering subs cls then () else raise Bug "unsaturated";
+      if isSaturated ordering subs cls then ()
+      else raise Bug "Active.checkSaturated";
 end;
 
 (* ------------------------------------------------------------------------- *)
@@ -380,7 +384,7 @@ fun clauses (Active {clauses = cls, ...}) =
       IntMap.foldr add [] cls
     end;
 
-fun saturated active =
+fun saturation active =
     let
       fun remove (cl,(cls,subs)) =
           let
@@ -394,7 +398,7 @@ fun saturated active =
       val (cls,_) = foldl remove ([], Subsume.new ()) cls
       val (cls,subs) = foldl remove ([], Subsume.new ()) cls
 
-(*DEBUG
+(*MetisDebug
       val Active {parameters,...} = active
       val {clause,...} = parameters
       val {ordering,...} = clause
@@ -412,57 +416,53 @@ val pp =
     let
       fun toStr active = "Active{" ^ Int.toString (size active) ^ "}"
     in
-      Parser.ppMap toStr Parser.ppString
+      Print.ppMap toStr Print.ppString
     end;
 
-(*DEBUG
+(*MetisDebug
 local
-  open Parser;
-
-  fun ppField f ppA p a =
-      (beginBlock p Inconsistent 2;
-       addString p (f ^ " =");
-       addBreak p (1,0);
-       ppA p a;
-       endBlock p);
+  fun ppField f ppA a =
+      Print.blockProgram Print.Inconsistent 2
+        [Print.addString (f ^ " ="),
+         Print.addBreak 1,
+         ppA a];
 
   val ppClauses =
       ppField "clauses"
-        (Parser.ppMap IntMap.toList
-           (Parser.ppList (Parser.ppPair Parser.ppInt Clause.pp)));
+        (Print.ppMap IntMap.toList
+           (Print.ppList (Print.ppPair Print.ppInt Clause.pp)));
 
   val ppRewrite = ppField "rewrite" Rewrite.pp;
 
   val ppSubterms =
       ppField "subterms"
         (TermNet.pp
-           (Parser.ppMap (fn (c,l,p,t) => ((Clause.id c, l, p), t))
-              (Parser.ppPair
-                 (Parser.ppTriple Parser.ppInt Literal.pp Term.ppPath)
+           (Print.ppMap (fn (c,l,p,t) => ((Clause.id c, l, p), t))
+              (Print.ppPair
+                 (Print.ppTriple Print.ppInt Literal.pp Term.ppPath)
                  Term.pp)));
 in
-  fun pp p (Active {clauses,rewrite,subterms,...}) =
-      (beginBlock p Inconsistent 2;
-       addString p "Active";
-       addBreak p (1,0);
-       beginBlock p Inconsistent 1;
-       addString p "{";
-       ppClauses p clauses;
-       addString p ",";
-       addBreak p (1,0);
-       ppRewrite p rewrite;
-(*TRACE5
-       addString p ",";
-       addBreak p (1,0);
-       ppSubterms p subterms;
+  fun pp (Active {clauses,rewrite,subterms,...}) =
+      Print.blockProgram Print.Inconsistent 2
+        [Print.addString "Active",
+         Print.addBreak 1,
+         Print.blockProgram Print.Inconsistent 1
+           [Print.addString "{",
+            ppClauses clauses,
+            Print.addString ",",
+            Print.addBreak 1,
+            ppRewrite rewrite,
+(*MetisTrace5
+            Print.addString ",",
+            Print.addBreak 1,
+            ppSubterms subterms,
 *)
-       endBlock p;
-       addString p "}";
-       endBlock p);
+            Print.skip],
+         Print.addString "}"];
 end;
 *)
 
-val toString = Parser.toString pp;
+val toString = Print.toString pp;
 
 (* ------------------------------------------------------------------------- *)
 (* Simplify clauses.                                                         *)
@@ -493,17 +493,17 @@ fun simplify simp units rewr subs =
              end
     end;
 
-(*DEBUG
+(*MetisDebug
 val simplify = fn simp => fn units => fn rewr => fn subs => fn cl =>
     let
-      fun traceCl s = Parser.ppTrace Clause.pp ("Active.simplify: " ^ s)
-(*TRACE4
-      val ppClOpt = Parser.ppOption Clause.pp
+      fun traceCl s = Print.trace Clause.pp ("Active.simplify: " ^ s)
+(*MetisTrace4
+      val ppClOpt = Print.ppOption Clause.pp
       val () = traceCl "cl" cl
 *)
       val cl' = simplify simp units rewr subs cl
-(*TRACE4
-      val () = Parser.ppTrace ppClOpt "Active.simplify: cl'" cl'
+(*MetisTrace4
+      val () = Print.trace ppClOpt "Active.simplify: cl'" cl'
 *)
       val () =
           case cl' of
@@ -638,8 +638,8 @@ fun deduceResolution literals cl (lit as (_,atm), acc) =
           case total (Clause.resolve cl_lit) (cl,lit) of
             SOME cl' => cl' :: acc
           | NONE => acc
-(*TRACE4
-      val () = Parser.ppTrace Literal.pp "Active.deduceResolution: lit" lit
+(*MetisTrace4
+      val () = Print.trace Literal.pp "Active.deduceResolution: lit" lit
 *)
     in
       if Atom.isEq atm then acc
@@ -740,12 +740,12 @@ local
                     in
                       order (tm,tm') = SOME GREATER
                     end
-                    
+
               fun addRed ((cl,tm),acc) =
                   let
-(*TRACE5
-                    val () = Parser.ppTrace Clause.pp "Active.addRed: cl" cl
-                    val () = Parser.ppTrace Term.pp "Active.addRed: tm" tm
+(*MetisTrace5
+                    val () = Print.trace Clause.pp "Active.addRed: cl" cl
+                    val () = Print.trace Term.pp "Active.addRed: tm" tm
 *)
                     val id = Clause.id cl
                   in
@@ -754,15 +754,15 @@ local
                     else IntSet.add acc id
                   end
 
-(*TRACE5
-              val () = Parser.ppTrace Term.pp "Active.addReduce: l" l
-              val () = Parser.ppTrace Term.pp "Active.addReduce: r" r
-              val () = Parser.ppTrace Parser.ppBool "Active.addReduce: ord" ord
+(*MetisTrace5
+              val () = Print.trace Term.pp "Active.addReduce: l" l
+              val () = Print.trace Term.pp "Active.addReduce: r" r
+              val () = Print.trace Print.ppBool "Active.addReduce: ord" ord
 *)
             in
               List.foldl addRed acc (TermNet.matched allSubterms l)
             end
-              
+
         fun addEquation redexResidues (id,acc) =
             case Rewrite.peek rewrite id of
               NONE => acc
@@ -786,7 +786,7 @@ local
       if choose_clause_rewritables active ids then clause_rewritables active
       else rewrite_rewritables active ids;
 
-(*DEBUG
+(*MetisDebug
   val rewritables = fn active => fn ids =>
       let
         val clause_ids = clause_rewritables active
@@ -796,13 +796,13 @@ local
             if IntSet.equal rewrite_ids clause_ids then ()
             else
               let
-                val ppIdl = Parser.ppList Parser.ppInt
-                val ppIds = Parser.ppMap IntSet.toList ppIdl
-                val () = Parser.ppTrace pp "Active.rewritables: active" active
-                val () = Parser.ppTrace ppIdl "Active.rewritables: ids" ids
-                val () = Parser.ppTrace ppIds
+                val ppIdl = Print.ppList Print.ppInt
+                val ppIds = Print.ppMap IntSet.toList ppIdl
+                val () = Print.trace pp "Active.rewritables: active" active
+                val () = Print.trace ppIdl "Active.rewritables: ids" ids
+                val () = Print.trace ppIds
                            "Active.rewritables: clause_ids" clause_ids
-                val () = Parser.ppTrace ppIds
+                val () = Print.trace ppIds
                            "Active.rewritables: rewrite_ids" rewrite_ids
               in
                 raise Bug "Active.rewritables: ~(rewrite_ids SUBSET clause_ids)"
@@ -817,12 +817,19 @@ local
       else
         let
           fun idPred id = not (IntSet.member id ids)
-                          
+
           fun clausePred cl = idPred (Clause.id cl)
-                              
+
           val Active
-                {parameters,clauses,units,rewrite,subsume,literals,
-                 equations,subterms,allSubterms} = active
+                {parameters,
+                 clauses,
+                 units,
+                 rewrite,
+                 subsume,
+                 literals,
+                 equations,
+                 subterms,
+                 allSubterms} = active
 
           val clauses = IntMap.filter (idPred o fst) clauses
           and subsume = Subsume.filter clausePred subsume
@@ -832,9 +839,14 @@ local
           and allSubterms = TermNet.filter (clausePred o fst) allSubterms
         in
           Active
-            {parameters = parameters, clauses = clauses, units = units,
-             rewrite = rewrite, subsume = subsume, literals = literals,
-             equations = equations, subterms = subterms,
+            {parameters = parameters,
+             clauses = clauses,
+             units = units,
+             rewrite = rewrite,
+             subsume = subsume,
+             literals = literals,
+             equations = equations,
+             subterms = subterms,
              allSubterms = allSubterms}
         end;
 in
@@ -842,21 +854,21 @@ in
       if Rewrite.isReduced rewrite then (active,[])
       else
         let
-(*TRACE3
+(*MetisTrace3
           val () = trace "Active.extract_rewritables: inter-reducing\n"
 *)
           val (rewrite,ids) = Rewrite.reduce' rewrite
           val active = setRewrite active rewrite
           val ids = rewritables active ids
           val cls = IntSet.transform (IntMap.get clauses) ids
-(*TRACE3
-          val ppCls = Parser.ppList Clause.pp
-          val () = Parser.ppTrace ppCls "Active.extract_rewritables: cls" cls
+(*MetisTrace3
+          val ppCls = Print.ppList Clause.pp
+          val () = Print.trace ppCls "Active.extract_rewritables: cls" cls
 *)
         in
           (delete active ids, cls)
         end
-(*DEBUG
+(*MetisDebug
         handle Error err =>
           raise Bug ("Active.extract_rewritables: shouldn't fail\n" ^ err);
 *)
@@ -930,13 +942,13 @@ in
   fun factor active cls = factor' active [] cls;
 end;
 
-(*TRACE4
+(*MetisTrace4
 val factor = fn active => fn cls =>
     let
-      val ppCls = Parser.ppList Clause.pp
-      val () = Parser.ppTrace ppCls "Active.factor: cls" cls
+      val ppCls = Print.ppList Clause.pp
+      val () = Print.trace ppCls "Active.factor: cls" cls
       val (active,cls') = factor active cls
-      val () = Parser.ppTrace ppCls "Active.factor: cls'" cls'
+      val () = Print.trace ppCls "Active.factor: cls'" cls'
     in
       (active,cls')
     end;
@@ -972,16 +984,16 @@ fun add active cl =
       else if not (Clause.equalThms cl cl') then factor active [cl']
       else
         let
-(*TRACE3
-          val () = Parser.ppTrace Clause.pp "Active.add: cl" cl
+(*MetisTrace3
+          val () = Print.trace Clause.pp "Active.add: cl" cl
 *)
           val active = addClause active cl
           val cl = Clause.freshVars cl
           val cls = deduce active cl
           val (active,cls) = factor active cls
-(*TRACE2
-          val ppCls = Parser.ppList Clause.pp
-          val () = Parser.ppTrace ppCls "Active.add: cls" cls
+(*MetisTrace2
+          val ppCls = Print.ppList Clause.pp
+          val () = Print.trace ppCls "Active.add: cls" cls
 *)
         in
           (active,cls)

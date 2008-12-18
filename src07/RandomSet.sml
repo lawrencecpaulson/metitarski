@@ -258,7 +258,7 @@ in
         end;
 end;
 
-(*DEBUG
+(*BasicDebug
 val union = fn t1 => fn t2 =>
     checkWellformed "RandomSet.union: result"
       (union (checkWellformed "RandomSet.union: input 1" t1)
@@ -287,7 +287,7 @@ in
       else Set (cmp, treeIntersect cmp t1 t2);
 end;
 
-(*DEBUG
+(*BasicDebug
 val intersect = fn t1 => fn t2 =>
     checkWellformed "RandomSet.intersect: result"
       (intersect (checkWellformed "RandomSet.intersect: input 1" t1)
@@ -308,7 +308,7 @@ in
   fun delete (Set (cmp,tree)) key = Set (cmp, treeDelete cmp tree key);
 end;
  
-(*DEBUG
+(*BasicDebug
 val delete = fn t => fn x =>
     checkWellformed "RandomSet.delete: result"
       (delete (checkWellformed "RandomSet.delete: input" t) x);
@@ -336,7 +336,7 @@ in
       else Set (cmp, treeDifference cmp tree1 tree2);
 end;
 
-(*DEBUG
+(*BasicDebug
 val difference = fn t1 => fn t2 =>
     checkWellformed "RandomSet.difference: result"
       (difference (checkWellformed "RandomSet.difference: input 1" t1)
@@ -468,7 +468,7 @@ fun member x s = Option.isSome (peek s x);
 
 fun add s x = union s (singleton (comparison s) x);
 
-(*DEBUG
+(*BasicDebug
 val add = fn s => fn x =>
     checkWellformed "RandomSet.add: result"
       (add (checkWellformed "RandomSet.add: input" s) x);

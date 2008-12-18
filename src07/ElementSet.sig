@@ -24,6 +24,8 @@ val size : set -> int
 
 val member : element -> set -> bool
 
+val peek : set -> element -> element option
+
 val add : set -> element -> set
 
 val addList : set -> element list -> set

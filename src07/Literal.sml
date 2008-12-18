@@ -70,11 +70,9 @@ fun symbols ((_,atm) : literal) = Atom.symbols atm;
 (* A total comparison function for literals.                                 *)
 (* ------------------------------------------------------------------------- *)
 
-fun compare ((pol1,atm1),(pol2,atm2)) =
-    case boolCompare (pol1,pol2) of
-      LESS => GREATER
-    | EQUAL => Atom.compare (atm1,atm2)
-    | GREATER => LESS;
+val compare = prodCompare boolCompare Atom.compare;
+
+fun equal (p1,atm1) (p2,atm2) = p1 = p2 andalso Atom.equal atm1 atm2;
 
 (* ------------------------------------------------------------------------- *)
 (* Subterms.                                                                 *)
@@ -174,8 +172,9 @@ fun rhs ((_,atm) : literal) = Atom.rhs atm;
 (* Special support for terms with type annotations.                          *)
 (* ------------------------------------------------------------------------- *)
 
-fun typedSymbols ((true,atm as ("=",_)) : literal) = 1000 + Atom.typedSymbols atm
-  | typedSymbols ((_,atm) : literal) = Atom.typedSymbols atm;
+fun typedSymbols ((pol, atm as (rel,_)) : literal) = 
+  if pol andalso rel = "=" then 1000 + Atom.typedSymbols atm
+  else Atom.typedSymbols atm;
 
 fun nonVarTypedSubterms ((_,atm) : literal) = Atom.nonVarTypedSubterms atm;
 
@@ -183,13 +182,13 @@ fun nonVarTypedSubterms ((_,atm) : literal) = Atom.nonVarTypedSubterms atm;
 (* Parsing and pretty-printing.                                              *)
 (* ------------------------------------------------------------------------- *)
 
-val pp = Parser.ppMap toFormula Formula.pp;
+val pp = Print.ppMap toFormula Formula.pp;
 
-val toString = Parser.toString pp;
+val toString = Print.toString pp;
 
 fun fromString s = fromFormula (Formula.fromString s);
 
-val parse = Parser.parseQuotation Term.toString fromString;
+val parse = Parse.parseQuotation Term.toString fromString;
 
 end
 
@@ -260,16 +259,16 @@ struct
             in
               (eq, add lits' lit')
             end
-              
+
         val (eq,lits') = foldl substLit (true,empty) lits
       in
         if eq then lits else lits'
       end;
 
   val pp =
-      Parser.ppMap
+      Print.ppMap
         toList
-        (Parser.ppBracket "{" "}" (Parser.ppSequence "," Literal.pp));
+        (Print.ppBracket "{" "}" (Print.ppOpList "," Literal.pp));
 
 end
 

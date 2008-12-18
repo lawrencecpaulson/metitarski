@@ -9,24 +9,6 @@ struct
 open Useful;
 
 (* ------------------------------------------------------------------------- *)
-(* Helper functions.                                                         *)
-(* ------------------------------------------------------------------------- *)
-
-fun stripSuffix pred s =
-    let
-      fun f 0 = ""
-        | f n =
-          let
-            val n' = n - 1
-          in
-            if pred (String.sub (s,n')) then f n'
-            else String.substring (s,0,n)
-          end
-    in
-      f (size s)
-    end;
-
-(* ------------------------------------------------------------------------- *)
 (* A type of first order logic terms.                                        *)
 (* ------------------------------------------------------------------------- *)
 
@@ -54,7 +36,7 @@ fun destVar (Var v) = v
 fun isVar (Var v) = true
   | isVar (Fn _) = false;
 
-fun equalVar v (Var v') = v = v'
+fun equalVar v (Var v') = Name.equal v v'
   | equalVar _ _ = false;
 
 (* Functions *)
@@ -103,7 +85,7 @@ val isConst = can destConst;
 fun mkBinop f (a,b) = Fn (f,[a,b]);
 
 fun destBinop f (Fn (x,[a,b])) =
-    if x = f then (a,b) else raise Error "Term.destBinop: wrong binop"
+    if Name.equal x f then (a,b) else raise Error "Term.destBinop: wrong binop"
   | destBinop _ _ = raise Error "Term.destBinop: not a binop";
 
 fun isBinop f = can (destBinop f);
@@ -130,26 +112,36 @@ end;
 
 local
   fun cmp [] [] = EQUAL
-    | cmp (Var _ :: _) (Fn _ :: _) = LESS
-    | cmp (Fn _ :: _) (Var _ :: _) = GREATER
-    | cmp (Var v1 :: tms1) (Var v2 :: tms2) =
-      (case Name.compare (v1,v2) of
-         LESS => LESS
-       | EQUAL => cmp tms1 tms2
-       | GREATER => GREATER)
-    | cmp (Fn (f1,a1) :: tms1) (Fn (f2,a2) :: tms2) =
-      (case Name.compare (f1,f2) of
-         LESS => LESS
-       | EQUAL =>
-         (case Int.compare (length a1, length a2) of
-            LESS => LESS
-          | EQUAL => cmp (a1 @ tms1) (a2 @ tms2)
-          | GREATER => GREATER)
-       | GREATER => GREATER)
+    | cmp (tm1 :: tms1) (tm2 :: tms2) =
+      let
+        val tm1_tm2 = (tm1,tm2)
+      in
+        if Portable.pointerEqual tm1_tm2 then cmp tms1 tms2
+        else
+          case tm1_tm2 of
+            (Var v1, Var v2) =>
+            (case Name.compare (v1,v2) of
+               LESS => LESS
+             | EQUAL => cmp tms1 tms2
+             | GREATER => GREATER)
+          | (Var _, Fn _) => LESS
+          | (Fn _, Var _) => GREATER
+          | (Fn (f1,a1), Fn (f2,a2)) =>
+            (case Name.compare (f1,f2) of
+               LESS => LESS
+             | EQUAL =>
+               (case Int.compare (length a1, length a2) of
+                  LESS => LESS
+                | EQUAL => cmp (a1 @ tms1) (a2 @ tms2)
+                | GREATER => GREATER)
+             | GREATER => GREATER)
+      end
     | cmp _ _ = raise Bug "Term.compare";
 in
   fun compare (tm1,tm2) = cmp [tm1] [tm2];
 end;
+
+fun equal tm1 tm2 = compare (tm1,tm2) = EQUAL;
 
 (* ------------------------------------------------------------------------- *)
 (* Subterms.                                                                 *)
@@ -179,7 +171,7 @@ in
   fun subterms tm = subtms [([],tm)] [];
 end;
 
-fun replace tm ([],res) = if res = tm then tm else res
+fun replace tm ([],res) = if equal res tm then tm else res
   | replace tm (h :: t, res) =
     case tm of
       Var _ => raise Error "Term.replace: Var"
@@ -212,9 +204,9 @@ fun find pred =
       fn tm => search [([],tm)]
     end;
 
-val ppPath = Parser.ppList Parser.ppInt;
+val ppPath = Print.ppList Print.ppInt;
 
-val pathToString = Parser.toString ppPath;
+val pathToString = Print.toString ppPath;
 
 (* ------------------------------------------------------------------------- *)
 (* Free variables.                                                           *)
@@ -222,7 +214,7 @@ val pathToString = Parser.toString ppPath;
 
 local
   fun free _ [] = false
-    | free v (Var w :: tms) = v = w orelse free v tms
+    | free v (Var w :: tms) = Name.equal v w orelse free v tms
     | free v (Fn (_,args) :: tms) = free v (args @ tms);
 in
   fun freeIn v tm = free v [tm];
@@ -233,49 +225,32 @@ local
     | free vs (Var v :: tms) = free (NameSet.add vs v) tms
     | free vs (Fn (_,args) :: tms) = free vs (args @ tms);
 in
-  fun freeVars tm = free NameSet.empty [tm];
+  val freeVarsList = free NameSet.empty;
+
+  fun freeVars tm = freeVarsList [tm];
 end;
 
 (* ------------------------------------------------------------------------- *)
 (* Fresh variables.                                                          *)
 (* ------------------------------------------------------------------------- *)
 
+fun newVar () = Var (Name.newName ());
+
+fun newVars n = map Var (Name.newNames n);
+
 local
-  val prefix  = "_";
-
-  fun numVar i = Var (mkPrefix prefix (Int.toString i));
+  fun avoidAcceptable avoid n = not (NameSet.member n avoid);
 in
-  fun newVar () = numVar (newInt ());
+  fun variantPrime avoid = Name.variantPrime (avoidAcceptable avoid);
 
-  fun newVars n = map numVar (newInts n);
+  fun variantNum avoid = Name.variantNum (avoidAcceptable avoid);
 end;
-
-fun variantPrime avoid =
-    let
-      fun f v = if NameSet.member v avoid then f (v ^ "'") else v
-    in
-      f
-    end;
-
-fun variantNum avoid v =
-    if not (NameSet.member v avoid) then v
-    else
-      let
-        val v = stripSuffix Char.isDigit v
-                                                                    
-        fun f n =
-            let
-              val v_n = v ^ Int.toString n
-            in
-              if NameSet.member v_n avoid then f (n + 1) else v_n
-            end
-      in
-        f 0
-      end;
 
 (* ------------------------------------------------------------------------- *)
 (* Special support for terms with type annotations.                          *)
 (* ------------------------------------------------------------------------- *)
+
+val hasTypeName = Name.fromString ":";
 
 fun isTypedVar (Var _) = true
   | isTypedVar (Fn (":", [Var _, _])) = true
@@ -288,33 +263,39 @@ fun isTypedVar (Var _) = true
 local
   fun sz n vs [] = n
     | sz n vs (Var v :: tms) = 
-        if mem v vs then sz (n+10) vs tms
+        if List.exists (Name.equal v) vs then sz (n+10) vs tms
         else sz (n+450) (v::vs) tms
     | sz n vs (Fn (_,[]) :: tms) = sz n vs tms
-    | sz n vs (Fn ("rational",_) :: tms) = sz n vs tms
     | sz n vs (Fn (f,args) :: tms) = 
-        if mem f ["*","+","-","^"]  then sz (n+7) vs (args @ tms)
-        else if f = "/"  then sz (n+40) vs (args @ tms)
-        else if f = "abs"  then sz (n+900) vs (args @ tms)
-        else sz (n+100) vs (args @ tms);
-in
+        case f of
+            "rational" => sz n vs tms
+          | "+"        => sz (n+7) vs (args @ tms)
+          | "-"        => sz (n+7) vs (args @ tms)
+          | "*"        => sz (n+7) vs (args @ tms)
+          | "^"        => sz (n+7) vs (args @ tms)
+          | "/"        => sz (n+40) vs (args @ tms)
+          | "abs"      => sz (n+900) vs (args @ tms)
+          | _          => sz (n+100) vs (args @ tms)
+          in
   fun typedSymbols tm = sz 0 [] [tm];
-end;
+          end;
 
 local
   fun subtms [] acc = acc
     | subtms ((_, Var _) :: rest) acc = subtms rest acc
     | subtms ((_, Fn (":", [Var _, _])) :: rest) acc = subtms rest acc
     | subtms ((path, tm as Fn func) :: rest) acc =
-      let
-        fun f (n,arg) = (n :: path, arg)
+             let
+            fun f (n,arg) = (n :: path, arg)
 
-        val acc = (rev path, tm) :: acc
-      in
-        case func of
-          (":",[arg,_]) => subtms ((0 :: path, arg) :: rest) acc
-        | (_,args) => subtms (map f (enumerate args) @ rest) acc
-      end;
+            val (_,args) = func
+
+            val acc = (rev path, tm) :: acc
+
+            val rest = map f (enumerate args) @ rest
+          in
+            subtms rest acc
+          end;
 in
   fun nonVarTypedSubterms tm = subtms [([],tm)] [];
 end;
@@ -322,6 +303,8 @@ end;
 (* ------------------------------------------------------------------------- *)
 (* Special support for terms with an explicit function application operator. *)
 (* ------------------------------------------------------------------------- *)
+
+val combName = Name.fromString ".";
 
 fun mkComb (f,a) = Fn (".",[f,a]);
 
@@ -347,174 +330,184 @@ end;
 
 (*LCP:  modified parsing*)
 
-val tm_infixes : Parser.infixities = 
+val tm_infixes_list = 
   [{token = " ^ ", precedence = 8, leftAssoc = false},
-   {token = " / ", precedence = 7, leftAssoc = true},
-   {token = " * ", precedence = 7, leftAssoc = true},
-   {token = " + ", precedence = 6, leftAssoc = true},
+       {token = " / ", precedence = 7, leftAssoc = true},
+       {token = " * ", precedence = 7, leftAssoc = true},
+       {token = " + ", precedence = 6, leftAssoc = true},
    {token = " - ", precedence = 6, leftAssoc = true}];
 
-val infixes = tm_infixes @
-  [(* ML symbols *)
-   {token = " = ", precedence = 4, leftAssoc = true},
-   {token = " <> ", precedence = 4, leftAssoc = true},
-   {token = " <= ", precedence = 4, leftAssoc = true},
-   {token = " < ", precedence = 4, leftAssoc = true},
-   {token = " >= ", precedence = 4, leftAssoc = true},
-   {token = " > ", precedence = 4, leftAssoc = true},
+val tm_infixes = Print.Infixes
+  [{token = " ^ ", precedence = 8, leftAssoc = false},
+       {token = " / ", precedence = 7, leftAssoc = true},
+       {token = " * ", precedence = 7, leftAssoc = true},
+       {token = " + ", precedence = 6, leftAssoc = true},
+   {token = " - ", precedence = 6, leftAssoc = true}];
 
-   (* Logical connectives *)
-   {token = " /\\ ", precedence = ~1, leftAssoc = false},
-   {token = " \\/ ", precedence = ~2, leftAssoc = false},
-   {token = " ==> ", precedence = ~3, leftAssoc = false},
-   {token = " <=> ", precedence = ~4, leftAssoc = false}];
+val infixes = Print.Infixes (tm_infixes_list @
+  [(* ML symbols *)
+       {token = " = ", precedence = 4, leftAssoc = true},
+       {token = " <> ", precedence = 4, leftAssoc = true},
+       {token = " <= ", precedence = 4, leftAssoc = true},
+       {token = " < ", precedence = 4, leftAssoc = true},
+       {token = " >= ", precedence = 4, leftAssoc = true},
+       {token = " > ", precedence = 4, leftAssoc = true},
+
+       (* Logical connectives *)
+       {token = " /\\ ", precedence = ~1, leftAssoc = false},
+       {token = " \\/ ", precedence = ~2, leftAssoc = false},
+       {token = " ==> ", precedence = ~3, leftAssoc = false},
+   {token = " <=> ", precedence = ~4, leftAssoc = false}]);
 
 (* The negation symbol *)
 
-val negation : Name.name ref = ref "~";
+val negation : string ref = ref "~";
 
 (* Binder symbols *)
 
-val binders : Name.name list ref = ref ["\\","!","?","?!"];
+val binders : string list ref = ref ["\\","!","?","?!"];
 
 (* Bracket symbols *)
 
-val brackets : (Name.name * Name.name) list ref = ref [("[","]"),("{","}")];
+val brackets : (string * string) list ref = ref [("[","]"),("{","}")];
 
 (* Pretty printing *)
 
-local
-  open Parser;
-in
-  fun pp inputPpstrm inputTerm =
-      let
-        val quants = !binders
+fun pp inputTerm =
+    let
+      val quants = !binders
         and iOps = infixes
-        and neg = !negation
-        and bracks = !brackets
+      and neg = !negation
+      and bracks = !brackets
 
-        val bracks = map (fn (b1,b2) => (b1 ^ b2, b1, b2)) bracks
+      val bracks = map (fn (b1,b2) => (b1 ^ b2, b1, b2)) bracks
 
-        val bTokens = map #2 bracks @ map #3 bracks
+      val bTokens = map #2 bracks @ map #3 bracks
 
-        val iTokens = infixTokens iOps
+      val iTokens = Print.tokensInfixes iOps
 
-        fun destI (Fn (f,[a,b])) =
-            if mem f iTokens then SOME (f,a,b) else NONE
-          | destI _ = NONE
+      fun destI tm =
+          case tm of
+            Fn (f,[a,b]) =>
+              if StringSet.member f iTokens then SOME (f,a,b) else NONE
+          | _ => NONE
 
-        val iPrinter = ppInfixes iOps destI
+      val iPrinter = Print.ppInfixes iOps destI
 
-        val specialTokens = neg :: quants @ ["$","(",")"] @ bTokens @ iTokens
+      val specialTokens =
+          StringSet.addList iTokens (neg :: quants @ ["$","(",")"] @ bTokens)
 
-        fun vName bv s = NameSet.member s bv
+      fun vName bv s = StringSet.member s bv
 
-        fun checkVarName bv s = if vName bv s then s else "$" ^ s
+      fun checkVarName bv n =
+          let
+            val s = Name.toString n
+          in
+            if vName bv s then s else "$" ^ s
+          end
 
-        fun varName bv = ppMap (checkVarName bv) ppString
+      fun varName bv = Print.ppMap (checkVarName bv) Print.ppString
 
         fun checkFunctionName bv s = s
            (*LCP: deleted because it displays -x as (-) x. Only useful for HOL anyway.
             if mem s specialTokens orelse vName bv s then "(" ^ s ^ ")" else s
            *)
 
-        fun functionName bv = ppMap (checkFunctionName bv) ppString
+      fun functionName bv = Print.ppMap (checkFunctionName bv) Print.ppString
 
-        fun isI tm = Option.isSome (destI tm)
+      fun isI tm = Option.isSome (destI tm)
 
-        fun stripNeg (tm as Fn (f,[a])) =
-            if f <> neg then (0,tm)
+      fun stripNeg tm =
+          case tm of
+            Fn (f,[a]) =>
+            if Name.toString f <> neg then (0,tm)
             else let val (n,tm) = stripNeg a in (n + 1, tm) end
-          | stripNeg tm = (0,tm)
+          | _ => (0,tm)
 
-        val destQuant =
+      val destQuant =
+          let
+            fun dest q (Fn (q', [Var v, body])) =
+                if Name.toString q' <> q then NONE
+                else
+                  (case dest q body of
+                     NONE => SOME (q,v,[],body)
+                   | SOME (_,v',vs,body) => SOME (q, v, v' :: vs, body))
+              | dest _ _ = NONE
+          in
+            fn tm => Useful.first (fn q => dest q tm) quants
+          end
+
+      fun isQuant tm = Option.isSome (destQuant tm)
+
+      fun destBrack (Fn (s,[tm])) =
+           (case List.find (fn (n,_,_) => n = s) bracks of
+              NONE => NONE
+            | SOME (_,b1,b2) => SOME (b1,tm,b2))
+        | destBrack _ = NONE
+
+      fun isBrack tm = Option.isSome (destBrack tm)
+
+      fun functionArgument bv tm =
+          Print.sequence
+            (Print.addBreak 1)
+            (if isBrack tm then customBracket bv tm
+             else if isVar tm orelse isConst tm then basic bv tm
+             else bracket bv tm)
+
+      and basic bv (Var v) = varName bv v
+        | basic bv (Fn (f,args)) =
+          Print.blockProgram Print.Inconsistent 2
+            (functionName bv f :: map (functionArgument bv) args)
+
+      and customBracket bv tm =
+          case destBrack tm of
+            SOME (b1,tm,b2) => Print.ppBracket b1 b2 (term bv) tm
+          | NONE => basic bv tm
+
+      and innerQuant bv tm =
+          case destQuant tm of
+            NONE => term bv tm
+          | SOME (q,v,vs,tm) =>
             let
-              fun dest q (Fn (q', [Var v, body])) =
-                  if q <> q' then NONE
-                  else
-                    (case dest q body of
-                       NONE => SOME (q,v,[],body)
-                     | SOME (_,v',vs,body) => SOME (q, v, v' :: vs, body))
-                | dest _ _ = NONE
+              val bv = StringSet.addList bv (map Name.toString (v :: vs))
             in
-              fn tm => Useful.first (fn q => dest q tm) quants
+              Print.program
+                [Print.addString q,
+                 varName bv v,
+                 Print.program
+                   (map (Print.sequence (Print.addBreak 1) o varName bv) vs),
+                 Print.addString ".",
+                 Print.addBreak 1,
+                 innerQuant bv tm]
             end
 
-        fun isQuant tm = Option.isSome (destQuant tm)
+      and quantifier bv tm =
+          if not (isQuant tm) then customBracket bv tm
+          else Print.block Print.Inconsistent 2 (innerQuant bv tm)
 
-        fun destBrack (Fn (b,[tm])) =
-            (case List.find (fn (n,_,_) => n = b) bracks of
-               NONE => NONE
-             | SOME (_,b1,b2) => SOME (b1,tm,b2))
-          | destBrack _ = NONE
+      and molecule bv (tm,r) =
+          let
+            val (n,tm) = stripNeg tm
+          in
+            Print.blockProgram Print.Inconsistent n
+              [Print.duplicate n (Print.addString neg),
+               if isI tm orelse (r andalso isQuant tm) then bracket bv tm
+               else quantifier bv tm]
+          end
 
-        fun isBrack tm = Option.isSome (destBrack tm)
-            
-        fun functionArgument bv ppstrm tm =
-            (addBreak ppstrm (1,0);
-             if isBrack tm then customBracket bv ppstrm tm
-             else if isVar tm orelse isConst tm then basic bv ppstrm tm
-             else bracket bv ppstrm tm)
+      and term bv tm = iPrinter (molecule bv) (tm,false)
 
-        and basic bv ppstrm (Var v) = varName bv ppstrm v
-          | basic bv ppstrm (Fn (f,args)) =
-            (beginBlock ppstrm Inconsistent 2;
-             functionName bv ppstrm f;
-             app (functionArgument bv ppstrm) args;
-             endBlock ppstrm)
+      and bracket bv tm = Print.ppBracket "(" ")" (term bv) tm
+    in
+      term StringSet.empty
+    end inputTerm;
 
-        and customBracket bv ppstrm tm =
-            case destBrack tm of
-              SOME (b1,tm,b2) => ppBracket b1 b2 (term bv) ppstrm tm
-            | NONE => basic bv ppstrm tm
-
-        and innerQuant bv ppstrm tm =
-            case destQuant tm of
-              NONE => term bv ppstrm tm
-            | SOME (q,v,vs,tm) =>
-              let
-                val bv = NameSet.addList (NameSet.add bv v) vs
-              in
-                addString ppstrm q;
-                varName bv ppstrm v;
-                app (fn v => (addBreak ppstrm (1,0); varName bv ppstrm v)) vs;
-                addString ppstrm ".";
-                addBreak ppstrm (1,0);
-                innerQuant bv ppstrm tm
-              end
-
-        and quantifier bv ppstrm tm =
-            if not (isQuant tm) then customBracket bv ppstrm tm
-            else
-              (beginBlock ppstrm Inconsistent 2;
-               innerQuant bv ppstrm tm;
-               endBlock ppstrm)
-
-        and molecule bv ppstrm (tm,r) =
-            let
-              val (n,tm) = stripNeg tm
-            in
-              beginBlock ppstrm Inconsistent n;
-              funpow n (fn () => addString ppstrm neg) ();
-              if isI tm orelse (r andalso isQuant tm) then bracket bv ppstrm tm
-              else quantifier bv ppstrm tm;
-              endBlock ppstrm
-            end
-
-        and term bv ppstrm tm = iPrinter (molecule bv) ppstrm (tm,false)
-
-        and bracket bv ppstrm tm = ppBracket "(" ")" (term bv) ppstrm tm
-  in
-    term NameSet.empty
-  end inputPpstrm inputTerm;
-end;
-
-fun toString tm = Parser.toString pp tm;
+val toString = Print.toString pp;
 
 (* Parsing *)
 
 local
-  open Parser;
+  open Parse;
 
   infixr 9 >>++
   infixr 8 ++
@@ -534,7 +527,7 @@ local
     val symbolToken =
         let
           fun isNeg c = str c = !negation
-                        
+
           val symbolChars = explode "<>=-*+/\\?@|!$%&#^:;~"
 
           fun isSymbol c = mem c symbolChars
@@ -575,42 +568,48 @@ local
         fun possibleVarName "" = false
           | possibleVarName s = isAlphaNum (String.sub (s,0))
 
-        fun vName bv s = NameSet.member s bv
+        fun vName bv s = StringSet.member s bv
 
-        val iTokens = infixTokens iOps
+        val iTokens = Print.tokensInfixes iOps
 
         val iParser = parseInfixes (fn s=>s) iOps (fn (f,a,b) => Fn (f,[a,b]))
 		(*LCP:  modified parsing*)
-        val specialTokens = neg :: quants @ ["$"] @ bTokens @ iTokens
+
+        val specialTokens =
+            StringSet.addList iTokens (neg :: quants @ ["$"] @ bTokens)
 
         fun varName bv =
-            Parser.some (vName bv) ||
+            some (vName bv) ||
             (exact "$" ++ some possibleVarName) >> (fn (_,s) => s)
 
-        fun fName bv s = not (mem s specialTokens) andalso not (vName bv s)
+        fun fName bv s =
+            not (StringSet.member s specialTokens) andalso not (vName bv s)
 
         fun functionName bv =
-            Parser.some (fName bv) ||
+            some (fName bv) ||
             (exact "(" ++ any ++ exact ")") >> (fn (_,(s,_)) => s)
 
         fun basic bv tokens =
             let
-              val var = varName bv >> Var
+              val var = varName bv >> (Var o Name.fromString)
 
-              val const = functionName bv >> (fn f => Fn (f,[]))
+              val const =
+                  functionName bv >> (fn f => Fn (Name.fromString f, []))
 
               fun bracket (ab,a,b) =
                   (exact a ++ term bv ++ exact b) >>
-                  (fn (_,(tm,_)) => if ab = "()" then tm else Fn (ab,[tm]))
+                  (fn (_,(tm,_)) =>
+                      if ab = "()" then tm else Fn (Name.fromString ab, [tm]))
 
               fun quantifier q =
                   let
-                    fun bind (v,t) = Fn (q, [Var v, t])
+                    fun bind (v,t) =
+                        Fn (Name.fromString q, [Var (Name.fromString v), t])
                   in
                     (exact q ++ atLeastOne (some possibleVarName) ++
                      exact ".") >>++
                     (fn (_,(vs,_)) =>
-                        term (NameSet.addList bv vs) >>
+                        term (StringSet.addList bv vs) >>
                         (fn body => foldr bind body vs))
                   end
             in
@@ -625,25 +624,26 @@ local
               val negations = many (exact neg) >> length
 
               val function =
-                  (functionName bv ++ many (basic bv)) >> Fn || basic bv
+                  (functionName bv ++ many (basic bv)) >>
+                  (fn (f,args) => Fn (Name.fromString f, args)) ||
+                  basic bv
             in
               (negations ++ function) >>
-              (fn (n,tm) => funpow n (fn t => Fn (neg,[t])) tm)
+              (fn (n,tm) => funpow n (fn t => Fn (Name.fromString neg, [t])) tm)
             end tokens
 
         and term bv tokens = iParser (molecule bv) tokens
       in
-        term NameSet.empty
+        term StringSet.empty
       end inputStream;
 in
   fun fromString input =
       let
         val chars = Stream.fromList (explode input)
 
-        val tokens = everything (String.implode o Stream.toList) (lexer >> singleton) chars
+        val tokens = everything (lexer >> singleton) chars
 
-        val terms = everything (String.concat o Stream.toList) (termParser >> singleton) tokens
-		(*LCP:  modified parsing*)
+        val terms = everything (termParser >> singleton) tokens
       in
         case Stream.toList terms of
           [tm] => tm
@@ -652,10 +652,9 @@ in
 end;
 
 local
-  val antiquotedTermToString =
-      Parser.toString (Parser.ppBracket "(" ")" pp);
+  val antiquotedTermToString = Print.toString (Print.ppBracket "(" ")" pp);
 in
-  val parse = Parser.parseQuotation antiquotedTermToString fromString;
+  val parse = Parse.parseQuotation antiquotedTermToString fromString;
 end;
 
 end

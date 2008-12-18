@@ -10,10 +10,10 @@ sig
 (* The stream type                                                           *)
 (* ------------------------------------------------------------------------- *)
 
-datatype 'a stream = NIL | CONS of 'a * (unit -> 'a stream)
+datatype 'a stream = Nil | Cons of 'a * (unit -> 'a stream)
 
 (* If you're wondering how to create an infinite stream: *)
-(* val stream4 = let fun s4 () = Stream.CONS (4,s4) in s4 () end; *)
+(* val stream4 = let fun s4 () = Stream.Cons (4,s4) in s4 () end; *)
 
 (* ------------------------------------------------------------------------- *)
 (* Stream constructors                                                       *)
@@ -45,7 +45,8 @@ val append : 'a stream -> (unit -> 'a stream) -> 'a stream
 
 val map : ('a -> 'b) -> 'a stream -> 'b stream
 
-val maps : ('a -> 's -> 'b * 's) -> 's -> 'a stream -> 'b stream
+val maps :
+    ('a -> 's -> 'b * 's) -> ('s -> 'b stream) -> 's -> 'a stream -> 'b stream
 
 val zipwith : ('a -> 'b -> 'c) -> 'a stream -> 'b stream -> 'c stream
 
@@ -80,6 +81,8 @@ val mapsPartial : ('a -> 's -> 'b option * 's) -> 's -> 'a stream -> 'b stream
 (* ------------------------------------------------------------------------- *)
 
 val memoize : 'a stream -> 'a stream
+
+val concatList : 'a stream list -> 'a stream
 
 val toList : 'a stream -> 'a list
 

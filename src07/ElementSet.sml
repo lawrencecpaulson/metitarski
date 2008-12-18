@@ -24,6 +24,8 @@ val size = Set.size;
 
 val member = Set.member;
 
+val peek = Set.peek;
+
 val add = Set.add;
 
 val addList = Set.addList;
@@ -112,6 +114,9 @@ end
 
 structure IntSet =
 ElementSet (IntOrdered);
+
+structure IntPairSet =
+ElementSet (IntPairOrdered);
 
 structure StringSet =
 ElementSet (StringOrdered);

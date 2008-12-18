@@ -9,19 +9,30 @@ struct
 open Useful;
 
 (* ------------------------------------------------------------------------- *)
+(* Helper functions.                                                         *)
+(* ------------------------------------------------------------------------- *)
+
+fun notEqualTerm (x,y) = not (Term.equal x y);
+
+fun firstNotEqualTerm f l =
+    case List.find notEqualTerm l of
+      SOME (x,y) => f x y
+    | NONE => SOME EQUAL;
+
+(* ------------------------------------------------------------------------- *)
 (* The weight of all constants must be at least 1, and there must be at most *)
 (* one unary function with weight 0.                                         *)
 (* ------------------------------------------------------------------------- *)
 
 (*LCP: Many extensions: the notion of subterm coefficient*)
 type kbo =
-     {weight        : Name.name -> int,
-      subterm_coeff : Name.name -> int,
-      precedence    : Term.function * Term.function -> order};
+     {weight        : string -> int,
+      subterm_coeff : string -> int,
+      precedence : Term.function * Term.function -> order};
 
 (* Default weight = uniform *)
 
-val uniformWeight : Term.function -> int = K 1;
+val uniformWeight : string -> int = K 1;
 
 (*LCP: Metis-RCF requires high weights for some functions.*)
 fun non_uniformWeight "ln"  = 2500  (*or omega^2 ?*)
@@ -60,26 +71,27 @@ val arityPrecedence : Term.function * Term.function -> order =
     fn ((f1,n1),(f2,n2)) =>
        case Int.compare (n1,n2) of
          LESS => LESS
-       | EQUAL => String.compare (f1,f2)
+       | EQUAL => Name.compare (f1,f2)
        | GREATER => GREATER;
 
 (* The default order *)
 
 (*LCP: Metis-RCF requires high weights for some functions.*)
-val default = {weight = non_uniformWeight, subterm_coeff = subterm_coeff, precedence = arityPrecedence};
+val default : kbo = {weight = non_uniformWeight, 
+                     subterm_coeff = subterm_coeff, 
+                     precedence = arityPrecedence};
 
 (* ------------------------------------------------------------------------- *)
-(* Helper functions.                                                         *)
+(* Term weight-1 represented as a linear function of the weight-1 of the     *)
+(* variables in the term (plus a constant).                                  *)
+(*                                                                           *)
+(* Note that the conditions on weight functions ensure that all weights are  *)
+(* at least 1, so all weight-1s are at least 0.                              *)
 (* ------------------------------------------------------------------------- *)
-
-fun firstNotEqual f l =
-    case List.find op<> l of
-      SOME (x,y) => f x y
-    | NONE => SOME EQUAL;
 
 fun addVars (Term.Var v, s) = NameSet.add s v
   | addVars (Term.Fn (_,ts), w) = foldl addVars w ts;
-  
+
 fun vars t = addVars (t, NameSet.empty);
 
 (* ------------------------------------------------------------------------- *)
@@ -91,9 +103,9 @@ fun compare {weight,subterm_coeff,precedence} =
 
       fun addWt (Term.Var _, w) = w+1
         | addWt (Term.Fn (f,ts), w) = w + weight f + (subterm_coeff f * foldl addWt 0 ts)
-        
+
       fun wt t = addWt (t,0)
-      
+
       fun coeffsum pv t = 
         let fun addCoeffs (Term.Var v, w) = if pv v then w+1 else w
               | addCoeffs (Term.Fn (f,ts), w) = w + (subterm_coeff f * foldl addCoeffs 0 ts)
@@ -109,7 +121,7 @@ fun compare {weight,subterm_coeff,precedence} =
 		 (case precedence ((f1, length a1), (f2, length a2)) of
 		    LESS => if vars_less (tm1, vars tm1) (tm2, vars tm2)
                             then SOME LESS else NONE
-		  | EQUAL => firstNotEqual weightCmp (zip a1 a2)
+		  | EQUAL => firstNotEqualTerm weightCmp (zip a1 a2)
 		  | GREATER => if vars_less (tm2, vars tm2) (tm1, vars tm1)
                                then SOME GREATER else NONE)
 	      | precedenceCmp _ _ = NONE
@@ -128,18 +140,17 @@ fun compare {weight,subterm_coeff,precedence} =
       fn (tm1,tm2) => weightCmp tm1 tm2
     end;
 
-
-(*TRACE7
+(*MetisTrace7
 val compare = fn kbo => fn (tm1,tm2) =>
     let
-      val () = Parser.ppTrace Term.pp "KnuthBendixOrder.compare: tm1" tm1
-      val () = Parser.ppTrace Term.pp "KnuthBendixOrder.compare: tm2" tm2
+      val () = Print.trace Term.pp "KnuthBendixOrder.compare: tm1" tm1
+      val () = Print.trace Term.pp "KnuthBendixOrder.compare: tm2" tm2
       val result = compare kbo (tm1,tm2)
       val () =
           case result of
             NONE => trace "KnuthBendixOrder.compare: result = Incomparable\n"
           | SOME x =>
-            Parser.ppTrace Parser.ppOrder "KnuthBendixOrder.compare: result" x
+            Print.trace Print.ppOrder "KnuthBendixOrder.compare: result" x
     in
       result
     end;

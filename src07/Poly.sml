@@ -16,9 +16,6 @@ fun mk_numeric n = Fn (IntInf.toString n, []);
 fun dest_numeric (Fn (fname,[])) = IntInf.fromString fname
   | dest_numeric _               = NONE;
 
-(*metis_numeral1 IntInf.~ (Fn("~1",[]));
-Option.valOf (dest_numeric (Fn("~1",[]))) < 0;*)
-
 val is_numeric = Option.isSome o dest_numeric;
 
 fun metis_numeral1 f t = mk_numeric(f (Option.valOf (dest_numeric t)));
@@ -80,14 +77,15 @@ fun priority_aux x y =
       NONE => Term.compare (x,y)  (*Why first KBO? To isolate log and exp, with their big weights*)
     | SOME c => c;
 
-(*We discourage taking quotients as "variables" the Horner normal form transformation. 
-  Special functions are to be preferred. Empirical results indicate that this improves
-  performance for a significant number of problems.*)
+(*In the Horner normal form transformation, we take quotients as greater than special functions.
+  Therefore, a quotient is more likely to be the outermost "variable" to be isolated.
+  The reverse orientation was intended, and the existing one introduced accidentally,
+  but empirical results indicate that this approach improves performance generally.*)
 fun priority x y = 
   case (x,y) of
       (Fn("/",_), Fn("/",_)) => priority_aux x y
-    | (Fn("/",_), _) => GREATER
-    | (_, Fn("/",_)) => LESS
+    | (Fn("/",_), Fn(_,[_])) => GREATER
+    | (Fn(_,[_]), Fn("/",_)) => LESS
     | _ => priority_aux x y;
 
 fun horner_atom x = Fn ("+",[Fn("0",[]), Fn("*",[x, one])]);
@@ -102,7 +100,7 @@ fun horner_add pol1 pol2 =
 	      | EQUAL   => 
 		  let val cd = horner_add c d 
 		      val pq = horner_add p q 
-		  in if pq = Fn("0",[]) then cd
+		  in if Term.equal zero pq then cd
 		     else Fn("+",[cd, Fn("*",[x, pq])])
 		  end)
       | (Fn("0",[]), _) => pol2
@@ -124,14 +122,14 @@ fun horner_mul pol1 pol2 =
   case (pol1,pol2) of
       (Fn("+",[c, Fn("*",[x, p])]),
        Fn("+",[d, Fn("*",[y, q])])) =>
-           if c = Fn("0",[]) andalso p = one andalso x=y
+           if Term.equal zero c andalso Term.equal one p andalso Term.equal x y
            then Fn("+", [c, Fn("*",[x, pol2])])
            else
 	      (case priority x y of
 		  GREATER => horner_cmul pol2 pol1
 		| _ => horner_cmul pol1 pol2)
-    | (Fn("0",[]),_) => Fn("0",[])
-    | (_,Fn("0",[])) => Fn("0",[])
+    | (Fn("0",[]),_) => zero
+    | (_,Fn("0",[])) => zero
     | (_,Fn("+",_)) => horner_cmul pol1 pol2
     | (Fn("+",_),_) => horner_cmul pol2 pol1
     | _ => metis_rational2 Rat.mult pol1 pol2
@@ -217,7 +215,7 @@ fun arith_simplify_product (c,[]) = mk_rational c
   | arith_simplify_product (c,ts) = 
       let val t = list_prod ts
       in
-        if Rat.eq (c, Rat.zero) then Fn("0",[])
+        if Rat.eq (c, Rat.zero) then zero
         else if Rat.eq (c, Rat.one) then t
         else if Rat.eq (c, Rat.neg Rat.one) then simp_mk_neg t
         else mk_prod_right t (mk_rational c)
@@ -277,11 +275,11 @@ fun flat_sum t =
 (*We leave rational denominators alone: otherwise enormous numbers can be generated.*)
 
 fun nontriv (nu,de,divs) =
-  if de <> one andalso is_rational de then (Fn ("/",[nu,de]), one, divs) 
+  if not (Term.equal one de) andalso is_rational de then (Fn ("/",[nu,de]), one, divs) 
   else (nu,de,divs);
 
 fun nontriv_inv (nu,de,divs) =
-  if nu = one then (nu,de,divs)
+  if Term.equal one nu then (nu,de,divs)
   else
   case dest_rational nu of
        SOME r => (one, Fn ("/",[de,nu]), divs) 
@@ -337,10 +335,10 @@ fun addfacts ts (Fn ("*",[s,t])) = addfacts (addfacts ts t) s
   | addfacts ts (Fn("1",[])) = ts
   | addfacts ts t = t::ts;
 
-fun delfirst (x,[]) =  raise Error "delfirst"
-  | delfirst (x,y::ys) = if x=y then ys else y :: delfirst (x,ys);
+fun delFirstTerm (x,[]) =  raise Error "delFirstTerm"
+  | delFirstTerm (x,y::ys) = if Term.equal x y then ys else y :: delFirstTerm (x,ys);
   
-fun delfact ts cans = list_prod (TermSet.foldl delfirst ts cans);
+fun delfact ts cans = list_prod (TermSet.foldl delFirstTerm ts cans);
 
 (*Given a rational function, cancel common factors. They are added to the third argument,
   which accumulates terms that we are assuming to be nonzero.*)
@@ -440,7 +438,7 @@ fun metis_poly_lit (pol, ("lgen",[Fn("0",[]),s,t])) =
 fun make_eqzero_literal t = simp_Atom ("=", [t, Fn("0",[])]);
 
 fun simp_divs divs = 
-  List.filter (fn l => l <> Formula.False)
+  List.filter (not o Formula.equal Formula.False)
     (map (make_eqzero_literal o arith_simplify_term) (TermSet.toList divs))
 
 fun metis_poly_lits cl_lits =

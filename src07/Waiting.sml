@@ -23,6 +23,7 @@ type modelParameters =
 
 type parameters =
      {symbolsWeight : weight,
+      variablesWeight : weight,
       literalsWeight : weight,
       models : modelParameters list};
 
@@ -41,21 +42,22 @@ datatype waiting =
 val default : parameters =
      {symbolsWeight = 1.0,
       literalsWeight = 0.2,  (*Many of our proofs involve clauses with six literals or more*)
+      variablesWeight = 0.0,
       models = []};  (*LCP: Getting rid of models makes a big, overall improvement*)
 
 fun size (Waiting {clauses,...}) = Heap.size clauses;
 
 val pp =
-    Parser.ppMap
+    Print.ppMap
       (fn w => "Waiting{" ^ Int.toString (size w) ^ "}")
-      Parser.ppString;
+      Print.ppString;
 
-(*DEBUG
+(*MetisDebug
 val pp =
-    Parser.ppMap
+    Print.ppMap
       (fn Waiting {clauses,...} =>
           map (fn (w,(_,cl)) => (w, Clause.id cl, cl)) (Heap.toList clauses))
-      (Parser.ppList (Parser.ppTriple Parser.ppReal Parser.ppInt Clause.pp));
+      (Print.ppList (Print.ppTriple Print.ppReal Print.ppInt Clause.pp));
 *)
 
 (* ------------------------------------------------------------------------- *)
@@ -141,32 +143,38 @@ fun perturbModels parms models cls =
 local
   fun clauseSymbols cl = Real.fromInt (LiteralSet.typedSymbols cl) / 100.0;
 
+  fun clauseVariables cl =
+      Real.fromInt (NameSet.size (LiteralSet.freeVars cl) + 1);
+
   fun clauseLiterals cl = Real.fromInt (LiteralSet.size cl);
 
   fun priority cl = Math.ln (Real.fromInt (Clause.id cl));  (*LCP*)
 in
   fun clauseWeight (parm : parameters) mods dist mcl cl =
       let
-(*TRACE3
-        val () = Parser.ppTrace Clause.pp "Waiting.clauseWeight: cl" cl
+(*MetisTrace3
+        val () = Print.trace Clause.pp "Waiting.clauseWeight: cl" cl
 *)
-        val {symbolsWeight,literalsWeight,models,...} = parm
+        val {symbolsWeight,variablesWeight,literalsWeight,models,...} = parm
         val lits = Clause.literals cl
         val symbolsW = Math.pow (clauseSymbols lits, symbolsWeight)
+        val variablesW = Math.pow (clauseVariables lits, variablesWeight)
         val literalsW = Math.pow (clauseLiterals lits, literalsWeight)
         val modelsW = checkModels models mods mcl
-(*TRACE4
+(*MetisTrace4
         val () = trace ("Waiting.clauseWeight: dist = " ^
                         Real.toString dist ^ "\n")
         val () = trace ("Waiting.clauseWeight: symbolsW = " ^
                         Real.toString symbolsW ^ "\n")
+        val () = trace ("Waiting.clauseWeight: variablesW = " ^
+                        Real.toString variablesW ^ "\n")
         val () = trace ("Waiting.clauseWeight: literalsW = " ^
                         Real.toString literalsW ^ "\n")
         val () = trace ("Waiting.clauseWeight: modelsW = " ^
                         Real.toString modelsW ^ "\n")
 *)
-        val weight = dist * symbolsW * literalsW * modelsW + priority cl
-(*TRACE3
+        val weight = dist * symbolsW * variablesW * literalsW * modelsW + priority cl
+(*MetisTrace3
         val () = trace ("Waiting.clauseWeight: weight = " ^
                         Real.toString weight ^ "\n")
 *)
@@ -208,15 +216,15 @@ fun add' waiting dist mcls cls =
 fun add waiting (_,[]) = waiting
   | add waiting (dist,cls) =
     let
-(*TRACE3
-      val () = Parser.ppTrace pp "Waiting.add: waiting" waiting
-      val () = Parser.ppTrace (Parser.ppList Clause.pp) "Waiting.add: cls" cls
+(*MetisTrace3
+      val () = Print.trace pp "Waiting.add: waiting" waiting
+      val () = Print.trace (Print.ppList Clause.pp) "Waiting.add: cls" cls
 *)
 
-      val waiting = add' waiting dist (mkModelClauses cls) cls 
+      val waiting = add' waiting dist (mkModelClauses cls) cls
 
-(*TRACE3
-      val () = Parser.ppTrace pp "Waiting.add: waiting" waiting
+(*MetisTrace3
+      val () = Print.trace pp "Waiting.add: waiting" waiting
 *)
     in
       waiting

@@ -21,7 +21,9 @@ val write_trace_file = false;
 (* Printing of RCF terms to qepcad.                                          *)
 (* ------------------------------------------------------------------------- *)
 
-fun varname x = "V" ^ String.translate (fn c => if c = #"_" then "" else str c) x;
+val no_ = String.translate (fn c => if c = #"_" then "" else str c);
+
+fun varname x = "V" ^ no_ (Name.toString x);
 
 fun qepcad_print_term t =
   case t of
@@ -87,7 +89,7 @@ in
     | toString (Forall(x,p)) = qquant "A" (x,p)
     | toString (Exists(x,p)) = qquant "E" (x,p)
   and qinfix sym p q = "[" ^ toString p ^ " "^sym ^ toString q ^ "]"
-  and qquant qname (x,p) = "(" ^ qname ^ " " ^ x ^ ") " ^ toString p;
+  and qquant qname (x,p) = "(" ^ qname ^ " " ^ Name.toString x ^ ") " ^ toString p;
 end;
 
   (* ------------------------------------------------------------------------- *)
@@ -220,9 +222,6 @@ fun strings_in_stream ss is =
 
 fun await_string_in_stream s is = ignore (strings_in_stream [s] is);
 
-(*unused*)
-val vars_of_form = map varname o NameSet.toList o Formula.freeVars;
-
 fun exquant vars = String.concat (map (fn v => "(E " ^ v ^ ") ") vars);
 
 (*Returns true (for success) iff QEPCAD returns FALSE*)
@@ -248,7 +247,7 @@ fun call_qepcad' [] fm = false    (*no variables, so abandon*)
    in
       if write_trace_file then
 	  TextIO.output(open_qe_trace(), 
-			Formula.toString (Formula.listMkExists(vars,fm)) ^ 
+			Formula.toString (Formula.listMkExists(map Name.fromString vars,fm)) ^ 
 			"\nRESULT = " ^ result ^ "\n")
       else ();
       respond_to_prompt "Before Solution" "continue";  result = "FALSE"

@@ -34,7 +34,9 @@ val QUIET = ref false;
 
 val TEST = ref false;
 
-val ITEMS = ["name","goal","clauses","size","category","proof","saturated"];
+val ITEMS = ["name","goal","clauses","size","category","proof","saturation"];
+
+val extended_items = "all" :: ITEMS;
 
 val show_items = map (fn s => (s, ref false)) ITEMS;
 
@@ -42,6 +44,8 @@ fun show_ref s =
     case List.find (equal s o fst) show_items of
       NONE => raise Bug ("item " ^ s ^ " not found")
     | SOME (_,r) => r;
+
+fun show_set b = app (fn (_,r) => r := b) show_items;
 
 fun showing s = not (!QUIET) andalso (s = "status" orelse !(show_ref s));
 
@@ -51,9 +55,11 @@ fun showing_any () = List.exists showing ITEMS;
 
 fun notshowing_any () = not (showing_any ());
 
-fun show s = case show_ref s of r => r := true;
+fun show "all" = show_set true
+  | show s = case show_ref s of r => r := true;
 
-fun hide s = case show_ref s of r => r := false;
+fun hide "all" = show_set false
+  | hide s = case show_ref s of r => r := false;
 
 local
   open Useful Options;
@@ -62,11 +68,11 @@ in
     [{switches = ["--show"], arguments = ["ITEM"],
       description = "show ITEM (see below for list)",
       processor =
-        beginOpt (enumOpt ITEMS endOpt) (fn _ => fn s => show s)},
+        beginOpt (enumOpt extended_items endOpt) (fn _ => fn s => show s)},
      {switches = ["--hide"], arguments = ["ITEM"],
       description = "hide ITEM (see below for list)",
       processor =
-        beginOpt (enumOpt ITEMS endOpt) (fn _ => fn s => hide s)},
+        beginOpt (enumOpt extended_items endOpt) (fn _ => fn s => hide s)},
      {switches = ["--maxweight"], arguments = ["positive integer"],
       description = "maximum weight of a retained clause",
       processor = intOpt (SOME 0, NONE) endOpt Waiting.set_maxweight},
@@ -88,7 +94,7 @@ val programOptions =
      version = versionString,
      header = "usage: "^PROGRAM^" [option ...] problem.tptp ...\n" ^
               "Proves the input TPTP problem files.\n",
-     footer = "Possible ITEMs are {" ^ join "," ITEMS ^ "}.\n" ^
+     footer = "Possible ITEMs are {" ^ join "," extended_items ^ "}.\n" ^
               "Problems can be read from standard input using the " ^
               "special - filename.\n",
      options = specialOptions @ Options.basicOptions};
@@ -105,7 +111,7 @@ fun usage mesg = Options.usage programOptions mesg;
 local
   fun display_sep () =
       if notshowing_any () then ()
-      else print (nChars #"-" (!Parser.lineLength) ^ "\n");
+      else print (nChars #"-" (!Print.lineLength) ^ "\n");
 
   fun display_name filename =
       if notshowing "name" then ()
@@ -130,7 +136,7 @@ local
         let
           fun plural 1 s = "1 " ^ s
             | plural n s = Int.toString n ^ " " ^ s ^ "s"
-                           
+
           val {clauses,literals,symbols,typedSymbols} = Problem.size cls
         in
           print
@@ -140,7 +146,7 @@ local
              plural symbols "symbol" ^ ", " ^
              plural typedSymbols "typed symbol" ^ ".\n\n")
         end;
-        
+
   fun display_category cls =
       if notshowing "category" then ()
       else
@@ -154,37 +160,49 @@ local
     fun display_proof_start filename =
         print ("\nSZS output start CNFRefutation for " ^ filename ^ "\n");
 
-    fun display_proof_body avoid prefix names roles proofs proof =
-        Tptp.writeProof
-          {filename = "-",
-           avoid = avoid,
-           prefix = prefix,
-           names = names,
-           roles = roles,
-           proofs = proofs}
-          proof;
+    fun display_proof_body mapping avoid prefix names roles proofs proof =
+        let
+          val mapping =
+              Tptp.addVarSetTptpMapping mapping (Proof.freeVars proof)
+
+          val filename = "-"
+        in
+          Tptp.writeProof
+            {proof = proof,
+             mapping = mapping,
+             filename = filename,
+             avoid = avoid,
+             prefix = prefix,
+             names = names,
+             roles = roles,
+             proofs = proofs}
+        end;
 
     fun display_proof_end filename =
         print ("SZS output end CNFRefutation for " ^ filename ^ "\n\n");
   in
-    fun display_cnf_proof filename names th = 
+    fun display_cnf_proof filename names th =
         if notshowing "proof" then ()
         else
           let
-            val avoid = Tptp.allClauseNames names
+            val mapping = Tptp.defaultTptpMapping
+            and avoid = Tptp.allClauseNames names
             and prefix = ""
             and roles = Tptp.noClauseRoles
             and proofs = Tptp.noClauseProofs
             and proof = Proof.proof th
+
+            val () = display_proof_start filename
+            val () =
+                display_proof_body mapping avoid prefix names roles proofs proof
+            val () = display_proof_end filename
           in
-            display_proof_start filename;
-            display_proof_body avoid prefix names roles proofs proof;
-            display_proof_end filename
+            ()
           end;
 
     fun display_fof_proof filename names tptp acc =
-      if notshowing "proof" then ()
-      else
+        if notshowing "proof" then ()
+        else
           let
             fun calc_used ((defns,proofs,th),(avoid,used,defs,acc)) =
                 let
@@ -250,39 +268,41 @@ local
 
             val axioms = {comments = [], formulas = rev formulas}
 
+            val mapping = Tptp.defaultTptpMapping
             fun display n ((roles,proofs,proof),(start,i)) =
                 let
                   val prefix = if n = 1 then ""
                                else "subgoal" ^ Int.toString (i + 1) ^ "_"
                 in
                   if start then () else print "\n";
-                  display_proof_body avoid prefix names roles proofs proof;
+                  display_proof_body mapping avoid prefix names roles proofs proof;
                   (false, i + 1)
                 end
           in
             display_proof_start filename;
             if null formulas then ()
-            else Tptp.write {filename = "-"} axioms;
+            else Tptp.write {problem = axioms, mapping = mapping, filename = "-"};
             List.foldl (display (length acc)) (null formulas, 0) acc;
             display_proof_end filename
           end;
   end;
 
-  fun display_saturated filename ths =
-      if notshowing "saturated" then ()
+  fun display_saturation filename ths =
+      if notshowing "saturation" then ()
       else
         let
-(*DEBUG
-          val () = Tptp.write {filename = "saturated.tptp"}
+(*MetisDebug
+          val () = Tptp.write {filename = "saturation.tptp"}
                      (Tptp.mkCnfProblem
-                        {comments = ["Saturated clause set for " ^ filename],
+                        {comments = ["Saturation clause set for " ^ filename],
                          names = Tptp.noClauseNames,
                          roles = Tptp.noClauseRoles,
-                         problem = map Thm.clause ths})
+                         problem = {axioms = [],
+                                    conjecture = map Thm.clause ths}})
 *)
-          val () = print ("\nSZS output start Saturated for " ^ filename ^ "\n")
+          val () = print ("\nSZS output start Saturation for " ^ filename ^ "\n")
           val () = app (fn th => print (Thm.toString th ^ "\n")) ths
-          val () = print ("SZS output end Saturated for " ^ filename ^ "\n\n")
+          val () = print ("SZS output end Saturation for " ^ filename ^ "\n\n")
         in
           ()
         end;
@@ -293,7 +313,7 @@ local
 
   fun display_problem filename cls =
       let
-(*DEBUG
+(*MetisDebug
           val () = Tptp.write {filename = "cnf.tptp"}
                      (Tptp.mkCnfProblem
                         {comments = ["CNF clauses for " ^ filename],
@@ -318,11 +338,11 @@ local
         Resolution.loop resolution
       end
 in
-  fun prove filename =
+  fun prove mapping filename =
       let
         val () = display_sep ()
         val () = display_name filename
-        val tptp = Tptp.read {filename = filename}
+        val tptp = Tptp.read {filename = filename, mapping = mapping}
                    handle IO.Io _ => die ("ERROR: can't read file " ^ filename ^ "!\n")
         val () = display_goal tptp
       in
@@ -342,15 +362,15 @@ in
                  true)
               | Resolution.Satisfiable ths =>
                 (display_status filename Tptp.STATUS_SATISFIABLE;
-                 display_saturated filename ths;
+                 display_saturation filename ths;
                  false)
           end
         else
           let
             val {names,...} = Tptp.destCnfProblem tptp
             fun refuteAll acc [] =
-		let
-		  val status =
+                let
+                  val status =
                       if !TEST then Tptp.STATUS_UNKNOWN
                       else if Tptp.hasConjecture tptp then Tptp.STATUS_THEOREM
                       else Tptp.STATUS_UNSATISFIABLE
@@ -377,34 +397,33 @@ in
                         val status =
                             if Tptp.hasConjecture tptp then
                               Tptp.STATUS_COUNTER_SATISFIABLE
-	                    else
+                            else
                               Tptp.STATUS_SATISFIABLE
 
-            		val () = display_status filename status
-                        val () = display_saturated filename ths
-          	      in
+                        val () = display_status filename status
+                        val () = display_saturation filename ths
+                      in
                         false
                       end
-          end
+                end
 
             val problems = Tptp.normalizeFof tptp
           in
             refuteAll [] problems
-      end
+          end
     end
     handle (*LCP*)
        IO.Io {name,function,...} => 
 	 die ("ERROR: Exception IO raised: name = " ^ name ^ 
 		 " function = " ^ function ^ "  file = " ^ filename ^"\n")
-     | Parser.ParseError s => die ("ERROR: can't parse file " ^ filename ^ 
-				      "!\nRemaining text:\n" ^ s)
+     | Parse.NoParse => die ("ERROR: can't parse file " ^ filename)
      | Thread.Thread.Interrupt => raise Thread.Thread.Interrupt
      | Error s => die (PROGRAM^" failed:\n" ^ s ^ "  file = " ^ filename)
      | Bug s => die ("BUG found in "^PROGRAM^" program:\n" ^ s^ "  file = " ^ filename)
      | Qepcad.Crash => die "****ERROR: QEPCAD crashed!*****\n"
      | Qepcad.CPU_Exceeded => die ("Processor time limit exceeded (QEPCAD)\n")
      | _ => die ("Exception raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename)
-end;
+      end;
 
 (* ------------------------------------------------------------------------- *)
 (* Top level. LCP:  reporting runtime and killing child processes            *)
@@ -441,7 +460,8 @@ let
   val _ = Signal.signal (Qepcad.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
   val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
   val () = if null work then usage "no input problem files" else ();
-  val success = List.all prove work
+  val mapping = Tptp.defaultTptpMapping
+  val success = List.all (prove mapping) work
   val return = not (!QUIET) orelse success
 in
   Qepcad.close_qepcad false;  
