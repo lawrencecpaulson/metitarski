@@ -35,35 +35,47 @@ type kbo =
 val uniformWeight : string -> int = K 1;
 
 (*LCP: Metis-RCF requires high weights for some functions.*)
-fun non_uniformWeight "ln"  = 2500  (*or omega^2 ?*)
-  | non_uniformWeight "exp" = 2500
-  | non_uniformWeight "pow" = 7500
-  | non_uniformWeight "sin" = 3500
-  | non_uniformWeight "cos" = 3500
-  | non_uniformWeight "tan"  = 9000
-  | non_uniformWeight "sinh" = 9000
-  | non_uniformWeight "cosh" = 9000
-  | non_uniformWeight "tanh" = 9000
-  | non_uniformWeight "arctan" = 2500
-  | non_uniformWeight "sqrt" = 2500
-  | non_uniformWeight "abs" = 20000  (*gives markedly better results for slowest abs problems*)
-  | non_uniformWeight "/" = 250     (*or omega?*)
-  | non_uniformWeight "rational" = 1
-  | non_uniformWeight c = if (Option.isSome (IntInf.fromString c)) then 1 else 5;
+val non_uniformWeight_map =
+  StringMap.fromList
+   [("ln", 2500),
+    ("exp", 2500),
+    ("pow", 7500),
+    ("sin", 3500),
+    ("cos", 3500),
+    ("tan", 9000),
+    ("sinh", 9000),
+    ("cosh", 9000),
+    ("tanh", 9000),
+    ("arctan", 2500),
+    ("sqrt", 2500),
+    ("abs", 20000),  (*gives markedly better results for slowest abs problems*)
+    ("/", 250),
+    ("rational", 1)];
+
+fun non_uniformWeight s =
+  case StringMap.peek non_uniformWeight_map s of
+      SOME n => n
+    | NONE => if (Option.isSome (IntInf.fromString s)) then 1 else 5;
 
 
 (*LCP: Extended KBO has a subterm coefficient function.*)
-fun subterm_coeff "ln"  = 100
-  | subterm_coeff "exp" = 100
-  | subterm_coeff "sin" = 100
-  | subterm_coeff "cos" = 100
-  | subterm_coeff "tan" = 2
-  | subterm_coeff "arctan" = 100
-  | subterm_coeff "sinh" = 2
-  | subterm_coeff "cosh" = 2
-  | subterm_coeff "tanh" = 2
-  | subterm_coeff "sqrt" = 100
-  | subterm_coeff _ = 1; 
+val subterm_coeff_map =
+  StringMap.fromList
+   [("ln", 100),
+    ("exp", 100),
+    ("sin", 100),
+    ("cos", 100),
+    ("tan", 2),
+    ("arctan", 100),
+    ("sinh", 2),
+    ("cosh", 2),
+    ("tanh", 2),
+    ("sqrt", 100)];
+
+fun subterm_coeff s = 
+  case StringMap.peek subterm_coeff_map s of
+      SOME n => n
+    | NONE => 1;
 
 (* Default precedence = by arity *)
 
