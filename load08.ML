@@ -19,11 +19,11 @@ fun timeap f x =
         val result = f x
     in TextIO.print (end_timing start); result end;
 
-fun pr x = timeap Tptp.prove {filename=x};
+fun pr x = timeap Tptp.prove {mapping = Tptp.defaultTptpMapping, filename=x};
 (*
 fun pr x = timeap prove x;
+PolyML.profiling 2;
+Useful.traceLevel := 2; 
+PolyML.exception_trace (fn () => pr "/Users/lp15/Arith/metis-rcf/tptp/trying/p.tptp");  
 *)
 
-Useful.traceLevel := 2; 
-(*PolyML.profiling 2;*)
-PolyML.exception_trace (fn () => pr "/Users/lp15/Arith/metis-rcf/tptp/trying/abs-problem-1.tptp");  
