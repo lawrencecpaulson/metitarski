@@ -71,6 +71,15 @@ fun isOrderTaut th =
         | neg t = List.exists (Term.equal t) ge_ts
   in  List.exists pos (ge_ts@gt_ts) orelse List.exists neg (le_ts@lt_ts) end;
 
+fun swap_le (true, ("<=",[t,u])) = SOME (true, ("<=",[u,t]))
+  | swap_le _ = NONE;
+
+(*A clause that contains literals of the form x<=y and x>=y is a tautology.*)
+fun isLinearTaut th =
+  let val lset = clause th
+      val swaps = List.mapPartial swap_le (LiteralSet.toList lset)
+  in  List.exists (fn u => LiteralSet.member u lset) swaps end;
+
 local
   fun chk (_,NONE) = NONE
     | chk ((pol,atm), SOME set) =
@@ -81,7 +90,7 @@ local
         SOME _ => false
       | NONE => true;
 in
-  fun isTautology th = isPropTautology th orelse isOrderTaut th
+  fun isTautology th = isPropTautology th orelse isLinearTaut th orelse isOrderTaut th
 end;
 
 (* Contradictions *)
