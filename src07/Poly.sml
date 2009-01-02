@@ -418,10 +418,46 @@ fun mk_relation (a, Fn ("+",[t1,t2])) = (*t2 is "biggest" term in Horner nf*)
 fun affix_sign true  fm = fm
   | affix_sign false fm = simp_Not fm;
      
+fun simp_eq_zero (Fn("arctan",[s]), lits) = 
+      (simp_Atom("=",[s, Fn("0",[])]), lits)
+  | simp_eq_zero (Fn("exp",[s]), lits) = (Formula.False, lits)
+  | simp_eq_zero (Fn("ln",[s]), lits) = 
+      (simp_Atom("=",[s, Fn("1",[])]), lits)
+  | simp_eq_zero (Fn("sqrt",[s]), lits) = 
+      (simp_Atom("<=",[s, Fn("0",[])]), lits)
+  | simp_eq_zero (s, lits) =
+      (simp_Atom("=",[s, Fn("0",[])]), lits);
+
+fun simp_le_zero (Fn("arctan",[s]), lits) = 
+      (simp_Atom("<=",[s, Fn("0",[])]), lits)
+  | simp_le_zero (Fn("exp",[s]), lits) = (Formula.False, lits)
+  | simp_le_zero (Fn("ln",[s]), lits) = 
+      (simp_Atom("<=",[s, Fn("1",[])]), lits)
+  | simp_le_zero (Fn("sqrt",[s]), lits) = 
+      (simp_Atom("<=",[s, Fn("0",[])]), lits)
+  | simp_le_zero (s, lits) =
+      (simp_Atom("<=",[s, Fn("0",[])]), lits);
+
+fun simp_ge_zero (Fn("arctan",[s]), lits) =
+      (simp_Atom("<=",[Fn("0",[]), s]), lits)
+  | simp_ge_zero (Fn("exp",[s]), lits) = (Formula.True, lits)
+(**
+  | simp_ge_zero (Fn("ln",[s]), lits) =
+      (simp_Atom("<=",[Fn("1",[]), s])), 
+       (simp_Atom("<=",[s, Fn("0",[])])) :: lits)
+**)
+  | simp_ge_zero (Fn("sqrt",[s]), lits) = (Formula.True, lits)
+  | simp_ge_zero (s, lits) = (simp_Atom("<=",[Fn("0",[]), s]), lits);
+
+fun simp_rel_zero (Formula.Atom("=",[s, Fn("0",[])]), lits) = simp_eq_zero (s, lits)
+  | simp_rel_zero (Formula.Atom("<=",[s, Fn("0",[])]), lits) = simp_le_zero (s, lits)
+  | simp_rel_zero (Formula.Atom("<=",[Fn("0",[]), s]), lits) = simp_ge_zero (s, lits)
+  | simp_rel_zero (lit, lits) = (lit, lits);
+
 infix ##;
 
 fun metis_poly_lit_aux (pol, (a,[s,t])) = 
-      (affix_sign pol ## I) (mk_relation (a, metis_poly_term (Fn("-",[s,t]))))
+      (affix_sign pol ## I) (simp_rel_zero (mk_relation (a, metis_poly_term (Fn("-",[s,t])))))
   | metis_poly_lit_aux (pol, (a,ts)) = 
       (affix_sign pol ## I) (simplify_Atom (a, map metis_poly_term ts))  (*SOME OTHER PREDICATE?*);
 
