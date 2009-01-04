@@ -298,30 +298,28 @@ fun rational_fn (Fn ("+",[Fn("0",[]), t])) = rational_fn t
   | rational_fn (Fn ("/",[t1,t2])) =
       let val (nu1,de1,divs1) = nontriv (rational_fn t1)
           and (nu2,de2,divs2) = nontriv_inv (rational_fn t2)
-      in  (Fn ("*",[nu1,de2]), eval_Fn ("*",[de1,nu2]), TermSet.union divs1 divs2)  end
+      in  (Fn ("*",[nu1,de2]), eval_Fn ("*",[de1,nu2]), divs1 @ divs2)  end
   | rational_fn (Fn (a,[t1,t2])) =
       let val (nu1,de1,divs1) = nontriv (rational_fn t1)
           and (nu2,de2,divs2) = nontriv (rational_fn t2)
       in  case a of
       	     "+" => (Fn ("+", [Fn ("*",[nu1,de2]), Fn ("*",[nu2,de1])]),
-      	             eval_Fn ("*",[de1,de2]),
-      	             TermSet.addList (TermSet.union divs1 divs2) [de1,de2])
+      	             eval_Fn ("*",[de1,de2]), [de1,de2] @ (divs1 @ divs2))
       	   | "-" => (Fn ("-", [Fn ("*",[nu1,de2]), Fn ("*",[nu2,de1])]),
-      	             eval_Fn ("*",[de1,de2]),
-      	             TermSet.addList (TermSet.union divs1 divs2) [de1,de2])
-      	   | "*" => (Fn ("*",[nu1,nu2]), eval_Fn ("*",[de1,de2]), TermSet.union divs1 divs2)
-      	   | _ => (Fn (a,[t1,t2]), one, TermSet.empty)
+      	             eval_Fn ("*",[de1,de2]), [de1,de2] @ (divs1 @ divs2))
+      	   | "*" => (Fn ("*",[nu1,nu2]), eval_Fn ("*",[de1,de2]), divs1 @ divs2)
+      	   | _ => (Fn (a,[t1,t2]), one, [])
       end
   | rational_fn (Fn ("-",[t])) = 
       let val (nu,de,divs) = rational_fn t
       in  (Fn ("-",[nu]), de, divs)  end
-  | rational_fn t = (t, one, TermSet.empty);
+  | rational_fn t = (t, one, []);
 
-fun map_accum f [] = ([], TermSet.empty)
+fun map_accum f [] = ([], [])
   | map_accum f (t::ts) =
       let val (ys,zs1) = map_accum f ts
           val (y,zs2) = f t
-      in  (y::ys, TermSet.union zs1 zs2)  end;
+      in  (y::ys, zs1 @ zs2)  end;
 
 fun simp_mk_quo (Fn ("+",[s,t]), r) = eval_Fn ("+",[simp_mk_quo (s,r), simp_mk_quo (t,r)])
   | simp_mk_quo (Fn ("*",[s,t]), r) = eval_Fn ("*",[s, simp_mk_quo (t,r)])  (*coeff is in t*)
@@ -347,7 +345,7 @@ fun cancel_common (nu,de,divs) =
       and des = addfacts [] de
       val cans = TermSet.intersect (TermSet.fromList nus) (TermSet.fromList des)
   in  if TermSet.null cans then (nu,de,divs) 
-      else (delfact nus cans, delfact des cans, TermSet.union cans divs) 
+      else (delfact nus cans, delfact des cans, TermSet.toList cans @ divs) 
   end;
 
 (*Simplify a rational function when the denominator is a rational number.*)
@@ -372,10 +370,14 @@ fun simp_Atom (fname, [Fn("-",[s]), Fn("-",[t])]) = simp_Atom (fname, [t,s])
       numeric_eval_apply_lit fname (map (valOf o dest_rational) args) 
       handle Option => Formula.Atom (fname, args);
 
+fun make_eqzero_literal t = simp_Atom ("=", [t, Fn("0",[])]);
+
 (*Invoke a predicate, flattening each arithmetic expression to a single rational function*)
 fun simplify_Atom (fname, args) = 
       let val (rats,divs) = map_accum simp_rational args
-      in  (simp_Atom (fname, rats), divs)  end;
+      in  (simp_Atom (fname, rats), 
+           map (make_eqzero_literal o arith_simplify_term) divs)  
+      end;
 
 val algebraic_ops = ["*","+","-","rational"];
 
@@ -422,7 +424,8 @@ fun simp_eq_zero (Fn("arctan",[s]), lits) =
       (simp_Atom("=",[s, Fn("0",[])]), lits)
   | simp_eq_zero (Fn("exp",[s]), lits) = (Formula.False, lits)
   | simp_eq_zero (Fn("ln",[s]), lits) = 
-      (simp_Atom("=",[s, Fn("1",[])]), lits)
+      (simp_Atom("=",[s, Fn("1",[])]), 
+       (simp_Atom("<=",[s, Fn("0",[])])) :: lits)
   | simp_eq_zero (Fn("sqrt",[s]), lits) = 
       (simp_Atom("<=",[s, Fn("0",[])]), lits)
   | simp_eq_zero (s, lits) =
@@ -432,7 +435,8 @@ fun simp_le_zero (Fn("arctan",[s]), lits) =
       (simp_Atom("<=",[s, Fn("0",[])]), lits)
   | simp_le_zero (Fn("exp",[s]), lits) = (Formula.False, lits)
   | simp_le_zero (Fn("ln",[s]), lits) = 
-      (simp_Atom("<=",[s, Fn("1",[])]), lits)
+      (simp_Atom("<=",[s, Fn("1",[])]), 
+       (simp_Atom("<=",[s, Fn("0",[])])) :: lits)
   | simp_le_zero (Fn("sqrt",[s]), lits) = 
       (simp_Atom("<=",[s, Fn("0",[])]), lits)
   | simp_le_zero (s, lits) =
@@ -441,11 +445,9 @@ fun simp_le_zero (Fn("arctan",[s]), lits) =
 fun simp_ge_zero (Fn("arctan",[s]), lits) =
       (simp_Atom("<=",[Fn("0",[]), s]), lits)
   | simp_ge_zero (Fn("exp",[s]), lits) = (Formula.True, lits)
-(**
   | simp_ge_zero (Fn("ln",[s]), lits) =
-      (simp_Atom("<=",[Fn("1",[]), s])), 
-       (simp_Atom("<=",[s, Fn("0",[])])) :: lits)
-**)
+      (simp_Atom("<=",[Fn("1",[]), s]), 
+       (simp_Atom("<=",[s, Fn("0",[])]) :: lits))
   | simp_ge_zero (Fn("sqrt",[s]), lits) = (Formula.True, lits)
   | simp_ge_zero (s, lits) = (simp_Atom("<=",[Fn("0",[]), s]), lits);
 
@@ -469,13 +471,9 @@ fun metis_poly_lit (pol, ("lgen",[Fn("0",[]),s,t])) =
       metis_poly_lit (not pol, ("<=",[t,s]))
   | metis_poly_lit (pol, (a,ts)) = 
       if List.all is_ground ts then metis_poly_lit_aux (pol, (a,ts)) 
-      else (affix_sign pol (Formula.Atom (a,ts)), TermSet.empty);
+      else (affix_sign pol (Formula.Atom (a,ts)), []);
 
-fun make_eqzero_literal t = simp_Atom ("=", [t, Fn("0",[])]);
-
-fun simp_divs divs = 
-  List.filter (not o Formula.equal Formula.False)
-    (map (make_eqzero_literal o arith_simplify_term) (TermSet.toList divs))
+fun simp_divs divs = List.filter (not o Formula.equal Formula.False) divs
 
 fun metis_poly_lits cl_lits =
   let val (lits,zlits) = map_accum metis_poly_lit cl_lits
