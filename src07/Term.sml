@@ -271,7 +271,7 @@ local
             "rational" => sz n vs tms
           | "+"        => sz (n+7) vs (args @ tms)
           | "-"        => sz (n+7) vs (args @ tms)
-          | "*"        => sz (n+7) vs (args @ tms)
+          | "*"        => sz (n+12) vs (args @ tms)
           | "^"        => sz (n+7) vs (args @ tms)
           | "/"        => sz (n+40) vs (args @ tms)
           | "abs"      => sz (n+900) vs (args @ tms)
