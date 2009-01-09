@@ -41,8 +41,8 @@ datatype waiting =
 
 val default : parameters =
      {symbolsWeight = 1.0,
-      literalsWeight = 0.2,  (*Many of our proofs involve clauses with six literals or more*)
-      variablesWeight = 0.0,
+      literalsWeight = 0.1,  (*Many of our proofs involve clauses with six literals or more*)
+      variablesWeight = 0.4,
       models = []};  (*LCP: Getting rid of models makes a big, overall improvement*)
 
 fun size (Waiting {clauses,...}) = Heap.size clauses;
