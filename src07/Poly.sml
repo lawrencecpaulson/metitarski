@@ -437,6 +437,11 @@ fun simp_le_zero (Fn("arctan",[s]), lits) =
   | simp_le_zero (Fn("ln",[s]), lits) = 
       (simp_Atom("<=",[s, Fn("1",[])]), 
        (simp_Atom("<=",[s, Fn("0",[])])) :: lits)
+  | simp_le_zero (Fn("cosh",[s]), lits) = (Formula.False, lits)
+  | simp_le_zero (Fn("sinh",[s]), lits) = 
+      (simp_Atom("<=",[s, Fn("0",[])]), lits)
+  | simp_le_zero (Fn("tanh",[s]), lits) = 
+      (simp_Atom("<=",[s, Fn("0",[])]), lits)
   | simp_le_zero (Fn("sqrt",[s]), lits) = 
       (simp_Atom("<=",[s, Fn("0",[])]), lits)
   | simp_le_zero (s, lits) =
@@ -448,11 +453,15 @@ fun simp_ge_zero (Fn("arctan",[s]), lits) =
   | simp_ge_zero (Fn("ln",[s]), lits) =
       (simp_Atom("<=",[Fn("1",[]), s]), 
        (simp_Atom("<=",[s, Fn("0",[])]) :: lits))
+  | simp_ge_zero (Fn("cosh",[s]), lits) = (Formula.True, lits)
+  | simp_ge_zero (Fn("sinh",[s]), lits) =
+      (simp_Atom("<=",[Fn("0",[]), s]), lits)
+  | simp_ge_zero (Fn("tanh",[s]), lits) =
+      (simp_Atom("<=",[Fn("0",[]), s]), lits)
   | simp_ge_zero (Fn("sqrt",[s]), lits) = (Formula.True, lits)
   | simp_ge_zero (s, lits) = (simp_Atom("<=",[Fn("0",[]), s]), lits);
 
-fun simp_rel_zero (Formula.Atom("=",[s, Fn("0",[])]), lits) = simp_eq_zero (s, lits)
-  | simp_rel_zero (Formula.Atom("<=",[s, Fn("0",[])]), lits) = simp_le_zero (s, lits)
+fun simp_rel_zero (Formula.Atom("<=",[s, Fn("0",[])]), lits) = simp_le_zero (s, lits)
   | simp_rel_zero (Formula.Atom("<=",[Fn("0",[]), s]), lits) = simp_ge_zero (s, lits)
   | simp_rel_zero (lit, lits) = (lit, lits);
 
