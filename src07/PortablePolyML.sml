@@ -70,13 +70,8 @@ end;
 
 fun randomBool () = randomInt 2 = 0;
 
-fun randomWord () =
-    let
-      val h = Word.fromInt (randomInt 65536)
-      and l = Word.fromInt (randomInt 65536)
-    in
-      Word.orb (Word.<< (h,0w16), l)
-    end;
+val wr = ref 0wx8863;
+fun randomWord () = (wr := !wr + 0wx756A; Word.andb(!wr,0wxFFFF));
 
 end
 
