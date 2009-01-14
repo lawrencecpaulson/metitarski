@@ -1,3 +1,11 @@
+MetiTarski release 1.1  14-01-2009
+
+* Tuning and heuristic improvements, with significantly faster performance.
+
+* The parser now indicates the approximate location of syntax errors. (Thanks to Joe Hurd!)
+
+MetiTarski release 1.0  02-12-2008
+
 * Corrected serious errors in the exp upper bound definitions.
 
 * Moved the most accurate approximations to separate files of extended bounds in order to improve performance for the harder problems, many of which do not require accuracy at all.
