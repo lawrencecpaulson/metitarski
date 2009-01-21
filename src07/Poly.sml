@@ -420,9 +420,8 @@ fun mk_relation (a, Fn ("+",[t1,t2])) = (*t2 is "biggest" term in Horner nf*)
 fun affix_sign true  fm = fm
   | affix_sign false fm = simp_Not fm;
      
-fun simp_eq_zero (Fn("arctan",[s]), lits) = 
-      (simp_Atom("=",[s, Fn("0",[])]), lits)
-  | simp_eq_zero (Fn("exp",[s]), lits) = (Formula.False, lits)
+(*But not arctan(0) = 0*)
+fun simp_eq_zero (Fn("exp",[s]), lits) = (Formula.False, lits)
   | simp_eq_zero (Fn("ln",[s]), lits) = 
       (simp_Atom("=",[s, Fn("1",[])]), 
        (simp_Atom("<=",[s, Fn("0",[])])) :: lits)
