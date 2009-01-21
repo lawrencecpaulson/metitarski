@@ -22,7 +22,8 @@ fun is_special_function_term (Term.Var _)    = false
   | is_special_function_term (Term.Fn(f,[])) = false
   | is_special_function_term (Term.Fn(f,_))  = Poly.is_special_function f;
 
-(*It seems natural to include the further condition Poly.is_ground u. However, it did not help when we only performed splitting if no other inferences were possible.*)
+(*It seems natural to include the further condition Poly.is_ground u or Poly.is_ground t. However, 
+  it appears to make no difference.*)
 fun is_elem_prod (Term.Fn("*", [t,u])) = is_special_function_term t andalso not (Poly.is_numeric u)
   | is_elem_prod _ = false;
 
@@ -69,6 +70,9 @@ fun make_split (cl, (pol,atm), lits) =
                     "\n...at literal " ^ Print.toString Literal.pp (pol,atm) ^ "\n")
       val lits = delFirstLit ((pol,atm),lits)
       val ("<=",[(Term.Fn("*", [t,u])), v]) = orient_split atm
+      val _ = chatting 2 andalso 
+              chat ("\n  t = " ^ Print.toString Term.pp t ^ ";  u = " ^ Print.toString Term.pp u ^ 
+                    "\n  v = " ^ Print.toString Term.pp v ^ "\n")
       open Poly
   in 
       if is_special_function_term t then
