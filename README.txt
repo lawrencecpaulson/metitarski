@@ -1,39 +1,47 @@
-Please note that this software is in a rudimentary state! Hints and bugfixes welcomed.
+Please note that this software is in a rudimentary state! Hints and bugfixes are welcomed.
 
-THIS VERSION requires QEPCAD B version 1.49 (released 29-02-2008) or later, which can be
+BUILDING METITARSKI
+
+This version requires QEPCAD B version 1.49 (released 29-02-2008) or later, which can be
 obtained from
 	http://www.cs.usna.edu/~qepcad/B/QEPCAD.html
 
 To build, you need Poly/ML. The Makefile probably will require modification to
 work on your system. It needs to locate Poly/ML and furthermore its libraries
 unless they have been installed centrally. Tips on how to make this portable are
-requested.
+requested!
 
-Directory scripts contains Perl scripts that are necessary in order to generate
-and run problem sets.
+AXIOM AND PROBLEM FILES
 
 Directory tptp contains axiom and problem files. The problem files use the
 "include" directive to insert axioms relevant to the functions mentioned in
-those problems. In order to expand these directives, you must change to
-directory tptp and invoke the addaxioms script. Example, to generate the
-problems of directory "TestDir", type
+those problems. The pathname mentioned by such a directive is looked up relative
+to a base directory, which can be specified to MetiTarski using the --tptp
+command line option. If that option is not used, the base directory is obtained
+from the current setting of the TPTP environment variable. If an included file
+is not found, MetiTarski will terminate with an error message of the following
+format:
 
-	addaxioms.pl --in Problems --outdir TestDir
-
-You can add further axiom files to all problems by naming them in this command.
+  FATAL ERROR: Exception IO raised: name = yyy.ax function = TextIO.openIn  file = zzz.tptp
 
 To run MetiTarski on an individual problem, use the binary executable, metit. 
 here is an example:
 
-	 metit --verbose 0 --show proof atan-problem-15.tptp 
+	 metit --verbose 0 --show proof atan-problem-15.tptp --tptp ..
 
-Here we see two options being given. The first suppresses all prover output
+Here we see three options being given. The first suppresses all prover output
 apart from the final result. The second requests the prover to display the final proof.
-The default value of "verbose" is 1, whilst 2 presents more detail.
+The default value of "verbose" is 1, whilst 2 presents more detail. The third option
+specifies the TPTP directory.
+
+PERL SCRIPTS
+
+Directory scripts contains Perl scripts that are useful for generating and running
+problem sets: runmetit and addaxioms.
 
 To run MetiTarski on a problem directory, use the Perl script runmetit. 
 
-	runmetit.pl --time 10 --proofs
+	runmetit.pl --time 10 --proofs --tptp $HOME/metit-1.2/tptp
 
 The option --time limits the processor time in seconds, but the time limit  
 applies independently to the parent (Metis) process and child (QEPCAD) process.
@@ -41,16 +49,47 @@ Therefore, each run can take up to double the specified time. The option --proof
 produces proofs as new files having the same names as the original problems.
 Other options are documented in the script itself.
 
+The addaxioms script expands "include" directives at the source level in a set
+of problem files, creating a directory of problem files in which each occurrence
+of "include" has been replaced by the corresponding axioms. It can be useful for
+debugging, perhaps to eliminate axioms that you believe to be irrelevant in the
+hope of obtaining proof. The TPTP base directory is identified, as usual, by the
+--tptp option if it is provided and otherwise by the TPTP environment variable.
+
+For example, one way to generate a directory of expanded problems is to visit
+the tptp directory and type the command
+
+	addaxioms.pl --in Problems --outdir TestDir --tptp .
+
+You can add further axiom files to all problems by naming them in this command.
+
+INPUT SYNTAX AND PROBLEM PREPARATION
+
 Problem syntax uses TPTP format extended with infix notation for arithmetic formulas.
 Decimal notation is accepted: a decimal such as 1.23 abbreviates the fraction 123/100.
 To express a floating point number, write an expression such as 1.8*10^-18.
 Unfortunately, the parser is rudimentary and you may find it difficult to diagnose
 syntax errors.
 
+The approximations for the sine and cosine functions become extremely inaccurate
+once their argument exceeds 6 in absolute value. Proofs concerning those
+functions outside of this range will almost certainly fail. For many
+applications, proof can be obtained by generalising the problem to eliminate the
+sine and cosine functions in favour of new variables subject of the constraint
+X^2 + Y^2 = 1. Note that a separate pair of variables is necessary for each
+different argument of those functions.
+
+Unfortunately, the decision procedure is hyper exponential in the number of
+variables, and MetiTarski is unlikely to be useful for problems containing more
+than five variables. Also, please note that MetiTarski can only prove
+inequalities, not equalities.
+
 You will naturally want to try it on your own problems. You have to convert them
 to MetiTarski syntax and insert the relevant "include" directives. Use the
-supplied problems as examples. I hope you will share any new problems, whether
+supplied problems as examples. Please is share any new problems, whether
 MetiTarski can solve them or not.
 
 Lawrence C Paulson and Behzad Akbarpour
 Computer Laboratory, University of Cambridge
+
+

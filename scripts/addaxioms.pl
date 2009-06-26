@@ -1,14 +1,16 @@
 #!/usr/bin/perl -w
 #Inputs:  1. A directory of problems in TPTP format (given by --indir <dir>)
 #         2. The name of the output directory (given by --outdir <dir>)
-#         3. Axiom files on the standard input (possibly more than one)
+#         3. The name of the base TPTP directory, whence included files are sought
+#         4. Axiom files on the standard input (possibly more than one)
 #Action: copy problems from indir to outdir, appending the axioms to each.
 
 use strict;
 use Getopt::Long;
 
 my ($indir, $outdir);
-my $replace = 0;
+my $tptp = $ENV{"TPTP"};  # As usual, the default setting comes from the environment variable.
+my $replace = 0;          # if set, allows overwriting of the output directory
 
 my $current_date = localtime;
 my ($sec,$min,$hour,$mday,$mon,$year) = localtime; 
@@ -16,16 +18,20 @@ my $yyyymmdd = sprintf "%4d-%02d-%02d", $year+1900, $mon+1, $mday;
 
 my $command = "% $yyyymmdd: addaxioms.pl @ARGV";
 
-GetOptions ('indir=s' => \$indir, 'outdir=s' => \$outdir, 'replace' => \$replace) 
+GetOptions ('indir=s' => \$indir, 'outdir=s' => \$outdir, 'tptp=s' => \$tptp, 'replace' => \$replace) 
  and defined ($indir) and defined ($outdir)
- or die "usage: --indir <dir> --outdir <dir> --replace <axiom-file>\n";
+ or die "usage: --indir <dir> --outdir <dir> [--tptp <dir>] --replace  <axiom-file> ...  <axiom-file>\n";
 
 unless (-d $indir) { die "invalid input directory $indir\n" }
 unless (defined ($outdir)) { die "must specify the output directory, using --out <dir>\n" }
 if ($indir eq $outdir) { die "the input and output directories must be different\n" }
 
+unless (defined($tptp)) { die "The TPTP environment variable is unset and --tptp was not given.\n" }
+unless (-d $tptp) { die "Invalid TPTP directory $tptp\n" }
+
 my @axioms = ();
 
+#Accumulate the contents of the axiom files listed on the command line.
 foreach my $axfile (@ARGV) {
   print "Reading axiom file $axfile\n";
   open AXFILE, "$axfile" or die "\nFATAL ERROR:\nUnable to open the input file $axfile: $!";
@@ -50,8 +56,8 @@ foreach my $file (readdir INDIR) {
     last if /%%%%AXIOMS/;  #removes any existing axioms added by this script
     if (/^include *\( *'([^'()]*)' *\) *\.$/) {
       print "INCLUDE directive: $1\n";
-      open AXFILE, "$1" or die "\nFATAL ERROR:\nUnable to open the input file $1: $!";
-      @localaxioms = (@localaxioms,"%%%%AXIOMS INCLUDED FROM $1\n",<AXFILE>, "\n");   
+      open AXFILE, "$tptp/$1" or die "\nFATAL ERROR:\nUnable to open the input file $tptp/$1: $!";
+      @localaxioms = (@localaxioms,"%%%%AXIOMS INCLUDED FROM $tptp/$1\n",<AXFILE>, "\n");   
       close AXFILE;
     } else {
       print OUTFILE;

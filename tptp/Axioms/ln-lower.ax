@@ -4,7 +4,7 @@
 %   ln(y) <= lnupper(y,n) for all y>0. Thus -lnupper(1/x,n) <= -ln(1/x) for all x>0
 % and lnlower(x,n) = -lnupper(1/x,n) <= -ln(1/x) = ln(x).
 
-% The original upper bounds are based on continued fractions.
+% They are derived from upper bounds that are based on continued fractions.
 
 % Agrees with ln(X) when X=1.
 cnf(log_lower_bound_cf1,axiom,

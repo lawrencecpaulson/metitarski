@@ -15,9 +15,9 @@ my $verbose = 0;
 my $proofs = 0;
 my $maxweight = 0;
 my $decimals=1;   #number of decimal places for runtimes
-my $suffix;
-GetOptions ('time=i' => \$timelim, 'decimals=i' => \$decimals, 'maxweight=i' => \$maxweight, 'stdout' => \$stdout, 'proofs' => \$proofs, 'verbose=i' => \$verbose, 'suffix=s' => \$suffix)
-  or die "usage: [--time=i] [--stdout] [--verbose=i] [--suffix=s] <files>\n";
+my ($suffix, $tptp);
+GetOptions ('time=i' => \$timelim, 'decimals=i' => \$decimals, 'tptp=s' => \$tptp, 'maxweight=i' => \$maxweight, 'stdout' => \$stdout, 'proofs' => \$proofs, 'verbose=i' => \$verbose, 'suffix=s' => \$suffix)
+  or die "usage: [--time=i] [--decimals=i] [--tptp=s] [--maxweight=i] [--stdout] [--proofs] [--verbose=i] [--suffix=s] <files>\n";
 
 my $options=$ENV{'OPTS'};
 
@@ -30,6 +30,12 @@ my $yyyymmdd = sprintf "%4d-%02d-%02d", $year+1900, $mon+1, $mday;
 
 my $switches = " --verbose $verbose";
 $switches .= $proofs == 1 ? " --show proof" : "";
+
+if (defined($tptp)) {
+  unless (-d $tptp) { die "Invalid TPTP directory $tptp\n" }
+  $switches .= " --tptp $tptp";
+};   
+
 $switches .= " --maxweight $maxweight" if ($maxweight);
 
 @ARGV = glob "*.tptp" if (@ARGV == 0); #no filenames given?  Default is all .tptp files
