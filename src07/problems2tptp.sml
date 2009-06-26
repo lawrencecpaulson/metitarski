@@ -60,11 +60,27 @@ fun outputProblem outputDir {name,comments,goal} =
           (if null comment_footer then [] else "" :: comment_footer) @
           [comment_bar]
 
-      val goal = Formula.parse goal
-      val formulas =
-          [Tptp.FofFormula {name = "goal", role = "conjecture", formula = goal}]
+      val includes = []
 
-      val problem = {comments = comments, formulas = formulas}
+      val formulas =
+          let
+            val name = "goal"
+            val role = Tptp.ConjectureRole
+            val body = Tptp.FofFormulaBody (Formula.parse goal)
+            val source = Tptp.NoFormulaSource
+          in
+            [Tptp.Formula
+               {name = name,
+                role = role,
+                body = body,
+                source = source}]
+          end
+
+      val problem =
+          Tptp.Problem
+            {comments = comments,
+             includes = includes,
+             formulas = formulas}
 
       val mapping = Tptp.defaultTptpMapping
 

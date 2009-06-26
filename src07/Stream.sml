@@ -13,7 +13,7 @@ val pair = Useful.pair;
 val funpow = Useful.funpow;
 
 (* ------------------------------------------------------------------------- *)
-(* The datatype declaration encapsulates all the primitive operations        *)
+(* The stream type.                                                          *)
 (* ------------------------------------------------------------------------- *)
 
 datatype 'a stream =
@@ -21,7 +21,7 @@ datatype 'a stream =
   | Cons of 'a * (unit -> 'a stream);
 
 (* ------------------------------------------------------------------------- *)
-(* Stream constructors                                                       *)
+(* Stream constructors.                                                      *)
 (* ------------------------------------------------------------------------- *)
 
 fun repeat x = let fun rep () = Cons (x,rep) in rep () end;
@@ -31,7 +31,7 @@ fun count n = Cons (n, fn () => count (n + 1));
 fun funpows f x = Cons (x, fn () => funpows f (f x));
 
 (* ------------------------------------------------------------------------- *)
-(* Stream versions of standard list operations: these should all terminate   *)
+(* Stream versions of standard list operations: these should all terminate.  *)
 (* ------------------------------------------------------------------------- *)
 
 fun cons h t = Cons (h,t);
@@ -93,7 +93,7 @@ fun take 0 _ = Nil
 fun drop n s = funpow n tl s handle Empty => raise Subscript;
 
 (* ------------------------------------------------------------------------- *)
-(* Stream versions of standard list operations: these might not terminate    *)
+(* Stream versions of standard list operations: these might not terminate.   *)
 (* ------------------------------------------------------------------------- *)
 
 local
@@ -141,31 +141,48 @@ fun mapPartial f =
       mp
     end;
 
-fun mapsPartial f =
+fun mapsPartial f g =
     let
-      fun mm _ Nil = Nil
-        | mm s (Cons (x, xs)) =
+      fun mp s Nil = g s
+        | mp s (Cons (h,t)) =
           let
-            val (yo, s') = f x s
-            val t = mm s' o xs
+            val (h,s) = f h s
           in
-            case yo of NONE => t () | SOME y => Cons (y, t)
+            case h of
+              NONE => mp s (t ())
+            | SOME h => Cons (h, fn () => mp s (t ()))
           end
     in
-      mm
+      mp
+    end;
+
+fun mapConcat f =
+    let
+      fun mc Nil = Nil
+        | mc (Cons (h,t)) = append (f h) (fn () => mc (t ()))
+    in
+      mc
+    end;
+
+fun mapsConcat f g =
+    let
+      fun mc s Nil = g s
+        | mc s (Cons (h,t)) =
+          let
+            val (l,s) = f h s
+          in
+            append l (fn () => mc s (t ()))
+          end
+    in
+      mc
     end;
 
 (* ------------------------------------------------------------------------- *)
-(* Stream operations                                                         *)
+(* Stream operations.                                                        *)
 (* ------------------------------------------------------------------------- *)
 
 fun memoize Nil = Nil
-  | memoize (Cons (h,t)) =
-    let
-      val t = fn () => memoize (t ())
-    in
-      Cons (h, Lazy.memoize t)
-    end;
+  | memoize (Cons (h,t)) = Cons (h, Lazy.memoize (fn () => memoize (t ())));
 
 fun concatList [] = Nil
   | concatList (h :: t) = append h (fn () => concatList t);

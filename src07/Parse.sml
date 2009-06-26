@@ -3,7 +3,7 @@
 (* Copyright (c) 2001-2008 Joe Hurd, distributed under the GNU GPL version 2 *)
 (* ========================================================================= *)
 
-structure Parse (*:> Parse*) =
+structure Parse :> Parse =
 struct
 
 open Useful;

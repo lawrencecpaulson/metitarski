@@ -30,7 +30,7 @@ fun clause_to_string cl = Print.toString Clause.pp cl;
 fun clauses_to_string cls = Print.toString (Print.ppList Clause.pp) cls;
 
 (* ------------------------------------------------------------------------- *)
-(* Parameters.                                                               *)
+(* A type of resolution proof procedures.                                    *)
 (* ------------------------------------------------------------------------- *)
 
 type parameters =

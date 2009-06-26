@@ -7,7 +7,7 @@ signature Stream =
 sig
 
 (* ------------------------------------------------------------------------- *)
-(* The stream type                                                           *)
+(* The stream type.                                                          *)
 (* ------------------------------------------------------------------------- *)
 
 datatype 'a stream = Nil | Cons of 'a * (unit -> 'a stream)
@@ -16,7 +16,7 @@ datatype 'a stream = Nil | Cons of 'a * (unit -> 'a stream)
 (* val stream4 = let fun s4 () = Stream.Cons (4,s4) in s4 () end; *)
 
 (* ------------------------------------------------------------------------- *)
-(* Stream constructors                                                       *)
+(* Stream constructors.                                                      *)
 (* ------------------------------------------------------------------------- *)
 
 val repeat : 'a -> 'a stream
@@ -26,7 +26,7 @@ val count : int -> int stream
 val funpows : ('a -> 'a) -> 'a -> 'a stream
 
 (* ------------------------------------------------------------------------- *)
-(* Stream versions of standard list operations: these should all terminate   *)
+(* Stream versions of standard list operations: these should all terminate.  *)
 (* ------------------------------------------------------------------------- *)
 
 val cons : 'a -> (unit -> 'a stream) -> 'a stream
@@ -57,7 +57,7 @@ val take : int -> 'a stream -> 'a stream  (* raises Subscript *)
 val drop : int -> 'a stream -> 'a stream  (* raises Subscript *)
 
 (* ------------------------------------------------------------------------- *)
-(* Stream versions of standard list operations: these might not terminate    *)
+(* Stream versions of standard list operations: these might not terminate.   *)
 (* ------------------------------------------------------------------------- *)
 
 val length : 'a stream -> int
@@ -74,10 +74,18 @@ val concat : 'a stream stream -> 'a stream
 
 val mapPartial : ('a -> 'b option) -> 'a stream -> 'b stream
 
-val mapsPartial : ('a -> 's -> 'b option * 's) -> 's -> 'a stream -> 'b stream
+val mapsPartial :
+    ('a -> 's -> 'b option * 's) -> ('s -> 'b stream) -> 's ->
+    'a stream -> 'b stream
+
+val mapConcat : ('a -> 'b stream) -> 'a stream -> 'b stream
+
+val mapsConcat :
+    ('a -> 's -> 'b stream * 's) -> ('s -> 'b stream) -> 's ->
+    'a stream -> 'b stream
 
 (* ------------------------------------------------------------------------- *)
-(* Stream operations                                                         *)
+(* Stream operations.                                                        *)
 (* ------------------------------------------------------------------------- *)
 
 val memoize : 'a stream -> 'a stream

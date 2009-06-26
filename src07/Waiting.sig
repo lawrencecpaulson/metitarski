@@ -66,8 +66,8 @@ val pp : waiting Print.pp
 (* Adding new clauses.                                                       *)
 (* ------------------------------------------------------------------------- *)
 
-val set_maxweight : int -> unit
-val maxweight_used : real ref
+val set_maxweight : int -> unit  (*LCP*)
+val maxweight_used : real ref    (*LCP*)
 
 val add : waiting -> distance * Clause.clause list -> waiting
 

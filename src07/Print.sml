@@ -550,6 +550,7 @@ val initialState =
          lineSize = lineSize}
     end;
 
+(*BasicDebug
 fun checkState state =
     (let
        val State {blocks, lineIndent = _, lineSize} = state
@@ -561,6 +562,7 @@ fun checkState state =
      end
      handle Error err => raise Bug err)
     handle Bug bug => raise Bug ("Print.checkState: " ^ bug);
+*)
 
 fun isFinalState state =
     let
@@ -1025,8 +1027,9 @@ local
   fun executeAddNewline lineLength lines state =
       let
         val (lines,state) = executeAddString lineLength "" lines state
+        val (lines,state) = executeBigBreak lineLength lines state
       in
-        executeBigBreak lineLength lines state
+        executeAddString lineLength "" lines state
       end;
 
   fun final lineLength lines state =

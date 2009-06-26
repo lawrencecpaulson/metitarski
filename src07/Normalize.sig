@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* NORMALIZING FORMULAS                                                      *)
-(* Copyright (c) 2001-2007 Joe Hurd, distributed under the GNU GPL version 2 *)
+(* Copyright (c) 2001-2009 Joe Hurd, distributed under the GNU GPL version 2 *)
 (* ========================================================================= *)
 
 signature Normalize =
@@ -13,32 +13,42 @@ sig
 val nnf : Formula.formula -> Formula.formula
 
 (* ------------------------------------------------------------------------- *)
-(* Normalization proofs.                                                     *)
+(* Conjunctive normal form derivations.                                      *)
 (* ------------------------------------------------------------------------- *)
 
-type proof = StringSet.set
+type thm
 
-val noProof : proof
+datatype inference =
+    Axiom of Formula.formula
+  | Definition of string * Formula.formula
+  | Simplify of thm * thm list
+  | Conjunct of thm
+  | Specialize of thm
+  | Skolemize of thm
+  | Clausify of thm
 
-val singletonProof : string -> proof
+val mkAxiom : Formula.formula -> thm
 
-val combineProofs : proof -> proof -> proof
+val destThm : thm -> Formula.formula * inference
+
+val proveThms :
+    thm list -> (Formula.formula * inference * Formula.formula list) list
+
+val toStringInference : inference -> string
+
+val ppInference : inference Print.pp
 
 (* ------------------------------------------------------------------------- *)
 (* Conjunctive normal form.                                                  *)
 (* ------------------------------------------------------------------------- *)
 
-type cnfState
+type cnf
 
-type cnfResult =
-     {definitions : (string * Formula.formula) list,
-      clauses : (Thm.clause * proof) list}
+val initialCnf : cnf
 
-val cnfStateInitial : cnfState
+val addCnf : thm -> cnf -> (Thm.clause * thm) list * cnf
 
-val cnfStateAdd : Formula.formula * proof -> cnfState -> cnfResult * cnfState
-
-val cnfProof : (Formula.formula * proof) list -> cnfResult
+val proveCnf : thm list -> (Thm.clause * thm) list
 
 val cnf : Formula.formula -> Thm.clause list
 

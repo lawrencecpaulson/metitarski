@@ -7,7 +7,7 @@ structure Useful :> Useful =
 struct
 
 (* ------------------------------------------------------------------------- *)
-(* Exceptions                                                                *)
+(* Exceptions.                                                               *)
 (* ------------------------------------------------------------------------- *)
 
 exception Error of string;
@@ -57,7 +57,7 @@ fun trace message = !tracePrint message;
 fun chat s = (trace s; true);
 
 (* ------------------------------------------------------------------------- *)
-(* Combinators                                                               *)
+(* Combinators.                                                              *)
 (* ------------------------------------------------------------------------- *)
 
 fun C f x y = f y x;
@@ -82,7 +82,7 @@ fun exp m =
     end;
 
 (* ------------------------------------------------------------------------- *)
-(* Pairs                                                                     *)
+(* Pairs.                                                                    *)
 (* ------------------------------------------------------------------------- *)
 
 fun fst (x,_) = x;
@@ -100,7 +100,7 @@ fun uncurry f (x,y) = f x y;
 val op## = fn (f,g) => fn (x,y) => (f x, g y);
 
 (* ------------------------------------------------------------------------- *)
-(* State transformers                                                        *)
+(* State transformers.                                                       *)
 (* ------------------------------------------------------------------------- *)
 
 val unit : 'a -> 's -> 'a * 's = pair;
@@ -169,7 +169,7 @@ fun boolCompare (false,true) = LESS
   | boolCompare _ = EQUAL;
 
 (* ------------------------------------------------------------------------- *)
-(* Lists                                                                     *)
+(* Lists.                                                                    *)
 (* ------------------------------------------------------------------------- *)
 
 fun cons x y = x :: y;
@@ -329,7 +329,7 @@ fun deleteNth n l =
     end;
 
 (* ------------------------------------------------------------------------- *)
-(* Sets implemented with lists                                               *)
+(* Sets implemented with lists.                                              *)
 (* ------------------------------------------------------------------------- *)
 
 fun mem x = List.exists (equal x);
@@ -406,7 +406,7 @@ fun sort cmp =
        | l as [_] => l
        | h :: t => mergePairs (findRuns [] h [] t)
     end;
-    
+
 fun sortMap _ _ [] = []
   | sortMap _ _ (l as [_]) = l
   | sortMap f cmp xs =
@@ -554,7 +554,8 @@ in
   val trim = implode o chop o rev o chop o rev o explode;
 end;
 
-fun join _ [] = "" | join s (h :: t) = foldl (fn (x,y) => y ^ s ^ x) h t;
+fun join _ [] = ""
+  | join s (h :: t) = foldl (fn (x,y) => y ^ s ^ x) h t;
 
 local
   fun match [] l = SOME l
@@ -576,6 +577,10 @@ in
         fn s => div1 [] [] (explode s)
       end;
 end;
+
+fun capitalize s =
+    if s = "" then s
+    else str (Char.toUpper (String.sub (s,0))) ^ String.extract (s,1,NONE);
 
 fun mkPrefix p s = p ^ s;
 

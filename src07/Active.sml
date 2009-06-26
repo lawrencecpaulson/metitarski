@@ -988,7 +988,7 @@ fun add active cl =
       else if not (Clause.equalThms cl cl') then factor active [cl']
       else
         let
-(*MetisTrace3
+(*MetisTrace2
           val () = Print.trace Clause.pp "Active.add: cl" cl
 *)
           val active = addClause active cl

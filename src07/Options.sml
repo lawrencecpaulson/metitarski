@@ -119,7 +119,7 @@ val basicOptions : opt list =
     description = "the degree of verbosity",
     processor = intOpt (SOME 0, SOME 10) endOpt (fn i => traceLevel := i)},
    {switches = ["-?","-h","--help"], arguments = [],
-    description = "display all options and exit",
+    description = "display option information and exit",
     processor = fn _ => raise OptionExit
     {message = SOME "displaying all options", usage = true, success = true}},
    {switches = ["-v", "--version"], arguments = [],
@@ -141,9 +141,6 @@ fun versionInformation ({version, ...} : allOptions) = version;
 
 fun usageInformation ({name,version,header,footer,options} : allOptions) =
   let
-    fun filt ["--verbose"] = false
-      | filt _ = true
-
     fun listOpts {switches = n, arguments = r, description = s,
                   processor = _} =
         let
@@ -154,8 +151,6 @@ fun usageInformation ({name,version,header,footer,options} : allOptions) =
         in
           [res ^ " ...", " " ^ s]
         end
-
-    val options = List.filter (filt o #switches) options
 
     val alignment =
         [{leftAlign = true, padChar = #"."},

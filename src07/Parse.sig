@@ -83,7 +83,7 @@ val initialize :
 (* Infix operators.                                                          *)
 (* ------------------------------------------------------------------------- *)
 
-val parseInfixes :
+val parseInfixes :  (*LCP*)
     ('b -> string) -> Print.infixes -> ('b * 'a * 'a -> 'a) -> ('b,'a) parser ->
     ('b,'a) parser
 

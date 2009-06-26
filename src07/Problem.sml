@@ -27,12 +27,17 @@ fun size prob =
       fun typedSyms (cl,n) = n + LiteralSet.typedSymbols cl
 
       val cls = toClauses prob
-                in
+    in
       {clauses = length cls,
        literals = foldl lits 0 cls,
        symbols = foldl syms 0 cls,
        typedSymbols = foldl typedSyms 0 cls}
     end;
+
+fun freeVars {axioms,conjecture} =
+    NameSet.union
+      (LiteralSet.freeVarsList axioms)
+      (LiteralSet.freeVarsList conjecture);
 
 local
   fun clauseToFormula cl =
@@ -51,9 +56,9 @@ in
             if null conjecture then fm
             else Formula.Imp (clsToFm conjecture, fm)
         val fm = Formula.Imp (clsToFm axioms, fm)
-    in
+      in
         fm
-    end;
+      end;
 end;
 
 fun toString prob = Formula.toString (toFormula prob);
