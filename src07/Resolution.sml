@@ -61,6 +61,15 @@ fun is_ground_lit (Formula.Atom (fname,args)) = List.all is_ground_term args
 
 fun litsOfFormulas lits = LiteralSet.fromList (map Literal.fromFormula lits);
 
+(*Remove redundant dependencies by trying all possibilities. It would be more efficient
+  to do this only after a proof is found.*)
+fun min_decision seen lits [] = Thm.decision lits seen
+  | min_decision seen lits (th::ths) = 
+      Thm.decision lits (seen@ths) handle Error _ => min_decision (th::seen) lits ths;
+
+fun decision lits = 
+  total (if minimize_proofs then min_decision [] lits else Thm.decision lits);
+
 (* ------------------------------------------------------------------------- *)
 (* Basic operations.                                                         *)
 (* ------------------------------------------------------------------------- *)
@@ -82,7 +91,15 @@ fun new parameters {axioms,conjecture} =
       algebraic_clauses := List.filter is_ground_algebraic_clause (ax_cls @ conj_cls);
       chatting 2 andalso not (null (!algebraic_clauses)) andalso
                   chat ("algebraic clauses\n" ^ clauses_to_string (!algebraic_clauses) ^ "\n");
-      Resolution {parameters = parameters, active = active, waiting = waiting}
+      case decision LiteralSet.empty (map Clause.thm (!algebraic_clauses)) of
+      	  NONE => Resolution {parameters = parameters, active = active, waiting = waiting}
+      	| SOME fth => 
+      	    let val (active, {axioms = ax_cls, conjecture = conj_cls}) =
+            	    Active.new activeParm {axioms = axioms, conjecture = fth::conjecture}
+                val waiting = Waiting.new waitingParm {axioms = ax_cls, conjecture = conj_cls}
+  	    in  chatting 1 andalso chat "\nAlgebraic Clauses are inconsistent!!\n"; 
+      		Resolution {parameters = parameters, active = active, waiting = waiting} 
+	    end
     end;
 
 fun active (Resolution {active = a, ...}) = a;
@@ -109,26 +126,17 @@ fun insert_cl (x,s) = if mem_cl x s then s else x :: s;
 
 fun union_cl s t = foldl insert_cl t s;
 
-(*Remove redundant dependencies by trying all possibilities. It would be more efficient
-  to do this only after a proof is found.*)
-fun min_decision seen lits [] = Thm.decision lits seen
-  | min_decision seen lits (th::ths) = 
-      Thm.decision lits (seen@ths) handle Error _ => min_decision (th::seen) lits ths;
-
-fun decision lits = 
-  total (if minimize_proofs then min_decision [] lits else Thm.decision lits);
-
 fun qepcad_arith_simplify_clause cl =
   let val ths = map Clause.thm (!algebraic_clauses)
       val {parameters,...} = Clause.dest cl
       fun newcl thm = Clause.mk {parameters = parameters, id = Clause.newId(), thm = thm}
-      fun decison e lits =
+      fun decide e lits =
 	if Poly.is_ground_algebraic_literal e then
 	  decision (LiteralSet.fromList (Literal.negate e :: lits)) ths
 	else NONE 
       fun qepcad_simp_lits_helper cl c [] = cl
         | qepcad_simp_lits_helper cl c (e::l) = 
-	    case decison e (List.filter Poly.is_ground_algebraic_literal (c@l)) of
+	    case decide e (List.filter Poly.is_ground_algebraic_literal (c@l)) of
 		SOME eth =>
 		  (chatting 1 andalso chat ("DELETED literal " ^ Literal.toString e ^ "\nfrom " ^ clause_to_string cl ^ "\n");
 		   qepcad_simp_lits_helper (newcl (Thm.resolve e (Clause.thm cl) eth)) c l)
