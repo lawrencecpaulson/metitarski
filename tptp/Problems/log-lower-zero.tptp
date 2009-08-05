@@ -1,0 +1,6 @@
+% This proof requires transitivity because simplification eliminates the log function.
+fof(log_lower_zero_1,conjecture, ! [X] : (0 < X => 0 < ln(1 + 1/X)) ).
+
+include('Axioms/trans.ax').
+include('Axioms/general.ax').
+include('Axioms/ln-lower.ax').
