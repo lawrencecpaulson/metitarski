@@ -76,6 +76,8 @@ fun make_split (cl, (pol,atm), lits) =
       open Poly
   in 
       if is_special_function_term t then
+	(*The first clause below simply expresses trichotomy; it will be deleted automatically 
+	  by the algebraic redundancy criterion if the term u is algebraic.*)
 	List.mapPartial (new_split cl)
 	  [[(true, ("=",[u,zero])),
 	    (false, ("<=",[zero,u])), 

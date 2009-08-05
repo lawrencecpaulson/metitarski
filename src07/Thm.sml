@@ -65,6 +65,8 @@ fun isOrderTaut th =
         | pos (Term.Fn("cosh", [t])) = true             (*cosh(t) is always positive*)
         | pos (Term.Fn("exp", [t])) = true              (*exp(t) is always positive*)
         | pos (Term.Fn("pow", [t,u])) = true
+            (*The function pow is defined by pow(X,Y) = exp(Y*ln(X)).
+              It must not be confused with the function ^, which takes integer powers only.*)
         | pos t = List.exists (Term.equal t) le_ts (*assume the negation of other literals*)
       and neg (Term.Fn("*", [t,u])) = (pos t andalso neg u) orelse (neg t andalso pos u)
         | neg (Term.Fn("/", [t,u])) = (pos t andalso neg u) orelse (neg t andalso pos u)
@@ -287,7 +289,7 @@ fun arith (th as Thm (cl,_)) =
 (* ------------------------------------------------------------------------- *)
 
 fun decision cl ths = 
-  if not (LiteralSet.null cl) andalso Qepcad.call_qepcad_conj cl (map clause ths) 
+  if Qepcad.call_qepcad_conj cl (map clause ths) 
   then Thm (cl,(Decision,ths))
   else raise Error "Thm.decision";
 
