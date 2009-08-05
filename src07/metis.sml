@@ -63,6 +63,10 @@ fun show "all" = show_set true
 fun hide "all" = show_set false
   | hide s = case show_ref s of r => r := false;
 
+(* ------------------------------------------------------------------------- *)
+(* Process command line arguments and environment variables.                 *)
+(* ------------------------------------------------------------------------- *)
+
 local
   open Useful Options;
 in
@@ -110,24 +114,18 @@ fun succeed () = Options.succeed programOptions;
 fun fail mesg = Options.fail programOptions mesg;
 fun usage mesg = Options.usage programOptions mesg;
 
-(* ------------------------------------------------------------------------- *)
-(* Set the TPTP variable.                                                    *)
-(* ------------------------------------------------------------------------- *)
-
-fun mkTptpFilename s =
+fun processOptions () =
     let
-      val tptp =
+      val args = CommandLine.arguments ()
+
+      val (_,work) = Options.processOptions programOptions args
+
+      val () =
           case !TPTP of
-            SOME s => SOME s
-          | NONE => OS.Process.getEnv "TPTP"
+            SOME _ => ()
+          | NONE => TPTP := OS.Process.getEnv "TPTP"
     in
-      case tptp of
-        NONE => s
-      | SOME tptp =>
-        let
-          val tptp = stripSuffix (equal #"/") tptp
-        in tptp ^ "/" ^ s
-        end
+      work
     end;
 
 (* ------------------------------------------------------------------------- *)
@@ -314,6 +312,16 @@ local
         ()
       end;
 
+  fun mkTptpFilename filename =
+      case !TPTP of
+        NONE => filename
+      | SOME tptp =>
+        let
+          val tptp = stripSuffix (equal #"/") tptp
+        in
+          tptp ^ "/" ^ filename
+        end;
+
   fun readIncludes mapping seen formulas includes =
       case includes of
         [] => formulas
@@ -479,7 +487,7 @@ let
   (*BasicDebug val () = print "Running in basic DEBUG mode.\n" *)
   (*MetisDebug val () = print "Running in metis DEBUG mode.\n" *)
 
-  val (_,work) = Options.processOptions programOptions (CommandLine.arguments ());
+  val work = processOptions ()
   val _ = Signal.signal (Qepcad.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
   val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
   val () = if null work then usage "no input problem files" else ();
