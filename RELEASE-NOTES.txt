@@ -2,6 +2,10 @@
 
 * New problems on analogue system verification, etc., from Concordia University.
 
+* Now detects whether the supplied problem is immediately inconsistent in the theory of real closed fields (useful for problems that, after simplification, no longer contain occurrences of functions). 
+
+* New axiom file: trans.ax.
+
 * Improved documentation.
 
 MetiTarski release 1.1  14-01-2009

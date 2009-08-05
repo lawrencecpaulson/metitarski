@@ -15,7 +15,11 @@ AXIOM AND PROBLEM FILES
 
 Directory tptp contains axiom and problem files. The problem files use the
 "include" directive to insert axioms relevant to the functions mentioned in
-those problems. The pathname mentioned by such a directive is looked up relative
+those problems. Here is an example:
+
+include('Axioms/general.ax').
+
+The pathname mentioned by such a directive is looked up relative
 to a base directory, which can be specified to MetiTarski using the --tptp
 command line option. If that option is not used, the base directory is obtained
 from the current setting of the TPTP environment variable. If an included file
