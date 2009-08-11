@@ -1,6 +1,8 @@
+MetiTarski release 1.2  11-08-2009
+
 * Support for the TPTP "include" directive. Also in the accompanying Perl scripts.
 
-* New problems on analogue system verification, etc., from Concordia University.
+* Many new problems on analogue system verification, etc., from Concordia University.
 
 * Now detects whether the supplied problem is immediately inconsistent in the theory of real closed fields (useful for problems that, after simplification, no longer contain occurrences of functions). 
 

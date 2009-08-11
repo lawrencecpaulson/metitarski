@@ -1,4 +1,4 @@
-Please note that this software is in a rudimentary state! Hints and bugfixes are welcomed.
+Please note that this software is in a rudimentary state! Hints and bug reports are welcomed.
 
 BUILDING METITARSKI
 
@@ -78,12 +78,12 @@ syntax errors.
 The approximations for the sine and cosine functions become extremely inaccurate
 once their argument exceeds 6 in absolute value. Proofs concerning those
 functions outside of this range will almost certainly fail. For many
-applications, proof can be obtained by generalising the problem to eliminate the
+applications, a proof can be obtained by generalising the problem to eliminate the
 sine and cosine functions in favour of new variables subject of the constraint
 X^2 + Y^2 = 1. Note that a separate pair of variables is necessary for each
 different argument of those functions.
 
-Unfortunately, the decision procedure is hyper exponential in the number of
+Unfortunately, the decision procedure is hyper-exponential in the number of
 variables, and MetiTarski is unlikely to be useful for problems containing more
 than five variables. Also, please note that MetiTarski can only prove
 inequalities, not equalities.
@@ -95,5 +95,6 @@ MetiTarski can solve them or not.
 
 Lawrence C Paulson and Behzad Akbarpour
 Computer Laboratory, University of Cambridge
+August 2009
 
 
