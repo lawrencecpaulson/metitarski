@@ -15,7 +15,6 @@
 fof(Tunnel,conjecture, ! [X] : ((0 <= X) => 0.07289802804 + 0.0004494473770*exp(-2.58222872*(10^8*X)) - 0.06784747542*exp(-4.177128044*(10^6*X)) > 0)).
 
 include('Axioms/general.ax').
-include('Axioms/exp-general.ax').
 include('Axioms/exp-upper.ax').
 include('Axioms/exp-lower.ax').
 
