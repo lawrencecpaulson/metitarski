@@ -26,7 +26,7 @@ fun pr x = timeap Tptp.prove {mapping = Tptp.defaultTptpMapping, filename=x};
 PolyML.profiling 2;
 Useful.traceLevel := 2; 
 PolyML.exception_trace (fn () => pr "/Users/lp15/Arith/metis-rcf/tptp/test1/abs-problem-1.tptp");  
-PolyML.exception_trace (fn () => pr "/Users/lp15/Arith/metis-rcf/tptp/trying/p.tptp");  
+PolyML.exception_trace (fn () => pr "/Users/lp15/Arith/trying/dumb.tptp");  
 *)
 
 

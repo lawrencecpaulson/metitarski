@@ -1,9 +1,12 @@
 MetiTarski release 1.3  25-02-2010
 
-* Fixed a bug that caused MetiTarski to hang by sending formulas to QEPCADcontaining the logical constants TRUE or FALSE. (Reported by Geoff 
-Sutcliffe.)
+* Fixed a bug that caused MetiTarski to hang by sending formulas to QEPCAD
+containing the logical constants TRUE or FALSE. 
 
-* A few new problems from various sources.
+* Fixed a bug that caused MetiTarski to die if the supplied clauses included arithmetic tautologies. 
+(Both bugs reported by Geoff Sutcliffe.)
+
+* Nine new problems from various sources.
 
 MetiTarski release 1.2  11-08-2009
 

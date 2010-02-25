@@ -81,7 +81,7 @@ val default : parameters =
 fun new parameters {axioms,conjecture} =
     let
       val {active = activeParm, waiting = waitingParm} = parameters
-      val conjecture = map Thm.arith conjecture  (*??CORRECT??*)
+      val conjecture = List.mapPartial (total Thm.arith) conjecture  (*??CORRECT??*)
       val (active, {axioms = ax_cls, conjecture = conj_cls}) =
             Active.new activeParm {axioms = axioms, conjecture = conjecture}
       val waiting = Waiting.new waitingParm {axioms = ax_cls, conjecture = conj_cls}
