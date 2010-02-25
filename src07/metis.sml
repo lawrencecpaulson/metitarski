@@ -24,7 +24,7 @@ open Useful;
 (* The program name.                                                         *)
 (* ------------------------------------------------------------------------- *)
 
-val PROGRAM = "metis";
+val PROGRAM = "metit";
 
 (* ------------------------------------------------------------------------- *)
 (* Program options.                                                          *)
@@ -97,7 +97,7 @@ end;
 (*LCP:  version numbering and date stamp*)
 val dateString = Date.fmt "%d %b %Y" (Date.fromTimeLocal (Time.now()));
 
-val versionString = "MetiTarski 1.2 (built "^ dateString ^")"^"\n";
+val versionString = "MetiTarski 1.3 (built "^ dateString ^")"^"\n";
 
 val programOptions =
     {name = PROGRAM,
