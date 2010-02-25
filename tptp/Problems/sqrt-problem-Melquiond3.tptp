@@ -1,0 +1,9 @@
+%---- Square Root Problem
+% Guillaume Melquiond, Proving Bounds on Real-Valued Functions with Computations, IJCAR 2008, 2-17.
+% no explicit square roots
+
+fof(sqrt_problem_Melquiond, conjecture, ! [X,Y,Z,ZZ] : ((3/2 <= X & X <= 2 & 1 <= Y & Y <= 33/32 & Z >= 0 & Z^2 = X+Y & ZZ >= 0 & Z*ZZ^2 = Z + X) => abs(ZZ - 0.144*X - 1.18) <= 71/32768)).
+
+include('Axioms/abs.ax').
+include('Axioms/general.ax').
+
