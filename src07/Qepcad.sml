@@ -261,8 +261,13 @@ fun call_qepcad Formula.False = true
 
 val fmlOfClause = Formula.listMkDisj o map Literal.toFormula o LiteralSet.toList;
 
+(*Eliminate occurrences of true or false: QEPCAD does not like them!*)
+fun simpkConj fms = 
+      if List.exists (fn Formula.False => true | _ => false) fms then Formula.False 
+      else Formula.listMkConj (List.filter (fn Formula.True => false | _ => true) fms)
+
 fun qepcad_conjunction cl ths = 
-  Formula.listMkConj (map (Literal.toFormula o Literal.negate) (LiteralSet.toList cl) @
+  simpkConj (map (Literal.toFormula o Literal.negate) (LiteralSet.toList cl) @
                       map fmlOfClause ths);
 
 fun call_qepcad_conj cl ths = call_qepcad (qepcad_conjunction cl ths);
