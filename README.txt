@@ -93,8 +93,6 @@ to MetiTarski syntax and insert the relevant "include" directives. Use the
 supplied problems as examples. Please is share any new problems, whether
 MetiTarski can solve them or not.
 
-Lawrence C Paulson and Behzad Akbarpour
+Lawrence C Paulson
 Computer Laboratory, University of Cambridge
-August 2009
-
-
+February 2010
