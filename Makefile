@@ -51,7 +51,7 @@ MSRC = src07/Portable.sig  src07/PortablePolyML.sml  src07/PortableSmlNJ.sml	\
        src07/Tptp.sig src07/Tptp.sml	\
        src07/metis.sml load07.ML
 
-ifeq ($(shell hostname),russet.cl.cam.ac.uk)
+ifeq ($(shell hostname),epicure.cl.cam.ac.uk)
   POLYDIR=
 else
   #Location of Poly/ML on a Lab-managed Linux machine
@@ -61,7 +61,7 @@ endif
 #Note that "poly" must be on the search path!!
 build: $(MSRC)
 	echo 'use"load07.ML"; cd".."; PolyML.export("metit",metis);' | poly
-	cc -o metit metit.o $(POLYDIR) -lpolymain -lpolyml
+	cc -o metit metit.o $(POLYDIR) -lpolymain -lpolyml -segprot POLY rwx rwx
 	mv metit $(HOME)/bin; date
 
 clean:
