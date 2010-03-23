@@ -16,11 +16,4 @@ cnf(cosh_lower_bound,axiom,
     ( ~ lgen(R, Y, (exp(X) + exp(-X))/2)
     | lgen(R,Y,cosh(X)) )).
 
-cnf(tanh_upper_bound,axiom,
-    ( ~ lgen(R, (exp(2*X) - 1) / (exp(2*X) + 1), Y)
-    | lgen(R,tanh(X),Y) )).
-
-cnf(tanh_lower_bound,axiom,
-    ( ~ lgen(R, Y, (exp(2*X) - 1) / (exp(2*X) + 1))
-    | lgen(R,Y,tanh(X)) )).
 
