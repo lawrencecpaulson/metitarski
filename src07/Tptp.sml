@@ -56,20 +56,6 @@ fun isHdTlString hp tp s =
       n > 0 andalso hp (String.sub (s,0)) andalso ct (n - 1)
     end;
 
-fun stripSuffix pred s =
-    let
-      fun f 0 = ""
-        | f n =
-          let
-            val n' = n - 1
-          in
-            if pred (String.sub (s,n')) then f n'
-            else String.substring (s,0,n)
-          end
-    in
-      f (size s)
-    end;
-
 fun variant avoid s =
     if not (StringSet.member s avoid) then s
     else
@@ -435,6 +421,7 @@ datatype status =
   | TheoremStatus
   | SatisfiableStatus
   | UnknownStatus
+  | GaveUpStatus
   | UnsatisfiableStatus;
 
 fun toStringStatus status =
@@ -443,6 +430,7 @@ fun toStringStatus status =
     | TheoremStatus => "Theorem"
     | SatisfiableStatus => "Satisfiable"
     | UnknownStatus => "Unknown"
+    | GaveUpStatus => "GaveUp"
     | UnsatisfiableStatus => "Unsatisfiable";
 
 val ppStatus = Print.ppMap toStringStatus Print.ppString;

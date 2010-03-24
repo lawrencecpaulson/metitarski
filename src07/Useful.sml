@@ -595,19 +595,9 @@ fun destPrefix p =
 
 fun isPrefix p = can (destPrefix p);
 
-fun stripSuffix pred s =
-    let
-      fun f 0 = ""
-        | f n =
-          let
-            val n' = n - 1
-          in
-            if pred (String.sub (s,n')) then f n'
-            else String.substring (s,0,n)
-          end
-    in
-      f (size s)
-    end;
+fun stripPrefix pred s = Substring.string (Substring.dropl pred (Substring.full s));
+
+fun stripSuffix pred s = Substring.string (Substring.dropr pred (Substring.full s));
 
 (* ------------------------------------------------------------------------- *)
 (* Tables.                                                                   *)

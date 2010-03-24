@@ -1,3 +1,7 @@
+* Reports status GaveUp rather than CounterSatisfiable when the search fails, because the algorithms are incomplete.
+
+* The "include" directive now allows absolute path names, which begin with a "/".
+
 MetiTarski release 1.3  25-02-2010
 
 * Fixed a bug that caused MetiTarski to hang by sending formulas to QEPCAD

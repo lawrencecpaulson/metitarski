@@ -97,7 +97,7 @@ end;
 (*LCP:  version numbering and date stamp*)
 val dateString = Date.fmt "%d %b %Y" (Date.fromTimeLocal (Time.now()));
 
-val versionString = "MetiTarski 1.3 (built "^ dateString ^")"^"\n";
+val versionString = "MetiTarski 1.4 (built "^ dateString ^")"^"\n";
 
 val programOptions =
     {name = PROGRAM,
@@ -313,14 +313,18 @@ local
       end;
 
   fun mkTptpFilename filename =
+    let val filename = stripSuffix (equal #" ") (stripPrefix (equal #" ") filename)
+    in
       case !TPTP of
         NONE => filename
       | SOME tptp =>
-        let
-          val tptp = stripSuffix (equal #"/") tptp
-        in
-          tptp ^ "/" ^ filename
-        end;
+      	  if String.isPrefix "/" filename then filename (*Absolute path name*)
+      	  else
+	    let val tptp = stripSuffix (equal #"/") tptp
+	    in
+	      tptp ^ "/" ^ filename
+	    end
+    end;
 
   fun readIncludes mapping seen formulas includes =
       case includes of
@@ -415,12 +419,7 @@ local
               end
             | Resolution.Satisfiable ths =>
               let
-                val status =
-                    if Tptp.hasFofConjecture tptp then
-                      Tptp.CounterSatisfiableStatus
-                    else
-                      Tptp.SatisfiableStatus
-
+                val status = Tptp.GaveUpStatus (*Incomplete, so cannot report "satisfiable"*)
                 val () = display_status filename status
                 val () = display_saturation filename ths
               in

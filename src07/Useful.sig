@@ -245,6 +245,8 @@ val destPrefix : string -> string -> string
 
 val isPrefix : string -> string -> bool
 
+val stripPrefix : (char -> bool) -> string -> string
+
 val stripSuffix : (char -> bool) -> string -> string
 
 (* ------------------------------------------------------------------------- *)

@@ -53,7 +53,8 @@ datatype status =
   | TheoremStatus
   | SatisfiableStatus
   | UnknownStatus
-  | UnsatisfiableStatus
+  | GaveUpStatus
+  | UnsatisfiableStatus;
 
 val toStringStatus : status -> string
 
