@@ -22,9 +22,12 @@ include('Axioms/general.ax').
 The pathname mentioned by such a directive is looked up relative
 to a base directory, which can be specified to MetiTarski using the --tptp
 command line option. If that option is not used, the base directory is obtained
-from the current setting of the TPTP environment variable. If an included file
-is not found, MetiTarski will terminate with an error message of the following
-format:
+from the current setting of the TPTP environment variable.  However, if a
+pathname starts with the "/" character, then it is regarded as absolute and no
+base directory is used.
+
+If an included file is not found, then MetiTarski will terminate with an error
+message of the following format:
 
   FATAL ERROR: Exception IO raised: name = yyy.ax function = TextIO.openIn  file = zzz.tptp
 
