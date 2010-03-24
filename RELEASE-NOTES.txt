@@ -1,3 +1,5 @@
+* Support for the hyperbolic function tanh, with some problems.
+
 * Reports status GaveUp rather than CounterSatisfiable when the search fails, because the algorithms are incomplete.
 
 * The "include" directive now allows absolute path names, which begin with a "/".

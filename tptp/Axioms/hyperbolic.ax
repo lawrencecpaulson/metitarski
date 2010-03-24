@@ -1,4 +1,5 @@
 %---- Definitions of hyperbolic functions
+% These MUST be used in conjunction with bounds for the exponential function. 
 
 cnf(sinh_upper_bound,axiom,
     ( ~ lgen(R, (exp(X) - exp(-X))/2, Y)

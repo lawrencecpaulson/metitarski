@@ -1,0 +1,10 @@
+%---- tanh problem
+
+fof(tanh_1,conjecture, ! [X] : abs(tanh(X)) <= abs(X) ).
+
+% Source: LCP
+
+include('Axioms/general.ax').
+include('Axioms/tanh-lower.ax').
+include('Axioms/tanh-upper.ax').
+include('Axioms/abs.ax').

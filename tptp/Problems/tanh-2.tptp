@@ -1,0 +1,11 @@
+%---- tanh problem
+
+fof(tanh_2,conjecture, ! [X] : abs(tanh(X)) <= 1 ).
+
+% Source: LCP
+% I don't know of any bounds that suffice to prove this well-known fact for all X.
+
+include('Axioms/general.ax').
+include('Axioms/tanh-lower.ax').
+include('Axioms/tanh-upper.ax').
+include('Axioms/abs.ax').
