@@ -1,0 +1,9 @@
+%---- tanh problem
+
+fof(tanh_1b,conjecture, ! [X] : tanh(X)^2 <= X^2 ).
+
+% Source: LCP
+
+include('Axioms/general.ax').
+include('Axioms/tanh-lower.ax').
+include('Axioms/tanh-upper.ax').
