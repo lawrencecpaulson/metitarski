@@ -3,8 +3,9 @@
 % Based on Taylor series bounds for exponentials: exp_lower_taylor_5_cubed and exp_upper_bound_case_3
 % Needed because the continued fraction bounds converge to small values for positive X.
 
+% Avoiding an overlap with other bounds improves efficiency
 cnf(sinh_taylor_upper_bound_neg1,axiom,
-     ( ~ X <= 0 
+     ( ~ X <= -1 
      | ~ lgen(R, Y, -(1/2)*(1-(1/3)*X+(1/18)*X^2-(1/162)*X^3+(1/1944)*X^4-(1/29160)*X^5)^3 + 1152/(-X^3+6*X^2-24*X+48)^2)
      | lgen(R,sinh(X),Y) )).
 

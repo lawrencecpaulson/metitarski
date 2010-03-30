@@ -1,15 +1,15 @@
 %---- sinh Lower Bounds
 
-cnf(sinh_zero, axiom, sinh(0) = 0).
+% Strangely, this axiom greatly harms runtimes
+% cnf(sinh_zero, axiom, sinh(0) = 0).
 
 % Based on Taylor series bounds for exponentials: exp_lower_taylor_5_cubed and exp_upper_bound_case_3
 % Needed because the continued fraction bounds converge to small values for positive X.
 
 cnf(sinh_taylor_lower_bound_pos1,axiom,
-     ( ~ 0 <= X
+     ( ~ 1 <= X
      | ~ lgen(R, Y, (1/2)*(1+(1/3)*X+(1/18)*X^2+(1/162)*X^3+(1/1944)*X^4+(1/29160)*X^5)^3 - 1152/(X^3+6*X^2+24*X+48)^2)
      | lgen(R,Y,sinh(X)) )).
-
 
 %---- These are based on continued fraction approximations to the exponential function.
 
