@@ -1,0 +1,27 @@
+%---- tan Lower Bounds
+
+cnf(tan_zero, axiom, tan(0) = 0).
+
+%---- tan Continued Fractions
+% Source: F. Backeljauw, A. Cuyt, A Continued Fractions Package for Special Functions
+
+% the first approximant
+cnf(tan_lower_bound_pos0,axiom,
+     ( ~ 0 <= X
+     | ~ X <= 1.570795
+     | ~ lgen(R, Y, X)
+     | lgen(R,Y,tan(X)) )).
+
+% the third approximant
+cnf(tan_lower_bound_pos1,axiom,
+     ( ~ 0 <= X
+     | ~ X <= 1.570795
+     | ~ lgen(R, Y, (1/3)*(X^2-15)*X/(2*X^2-5))
+     | lgen(R,Y,tan(X)) )).
+
+% Tricky: uses the Thiele interpolating fraction EF.tan.thiele.02 with approximations for pi^2
+cnf(tan_lower_bound_neg,axiom,
+     ( ~ X <= 0
+     | ~ -1.570795 <= X
+     | ~ lgen(R, Y, 9.87*X/(-4*X^2+9.86))
+     | lgen(R,Y,tan(X)) )).

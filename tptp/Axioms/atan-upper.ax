@@ -17,7 +17,7 @@ cnf(atan_upper_bound_case_11,axiom,
 
 % the second approximant
 cnf(atan_upper_bound_case_12,axiom,
-     ( ~ X <= 0
+     ( ~ X < 0
      | ~ lgen(R, 3*X/(X^2+3), Y)
      | lgen(R,arctan(X),Y) )).
 
@@ -45,7 +45,7 @@ cnf(atan_upper_bound_case_31,axiom,
 
 % the sixth approximant
 cnf(atan_upper_bound_case_32,axiom,
-     ( ~ X <= 0
+     ( ~ X < 0
      | ~ lgen(R, (7/5)*(33*X^4+170*X^2+165)*X/(5*X^6+105*X^4+315*X^2+231), Y)
      | lgen(R,arctan(X),Y) )).
 
