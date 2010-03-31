@@ -1,15 +1,16 @@
 %---- tanh Problem
 
-fof(tanh_9,conjecture, ! [X] : ((-1 <= X & X <= 1) => abs((1 - tanh(X)^2)*sinh(X)*cosh(X)) <= 1) ).
+fof(tanh_9,conjecture, ! [X] : (abs(X) <= 1.2 => (1 - tanh(X)^2)*abs(sinh(X))*cosh(X) <= 1) ).
 
 % Because sinh(2*X) = sinh(X)*cosh(X),  this problem is linked to tanh-8.
 
 % Source: LCP
+% 31-03-2010: Processor time: 619.152 = 339.592 (Metis) + 279.560 (QEPCAD)
 
 include('Axioms/general.ax').
 include('Axioms/abs.ax').
-include('Axioms/hyperbolic.ax').
 include('Axioms/tanh-lower.ax').
 include('Axioms/tanh-upper.ax').
-include('Axioms/exp-upper.ax').
-include('Axioms/exp-lower.ax').
+include('Axioms/cosh-upper.ax').
+include('Axioms/sinh-upper.ax').
+include('Axioms/sinh-lower.ax').
