@@ -20,7 +20,7 @@ cnf(sinh_upper_bound_pos1,axiom,
 
 % the second approximant (valid for all negative X, but very poor beyond -2.5)
 cnf(sinh_upper_bound_neg1,axiom,
-     ( ~ X <= 0 
+     ( ~ X < 0 
      | ~ -2.5 <= X
      | ~ lgen(R, 12*X*(X^2+12) / ((X^2-6*X+12)*(X^2+6*X+12)), Y)
      | lgen(R,sinh(X),Y) )).
@@ -36,7 +36,7 @@ cnf(sinh_upper_bound_pos2,axiom,
 
 % the fourth approximant (valid for all negative X, but very poor beyond -2.5)
 cnf(sinh_upper_bound_neg2,axiom,
-     ( ~ X <= 0
+     ( ~ X < 0
      | ~ -5 <= X
      | ~ lgen(R, 40*X*(70560+9240*X^2+222*X^4+X^6) / ((X^4-20*X^3+180*X^2-840*X+1680)*(X^4+20*X^3+180*X^2+840*X+1680)), Y)
      | lgen(R,sinh(X),Y) )).
