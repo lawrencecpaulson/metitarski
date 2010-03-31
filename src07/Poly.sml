@@ -18,6 +18,10 @@ fun dest_numeric (Fn (fname,[])) = IntInf.fromString fname
 
 val is_numeric = Option.isSome o dest_numeric;
 
+fun is_non_negative (Fn (fname,[])) = 
+      (case IntInf.fromString fname of SOME n => (n >= 0) | NONE => false)
+  | is_non_negative _ = false;
+
 fun metis_numeral1 f t = mk_numeric(f (Option.valOf (dest_numeric t)));
 
 fun metis_numeral2 f m n = mk_numeric(f (Option.valOf (dest_numeric m)) (Option.valOf (dest_numeric n)));
@@ -385,7 +389,7 @@ fun is_algebraic (Term.Var _) = true
   | is_algebraic (Fn (_,[])) = true 
   | is_algebraic (Fn ("rational",args)) = true
   | is_algebraic (Fn ("/",args)) = List.all is_numeric args
-  | is_algebraic (Fn ("^",[t,u])) = is_numeric u andalso is_algebraic t
+  | is_algebraic (Fn ("^",[t,u])) = is_numeric u andalso is_non_negative t
   | is_algebraic (Fn (f,args)) = mem f algebraic_ops andalso 
                                       List.all is_algebraic args;
 
@@ -395,7 +399,7 @@ fun is_ground (Fn (f,args)) = List.all is_ground args
 fun is_ground_algebraic (Fn (_,[])) = true 
   | is_ground_algebraic (Fn ("rational",args)) = true
   | is_ground_algebraic (Fn ("/",args)) = List.all is_numeric args
-  | is_ground_algebraic (Fn ("^",[t,u])) = is_numeric u andalso is_ground_algebraic t
+  | is_ground_algebraic (Fn ("^",[t,u])) = is_non_negative u andalso is_ground_algebraic t
   | is_ground_algebraic (Fn (f,args)) = mem f algebraic_ops andalso List.all is_ground_algebraic args
   | is_ground_algebraic (Term.Var _) = false;
 
