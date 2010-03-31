@@ -1,6 +1,6 @@
 %---- Sine-Cosine (Tan) Problem
 
-fof(sin_cos_problem_3,conjecture, ![X] : ((0 < X & X < pi/2) => X / (pi-2*X) <= pi/4 * tan(X)) ).
+fof(sin_cos_problem_3,conjecture, ![X] : ((0 < X & X < pi/2) => X / (pi-2*X) <= pi/4 * sin(X)/cos(X)) ).
 
 % Source 2: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities.
@@ -11,5 +11,4 @@ fof(sin_cos_problem_3,conjecture, ![X] : ((0 < X & X < pi/2) => X / (pi-2*X) <= 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').
 include('Axioms/cos.ax').
-include('Axioms/tan.ax').
 include('Axioms/pi.ax').
