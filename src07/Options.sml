@@ -115,7 +115,7 @@ val basicOptions : opt list =
   [{switches = ["--"], arguments = [],
     description = "no more options",
     processor = fn _ => raise Fail "basicOptions: --"},
-   {switches = ["--verbose"], arguments = ["0..10"], (*LCP: tracing*)
+   {switches = ["-t", "--verbose"], arguments = ["0..10"], (*LCP: tracing*)
     description = "the degree of verbosity",
     processor = intOpt (SOME 0, SOME 10) endOpt (fn i => traceLevel := i)},
    {switches = ["-?","-h","--help"], arguments = [],
