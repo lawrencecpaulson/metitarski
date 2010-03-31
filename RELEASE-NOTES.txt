@@ -1,3 +1,5 @@
+* Direct upper/lower bounds for the functions tan, sinh, cosh (which previously expanded to expressions involving other functions).
+
 * Support for the hyperbolic function tanh, with some problems.
 
 * Reports status GaveUp rather than CounterSatisfiable when the search fails, because the algorithms are incomplete.
