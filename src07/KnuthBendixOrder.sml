@@ -42,10 +42,10 @@ val non_uniformWeight_map =
     ("pow", 7500),
     ("sin", 3500),
     ("cos", 3500),
-    ("tan", 9000),
-    ("sinh", 9000),
-    ("cosh", 9000),
-    ("tanh", 9000),
+    ("tan", 3500),
+    ("sinh", 2500),
+    ("cosh", 2500),
+    ("tanh", 2500),
     ("arctan", 2500),
     ("sqrt", 2500),
     ("abs", 20000),  (*gives markedly better results for slowest abs problems*)
@@ -65,11 +65,11 @@ val subterm_coeff_map =
     ("exp", 100),
     ("sin", 100),
     ("cos", 100),
-    ("tan", 2),
+    ("tan", 100),
     ("arctan", 100),
-    ("sinh", 2),
-    ("cosh", 2),
-    ("tanh", 2),
+    ("sinh", 100),
+    ("cosh", 100),
+    ("tanh", 100),
     ("sqrt", 100)];
 
 fun subterm_coeff s = 
