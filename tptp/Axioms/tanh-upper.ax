@@ -7,7 +7,7 @@ cnf(tanh_zero, axiom, tanh(0) = 0).
 
 % the second approximant
 cnf(tanh_upper_bound_neg1,axiom,
-     ( ~ X <= 0
+     ( ~ X < 0
      | ~ lgen(R, 3*X/(X^2+3), Y)
      | lgen(R,tanh(X),Y) )).
 
@@ -27,7 +27,7 @@ cnf(tanh_upper_bound_pos1,axiom,
 
 % the fourth approximant
 cnf(tanh_upper_bound_neg2,axiom,
-     ( ~ X <= 0
+     ( ~ X < 0
      | ~ lgen(R, (5*(2*X^2+21))*X/(X^4+45*X^2+105), Y)
      | lgen(R,tanh(X),Y) )).
 
