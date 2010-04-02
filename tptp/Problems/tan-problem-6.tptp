@@ -1,0 +1,11 @@
+%---- Tan Problem
+
+fof(tan_problem_6,conjecture, ![X] : ((-pi/2 <= X & X < pi/2) => tan(X/2)^2 <= 1 - cos(X)) ).
+
+% Source: LCP
+
+include('Axioms/general.ax').
+include('Axioms/cos.ax').
+include('Axioms/pi.ax').
+include('Axioms/tan-upper.ax').
+include('Axioms/tan-lower.ax').
