@@ -115,7 +115,7 @@ end;
 fun string_tuple [] = "()"
   | string_tuple ss = "(" ^ String.concatWith "," ss ^ ")";
 
-fun qepcad_frees_term (Term.Var _) = []
+fun qepcad_frees_term (Term.Var x) = [varname x]
   | qepcad_frees_term (Term.Fn (s,[])) = 
       (case IntInf.fromString s of SOME _ => [] | NONE => [s])  (*exclude numbers!!*)
   | qepcad_frees_term (Term.Fn (f,args)) = qepcad_frees_terms args

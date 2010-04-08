@@ -104,7 +104,7 @@ fun quotient_split_clause cl acc =
 fun dest_prod0 (Term.Fn("*",[s,t])) = SOME (s,t)
   | dest_prod0 _                    = NONE;
 
-fun dest_prod t = if Poly.is_algebraic t then NONE else dest_prod0 t;
+fun dest_prod t = if Poly.is_algebraic false t then NONE else dest_prod0 t;
 
 fun factors (Term.Fn ("-",[s])) = Term.Fn ("~1", []) :: factors s
   | factors (Term.Fn ("*",[s,t])) = factors s @ factors t
@@ -112,7 +112,7 @@ fun factors (Term.Fn ("-",[s])) = Term.Fn ("~1", []) :: factors s
 
 fun findsq us [] = NONE
   | findsq us (t::ts) =
-      if List.exists (Term.equal t) ts andalso not (Poly.is_algebraic t)
+      if List.exists (Term.equal t) ts andalso not (Poly.is_algebraic false t)
       then SOME (t, Poly.list_prod (rev us @ Poly.delFirstTerm (t,ts)))
       else findsq (t::us) ts;
 
@@ -168,7 +168,7 @@ fun square_split_clauses ((true, ("<=",[t,u])), lits) =
         if Term.equal u Poly.zero then [lits]   (*literal is 0<>0 *)
         else square_split_clauses ((false, ("=",[u,t])), lits)
       else if Term.equal u Poly.zero then
-        if Poly.is_algebraic t then []
+        if Poly.is_algebraic false t then []
         else
         case dest_prod t of
             	NONE => []

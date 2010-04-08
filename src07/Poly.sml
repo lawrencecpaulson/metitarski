@@ -385,26 +385,22 @@ fun simplify_Atom (fname, args) =
 
 val algebraic_ops = ["*","+","-","rational"];
 
-fun is_algebraic (Term.Var _) = true 
-  | is_algebraic (Fn (_,[])) = true 
-  | is_algebraic (Fn ("rational",args)) = true
-  | is_algebraic (Fn ("/",args)) = List.all is_numeric args
-  | is_algebraic (Fn ("^",[t,u])) = is_numeric u andalso is_non_negative t
-  | is_algebraic (Fn (f,args)) = mem f algebraic_ops andalso 
-                                      List.all is_algebraic args;
-
+(*if gnd = true, term must be ground as well as algebraic*)
+fun is_algebraic gnd = 
+  let fun isa (Term.Var _) = not gnd 
+		| isa (Fn (_,[])) = true 
+		| isa (Fn ("rational",args)) = true
+		| isa (Fn ("/",args)) = List.all is_numeric args
+		| isa (Fn ("^",[t,u])) = is_numeric u andalso is_non_negative t
+		| isa (Fn (f,args)) = mem f algebraic_ops andalso 
+											List.all isa args
+  in isa end;
+  
 fun is_ground (Fn (f,args)) = List.all is_ground args
   | is_ground (Term.Var _) = false;
 
-fun is_ground_algebraic (Fn (_,[])) = true 
-  | is_ground_algebraic (Fn ("rational",args)) = true
-  | is_ground_algebraic (Fn ("/",args)) = List.all is_numeric args
-  | is_ground_algebraic (Fn ("^",[t,u])) = is_non_negative u andalso is_ground_algebraic t
-  | is_ground_algebraic (Fn (f,args)) = mem f algebraic_ops andalso List.all is_ground_algebraic args
-  | is_ground_algebraic (Term.Var _) = false;
-
-fun is_ground_algebraic_literal (pol, (a,ts)) = 
-      mem a ["=","<=","<"] andalso List.all is_ground_algebraic ts; 
+fun is_algebraic_literal gnd (pol, (a,ts)) = 
+      mem a ["=","<=","<"] andalso List.all (is_algebraic gnd) ts; 
 
 (*Trying to isolate the biggest term, t. Divide both sides by any constant coefficient it carries.*)
 fun divide_coeff (a, t, u) = 
