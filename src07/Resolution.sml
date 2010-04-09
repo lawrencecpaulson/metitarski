@@ -88,7 +88,7 @@ fun new parameters {axioms,conjecture} =
     in
       chatting 1 andalso chat ("\nAxiom clauses:\n" ^ clauses_to_string ax_cls ^ "\n"); 
       chatting 1 andalso chat ("\nConjecture clauses:\n" ^ clauses_to_string conj_cls ^ "\n"); 
-      algebraic_clauses := List.filter (is_algebraic_clause true) (ax_cls @ conj_cls);
+      algebraic_clauses := List.filter (is_algebraic_clause false) (ax_cls @ conj_cls);
       chatting 2 andalso not (null (!algebraic_clauses)) andalso
                   chat ("algebraic clauses\n" ^ clauses_to_string (!algebraic_clauses) ^ "\n");
       case decision LiteralSet.empty (map Clause.thm (!algebraic_clauses)) of
@@ -190,10 +190,10 @@ fun iterate resolution =
             val (active,cls) = Active.add active cl
             val cls = map qepcad_arith_simplify_clause cls
             val cls = if subsumption then List.filter clause_is_new cls else cls
-            val algebraic_cls = List.filter (is_algebraic_clause true) cls
+            val algebraic_cls = List.filter (is_algebraic_clause false) cls
 (*The alternative to the two lines above is to leave "cls" as-is and to restrict
   algebraic_cls to "new" clauses:
-            val algebraic_cls = List.filter (is_algebraic_clause true) (List.filter clause_is_new cls)
+            val algebraic_cls = List.filter (is_algebraic_clause false) (List.filter clause_is_new cls)
   This option seems to yield slightly worse performance, e.g. for log-upper-21-weak, 
   sqrt-problem-3, abs-problem-8, but faster runtimes for a few other problems.
 *)

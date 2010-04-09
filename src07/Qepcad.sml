@@ -115,21 +115,36 @@ end;
 fun string_tuple [] = "()"
   | string_tuple ss = "(" ^ String.concatWith "," ss ^ ")";
 
-fun qepcad_frees_term (Term.Var x) = [varname x]
-  | qepcad_frees_term (Term.Fn (s,[])) = 
+fun frees_in_term (Term.Var x) = []
+  | frees_in_term (Term.Fn (s,[])) = 
       (case IntInf.fromString s of SOME _ => [] | NONE => [s])  (*exclude numbers!!*)
-  | qepcad_frees_term (Term.Fn (f,args)) = qepcad_frees_terms args
-and qepcad_frees_terms [] = []
-  | qepcad_frees_terms (t::ts) = Useful.union (qepcad_frees_term t) (qepcad_frees_terms ts);
+  | frees_in_term (Term.Fn (f,args)) = frees_in_terms args
+and frees_in_terms [] = []
+  | frees_in_terms (t::ts) = Useful.union (frees_in_term t) (frees_in_terms ts);
+
+fun vars_in_term (Term.Var x) = [varname x]
+  | vars_in_term (Term.Fn (f,args)) = vars_in_terms args
+and vars_in_terms [] = []
+  | vars_in_terms (t::ts) = Useful.union (vars_in_term t) (vars_in_terms ts);
 
 local open Formula
 in
-fun qepcad_frees_fm False = []
-  | qepcad_frees_fm True = []
-  | qepcad_frees_fm (Atom (p,args)) = qepcad_frees_terms args
-  | qepcad_frees_fm (Not p) = qepcad_frees_fm p
-  | qepcad_frees_fm (And(p,q)) = Useful.union (qepcad_frees_fm p) (qepcad_frees_fm q)
-  | qepcad_frees_fm (Or(p,q)) = Useful.union (qepcad_frees_fm p) (qepcad_frees_fm q)
+fun frees_in_fm False = []
+  | frees_in_fm True = []
+  | frees_in_fm (Atom (p,args)) = frees_in_terms args
+  | frees_in_fm (Not p) = frees_in_fm p
+  | frees_in_fm (And(p,q)) = Useful.union (frees_in_fm p) (frees_in_fm q)
+  | frees_in_fm (Or(p,q)) = Useful.union (frees_in_fm p) (frees_in_fm q)
+
+fun vars_in_fm False = []
+  | vars_in_fm True = []
+  | vars_in_fm (Atom (p,args)) = vars_in_terms args
+  | vars_in_fm (Not p) = vars_in_fm p
+  | vars_in_fm (And(p,q)) = Useful.union (vars_in_fm p) (vars_in_fm q)
+  | vars_in_fm (Or(p,q)) = Useful.union (vars_in_fm p) (vars_in_fm q)
+
+fun vars_in_fms [] = []
+  | vars_in_fms (p::ps) = Useful.union (vars_in_fm p) (vars_in_fms ps);
 end;
 
 
@@ -224,9 +239,13 @@ fun await_string_in_stream s is = ignore (strings_in_stream [s] is);
 
 fun exquant vars = String.concat (map (fn v => "(E " ^ v ^ ") ") vars);
 
+fun uquant vars = String.concat (map (fn v => "(A " ^ v ^ ") ") vars);
+
 (*Returns true (for success) iff QEPCAD returns FALSE*)
-fun call_qepcad' [] fm = false    (*no variables, so abandon*)
-  | call_qepcad' vars fm = 
+fun call_qepcad' [] [] fm = false    (*no variables, so abandon*)
+  | call_qepcad' xvars uvars Formula.False = false 
+  | call_qepcad' xvars uvars Formula.True = true
+  | call_qepcad' xvars uvars fm = 
    let
      val _ = chatting 2 andalso chat ("\nCalling QEPCAD\n" ^ Formula.toString fm ^ "\n")
      val (proc,from_qep,to_qep) = open_qepcad();
@@ -235,9 +254,9 @@ fun call_qepcad' [] fm = false    (*no variables, so abandon*)
 	   await_string_in_stream p from_qep;
 	   TextIO.output (to_qep, s ^ "\n"); TextIO.flushOut to_qep)
      val result = (respond_to_prompt "Enter an informal description  between" "[]";
-                   respond_to_prompt "Enter a variable list" (string_tuple vars);
+                   respond_to_prompt "Enter a variable list" (string_tuple (xvars@uvars));
                    respond_to_prompt "Enter the number of free variables" "0";
-                   respond_to_prompt "Enter a prenex formula" (exquant vars ^ toString fm ^ ".");
+                   respond_to_prompt "Enter a prenex formula" (exquant xvars ^ uquant uvars ^ toString fm ^ ".");
                    respond_to_prompt "Before Normalization" "go";
                    respond_to_prompt "rojection" "go";
                    	(*covers "At the end of projection phase" and ""Before Projection""*)
@@ -247,17 +266,13 @@ fun call_qepcad' [] fm = false    (*no variables, so abandon*)
    in
       if write_trace_file then
 	  TextIO.output(open_qe_trace(), 
-			Formula.toString (Formula.listMkExists(map Name.fromString vars,fm)) ^ 
+			Formula.toString (Formula.listMkExists(map Name.fromString xvars,fm)) ^ 
 			"\nRESULT = " ^ result ^ "\n")
       else ();
       respond_to_prompt "Before Solution" "continue";  result = "FALSE"
    end
    handle IO.Io {name,function,...} => 
      (print "IO error in QEPCAD call\n"; close_qepcad false; OS.Process.exit OS.Process.failure)
-
-fun call_qepcad Formula.False = true
-  | call_qepcad Formula.True = false
-  | call_qepcad fm = call_qepcad' (qepcad_frees_fm fm) fm;
 
 val fmlOfClause = Formula.listMkDisj o map Literal.toFormula o LiteralSet.toList;
 
@@ -266,11 +281,16 @@ fun simpkConj fms =
       if List.exists (fn Formula.False => true | _ => false) fms then Formula.False 
       else Formula.listMkConj (List.filter (fn Formula.True => false | _ => true) fms)
 
-fun qepcad_conjunction cl ths = 
-  simpkConj (map (Literal.toFormula o Literal.negate) (LiteralSet.toList cl) @
-                      map fmlOfClause ths);
+(*Variables in the clause being examined are taken as fixed and are therefore
+  combined with constants of the clause and quantified existentially.
+  Variables in the algebraic causes are taken as universal.*)
+fun call_qepcad_conj cl ths = 
+  let val th_fms = map fmlOfClause ths
+      val cl_fms = map (Literal.toFormula o Literal.negate) (LiteralSet.toList cl)
+      val fm = simpkConj (cl_fms @ th_fms)
+  in call_qepcad' (frees_in_fm fm @ vars_in_fms cl_fms) (vars_in_fms th_fms) fm  
+  end;  (* Is there a danger of variable name clashes?*)
 
-fun call_qepcad_conj cl ths = call_qepcad (qepcad_conjunction cl ths);
 
 (*<<(exists u. (~~(u<=1) /\(((2+(u*u))=(u*2)) /\(~(u<=0) /\(~((u*(u*(u*u)))<=0) /\((1<=u) /\(u<=4)))))))>>
 <<(exists v u. (~~(u<=1) /\(((2+(u*u))<=(u*2)) /\(((v*v)=(4+(u*u))) /\((0<=u) /\((u<=4) /\(0<=v)))))))>>
