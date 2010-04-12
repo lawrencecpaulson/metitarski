@@ -5,7 +5,7 @@
 structure Poly :> Poly =
 struct
 
-val simplify_all_literals = true;
+val simplify_all_literals = false;
 
 open Useful Term;
 
@@ -391,12 +391,11 @@ val algebraic_ops = ["*","+","-","rational"];
 (*if gnd = true, term must be ground as well as algebraic*)
 fun is_algebraic gnd = 
   let fun isa (Term.Var _) = not gnd 
-		| isa (Fn (_,[])) = true 
-		| isa (Fn ("rational",args)) = true
-		| isa (Fn ("/",args)) = List.all is_numeric args
-		| isa (Fn ("^",[t,u])) = is_numeric u andalso is_non_negative t
-		| isa (Fn (f,args)) = mem f algebraic_ops andalso 
-											List.all isa args
+	| isa (Fn (_,[])) = true 
+	| isa (Fn ("rational",args)) = true
+	| isa (Fn ("/",args)) = List.all is_numeric args
+	| isa (Fn ("^",[t,u])) = is_numeric u andalso is_non_negative t
+	| isa (Fn (f,args)) = mem f algebraic_ops andalso List.all isa args
   in isa end;
   
 fun is_ground (Fn (f,args)) = List.all is_ground args
@@ -484,7 +483,7 @@ fun metis_poly_lit (pol, ("lgen",[Fn("0",[]),s,t])) =
       metis_poly_lit (not pol, ("<=",[t,s]))
   | metis_poly_lit (pol, (a,ts)) = 
       if simplify_all_literals orelse List.all is_ground ts then metis_poly_lit_aux (pol, (a,ts)) 
-      else (affix_sign pol (Formula.Atom (a,ts)), []);
+      else (affix_sign pol (simp_Atom (a, map (arith_simplify_term o metis_poly_term) ts)), []);
 
 fun simp_divs divs = List.filter (not o Formula.equal Formula.False) divs
 
