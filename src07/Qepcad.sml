@@ -7,6 +7,8 @@
 structure Qepcad :> Qepcad =
 struct
 
+val qepcad_max_vars = 3;
+
 open Useful;
 
 fun chatting l = tracing {module = "Resolution", level = l};
@@ -243,9 +245,11 @@ fun uquant vars = String.concat (map (fn v => "(A " ^ v ^ ") ") vars);
 
 (*Returns true (for success) iff QEPCAD returns FALSE*)
 fun call_qepcad' [] [] fm = false    (*no variables, so abandon*)
-  | call_qepcad' xvars uvars Formula.False = false 
-  | call_qepcad' xvars uvars Formula.True = true
+  | call_qepcad' xvars uvars Formula.False = true
+  | call_qepcad' xvars uvars Formula.True = false
   | call_qepcad' xvars uvars fm = 
+   if length xvars + length uvars > qepcad_max_vars then false
+   else
    let
      val _ = chatting 2 andalso chat ("\nCalling QEPCAD\n" ^ Formula.toString fm ^ "\n")
      val (proc,from_qep,to_qep) = open_qepcad();

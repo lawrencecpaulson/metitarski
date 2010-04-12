@@ -5,6 +5,8 @@
 structure Poly :> Poly =
 struct
 
+val simplify_all_literals = true;
+
 open Useful Term;
 
 (* ------------------------------------------------------------------------------- *)
@@ -165,7 +167,8 @@ fun eval_Fn (fname, args) =
   numeric_eval_apply fname args
   handle Option      => Fn (fname, args);
 
-fun eval_term (Fn (f,ts)) = eval_Fn (f, map eval_term ts);
+fun eval_term (Fn (f,ts)) = eval_Fn (f, map eval_term ts)
+  | eval_term t = t;
 
 (* ------------------------------------------------------------------------- *)
 (* Convert Metis term into canonical polynomial representative.              *)
@@ -472,14 +475,15 @@ fun metis_poly_lit_aux (pol, (a,[s,t])) =
   | metis_poly_lit_aux (pol, (a,ts)) = 
       (affix_sign pol ## I) (simplify_Atom (a, map metis_poly_term ts))  (*SOME OTHER PREDICATE?*);
 
-(*We simplify only ground literals. This policy seems natural and on the whole 
+(*We by default simplify only ground literals.
+  This policy seems natural and on the whole 
   it appears to benefit the success rate and solution times.*)
 fun metis_poly_lit (pol, ("lgen",[Fn("0",[]),s,t])) = 
       metis_poly_lit (pol, ("<=",[s,t]))
   | metis_poly_lit (pol, ("lgen",[Fn("1",[]),s,t])) = 
       metis_poly_lit (not pol, ("<=",[t,s]))
   | metis_poly_lit (pol, (a,ts)) = 
-      if List.all is_ground ts then metis_poly_lit_aux (pol, (a,ts)) 
+      if simplify_all_literals orelse List.all is_ground ts then metis_poly_lit_aux (pol, (a,ts)) 
       else (affix_sign pol (Formula.Atom (a,ts)), []);
 
 fun simp_divs divs = List.filter (not o Formula.equal Formula.False) divs
