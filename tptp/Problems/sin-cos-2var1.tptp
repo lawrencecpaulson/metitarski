@@ -1,0 +1,11 @@
+%---- Sine-Cosine Problem
+
+fof(sin_cos_2var1,conjecture, ! [X,Y] : ((0 <= X & 0 <= Y & 0 <= X+Y & X+Y <= 2) => sin(X-Y) <= 2*sin(X)*cos(Y)) ).
+
+%Should hold for all X and Y such that 0 <= X+Y & X+Y <= pi, but that's much too difficult!
+
+include('Axioms/general.ax').
+include('Axioms/sin.ax').
+include('Axioms/cos.ax').
+
+
