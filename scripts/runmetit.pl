@@ -78,6 +78,7 @@ foreach my $file (@ARGV) {
   while (<Metit>) {
       print if ($verbose || /ERROR/);
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
+      $outcome = "gave up" if (/status GaveUp/);
       $outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
       $cputime = "$1" if (/Processor time:\s+([0-9:.]+)/);
       $qepcadtime = "$1" if (/\s+([0-9:.]+) \(QEPCAD\)/);
