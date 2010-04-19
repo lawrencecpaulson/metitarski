@@ -5,8 +5,10 @@ BUILDING METITARSKI
 This version requires QEPCAD B version 1.49 (released 29-02-2008) or later, which can be
 obtained from
 	http://www.cs.usna.edu/~qepcad/B/QEPCAD.html
+To build QEPCAD on a 64-bit machine, you should download version 1.54 or later. 
+Instructions for building QEPCAD are available from the website above.	
 
-To build, you need Poly/ML. The Makefile probably will require modification to
+To build MetiTarski, you need Poly/ML. The Makefile probably will require modification to
 work on your system. It needs to locate Poly/ML and furthermore its libraries
 unless they have been installed centrally. Tips on how to make this portable are
 requested!
