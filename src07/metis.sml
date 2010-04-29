@@ -82,6 +82,9 @@ in
      {switches = ["--maxweight"], arguments = ["positive integer"],
       description = "maximum weight of a retained clause",
       processor = intOpt (SOME 0, NONE) endOpt Waiting.set_maxweight},
+     {switches = ["--qlimit"], arguments = ["positive integer"],
+      description = "maximum number of quantified variables for QEPCAD",
+      processor = intOpt (SOME 0, NONE) endOpt Qepcad.set_qlimit},
      {switches = ["--tptp"], arguments = ["DIR"],
       description = "specify the TPTP installation directory",
       processor =

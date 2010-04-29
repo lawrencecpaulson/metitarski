@@ -7,7 +7,9 @@
 structure Qepcad :> Qepcad =
 struct
 
-val qepcad_max_vars = 5;
+val qepcad_max_vars = ref 5;
+
+fun set_qlimit n = (qepcad_max_vars := n);
 
 open Useful;
 
@@ -248,7 +250,7 @@ fun call_qepcad' [] [] fm = false    (*no variables, so abandon*)
   | call_qepcad' xvars uvars Formula.False = true
   | call_qepcad' xvars uvars Formula.True = false
   | call_qepcad' xvars uvars fm = 
-   if length xvars + length uvars > qepcad_max_vars then false
+   if length xvars + length uvars > !qepcad_max_vars then false
    else
    let
      val _ = chatting 2 andalso chat ("\nCalling QEPCAD\n" ^ Formula.toString fm ^ "\n")
