@@ -11,6 +11,10 @@ open Useful;
 (*Setting it to false delivers inferior results, although it makes fewer QEPCAD calls.*)
 val subsumption = true;
 
+(*Setting it to false allows problems containing existential variables to be solved, 
+  but greatly harms performance on other problems.*)
+val ground_only = ref true;
+
 val algebraic_clauses : Clause.clause list ref = ref [];
 
 (*This option is normally disabled because it is rather inefficient.
@@ -49,15 +53,11 @@ val formulasOfClause = map Literal.toFormula o LiteralSet.toList o Clause.litera
 (* Selecting algebraic clauses.                                              *)
 (* ------------------------------------------------------------------------- *)
 
-fun is_algebraic_clause gnd cl = 
-  LiteralSet.all (Poly.is_algebraic_literal gnd) (Clause.literals cl); 
+fun all_clause_lits pred cl = LiteralSet.all pred (Clause.literals cl); 
 
-fun is_ground_term (Term.Var _) = false 
-  | is_ground_term (Term.Fn (_,args)) = List.all is_ground_term args;
-  
-fun is_ground_lit (Formula.Atom (fname,args)) = List.all is_ground_term args
-  | is_ground_lit (Formula.Not fm) = is_ground_lit fm
-  | is_ground_lit _ = false;
+fun is_algebraic_clause gnd = all_clause_lits (Poly.is_algebraic_literal gnd); 
+
+fun is_ground_lit (pol, (a,ts)) = List.all Poly.is_ground ts;
 
 fun litsOfFormulas lits = LiteralSet.fromList (map Literal.fromFormula lits);
 
@@ -88,7 +88,9 @@ fun new parameters {axioms,conjecture} =
     in
       chatting 1 andalso chat ("\nAxiom clauses:\n" ^ clauses_to_string ax_cls ^ "\n"); 
       chatting 1 andalso chat ("\nConjecture clauses:\n" ^ clauses_to_string conj_cls ^ "\n"); 
-      algebraic_clauses := List.filter (is_algebraic_clause false) (ax_cls @ conj_cls);
+      ground_only := List.all (all_clause_lits is_ground_lit) conj_cls;
+      chatting 1 andalso chat ("\nConjecture is " ^ (if !ground_only then "" else "NOT ") ^ "ground.\n"); 
+      algebraic_clauses := List.filter (is_algebraic_clause (!ground_only)) (ax_cls @ conj_cls);
       chatting 2 andalso not (null (!algebraic_clauses)) andalso
                   chat ("algebraic clauses\n" ^ clauses_to_string (!algebraic_clauses) ^ "\n");
       case decision LiteralSet.empty (map Clause.thm (!algebraic_clauses)) of
@@ -131,12 +133,12 @@ fun qepcad_arith_simplify_clause cl =
       val {parameters,...} = Clause.dest cl
       fun newcl thm = Clause.mk {parameters = parameters, id = Clause.newId(), thm = thm}
       fun decide e lits =
-	if (Poly.is_algebraic_literal false) e then
+	if Poly.is_algebraic_literal (!ground_only) e then
 	  decision (LiteralSet.fromList (Literal.negate e :: lits)) ths
 	else NONE 
       fun qepcad_simp_lits_helper cl c [] = cl
         | qepcad_simp_lits_helper cl c (e::l) = 
-	    case decide e (List.filter (Poly.is_algebraic_literal false) (c@l)) of
+	    case decide e (List.filter (Poly.is_algebraic_literal (!ground_only)) (c@l)) of
 		SOME eth =>
 		  (chatting 1 andalso chat ("DELETED literal " ^ Literal.toString e ^ "\nfrom " ^ clause_to_string cl ^ "\n");
 		   qepcad_simp_lits_helper (newcl (Thm.resolve e (Clause.thm cl) eth)) c l)
@@ -190,10 +192,10 @@ fun iterate resolution =
             val (active,cls) = Active.add active cl
             val cls = map qepcad_arith_simplify_clause cls
             val cls = if subsumption then List.filter clause_is_new cls else cls
-            val algebraic_cls = List.filter (is_algebraic_clause false) cls
+            val algebraic_cls = List.filter (is_algebraic_clause (!ground_only)) cls
 (*The alternative to the two lines above is to leave "cls" as-is and to restrict
   algebraic_cls to "new" clauses:
-            val algebraic_cls = List.filter (is_algebraic_clause false) (List.filter clause_is_new cls)
+            val algebraic_cls = List.filter (is_algebraic_clause (!ground_only)) (List.filter clause_is_new cls)
   This option seems to yield slightly worse performance, e.g. for log-upper-21-weak, 
   sqrt-problem-3, abs-problem-8, but faster runtimes for a few other problems.
 *)
