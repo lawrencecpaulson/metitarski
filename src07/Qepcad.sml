@@ -7,7 +7,7 @@
 structure Qepcad :> Qepcad =
 struct
 
-val qepcad_max_vars = 3;
+val qepcad_max_vars = 5;
 
 open Useful;
 
