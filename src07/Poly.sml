@@ -5,7 +5,10 @@
 structure Poly :> Poly =
 struct
 
-val simplify_all_literals = false;
+(*Set to false for problems containing existential variables to be solved.
+  Then non-ground formulas are open to simplification, even using QEPCAD.
+  This greatly harms performance on purely universal problems.*)
+val ground_only = ref true;
 
 open Useful Term;
 
@@ -474,7 +477,8 @@ fun metis_poly_lit_aux (pol, (a,[s,t])) =
   | metis_poly_lit_aux (pol, (a,ts)) = 
       (affix_sign pol ## I) (simplify_Atom (a, map metis_poly_term ts))  (*SOME OTHER PREDICATE?*);
 
-(*We by default simplify only ground literals.
+(*Ground literals are fully simplified, other literals only for existential problems.
+  Otherwise just basic simplification is performed.
   This policy seems natural and on the whole 
   it appears to benefit the success rate and solution times.*)
 fun metis_poly_lit (pol, ("lgen",[Fn("0",[]),s,t])) = 
@@ -482,7 +486,8 @@ fun metis_poly_lit (pol, ("lgen",[Fn("0",[]),s,t])) =
   | metis_poly_lit (pol, ("lgen",[Fn("1",[]),s,t])) = 
       metis_poly_lit (not pol, ("<=",[t,s]))
   | metis_poly_lit (pol, (a,ts)) = 
-      if simplify_all_literals orelse List.all is_ground ts then metis_poly_lit_aux (pol, (a,ts)) 
+      if not (!ground_only) orelse List.all is_ground ts 
+      then metis_poly_lit_aux (pol, (a,ts)) 
       else (affix_sign pol (simp_Atom (a, map (arith_simplify_term o metis_poly_term) ts)), []);
 
 fun simp_divs divs = List.filter (not o Formula.equal Formula.False) divs

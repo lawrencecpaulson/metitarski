@@ -19,6 +19,7 @@ val simp_mk_neg : Term.term -> Term.term
 val metis_poly_term : Term.term -> Term.term
 val metis_poly_lits : Literal.literal list -> Formula.formula list
 
+val ground_only : bool ref
 val truthOf : bool -> Formula.formula
 val arith_simplify_term : Term.term -> Term.term
 val is_algebraic : bool -> Term.term -> bool
