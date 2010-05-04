@@ -1,0 +1,8 @@
+% From R. Narayanan et al. 
+%  Formal Verification of Analog Circuits in the Presence of Noise and Process Variation. 
+%  In: DATE 2010: Design, Automation and Test in Europe, 1309-1312.
+
+% Example A: Non-Ideal Op-Amp Integrator
+
+fof(Integrator,conjecture, ! [R,C] :  (( 9*10^3<=R & R<=11*10^3 & 80*10-12<= C & C<=120*10^-12) =>  (15*R*C/(-0.0015+R*0.0001001)) <= 15*10^-6)).
+
