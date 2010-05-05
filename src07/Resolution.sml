@@ -146,7 +146,7 @@ fun qepcad_arith_simplify_clause cl =
 (*A clause whose ground algebraic part, when negated, is inconsistent with the other algebraic 
   clauses is a logical consequence of them and is therefore redundant.*)
 fun clause_is_new cl =
-  let val glits = LiteralSet.filter (Poly.is_algebraic_literal true) (Clause.literals cl)
+  let val glits = LiteralSet.filter (Poly.is_algebraic_literal (!Poly.ground_only)) (Clause.literals cl)
   in if not (LiteralSet.null glits) andalso 
         Qepcad.call_qepcad_conj glits (map Clause.literals (!algebraic_clauses)) 
      then (chatting 1 andalso chat ("\nIGNORING [QEPCAD] clause " ^ clause_to_string cl ^ "\n");
