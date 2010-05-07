@@ -7,7 +7,7 @@
 structure Qepcad :> Qepcad =
 struct
 
-val qepcad_max_vars = ref 5;
+val qepcad_max_vars = ref 6;
 
 fun set_qlimit n = (qepcad_max_vars := n);
 
