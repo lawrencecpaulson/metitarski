@@ -139,6 +139,7 @@ fun frees_in_fm False = []
   | frees_in_fm (Not p) = frees_in_fm p
   | frees_in_fm (And(p,q)) = Useful.union (frees_in_fm p) (frees_in_fm q)
   | frees_in_fm (Or(p,q)) = Useful.union (frees_in_fm p) (frees_in_fm q)
+  | frees_in_fm fm = raise Error ("frees_in_fm: unexpected formula " ^ toString fm)
 
 fun vars_in_fm False = []
   | vars_in_fm True = []
@@ -146,6 +147,7 @@ fun vars_in_fm False = []
   | vars_in_fm (Not p) = vars_in_fm p
   | vars_in_fm (And(p,q)) = Useful.union (vars_in_fm p) (vars_in_fm q)
   | vars_in_fm (Or(p,q)) = Useful.union (vars_in_fm p) (vars_in_fm q)
+  | vars_in_fm fm = raise Error ("vars_in_fm: unexpected formula " ^ toString fm)
 
 fun vars_in_fms [] = []
   | vars_in_fms (p::ps) = Useful.union (vars_in_fm p) (vars_in_fms ps);
@@ -259,10 +261,12 @@ fun call_qepcad' [] [] fm = false    (*no variables, so abandon*)
 	  (chatting 3 andalso chat ("Prompt: " ^ p ^ "\n  sending to QEPCAD: " ^ s ^ "\n");
 	   await_string_in_stream p from_qep;
 	   TextIO.output (to_qep, s ^ "\n"); TextIO.flushOut to_qep)
+     val varlist = string_tuple (xvars@uvars)
+     and fml = exquant xvars ^ uquant uvars ^ toString fm ^ "."
      val result = (respond_to_prompt "Enter an informal description  between" "[]";
-                   respond_to_prompt "Enter a variable list" (string_tuple (xvars@uvars));
+                   respond_to_prompt "Enter a variable list" varlist;
                    respond_to_prompt "Enter the number of free variables" "0";
-                   respond_to_prompt "Enter a prenex formula" (exquant xvars ^ uquant uvars ^ toString fm ^ ".");
+                   respond_to_prompt "Enter a prenex formula" fml;
                    respond_to_prompt "Before Normalization" "go";
                    respond_to_prompt "rojection" "go";
                    	(*covers "At the end of projection phase" and ""Before Projection""*)
@@ -278,7 +282,13 @@ fun call_qepcad' [] [] fm = false    (*no variables, so abandon*)
       respond_to_prompt "Before Solution" "continue";  result = "FALSE"
    end
    handle IO.Io {name,function,...} => 
-     (print "IO error in QEPCAD call\n"; close_qepcad false; OS.Process.exit OS.Process.failure)
+	     (print "IO error in QEPCAD call\n"; close_qepcad false; OS.Process.exit OS.Process.failure)
+	| Error s => 
+	     (print ("Exception Error raised within QEPCAD call\n" ^ s); 
+	      close_qepcad true; raise (Error s))
+	| exn => 
+	     (print "Exception raised within QEPCAD call\n"; 
+	      close_qepcad true; raise exn)
 
 val fmlOfClause = Formula.listMkDisj o map Literal.toFormula o LiteralSet.toList;
 
