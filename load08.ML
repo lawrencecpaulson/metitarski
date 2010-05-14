@@ -19,6 +19,7 @@ fun timeap f x =
         val result = f x
     in TextIO.print (end_timing start); result end;
 
+TPTP := SOME "/Users/lp15/Arith/metis-rcf/tptp";
 fun pr work = timeap (prove Tptp.defaultTptpMapping) work;
 (*
 fun pr x = timeap prove x;
