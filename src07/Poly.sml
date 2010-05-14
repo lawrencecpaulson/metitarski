@@ -12,6 +12,12 @@ val ground_only = ref true;
 
 open Useful Term;
 
+(* ------------------------------------------------------------------------- *)
+(* Chatting.                                                                 *)
+(* ------------------------------------------------------------------------- *)
+
+fun chatting l = tracing {module = "Poly", level = l};
+
 (* ------------------------------------------------------------------------------- *)
 (* Basic arithmetic operations on Metis canonical polynomials.                     *)
 (* ------------------------------------------------------------------------------- *)
@@ -217,34 +223,54 @@ fun simp_mk_neg (Fn ("+",[s,t])) = eval_Fn ("+",[simp_mk_neg s, simp_mk_neg t])
   | simp_mk_neg (Fn ("*",[s,t])) = eval_Fn ("*",[s, simp_mk_neg t])  (*coeff is in t*)
   | simp_mk_neg t = eval_Fn ("-",[t])   
 
-fun mk_prod_right (Fn ("*",[s,t])) u = mk_prod (s, mk_prod_right t u)  (*coeff is in t*)
-  | mk_prod_right t u = mk_prod (t,u);   
+fun simp_mk_prod (t, Fn("1",[])) = t
+  | simp_mk_prod (t, u)          = mk_prod (t, u);
 
-(*Combines all numberic factors and puts them at the right*)
-fun arith_simplify_product (c,[]) = mk_rational c
-  | arith_simplify_product (c,ts) = 
-      let val t = list_prod ts
-      in
-        if Rat.eq (c, Rat.zero) then zero
-        else if Rat.eq (c, Rat.one) then t
-        else if Rat.eq (c, Rat.neg Rat.one) then simp_mk_neg t
-        else mk_prod_right t (mk_rational c)
-      end;
+(*Products are nested to the right, with any rational coefficient innermost.
+  In that way, the dominant factor will be the popular operand.*)
+fun arith_simplify_product_rat (r, t) =
+  if Rat.eq (r, Rat.one) then t
+  else 
+  case dest_rational t of
+      SOME r' => mk_rational (Rat.mult (r,r')) 
+    | NONE =>
+       (case t of
+           Fn ("*",[t1,t2]) => simp_mk_prod (t1, arith_simplify_product_rat (r, t2))
+         | _ => simp_mk_prod (t, mk_rational r));   
+
+(**)
+fun arith_simplify_product (t,u) = 
+  case dest_rational t of
+     SOME r => arith_simplify_product_rat (r, u)
+   | NONE   => 
+      (case t of
+           Fn ("*",[t1,t2]) => simp_mk_prod (t1, arith_simplify_product (t2, u))
+         | _ => simp_mk_prod (t, u))             
 
 fun is_special_function f = not (mem f ["+","-","*","/","rational","abs"]);
-      
+
 (*Simplify 0+t = t, s+0 = s, s*0 = 0, s*1 = s, etc. [Couldn't we just use demodulators?]
   Also, constant folding for terms.*)
-fun arith_simplify_term (Fn ("+",[s,t])) =
+fun arith_simplify_term (Var x) = Var x
+  | arith_simplify_term (Fn ("+",[s,t])) =
      (case (arith_simplify_term s, arith_simplify_term t) of
           (Fn("0",[]), t') => t'
         | (s', Fn("0",[])) => s'
         | (s', t') => eval_Fn ("+",[s',t']))
   | arith_simplify_term (Fn ("-",[s,t])) =
      (case (arith_simplify_term s, arith_simplify_term t) of
-          (Fn("0",[]), t') => Fn ("-",[t'])
+          (Fn("0",[]), t') => eval_Fn ("-",[t'])
         | (s', Fn("0",[])) => s'
         | (s', t') => eval_Fn ("-",[s',t']))
+  | arith_simplify_term (Fn ("-",[t])) =
+     (case arith_simplify_term t of
+          (Fn ("-",[t'])) => t'
+        | t' => eval_Fn ("-",[t']))
+  | arith_simplify_term (Fn ("*",[s,t])) =
+     (case (arith_simplify_term s, arith_simplify_term t) of
+          (Fn("0",[]), _) => Fn("0",[])
+        | (_, Fn("0",[])) => Fn("0",[])
+        | (s', t') => arith_simplify_product (s',t'))
   | arith_simplify_term (Fn ("/",[s,t])) =
      (case (arith_simplify_term s, arith_simplify_term t) of
           (s', Fn("1",[])) => s'
@@ -254,19 +280,8 @@ fun arith_simplify_term (Fn ("+",[s,t])) =
      (case (arith_simplify_term s, arith_simplify_term t) of
           (s', Fn("1",[])) => s'
         | (s', t') => eval_Fn ("^",[s',t']))
-  | arith_simplify_term (t as Fn(f,args)) =  (*simplify function arguments*)
-      if is_special_function f
-      then Fn(f, map (arith_simplify_term o metis_poly_term) args)
-      else arith_simplify_product (factors t (Rat.one, []))
-  | arith_simplify_term t = arith_simplify_product (factors t (Rat.one, []))
-and factors (Fn ("*",[s,t])) (c,ts) =
-      factors (arith_simplify_term s) (factors (arith_simplify_term t) (c,ts))
-  | factors (Fn ("-",[s])) (c,ts) =
-      factors (arith_simplify_term s) (Rat.neg c, ts)
-  | factors t (c,ts) = 
-     (case dest_rational t of
-	       SOME r => (Rat.mult (r,c), ts) 
-	     | NONE => (c, t::ts));
+  | arith_simplify_term (Fn(f,args)) =  (*simplify function arguments*)
+      Fn(f, map (arith_simplify_term o metis_poly_term) args);
 
 (*Reverse the Horner transformation, producing a sum of products [UNUSED]*)
 fun monomials (Fn ("+",[s,t])) ms = monomials s (monomials t ms)
@@ -340,7 +355,7 @@ fun simp_mk_quo (Fn ("+",[s,t]), r) = eval_Fn ("+",[simp_mk_quo (s,r), simp_mk_q
 	  | NONE => mk_prod (t, mk_rational (Rat.inv r)));
 
 fun addfacts ts (Fn ("*",[s,t])) = addfacts (addfacts ts t) s
-  | addfacts ts (Fn("1",[])) = ts
+  | addfacts ts (Fn ("1",[])) = ts
   | addfacts ts t = t::ts;
 
 fun delFirstTerm (x,[]) =  raise Error "delFirstTerm"
@@ -360,11 +375,11 @@ fun cancel_common (nu,de,divs) =
 
 (*Simplify a rational function when the denominator is a rational number.*)
 fun simp_rational t =
-      let val (nu,de,divs) = cancel_common (rational_fn t)
-          val u = (case dest_rational de of
-		      SOME r => simp_mk_quo (nu,r)
-		    | NONE => Fn ("/",[nu,de]))
-      in  (arith_simplify_term u, divs)  end;
+  let val (nu,de,divs) = cancel_common (rational_fn t)
+      val u = (case dest_rational de of
+		  SOME r => simp_mk_quo (nu,r)
+		| NONE => Fn ("/",[nu,de]))
+  in  (arith_simplify_term u, divs)  end;
 
 fun truthOf true =  Formula.True
   | truthOf false = Formula.False;
@@ -384,10 +399,12 @@ fun make_eqzero_literal t = simp_Atom ("=", [t, Fn("0",[])]);
 
 (*Invoke a predicate, flattening each arithmetic expression to a single rational function*)
 fun simplify_Atom (fname, args) = 
-      let val (rats,divs) = map_accum simp_rational args
-      in  (simp_Atom (fname, rats), 
-           map (make_eqzero_literal o arith_simplify_term) divs)  
-      end;
+  let val _ = chatting 3 andalso 
+              chat ("\nEnter simplify_Atom: " ^ Atom.toString (fname, args) ^ "\n")
+      val (rats,divs) = map_accum simp_rational args
+  in  (simp_Atom (fname, rats), 
+       map (make_eqzero_literal o arith_simplify_term) divs)  
+  end;
 
 val algebraic_ops = ["*","+","-","rational"];
 
