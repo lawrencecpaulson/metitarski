@@ -13,9 +13,63 @@ fun set_qlimit n = (qepcad_max_vars := n);
 
 open Useful;
 
-fun chatting l = tracing {module = "Resolution", level = l};
+fun chatting l = tracing {module = "Qepcad", level = l};
 
 val write_trace_file = false;
+
+val no_ = String.translate (fn c => if c = #"_" then "" else str c);
+
+(* ---------------------------------------------------------------------- *)
+(* Abstraction of a Formula for qepcad.                                   *)
+(* ---------------------------------------------------------------------- *)
+
+(*Creates a constant from a term, in order to perform abstraction.*)
+fun qepcad_pn (Term.Var v) = [v]
+  | qepcad_pn (Term.Fn("+", args)) = qepcad_pn_args "sum" args
+  | qepcad_pn (Term.Fn("-", [x]))  = qepcad_pn_args "neg" [x]
+  | qepcad_pn (Term.Fn("-", args)) = qepcad_pn_args "diff" args
+  | qepcad_pn (Term.Fn("*", args)) = qepcad_pn_args "prod" args
+  | qepcad_pn (Term.Fn("/", args)) = qepcad_pn_args "quo" args
+  | qepcad_pn (Term.Fn("^", args)) = qepcad_pn_args "expt" args
+  | qepcad_pn (Term.Fn(s,[])) = 
+         (case (IntInf.fromString s) of NONE => [s]
+	  | SOME n => if n<0 then ["neg", IntInf.toString (~n)] else [s])
+  | qepcad_pn (Term.Fn(f, args)) = qepcad_pn_args f args
+and qepcad_pn_args f args = f :: List.concat (map qepcad_pn args);
+
+fun qepcad_pn_term t = Term.Fn(no_ (String.concatWith "Q" (qepcad_pn t)), []);
+
+fun qepcad_abs_term t =
+  case t of
+    Term.Var x => t
+  | Term.Fn (s,[]) => t
+  | Term.Fn("/", _) => t
+  | Term.Fn("^",[t1,t2]) => if Poly.is_numeric t2 then Term.Fn("^", [qepcad_abs_term t1, t2]) 
+                            else qepcad_pn_term t
+  | Term.Fn(f,args) => if mem f Poly.algebraic_ops then Term.Fn(f, map qepcad_abs_term args) 
+                       else qepcad_pn_term t
+  | Term.Fn _ => qepcad_pn_term t; 
+
+local open Formula
+in
+fun qepcad_abs_fm False = False
+  | qepcad_abs_fm True = True
+  | qepcad_abs_fm (Atom (p,args)) = Atom (p, map qepcad_abs_term args)
+  | qepcad_abs_fm (Not p) = Not (qepcad_abs_fm p)
+  | qepcad_abs_fm (And(p,q)) = And(qepcad_abs_fm p, qepcad_abs_fm q)
+  | qepcad_abs_fm (Or(p,q)) = Or(qepcad_abs_fm p, qepcad_abs_fm q)
+
+end;
+
+val qepcad_abs_fm =
+  (fn fm => 
+     let val fm' = qepcad_abs_fm fm;
+         val _ = chatting 2 andalso 
+                 chat ("qepcad_abs_fm (" ^ Formula.toString fm ^ ") = " ^ 
+                       Formula.toString fm' ^ "\n")
+     in fm' end);
+
+
 
 (* ---------------------------------------------------------------------- *)
 (* Generate the Textual Formula for qepcad.                               *)
@@ -25,8 +79,6 @@ val write_trace_file = false;
 (* Printing of RCF terms to qepcad.                                          *)
 (* ------------------------------------------------------------------------- *)
 
-val no_ = String.translate (fn c => if c = #"_" then "" else str c);
-
 fun varname x = "V" ^ no_ (Name.toString x);
 
 fun qepcad_print_term t =
@@ -35,7 +87,7 @@ fun qepcad_print_term t =
   | Term.Fn("rational",_) => Rat.string_of_rat (Option.valOf (Poly.dest_rational t))
   | Term.Fn("/", _) =>       Rat.string_of_rat (Option.valOf (Poly.dest_rational t))
   | Term.Fn (s,[]) =>   (*FIXME: why not just return s? Problem with sign?*)
-       (case (IntInf.fromString s) of NONE => s
+       (case (IntInf.fromString s) of NONE => no_ s
 	  | SOME n => Rat.string_of_rat (Rat.rat_of_intinf n))
   | Term.Fn("-",[tm]) => "(-" ^ qepcad_print_term tm ^ ")"
   | Term.Fn("^",[tm1,tm2]) => qepcad_infix_term "^" tm1 tm2
@@ -45,17 +97,6 @@ fun qepcad_print_term t =
   | Term.Fn(a,_) => raise Error ("qepcad_print_term: no match for " ^ a)
 and qepcad_infix_term sym p q =
   "(" ^ qepcad_print_term p ^ sym ^ qepcad_print_term q ^ ")";
-
-
-(* ------------------------------------------------------------------------- *)
-(* Example.                                                                  *)
-(* ------------------------------------------------------------------------- *)
-(*
-qepcad_print_term (Term.Var "1");
-qepcad_print_term (Term.Fn("^",[Term.Fn("^",[Term.Var "1",Term.Var "1"]),Term.Fn("^",[Term.Var "1",Term.Var "1"])]));
-qepcad_print_term (Term.Fn("^",[Term.Fn("^",[Term.Var "1",Term.Var "1"]),Term.Rat Rat.one]));
-qepcad_print_term (Term.Fn("^",[Term.Fn("-",[Term.Rat Rat.one, Term.Fn("*",[Term.Fn("-",[Term.Fn("+",[Term.Var "x", Term.Var "y"]),Term.Fn("2",[])])])])]));
-*)
 
 (* ------------------------------------------------------------------------- *)
 (* Printing of RCF atoms to qepcad.                                          *)
@@ -68,13 +109,6 @@ fun qepcad_print_atom (p,[x,y]) =
       if mem p ["=", "<", "<=", ">", ">="] then qepcad_print_infix_atom p x y
       else raise Error ("qepcad_print_atom1: " ^ p)
   | qepcad_print_atom (p,_) = raise Error ("qepcad_print_atom2: " ^ p);
-
-(* ------------------------------------------------------------------------- *)
-(* Example.                                                                  *)
-(* ------------------------------------------------------------------------- *)
-(*
-qepcad_print_atom (Formula.Atom ("<", [Term.Var "1", Term.Var "1"]));
-*)
 
 (* ------------------------------------------------------------------------- *)
 (* Printing of RCF fol formulas to qepcad.                                   *)
@@ -96,23 +130,7 @@ in
   and qquant qname (x,p) = "(" ^ qname ^ " " ^ Name.toString x ^ ") " ^ toString p;
 end;
 
-  (* ------------------------------------------------------------------------- *)
-  (* Example.                                                                  *)
-  (* ------------------------------------------------------------------------- *)
-  (*
-  toString (Atom (Formula.Atom ("<", [Term.Var "1", Term.Var "1"])));
-  toString (Fol.parse"~(forall x. P(x)) <=> exists y. ~P(y)");
-  *)
-  (* ------------------------------------------------------------------------- *)
-  (* Examples in the main text.                                                *)
-  (* ------------------------------------------------------------------------- *)
-  
-  (*toString (Fol.parse"forall x y. exists z. x < z /\\ y < z");
-  toString (Fol.parse"exists x. exists y. exists z. y < z /\\ y < z");
-  toString (Fol.parse"~(forall x. P(x)) <=> exists y. ~P(y)");
-  *)
-
- (* ------------------------------------------------------------------------- *)
+(* ------------------------------------------------------------------------- *)
 (* Variable list.                                                            *)
 (* ------------------------------------------------------------------------- *)
 
@@ -302,26 +320,11 @@ fun simpkConj fms =
   Variables in the algebraic causes are taken as universal.*)
 fun call_qepcad_conj cl ths = 
   let val th_fms = map fmlOfClause ths
-      val cl_fms = map (Literal.toFormula o Literal.negate) (LiteralSet.toList cl)
+      val cl_fms = map (qepcad_abs_fm o Literal.toFormula o Literal.negate) (LiteralSet.toList cl)
       val fm = simpkConj (cl_fms @ th_fms)
   in call_qepcad' (frees_in_fm fm @ vars_in_fms cl_fms) (vars_in_fms th_fms) fm  
   end;  (* Is there a danger of variable name clashes?*)
 
-
-(*<<(exists u. (~~(u<=1) /\(((2+(u*u))=(u*2)) /\(~(u<=0) /\(~((u*(u*(u*u)))<=0) /\((1<=u) /\(u<=4)))))))>>
-<<(exists v u. (~~(u<=1) /\(((2+(u*u))<=(u*2)) /\(((v*v)=(4+(u*u))) /\((0<=u) /\((u<=4) /\(0<=v)))))))>>
-
-call_qepcad "(u)" "(E u) [[~[~[u<=1]]] /\\ (2+(u u))<=(u 2)]";
-
-call_qepcad "(u)" "(E u) [ [~ [~ [u<=1]]] /\\ (((2+(u u))=(u 2)) /\\ ([~[u<=0]] /\\ ([~[(u (u (u u)))<=0]] /\\ ((1<=u) /\\ (u<=4)))))]";
-
-call_qepcad "(u,v)" "(E u)(E v)[ [~ [~ [u<=1]]] /\\ [(2+(u u))=(u 2)] /\\ [[~[u<=0]] /\\ [[~[(u (u (u u)))<=0]] /\\ [[1<=u] /\\ [u<=4]]]]]";
-
-call_qepcad "(u)" "(E u) [~[~ [u ((2+(u 2))+(u ((4+(u 3))+(u 2))))<=0]]]";
-*)
-(*call_qepcad "(u)" "(E u) [~ [u ((2+(u 2))+(u ((4+(u 3))+(u 2))))<=0]]";*)
-
-(*call_qepcad "(v,u)" "(E v)(E u) [[~ [u ((2+(v 2))+(u ((4+(v 3))+(u 2))))<=0]] /\\ [~ [(2+(u (4+(u 2))))<=0]] /\\ [~ [v<=0]] /\\ [~ [1<=u]] /\\ [~ [0<=u]] /\\ [0<=(1+(u 2))] /\\ [1+u = v v] /\\ [u<=0] /\\ [0<=v]]";*)
 
 end
 
