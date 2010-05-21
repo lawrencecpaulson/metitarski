@@ -64,7 +64,7 @@ end;
 val qepcad_abs_fm =
   (fn fm => 
      let val fm' = qepcad_abs_fm fm;
-         val _ = chatting 2 andalso 
+         val _ = chatting 3 andalso 
                  chat ("qepcad_abs_fm (" ^ Formula.toString fm ^ ") = " ^ 
                        Formula.toString fm' ^ "\n")
      in fm' end);
