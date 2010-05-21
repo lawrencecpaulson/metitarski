@@ -124,10 +124,10 @@ fun insert_cl (x,s) = if mem_cl x s then s else x :: s;
 
 fun union_cl s t = foldl insert_cl t s;
 
+fun new_clause thm = Clause.mk {parameters = Clause.default, id = Clause.newId(), thm = thm}
+
 fun qepcad_arith_simplify_clause cl =
   let val ths = map Clause.thm (!algebraic_clauses)
-      val {parameters,...} = Clause.dest cl
-      fun newcl thm = Clause.mk {parameters = parameters, id = Clause.newId(), thm = thm}
       fun decide e lits =
 	if Poly.is_algebraic_literal (!Poly.ground_only) e then
 	  decision (LiteralSet.fromList (Literal.negate e :: lits)) ths
@@ -137,18 +137,18 @@ fun qepcad_arith_simplify_clause cl =
 	    case decide e (List.filter (Poly.is_algebraic_literal (!Poly.ground_only)) (c@l)) of
 		SOME eth =>
 		  (chatting 1 andalso chat ("DELETED literal " ^ Literal.toString e ^ "\nfrom " ^ clause_to_string cl ^ "\n");
-		   qepcad_simp_lits_helper (newcl (Thm.resolve e (Clause.thm cl) eth)) c l)
+		   qepcad_simp_lits_helper (new_clause (Thm.resolve e (Clause.thm cl) eth)) c l)
 	      | NONE => qepcad_simp_lits_helper cl (e::c) l
   in
      qepcad_simp_lits_helper cl [] (LiteralSet.toList (Clause.literals cl))
   end; 
 
-(*A clause whose ground algebraic part, when negated, is inconsistent with the other algebraic 
+(*A clause whose algebraic part, when negated, is inconsistent with the other algebraic 
   clauses is a logical consequence of them and is therefore redundant.*)
 fun clause_is_new cl =
-  let val glits = LiteralSet.filter (Poly.is_algebraic_literal (!Poly.ground_only)) (Clause.literals cl)
-  in if not (LiteralSet.null glits) andalso 
-        Qepcad.call_qepcad_conj glits (map Clause.literals (!algebraic_clauses)) 
+  let val alits = LiteralSet.filter (Poly.is_algebraic_literal (!Poly.ground_only)) (Clause.literals cl)
+  in if not (LiteralSet.null alits) andalso 
+        Qepcad.call_qepcad_conj alits (map Clause.literals (!algebraic_clauses)) 
      then (chatting 1 andalso chat ("\nIGNORING [QEPCAD] clause " ^ clause_to_string cl ^ "\n");
 	   false)
      else true
@@ -197,11 +197,20 @@ fun iterate resolution =
 *)
             val _ = algebraic_clauses := union_cl algebraic_cls (!algebraic_clauses);
             val _ = chatting 1 andalso not (null cls) andalso
-                    chat ("\nNEW CLAUSES\n" ^ clauses_to_string cls ^ "\n") ; 
-            val _ = chatting 2 andalso not (null algebraic_cls) andalso
-                  chat ("algebraic clauses\n" ^ clauses_to_string (!algebraic_clauses) ^ "\n");
-            val _ = chatting 1 andalso not (null algebraic_cls) andalso
-                  chat ("new algebraic clauses\n" ^ clauses_to_string algebraic_cls ^ "\n"); 
+                    chat ("\nNEW CLAUSES\n" ^ clauses_to_string cls ^ "\n"); 
+            val cls = (case algebraic_cls of [] => cls
+                | _ => (chatting 2 andalso 
+                        chat ("algebraic clauses\n" ^ clauses_to_string (!algebraic_clauses) ^ "\n");
+                        chatting 1 andalso 
+                        chat ("new algebraic clauses\n" ^ clauses_to_string algebraic_cls ^ "\n"); 
+                        if !Poly.ground_only then cls
+                        else
+                        case decision LiteralSet.empty (map Clause.thm (!algebraic_clauses)) of
+            		   SOME cl => (chatting 1 andalso 
+            		               chat "\nAlgebraic Clauses are inconsistent!!\n";
+            		               chat (Thm.toString cl);
+                                       new_clause cl :: cls)
+            		 | NONE => cls))
             val waiting = Waiting.add waiting (d,cls)
           in
             Undecided
