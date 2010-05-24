@@ -219,8 +219,8 @@ local
                  includes = includes,
                  formulas = formulas}
 
-          val mapping = Tptp.defaultTptpMapping
-          val mapping = Tptp.addVarSetTptpMapping mapping (Tptp.freeVars proof)
+          val mapping = Tptp.defaultMapping
+          val mapping = Tptp.addVarSetMapping mapping (Tptp.freeVars proof)
 
           val filename = "-"
         in
@@ -262,7 +262,7 @@ local
                                   conjecture = map Thm.clause ths}}
 
                 val mapping =
-                    Tptp.addVarSetTptpMapping Tptp.defaultTptpMapping
+                    Tptp.addVarSetMapping Tptp.defaultMapping
                       (Tptp.freeVars problem)
               in
                 Tptp.write
@@ -297,7 +297,7 @@ local
                      problem = cls}
 
               val mapping =
-                  Tptp.addVarSetTptpMapping Tptp.defaultTptpMapping
+                  Tptp.addVarSetMapping Tptp.defaultMapping
                     (Tptp.freeVars problem)
 
               val filename = "cnf_" ^ Int.toString (next_cnf ()) ^ ".tptp"
@@ -372,6 +372,8 @@ local
                formulas = formulas}
           end
       end;
+
+  (*LCP: No resolutionParameters, no models....*)
 
   fun refute {axioms,conjecture} =
       let
@@ -494,7 +496,7 @@ let
   val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
   val () = if null work then usage "no input problem files" else ();
 
-  val success = proveAll Tptp.defaultTptpMapping work
+  val success = proveAll Tptp.defaultMapping work
 in
   Qepcad.close_qepcad false;  
   print ("Maximum weight in proof search: " ^ Int.toString (Real.floor (!Waiting.maxweight_used)) ^ "\n");

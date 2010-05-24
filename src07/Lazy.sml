@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* SUPPORT FOR LAZY EVALUATION                                               *)
-(* Copyright (c) 2007-2008 Joe Hurd, distributed under the GNU GPL version 2 *)
+(* Copyright (c) 2007 Joe Hurd, distributed under the GNU GPL version 2      *)
 (* ========================================================================= *)
 
 structure Lazy :> Lazy =
@@ -12,6 +12,8 @@ datatype 'a thunk =
 
 datatype 'a lazy = Lazy of 'a thunk ref;
 
+fun quickly v = Lazy (ref (Value v));
+
 fun delay f = Lazy (ref (Thunk f));
 
 fun force (Lazy s) =
@@ -20,6 +22,7 @@ fun force (Lazy s) =
     | Thunk f =>
       let
         val v = f ()
+
         val () = s := Value v
       in
         v

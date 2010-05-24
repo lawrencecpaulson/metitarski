@@ -1,6 +1,6 @@
 (* ========================================================================= *)
-(* THE TPTP PROBLEM FILE FORMAT (TPTP v2)                                    *)
-(* Copyright (c) 2001-2007 Joe Hurd, distributed under the GNU GPL version 2 *)
+(* THE TPTP PROBLEM FILE FORMAT                                              *)
+(* Copyright (c) 2001 Joe Hurd, distributed under the GNU GPL version 2      *)
 (* ========================================================================= *)
 
 signature Tptp =
@@ -10,16 +10,26 @@ sig
 (* Mapping to and from TPTP variable, function and relation names.           *)
 (* ------------------------------------------------------------------------- *)
 
-type tptpMapping
+type mapping
 
-val defaultTptpMapping : tptpMapping
+val defaultMapping : mapping
 
-val mkTptpMapping :
+val mkMapping :
     {functionMapping : {name : Name.name, arity : int, tptp : string} list,
      relationMapping : {name : Name.name, arity : int, tptp : string} list} ->
-    tptpMapping
+    mapping
 
-val addVarSetTptpMapping : tptpMapping -> NameSet.set -> tptpMapping
+val addVarSetMapping : mapping -> NameSet.set -> mapping
+
+(* ------------------------------------------------------------------------- *)
+(* Interpreting TPTP functions and relations in a finite model.              *)
+(* ------------------------------------------------------------------------- *)
+
+val defaultFixedMap : Model.fixedMap
+
+val defaultModel : Model.parameters
+
+val ppFixedMap : mapping -> Model.fixedMap Print.pp
 
 (* ------------------------------------------------------------------------- *)
 (* TPTP roles.                                                               *)
@@ -77,6 +87,15 @@ val relationLiteral : literal -> Atom.relation option
 val freeVarsLiteral : literal -> NameSet.set
 
 (* ------------------------------------------------------------------------- *)
+(* TPTP formula names.                                                       *)
+(* ------------------------------------------------------------------------- *)
+
+datatype formulaName =
+    FormulaName of string
+
+val ppFormulaName : formulaName Print.pp
+
+(* ------------------------------------------------------------------------- *)
 (* TPTP formula bodies.                                                      *)
 (* ------------------------------------------------------------------------- *)
 
@@ -92,13 +111,13 @@ datatype formulaSource =
     NoFormulaSource
   | StripFormulaSource of
       {inference : string,
-       parents : string list}
+       parents : formulaName list}
   | NormalizeFormulaSource of
       {inference : Normalize.inference,
-       parents : string list}
+       parents : formulaName list}
   | ProofFormulaSource of
       {inference : Proof.inference,
-       parents : string list}
+       parents : formulaName list}
 
 (* ------------------------------------------------------------------------- *)
 (* TPTP formulas.                                                            *)
@@ -106,12 +125,12 @@ datatype formulaSource =
 
 datatype formula =
     Formula of
-      {name : string,
+      {name : formulaName,
        role : role,
        body : formulaBody,
        source : formulaSource}
 
-val nameFormula : formula -> string
+val nameFormula : formula -> formulaName
 
 val roleFormula : formula -> role
 
@@ -136,20 +155,18 @@ val isConjectureFormula : formula -> bool
 (* ------------------------------------------------------------------------- *)
 
 datatype clauseSource =
-    CnfClauseSource of string
+    CnfClauseSource of formulaName * literal list
   | FofClauseSource of Normalize.thm
 
 type 'a clauseInfo = 'a LiteralSetMap.map
 
-type clauseNames = string clauseInfo
+type clauseNames = formulaName clauseInfo
 
 type clauseRoles = role clauseInfo
 
 type clauseSources = clauseSource clauseInfo
 
 val noClauseNames : clauseNames
-
-val allClauseNames : clauseNames -> StringSet.set
 
 val noClauseRoles : clauseRoles
 
@@ -184,20 +201,20 @@ val mkProblem :
 
 val normalize :
     problem ->
-    {subgoal : Formula.formula * string list,
+    {subgoal : Formula.formula * formulaName list,
      problem : Problem.problem,
      sources : clauseSources} list
 
 val goal : problem -> Formula.formula
 
-val read : {mapping : tptpMapping, filename : string} -> problem
+val read : {mapping : mapping, filename : string} -> problem
 
 val write :
     {problem : problem,
-     mapping : tptpMapping,
+     mapping : mapping,
      filename : string} -> unit
 
-val prove : {filename : string, mapping : tptpMapping} -> bool
+val prove : {filename : string, mapping : mapping} -> bool
 
 (* ------------------------------------------------------------------------- *)
 (* TSTP proofs.                                                              *)
@@ -205,7 +222,7 @@ val prove : {filename : string, mapping : tptpMapping} -> bool
 
 val fromProof :
     {problem : problem,
-     proofs : {subgoal : Formula.formula * string list,
+     proofs : {subgoal : Formula.formula * formulaName list,
                sources : clauseSources,
                refutation : Thm.thm} list} -> formula list
 

@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* PARSING                                                                   *)
-(* Copyright (c) 2001-2008 Joe Hurd, distributed under the GNU GPL version 2 *)
+(* Copyright (c) 2001 Joe Hurd, distributed under the GNU GPL version 2      *)
 (* ========================================================================= *)
 
 structure Parse :> Parse =
@@ -91,14 +91,18 @@ fun some p = maybe (fn x => if p x then SOME x else NONE);
 
 fun any input = some (K true) input;
 
-fun exact tok = some (fn item => item = tok);
-
-fun exactList [] = nothing >> K []
-  | exactList (h :: t) = (exact h ++ exactList t) >> op::;
-
 (* ------------------------------------------------------------------------- *)
 (* Parsing whole streams.                                                    *)
 (* ------------------------------------------------------------------------- *)
+
+fun fromStream parser input =
+    let
+      val (res,_) = (parser ++ finished >> fst) input
+    in
+      res
+    end;
+
+fun fromList parser l = fromStream parser (Stream.fromList l);
 
 fun everything parser =
     let
@@ -116,7 +120,7 @@ fun everything parser =
     end;
 
 (* ------------------------------------------------------------------------- *)
-(* Estimating error locations.                                               *)
+(* Parsing lines of text.                                                    *)
 (* ------------------------------------------------------------------------- *)
 
 fun initialize {lines} =
@@ -148,6 +152,27 @@ fun initialize {lines} =
       {chars = chars,
        parseErrorLocation = parseErrorLocation}
     end;
+
+fun exactChar (c : char) = some (equal c) >> K ();
+
+fun exactCharList cs =
+    case cs of
+      [] => nothing
+    | c :: cs => (exactChar c ++ exactCharList cs) >> snd;
+
+fun exactString s = exactCharList (explode s);
+
+local
+  val isSpace = Char.isSpace;
+
+  val space = some isSpace;
+in
+  val manySpace = many space >> K ();
+
+  val atLeastOneSpace = atLeastOne space >> K ();
+end;
+
+fun fromString parser s = fromList parser (explode s);
 
 (* ------------------------------------------------------------------------- *)
 (* Infix operators.                                                          *)

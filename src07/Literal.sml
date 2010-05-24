@@ -172,6 +172,7 @@ fun rhs ((_,atm) : literal) = Atom.rhs atm;
 (* Special support for terms with type annotations.                          *)
 (* ------------------------------------------------------------------------- *)
 
+(*LCP: Special status for equality*)
 fun typedSymbols ((pol, atm as (rel,_)) : literal) = 
   if pol andalso rel = "=" then 1000 + Atom.typedSymbols atm
   else Atom.typedSymbols atm;

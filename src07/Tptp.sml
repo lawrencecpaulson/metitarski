@@ -1,6 +1,6 @@
 (* ========================================================================= *)
-(* THE TPTP PROBLEM FILE FORMAT (TPTP v2)                                    *)
-(* Copyright (c) 2001-2007 Joe Hurd, distributed under the GNU GPL version 2 *)
+(* THE TPTP PROBLEM FILE FORMAT                                              *)
+(* Copyright (c) 2001 Joe Hurd, distributed under the GNU GPL version 2      *)
 (* ========================================================================= *)
 
 structure Tptp :> Tptp =
@@ -20,6 +20,7 @@ val infixes = Term.infixes;
 
 val defaultFunctionMapping =
     [(* Mapping TPTP functions to infix symbols *)
+     {name = "~", arity = 1, tptp = "negate"},
      {name = "*", arity = 2, tptp = "multiply"},
      {name = "/", arity = 2, tptp = "divide"},
      {name = "+", arity = 2, tptp = "add"},
@@ -39,8 +40,72 @@ val defaultRelationMapping =
      {name = "==", arity = 2, tptp = "equalish"},
      {name = "<=", arity = 2, tptp = "less_equal"},
      {name = "<", arity = 2, tptp = "less_than"},
+     {name = ">=", arity = 2, tptp = "greater_equal"},
+     {name = ">", arity = 2, tptp = "greater_than"},
      (* Expanding HOL symbols to TPTP alphanumerics *)
      {name = "{}", arity = 1, tptp = "bool"}];
+
+(* ------------------------------------------------------------------------- *)
+(* Interpreting TPTP functions and relations in a finite model.              *)
+(* ------------------------------------------------------------------------- *)
+
+val defaultFunctionModel =
+    [{name = "~", arity = 1, model = Model.negName},
+     {name = "*", arity = 2, model = Model.multName},
+     {name = "/", arity = 2, model = Model.divName},
+     {name = "+", arity = 2, model = Model.addName},
+     {name = "-", arity = 2, model = Model.subName},
+     {name = "::", arity = 2, model = Model.consName},
+     {name = "@", arity = 2, model = Model.appendName},
+     {name = ":", arity = 2, model = Term.hasTypeFunctionName},
+     {name = "additive_identity", arity = 0, model = Model.numeralName 0},
+     {name = "app", arity = 2, model = Model.appendName},
+     {name = "complement", arity = 1, model = Model.complementName},
+     {name = "difference", arity = 2, model = Model.differenceName},
+     {name = "divide", arity = 2, model = Model.divName},
+     {name = "empty_set", arity = 0, model = Model.emptyName},
+     {name = "identity", arity = 0, model = Model.numeralName 1},
+     {name = "identity_map", arity = 1, model = Model.projectionName 1},
+     {name = "intersection", arity = 2, model = Model.intersectName},
+     {name = "minus", arity = 1, model = Model.negName},
+     {name = "multiplicative_identity", arity = 0, model = Model.numeralName 1},
+     {name = "n0", arity = 0, model = Model.numeralName 0},
+     {name = "n1", arity = 0, model = Model.numeralName 1},
+     {name = "n2", arity = 0, model = Model.numeralName 2},
+     {name = "n3", arity = 0, model = Model.numeralName 3},
+     {name = "n4", arity = 0, model = Model.numeralName 4},
+     {name = "n5", arity = 0, model = Model.numeralName 5},
+     {name = "n6", arity = 0, model = Model.numeralName 6},
+     {name = "n7", arity = 0, model = Model.numeralName 7},
+     {name = "n8", arity = 0, model = Model.numeralName 8},
+     {name = "n9", arity = 0, model = Model.numeralName 9},
+     {name = "nil", arity = 0, model = Model.nilName},
+     {name = "null_class", arity = 0, model = Model.emptyName},
+     {name = "singleton", arity = 1, model = Model.singletonName},
+     {name = "successor", arity = 1, model = Model.sucName},
+     {name = "symmetric_difference", arity = 2,
+      model = Model.symmetricDifferenceName},
+     {name = "union", arity = 2, model = Model.unionName},
+     {name = "universal_class", arity = 0, model = Model.universeName}];
+
+val defaultRelationModel =
+    [{name = "=", arity = 2, model = Atom.eqRelationName},
+     {name = "==", arity = 2, model = Atom.eqRelationName},
+     {name = "<=", arity = 2, model = Model.leName},
+     {name = "<", arity = 2, model = Model.ltName},
+     {name = ">=", arity = 2, model = Model.geName},
+     {name = ">", arity = 2, model = Model.gtName},
+     {name = "divides", arity = 2, model = Model.dividesName},
+     {name = "element_of_set", arity = 2, model = Model.memberName},
+     {name = "equal", arity = 2, model = Atom.eqRelationName},
+     {name = "equal_elements", arity = 2, model = Atom.eqRelationName},
+     {name = "equal_sets", arity = 2, model = Atom.eqRelationName},
+     {name = "equivalent", arity = 2, model = Atom.eqRelationName},
+     {name = "less", arity = 2, model = Model.ltName},
+     {name = "less_or_equal", arity = 2, model = Model.leName},
+     {name = "member", arity = 2, model = Model.memberName},
+     {name = "subclass", arity = 2, model = Model.subsetName},
+     {name = "subset", arity = 2, model = Model.subsetName}];
 
 (* ------------------------------------------------------------------------- *)
 (* Helper functions.                                                         *)
@@ -77,43 +142,50 @@ fun variant avoid s =
 (* ------------------------------------------------------------------------- *)
 
 local
+  fun nonEmptyPred p l =
+      case l of
+        [] => false
+      | c :: cs => p (c,cs);
+
+  fun existsPred l x = List.exists (fn p => p x) l;
+
   fun isTptpChar #"_" = true
     | isTptpChar c = Char.isAlphaNum c;
 
-  val isTptpInitialChar = Char.isAlpha;
+  fun isTptpName l s = nonEmptyPred (existsPred l) (explode s);
 
-  fun explodeTptp s =
-      let
-        val l = explode s
-        val l = List.filter isTptpChar l
-        val l = dropWhile (not o isTptpInitialChar) l
-      in
-        l
-      end;
+  fun isRegular (c,cs) =
+      Char.isLower c andalso List.all isTptpChar cs;
 
-  fun mkTptpName isLower emp s =
+  fun isNumber (c,cs) =
+      Char.isDigit c andalso List.all Char.isDigit cs;
+
+  fun isDefined (c,cs) =
+      c = #"$" andalso nonEmptyPred isRegular cs;
+
+  fun isSystem (c,cs) =
+      c = #"$" andalso nonEmptyPred isDefined cs;
+in
+  fun mkTptpVarName s =
       let
         val s =
-            case explodeTptp s of
-              [] => emp
-            | c :: cs =>
-              let
-                val first = if isLower then Char.toLower else Char.toUpper
-
-                val c = first c
-              in
-                implode (c :: cs)
-              end
+            case List.filter isTptpChar (explode s) of
+              [] => [#"X"]
+            | l as c :: cs =>
+              if Char.isUpper c then l
+              else if Char.isLower c then Char.toUpper c :: cs
+              else #"X" :: l
       in
-        s
+        implode s
       end;
-in
-  val mkTptpVarName = mkTptpName false "X"
-  and mkTptpConstName = mkTptpName true "c"
-  and mkTptpFnName = mkTptpName true "f"
-  and mkTptpPropName = mkTptpName true "p"
-  and mkTptpRelName = mkTptpName true "r";
-end;
+
+  val isTptpConstName = isTptpName [isRegular,isNumber,isDefined,isSystem]
+  and isTptpFnName = isTptpName [isRegular,isDefined,isSystem]
+  and isTptpPropName = isTptpName [isRegular,isDefined,isSystem]
+  and isTptpRelName = isTptpName [isRegular,isDefined,isSystem];
+
+  val isTptpFormulaName = isTptpName [isRegular,isNumber];
+      end;
 
 (* ------------------------------------------------------------------------- *)
 (* Mapping to legal TPTP variable names.                                     *)
@@ -184,21 +256,32 @@ in
 end;
 
 local
-  fun singleQuote s = "'" ^ s ^ "'";
+  fun escapeChar c =
+      case c of
+        #"\\" => "\\\\"
+      | #"'" => "\\'"
+      | #"\n" => "\\n"
+      | #"\t" => "\\t"
+      | _ => str c;
+
+  val escapeString = String.translate escapeChar;
 in
-  fun getNameToTptp zeroToTptp plusToTptp (NameToTptp mapping) na =
+  fun singleQuote s = "'" ^ escapeString s ^ "'";
+end;
+
+fun getNameToTptp isTptp s = if isTptp s then s else singleQuote s;
+
+fun getNameArityToTptp isZeroTptp isPlusTptp (NameToTptp mapping) na =
       case NameArityMap.peek mapping na of
         SOME s => s
       | NONE =>
         let
           val (n,a) = na
+        val isTptp = if a = 0 then isZeroTptp else isPlusTptp
           val s = Name.toString n
-          val toTptp = if a = 0 then zeroToTptp else plusToTptp
-          val s = if toTptp s = s then s else singleQuote s
         in
-          s
+        getNameToTptp isTptp s
         end;
-end;
 
 (* ------------------------------------------------------------------------- *)
 (* Mapping from TPTP function and relation names.                            *)
@@ -234,15 +317,15 @@ fun getNameFromTptp (NameFromTptp mapping) sa =
 (* Mapping to and from TPTP variable, function and relation names.           *)
 (* ------------------------------------------------------------------------- *)
 
-datatype tptpMapping =
-    TptpMapping of
+datatype mapping =
+    Mapping of
       {varTo : varToTptp,
        fnTo : nameToTptp,
        relTo : nameToTptp,
        fnFrom : nameFromTptp,
        relFrom : nameFromTptp};
 
-fun mkTptpMapping mapping =
+fun mkMapping mapping =
     let
       val {functionMapping,relationMapping} = mapping
 
@@ -253,7 +336,7 @@ fun mkTptpMapping mapping =
       val fnFrom = mkNameFromTptp functionMapping
       val relFrom = mkNameFromTptp relationMapping
     in
-      TptpMapping
+      Mapping
         {varTo = varTo,
          fnTo = fnTo,
          relTo = relTo,
@@ -261,9 +344,9 @@ fun mkTptpMapping mapping =
          relFrom = relFrom}
     end;
 
-fun addVarListTptpMapping mapping vs =
+fun addVarListMapping mapping vs =
     let
-      val TptpMapping
+      val Mapping
             {varTo,
              fnTo,
              relTo,
@@ -272,7 +355,7 @@ fun addVarListTptpMapping mapping vs =
 
       val varTo = addListVarToTptp varTo vs
     in
-      TptpMapping
+      Mapping
         {varTo = varTo,
          fnTo = fnTo,
          relTo = relTo,
@@ -280,9 +363,9 @@ fun addVarListTptpMapping mapping vs =
          relFrom = relFrom}
     end;
 
-fun addVarSetTptpMapping mapping vs =
+fun addVarSetMapping mapping vs =
     let
-      val TptpMapping
+      val Mapping
             {varTo,
              fnTo,
              relTo,
@@ -291,7 +374,7 @@ fun addVarSetTptpMapping mapping vs =
 
       val varTo = addSetVarToTptp varTo vs
     in
-      TptpMapping
+      Mapping
         {varTo = varTo,
          fnTo = fnTo,
          relTo = relTo,
@@ -301,42 +384,42 @@ fun addVarSetTptpMapping mapping vs =
 
 fun varToTptp mapping v =
     let
-      val TptpMapping {varTo,...} = mapping
+      val Mapping {varTo,...} = mapping
     in
       getVarToTptp varTo v
     end;
 
 fun fnToTptp mapping fa =
     let
-      val TptpMapping {fnTo,...} = mapping
+      val Mapping {fnTo,...} = mapping
     in
-      getNameToTptp mkTptpConstName mkTptpFnName fnTo fa
+      getNameArityToTptp isTptpConstName isTptpFnName fnTo fa
     end;
 
 fun relToTptp mapping ra =
     let
-      val TptpMapping {relTo,...} = mapping
+      val Mapping {relTo,...} = mapping
     in
-      getNameToTptp mkTptpPropName mkTptpRelName relTo ra
+      getNameArityToTptp isTptpPropName isTptpRelName relTo ra
     end;
 
-fun varFromTptp (_ : tptpMapping) v = getVarFromTptp v;
+fun varFromTptp (_ : mapping) v = getVarFromTptp v;
 
 fun fnFromTptp mapping fa =
     let
-      val TptpMapping {fnFrom,...} = mapping
+      val Mapping {fnFrom,...} = mapping
     in
       getNameFromTptp fnFrom fa
     end;
 
 fun relFromTptp mapping ra =
     let
-      val TptpMapping {relFrom,...} = mapping
+      val Mapping {relFrom,...} = mapping
     in
       getNameFromTptp relFrom ra
     end;
 
-val defaultTptpMapping =
+val defaultMapping =
     let
       fun lift {name,arity,tptp} =
           {name = Name.fromString name, arity = arity, tptp = tptp}
@@ -348,24 +431,61 @@ val defaultTptpMapping =
           {functionMapping = functionMapping,
            relationMapping = relationMapping}
     in
-      mkTptpMapping mapping
+      mkMapping mapping
     end;
 
 (* ------------------------------------------------------------------------- *)
-(* Comments.                                                                 *)
+(* Interpreting TPTP functions and relations in a finite model.              *)
 (* ------------------------------------------------------------------------- *)
 
-fun mkLineComment "" = "%"
-  | mkLineComment line = "% " ^ line;
+fun mkFixedMap funcModel relModel =
+    let
+      fun mkEntry {name,arity,model} = ((Name.fromString name, arity), model)
 
-fun destLineComment cs =
-    case cs of
-      [] => ""
-    | #"%" :: #" " :: rest => implode rest
-    | #"%" :: rest => implode rest
-    | _ => raise Error "Tptp.destLineComment";
+      fun mkMap l = NameArityMap.fromList (map mkEntry l)
+    in
+      {functionMap = mkMap funcModel,
+       relationMap = mkMap relModel}
+    end;
 
-val isLineComment = can destLineComment;
+val defaultFixedMap = mkFixedMap defaultFunctionModel defaultRelationModel;
+
+val defaultModel =
+    let
+      val {size = N, fixed = fix} = Model.default
+
+      val fix = Model.mapFixed defaultFixedMap fix
+    in
+      {size = N, fixed = fix}
+    end;
+
+local
+  fun toTptpMap toTptp =
+      let
+        fun add ((src,arity),dest,m) =
+            let
+              val src = Name.fromString (toTptp (src,arity))
+            in
+              NameArityMap.insert m ((src,arity),dest)
+            end
+      in
+        fn m => NameArityMap.foldl add (NameArityMap.new ()) m
+      end;
+
+  fun toTptpFixedMap mapping fixMap =
+      let
+        val {functionMap = fnMap, relationMap = relMap} = fixMap
+
+        val fnMap = toTptpMap (fnToTptp mapping) fnMap
+        and relMap = toTptpMap (relToTptp mapping) relMap
+      in
+        {functionMap = fnMap,
+         relationMap = relMap}
+      end;
+in
+  fun ppFixedMap mapping fixMap =
+      Model.ppFixedMap (toTptpFixedMap mapping fixMap);
+end;
 
 (* ------------------------------------------------------------------------- *)
 (* TPTP roles.                                                               *)
@@ -443,11 +563,20 @@ datatype literal =
     Boolean of bool
   | Literal of Literal.literal;
 
-fun destLiteral (Literal l) = l
-  | destLiteral _ = raise Error "destLiteral";
+fun destLiteral lit =
+    case lit of
+      Literal l => l
+    | _ => raise Error "Tptp.destLiteral";
 
-fun literalIsBooleanTrue (Boolean true) = true
-  | literalIsBooleanTrue _ = false;
+fun isBooleanLiteral lit =
+    case lit of
+      Boolean _ => true
+    | _ => false;
+
+fun equalBooleanLiteral b lit =
+    case lit of
+      Boolean b' => b = b'
+    | _ => false;
 
 fun negateLiteral (Boolean b) = (Boolean (not b))
   | negateLiteral (Literal l) = (Literal (Literal.negate l));
@@ -613,7 +742,7 @@ local
 
   and quantified mapping (q,(vs,fm)) =
       let
-        val mapping = addVarListTptpMapping mapping vs
+        val mapping = addVarListMapping mapping vs
       in
         Print.blockProgram Print.Inconsistent 2
           [Print.addString q,
@@ -661,18 +790,18 @@ local
   val quoteToken =
       let
         val escapeParser =
-            exact #"'" >> singleton ||
-            exact #"\\" >> singleton
+            some (equal #"'") >> singleton ||
+            some (equal #"\\") >> singleton
 
         fun stopOn #"'" = true
           | stopOn #"\n" = true
           | stopOn _ = false
 
         val quotedParser =
-            exact #"\\" ++ escapeParser >> op:: ||
+            some (equal #"\\") ++ escapeParser >> op:: ||
             some (not o stopOn) >> singleton
       in
-        exact #"'" ++ many quotedParser ++ exact #"'" >>
+        exactChar #"'" ++ many quotedParser ++ exactChar #"'" >>
         (fn (_,(l,_)) => Quote (implode (List.concat l)))
       end;
 
@@ -728,6 +857,31 @@ fun clauseFromThm th = clauseFromLiteralSet (Thm.clause th);
 fun ppClause mapping = Print.ppMap clauseToFormula (ppFof mapping);
 
 (* ------------------------------------------------------------------------- *)
+(* TPTP formula names.                                                       *)
+(* ------------------------------------------------------------------------- *)
+
+datatype formulaName = FormulaName of string;
+
+datatype formulaNameSet = FormulaNameSet of formulaName Set.set;
+
+fun compareFormulaName (FormulaName s1, FormulaName s2) =
+    String.compare (s1,s2);
+
+fun toTptpFormulaName (FormulaName s) =
+    getNameToTptp isTptpFormulaName s;
+
+val ppFormulaName = Print.ppMap toTptpFormulaName Print.ppString;
+
+val emptyFormulaNameSet = FormulaNameSet (Set.empty compareFormulaName);
+
+fun memberFormulaNameSet n (FormulaNameSet s) = Set.member n s;
+
+fun addFormulaNameSet (FormulaNameSet s) n = FormulaNameSet (Set.add s n);
+
+fun addListFormulaNameSet (FormulaNameSet s) l =
+    FormulaNameSet (Set.addList s l);
+
+(* ------------------------------------------------------------------------- *)
 (* TPTP formula bodies.                                                      *)
 (* ------------------------------------------------------------------------- *)
 
@@ -767,7 +921,7 @@ fun formulaBodyFreeVars body =
 fun ppFormulaBody mapping body =
     case body of
       CnfFormulaBody cl => ppClause mapping cl
-    | FofFormulaBody fm => ppFof mapping fm;
+    | FofFormulaBody fm => ppFof mapping (Formula.generalize fm);
 
 (* ------------------------------------------------------------------------- *)
 (* TPTP formula sources.                                                     *)
@@ -777,13 +931,13 @@ datatype formulaSource =
     NoFormulaSource
   | StripFormulaSource of
       {inference : string,
-       parents : string list}
+       parents : formulaName list}
   | NormalizeFormulaSource of
       {inference : Normalize.inference,
-       parents : string list}
+       parents : formulaName list}
   | ProofFormulaSource of
       {inference : Proof.inference,
-       parents : string list};
+       parents : formulaName list};
 
 fun isNoFormulaSource source =
     case source of
@@ -954,7 +1108,7 @@ local
                ppProofTerm mapping tm]),
          Print.addString "]"];
 
-  val ppParent = Print.ppString;
+  val ppParent = ppFormulaName;
 
   fun ppProofSubst mapping =
       Print.ppMap Subst.toList
@@ -1056,7 +1210,7 @@ end;
 
 datatype formula =
     Formula of
-      {name : string,
+      {name : formulaName,
        role : role,
        body : formulaBody,
        source : formulaSource};
@@ -1150,7 +1304,7 @@ fun ppFormula mapping fm =
       Print.blockProgram Print.Inconsistent (size gen + 1)
         ([Print.addString gen,
           Print.addString "(",
-          Print.addString name,
+          ppFormulaName name,
           Print.addString ",",
           Print.addBreak 1,
           ppRole role,
@@ -1225,7 +1379,8 @@ local
       punctParser #"$" ++ punctParser #"$" ++ someAlphaNum (K true) >>
       (fn ((),((),s)) => "$$" ^ s);
 
-  val nameParser = stringParser || numberParser || quoteParser;
+  val nameParser =
+      (stringParser || numberParser || quoteParser) >> FormulaName;
 
   val roleParser = lowerParser >> fromStringRole;
 
@@ -1250,13 +1405,12 @@ local
   end;
 
   local
-    fun isConstant s =
-        isHdTlString Char.isLower isAlphaNum s orelse
-        isHdTlString Char.isDigit Char.isDigit s;
+    fun isConstant s = isHdTlString Char.isLower isAlphaNum s;
   in
     val constantParser =
         someAlphaNum isConstant ||
         definedParser ||
+        numberParser ||
         systemParser ||
         quoteParser;
   end;
@@ -1576,11 +1730,11 @@ local
   val filenameParser = maybe (fn Quote s => SOME s | _ => NONE);
 in
   val includeParser =
-      (exact (AlphaNum "include") ++
-       exact (Punct #"(") ++
+      (some (equal (AlphaNum "include")) ++
+       some (equal (Punct #"(")) ++
        filenameParser ++
-       exact (Punct #")") ++
-       exact (Punct #".")) >>
+       some (equal (Punct #")")) ++
+       some (equal (Punct #"."))) >>
       (fn (_,(_,(f,(_,_)))) => f);
 end;
 
@@ -1629,12 +1783,12 @@ end;
 (* ------------------------------------------------------------------------- *)
 
 datatype clauseSource =
-    CnfClauseSource of string
+    CnfClauseSource of formulaName * literal list
   | FofClauseSource of Normalize.thm;
 
 type 'a clauseInfo = 'a LiteralSetMap.map;
 
-type clauseNames = string clauseInfo;
+type clauseNames = formulaName clauseInfo;
 
 type clauseRoles = role clauseInfo;
 
@@ -1642,16 +1796,32 @@ type clauseSources = clauseSource clauseInfo;
 
 val noClauseNames : clauseNames = LiteralSetMap.new ();
 
-val allClauseNames : clauseNames -> StringSet.set =
+val allClauseNames : clauseNames -> formulaNameSet =
     let
-      fun add (_,n,s) = StringSet.add s n
+      fun add (_,n,s) = addFormulaNameSet s n
     in
-      LiteralSetMap.foldl add StringSet.empty
+      LiteralSetMap.foldl add emptyFormulaNameSet
     end;
 
 val noClauseRoles : clauseRoles = LiteralSetMap.new ();
 
 val noClauseSources : clauseSources = LiteralSetMap.new ();
+
+(* ------------------------------------------------------------------------- *)
+(* Comments.                                                                 *)
+(* ------------------------------------------------------------------------- *)
+
+fun mkLineComment "" = "%"
+  | mkLineComment line = "% " ^ line;
+
+fun destLineComment cs =
+    case cs of
+      [] => ""
+    | #"%" :: #" " :: rest => implode rest
+    | #"%" :: rest => implode rest
+    | _ => raise Error "Tptp.destLineComment";
+
+val isLineComment = can destLineComment;
 
 (* ------------------------------------------------------------------------- *)
 (* TPTP problems.                                                            *)
@@ -1681,10 +1851,10 @@ fun freeVars (Problem {formulas,...}) = freeVarsListFormula formulas;
 local
   fun bump n avoid =
       let
-        val s = Int.toString n
+        val s = FormulaName (Int.toString n)
       in
-        if StringSet.member s avoid then bump (n + 1) avoid
-        else (s, n, StringSet.add avoid s)
+        if memberFormulaNameSet s avoid then bump (n + 1) avoid
+        else (s, n, addFormulaNameSet avoid s)
       end;
 
   fun fromClause defaultRole names roles cl (n,avoid) =
@@ -1742,8 +1912,8 @@ val initialNormalization : normalization =
 
 datatype problemGoal =
     NoGoal
-  | CnfGoal of (string * clause) list
-  | FofGoal of (string * Formula.formula) list;
+  | CnfGoal of (formulaName * clause) list
+  | FofGoal of (formulaName * Formula.formula) list;
 
 local
   fun partitionFormula (formula,(cnfAxioms,fofAxioms,cnfGoals,fofGoals)) =
@@ -1818,13 +1988,13 @@ local
       end;
 
   fun addCnf role ((name,clause),(norm,cnf)) =
-      if List.exists literalIsBooleanTrue clause then (norm,cnf)
+      if List.exists (equalBooleanLiteral true) clause then (norm,cnf)
       else
         let
           val cl = List.mapPartial (total destLiteral) clause
           val cl = LiteralSet.fromList cl
 
-          val src = CnfClauseSource name
+          val src = CnfClauseSource (name,clause)
 
           val norm = addClauses role [(cl,src)] norm
         in
@@ -2082,10 +2252,10 @@ local
       let
         fun bump i =
             let
-              val name = prefix ^ Int.toString i
+              val name = FormulaName (prefix ^ Int.toString i)
               val i = i + 1
             in
-              if StringSet.member name avoid then bump i else (name,i)
+              if memberFormulaNameSet name avoid then bump i else (name,i)
             end
       in
         bump
@@ -2106,6 +2276,16 @@ local
         SOME name => name
       | NONE => raise Bug "Tptp.lookupClauseName";
 
+  fun lookupClauseSourceName sources fmNames cl =
+      case lookupClauseSource sources cl of
+        CnfClauseSource (name,_) => name
+      | FofClauseSource th =>
+        let
+          val (fm,_) = Normalize.destThm th
+        in
+          lookupFormulaName fmNames fm
+        end;
+
   fun collectProofDeps sources ((_,inf),names_ths) =
       case inf of
         Proof.Axiom cl =>
@@ -2113,9 +2293,9 @@ local
           val (names,ths) = names_ths
         in
           case lookupClauseSource sources cl of
-            CnfClauseSource name =>
+            CnfClauseSource (name,_) =>
             let
-              val names = StringSet.add names name
+              val names = addFormulaNameSet names name
             in
               (names,ths)
             end
@@ -2150,7 +2330,7 @@ local
       let
         val {subgoal,sources,refutation} = subgoalProof
 
-        val names = StringSet.addList names (snd subgoal)
+        val names = addListFormulaNameSet names (snd subgoal)
 
         val proof = Proof.proof refutation
 
@@ -2175,10 +2355,10 @@ local
       let
         val name = nameFormula formula
 
-        val avoid = StringSet.add avoid name
+        val avoid = addFormulaNameSet avoid name
 
         val (formulas,fmNames) =
-            if StringSet.member name names then
+            if memberFormulaNameSet name names then
               (formula :: formulas, fmNames)
             else
               case bodyFormula formula of
@@ -2276,15 +2456,7 @@ local
       let
         val parents =
             case inference of
-              Proof.Axiom cl =>
-              (case lookupClauseSource sources cl of
-                 CnfClauseSource name => [name]
-               | FofClauseSource th =>
-                 let
-                   val (fm,_) = Normalize.destThm th
-                 in
-                   [lookupFormulaName fmNames fm]
-                 end)
+              Proof.Axiom cl => [lookupClauseSourceName sources fmNames cl]
             | _ =>
               let
                 val cls = map Thm.clause (Proof.parents inference)
@@ -2323,12 +2495,31 @@ local
         (formulas,i,fmNames)
       end;
 
+  fun isSameClause sources formulas inf =
+      case inf of
+        Proof.Axiom cl =>
+          (case lookupClauseSource sources cl of
+             CnfClauseSource (name,lits) =>
+             if List.exists isBooleanLiteral lits then NONE
+             else SOME name
+           | _ => NONE)
+      | _ => NONE;
+
   fun addProofFormula avoid sources fmNames prefix ((th,inf),acc) =
       let
         val (formulas,i,clNames) = acc
 
         val cl = Thm.clause th
-
+      in
+        case isSameClause sources formulas inf of
+          SOME name =>
+          let
+            val clNames = LiteralSetMap.insert clNames (cl,name)
+          in
+            (formulas,i,clNames)
+          end
+        | NONE =>
+          let
         val (name,i) = newName avoid prefix i
 
         val role = PlainRole
@@ -2349,6 +2540,7 @@ local
         val clNames = LiteralSetMap.insert clNames (cl,name)
       in
         (formulas,i,clNames)
+          end
       end;
 
   fun addSubgoalProofFormulas avoid fmNames (subgoalProof,formulas) =
@@ -2395,7 +2587,7 @@ local
               (formulas,0,fmNames) normalization
 
         val prefix = "refute_" ^ Int.toString number ^ "_"
-        val clNames : string LiteralSetMap.map = LiteralSetMap.new ()
+        val clNames : formulaName LiteralSetMap.map = LiteralSetMap.new ()
         val (formulas,_,_) =
             List.foldl (addProofFormula avoid sources fmNames prefix)
               (formulas,0,clNames) proof
@@ -2405,7 +2597,7 @@ local
 in
   fun fromProof {problem,proofs} =
       let
-        val names = StringSet.empty
+        val names = emptyFormulaNameSet
         and fofs = FormulaSet.empty
         and defs : Formula.formula StringMap.map = StringMap.new ()
 
@@ -2414,10 +2606,10 @@ in
 
         val Problem {formulas,...} = problem
 
-        val fmNames : string FormulaMap.map = FormulaMap.new ()
+        val fmNames : formulaName FormulaMap.map = FormulaMap.new ()
         val (avoid,formulas,fmNames) =
             List.foldl (addProblemFormula names fofs)
-              (StringSet.empty,[],fmNames) formulas
+              (emptyFormulaNameSet,[],fmNames) formulas
 
         val (formulas,_,fmNames) =
             StringMap.foldl (addDefinitionFormula avoid)

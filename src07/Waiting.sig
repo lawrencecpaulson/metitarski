@@ -29,7 +29,7 @@ type weight = real
 type modelParameters =
      {model : Model.parameters,
       initialPerturbations : int,
-      checks : int,
+      maxChecks : int option,
       perturbations : int,
       weight : weight}
 
@@ -76,5 +76,5 @@ val add : waiting -> distance * Clause.clause list -> waiting
 (* ------------------------------------------------------------------------- *)
 
 val remove : waiting -> ((real * (distance * Clause.clause)) * waiting) option
-
+                         (*LCP*)
 end

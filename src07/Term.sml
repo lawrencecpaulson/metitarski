@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* FIRST ORDER LOGIC TERMS                                                   *)
-(* Copyright (c) 2001-2006 Joe Hurd, distributed under the GNU GPL version 2 *)
+(* Copyright (c) 2001 Joe Hurd, distributed under the GNU GPL version 2      *)
 (* ========================================================================= *)
 
 structure Term :> Term =
@@ -250,11 +250,27 @@ end;
 (* Special support for terms with type annotations.                          *)
 (* ------------------------------------------------------------------------- *)
 
-val hasTypeName = Name.fromString ":";
+val hasTypeFunctionName = Name.fromString ":";
 
-fun isTypedVar (Var _) = true
-  | isTypedVar (Fn (":", [Var _, _])) = true
-  | isTypedVar (Fn _) = false;
+val hasTypeFunction = (hasTypeFunctionName,2);
+
+fun destFnHasType ((f,a) : functionName * term list) =
+    if not (Name.equal f hasTypeFunctionName) then
+      raise Error "Term.destFnHasType"
+    else
+      case a of
+        [tm,ty] => (tm,ty)
+      | _ => raise Error "Term.destFnHasType";
+
+val isFnHasType = can destFnHasType;
+
+fun isTypedVar tm =
+    case tm of
+      Var _ => true
+    | Fn func =>
+      case total destFnHasType func of
+        SOME (Var _, _) => true
+      | _ => false;
 
 (*LCP: We ignore algebraic operators and constants when computing weights;
   the number of distinct variables is more important than repetitions of variables.
@@ -304,22 +320,37 @@ end;
 (* Special support for terms with an explicit function application operator. *)
 (* ------------------------------------------------------------------------- *)
 
-val combName = Name.fromString ".";
+val appName = Name.fromString ".";
 
-fun mkComb (f,a) = Fn (".",[f,a]);
+fun mkFnApp (fTm,aTm) = (appName, [fTm,aTm]);
 
-fun destComb (Fn (".",[f,a])) = (f,a)
-  | destComb _ = raise Error "destComb";
+fun mkApp f_a = Fn (mkFnApp f_a);
 
-val isComb = can destComb;
+fun destFnApp ((f,a) : Name.name * term list) =
+    if not (Name.equal f appName) then raise Error "Term.destFnApp"
+    else
+      case a of
+        [fTm,aTm] => (fTm,aTm)
+      | _ => raise Error "Term.destFnApp";
 
-fun listMkComb (f,l) = foldl mkComb f l;
+val isFnApp = can destFnApp;
+
+fun destApp tm =
+    case tm of
+      Var _ => raise Error "Term.destApp"
+    | Fn func => destFnApp func;
+
+val isApp = can destApp;
+
+fun listMkApp (f,l) = foldl mkApp f l;
 
 local
-  fun strip tms (Fn (".",[f,a])) = strip (a :: tms) f
-    | strip tms tm = (tm,tms);
+  fun strip tms tm =
+      case total destApp tm of
+        SOME (f,a) => strip (a :: tms) f
+      | NONE => (tm,tms);
 in
-  fun stripComb tm = strip [] tm;
+  fun stripApp tm = strip [] tm;
 end;
 
 (* ------------------------------------------------------------------------- *)
@@ -580,14 +611,15 @@ local
 
         fun varName bv =
             some (vName bv) ||
-            (exact "$" ++ some possibleVarName) >> (fn (_,s) => s)
+            (some (Useful.equal "$") ++ some possibleVarName) >> snd
 
         fun fName bv s =
             not (StringSet.member s specialTokens) andalso not (vName bv s)
 
         fun functionName bv =
             some (fName bv) ||
-            (exact "(" ++ any ++ exact ")") >> (fn (_,(s,_)) => s)
+            (some (Useful.equal "(") ++ any ++ some (Useful.equal ")")) >>
+            (fn (_,(s,_)) => s)
 
         fun basic bv tokens =
             let
@@ -597,7 +629,7 @@ local
                   functionName bv >> (fn f => Fn (Name.fromString f, []))
 
               fun bracket (ab,a,b) =
-                  (exact a ++ term bv ++ exact b) >>
+                  (some (Useful.equal a) ++ term bv ++ some (Useful.equal b)) >>
                   (fn (_,(tm,_)) =>
                       if ab = "()" then tm else Fn (Name.fromString ab, [tm]))
 
@@ -606,8 +638,9 @@ local
                     fun bind (v,t) =
                         Fn (Name.fromString q, [Var (Name.fromString v), t])
                   in
-                    (exact q ++ atLeastOne (some possibleVarName) ++
-                     exact ".") >>++
+                    (some (Useful.equal q) ++
+                     atLeastOne (some possibleVarName) ++
+                     some (Useful.equal ".")) >>++
                     (fn (_,(vs,_)) =>
                         term (StringSet.addList bv vs) >>
                         (fn body => foldr bind body vs))
@@ -621,7 +654,7 @@ local
 
         and molecule bv tokens =
             let
-              val negations = many (exact neg) >> length
+              val negations = many (some (Useful.equal neg)) >> length
 
               val function =
                   (functionName bv ++ many (basic bv)) >>

@@ -17,7 +17,7 @@ type weight = real;
 type modelParameters =
      {model : Model.parameters,
       initialPerturbations : int,
-      checks : int,
+      maxChecks : int option,
       perturbations : int,
       weight : weight}
 
@@ -76,28 +76,23 @@ fun mkModelClause cl =
 
 val mkModelClauses = map mkModelClause;
 
-fun perturbModel _ [] = K ()
-  | perturbModel model cls =
+fun perturbModel M cls =
+    if null cls then K ()
+    else
     let
-      val modelSize = {size = Model.size model}
+        val N = {size = Model.size M}
 
       fun perturbClause (fv,cl) =
           let
-            val v = Model.valuationRandom modelSize fv
+              val V = Model.randomValuation N fv
           in
-            if Model.interpretClause model v cl then ()
-            else Model.perturbClause model v cl
+              if Model.interpretClause M V cl then ()
+              else Model.perturbClause M V cl
           end
 
-        fun perturbClauses 0 = ()
-          | perturbClauses n =
-            let
-              val () = app perturbClause cls
+        fun perturbClauses () = app perturbClause cls
             in
-              perturbClauses (n - 1)
-            end
-    in
-      perturbClauses
+        fn n => funpow n perturbClauses ()
     end;
 
 fun initialModel axioms conjecture parm =
@@ -114,8 +109,8 @@ fun checkModels parms models (fv,cl) =
     let
       fun check ((parm,model),z) =
           let
-            val {checks,weight,...} : modelParameters = parm
-            val n = {maxChecks = checks}
+            val {maxChecks,weight,...} : modelParameters = parm
+            val n = {maxChecks = maxChecks}
             val {T,F} = Model.check Model.interpretClause n model fv cl
           in
             Math.pow (1.0 + Real.fromInt T / Real.fromInt (T + F), weight) * z

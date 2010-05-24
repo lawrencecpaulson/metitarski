@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* PARSING                                                                   *)
-(* Copyright (c) 2001-2008 Joe Hurd, distributed under the GNU GPL version 2 *)
+(* Copyright (c) 2001 Joe Hurd, distributed under the GNU GPL version 2      *)
 (* ========================================================================= *)
 
 signature Parse =
@@ -60,24 +60,36 @@ val some : ('a -> bool) -> ('a,'a) parser
 
 val any : ('a,'a) parser
 
-val exact : ''a -> (''a,''a) parser
-
-val exactList : ''a list -> (''a, ''a list) parser
-
 (* ------------------------------------------------------------------------- *)
 (* Parsing whole streams.                                                    *)
 (* ------------------------------------------------------------------------- *)
 
+val fromStream : ('a,'b) parser -> 'a Stream.stream -> 'b
+
+val fromList : ('a,'b) parser -> 'a list -> 'b
+
 val everything : ('a, 'b list) parser -> 'a Stream.stream -> 'b Stream.stream
 
 (* ------------------------------------------------------------------------- *)
-(* Estimating error locations.                                               *)
+(* Parsing lines of text.                                                    *)
 (* ------------------------------------------------------------------------- *)
 
 val initialize :
     {lines : string Stream.stream} ->
     {chars : char list Stream.stream,
      parseErrorLocation : unit -> string}
+
+val exactChar : char -> (char,unit) parser
+
+val exactCharList : char list -> (char,unit) parser
+
+val exactString : string -> (char,unit) parser
+
+val manySpace : (char,unit) parser
+
+val atLeastOneSpace : (char,unit) parser
+
+val fromString : (char,'a) parser -> string -> 'a
 
 (* ------------------------------------------------------------------------- *)
 (* Infix operators.                                                          *)
