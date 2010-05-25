@@ -10,7 +10,7 @@ all: build test
 # Compiling ML programs: source files
 
 #The Metis files
-MSRC = src07/Portable.sig  src07/PortablePolyML.sml  src07/PortableSmlNJ.sml	\
+MSRC = src07/Portable.sig  src07/PortablePolyml.sml  src07/PortableSmlNJ.sml	\
        src07/Useful.sig src07/Useful.sml	\
        src07/Lazy.sig src07/Lazy.sml	\
        src07/Set.sig src07/RandomSet.sml src07/Set.sml	\

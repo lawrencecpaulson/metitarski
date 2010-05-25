@@ -7,7 +7,7 @@ cd "src07";
 
 use "Portable.sig";
 use"Random.sig"; use"Random.sml"; 
-if poly then use "PortablePolyML.sml"
+if poly then use "PortablePolyml.sml"
         else use "PortableSmlNJ.sml";
 use"Useful.sig"; use"Useful.sml"; 
 use"Lazy.sig"; use"Lazy.sml"; 
