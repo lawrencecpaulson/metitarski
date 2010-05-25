@@ -444,49 +444,49 @@ in
 end;
 
 local
-  fun both f g n = f n andalso g n;
-
-  fun next f = let fun nx x = if f x then x else nx (x + 1) in nx end;
-
-  fun looking res 0 _ _ = rev res
-    | looking res n f x =
+  fun calcPrimes ps n i =
+      if List.exists (fn p => divides p i) ps then calcPrimes ps n (i + 1)
+      else
       let
-        val p = next f x
-        val res' = p :: res
-        val f' = both f (not o divides p)
+          val ps = ps @ [i]
+          and n = n - 1
       in
-        looking res' (n - 1) f' (p + 1)
+          if n = 0 then ps else calcPrimes ps n (i + 1)
       end;
 
-  fun calcPrimes n = looking [] n (K true) 2
-
-  val primesList = ref (calcPrimes 10);
+  val primesList = ref [2];
 in
   fun primes n =
-      if length (!primesList) <= n then List.take (!primesList,n)
+      let
+        val ref ps = primesList
+
+        val k = n - length ps
+      in
+        if k <= 0 then List.take (ps,n)
       else
         let
-          val l = calcPrimes n
-          val () = primesList := l
+            val ps = calcPrimes ps k (List.last ps + 1)
+
+            val () = primesList := ps
         in
-          l
+            ps
+          end
         end;
+end;
 
   fun primesUpTo n =
       let
-        fun f k [] =
+      fun f k =
             let
-              val l = calcPrimes (2 * k)
-              val () = primesList := l
+            val l = primes k
+
+            val p = List.last l
             in
-              f k (List.drop (l,k))
+            if p < n then f (2 * k) else takeWhile (fn j => j <= n) l
             end
-          | f k (p :: ps) =
-            if p <= n then f (k + 1) ps else List.take (!primesList, k)
       in
-        f 0 (!primesList)
+      f 8
       end;
-end;
 
 (* ------------------------------------------------------------------------- *)
 (* Strings.                                                                  *)
@@ -620,10 +620,17 @@ fun alignColumn {leftAlign,padChar} column =
       zipWith pad column
     end;
 
-fun alignTable [] rows = map (K "") rows
-  | alignTable [{leftAlign = true, padChar = #" "}] rows = map hd rows
-  | alignTable (align :: aligns) rows =
-    alignColumn align (map hd rows) (alignTable aligns (map tl rows));
+local
+  fun alignTab aligns rows =
+      case aligns of
+        [] => map (K "") rows
+      | [{leftAlign = true, padChar = #" "}] => map hd rows
+      | align :: aligns =>
+        alignColumn align (map hd rows) (alignTab aligns (map tl rows));
+in
+  fun alignTable aligns rows =
+      if null rows then [] else alignTab aligns rows;
+end;
 
 (* ------------------------------------------------------------------------- *)
 (* Reals.                                                                    *)
@@ -721,7 +728,7 @@ fun readTextFile {filename} =
     contents
   end;
 
-fun writeTextFile {filename,contents} =
+fun writeTextFile {contents,filename} =
   let
     open TextIO
     val h = openOut filename
@@ -732,7 +739,7 @@ fun writeTextFile {filename,contents} =
   end;
 
 (* ------------------------------------------------------------------------- *)
-(* Profiling                                                                 *)
+(* Profiling and error reporting.                                            *)
 (* ------------------------------------------------------------------------- *)
 
 local

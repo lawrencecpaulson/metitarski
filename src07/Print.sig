@@ -89,6 +89,8 @@ val ppBool : bool pp
 
 val ppInt : int pp
 
+val ppPrettyInt : int pp
+
 val ppReal : real pp
 
 val ppPercent : real pp

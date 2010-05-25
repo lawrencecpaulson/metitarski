@@ -190,6 +190,27 @@ fun ppBool b = addString (if b then "true" else "false");
 
 fun ppInt i = addString (Int.toString i);
 
+local
+  val ppNeg = addString "~"
+  and ppSep = addString ","
+  and ppZero = addString "0"
+  and ppZeroZero = addString "00";
+
+  fun ppIntBlock i =
+      if i < 10 then sequence ppZeroZero (ppInt i)
+      else if i < 100 then sequence ppZero (ppInt i)
+      else ppInt i;
+
+  fun ppIntBlocks i =
+      if i < 1000 then ppInt i
+      else sequence (ppIntBlocks (i div 1000))
+             (sequence ppSep (ppIntBlock (i mod 1000)));
+in
+  fun ppPrettyInt i =
+      if i < 0 then sequence ppNeg (ppIntBlocks (~i))
+      else ppIntBlocks i;
+end;
+
 fun ppReal r = addString (Real.toString r);
 
 fun ppPercent p = addString (percentToString p);
@@ -298,6 +319,7 @@ in
       | {token = t, precedence = p, leftAssoc = l} :: i =>
         let
           val acc = new t l []
+
           val (acc,_) = List.foldl layer (acc,p) i
         in
           acc
@@ -367,12 +389,6 @@ fun ppInfixes ops =
       val layeredOps = layerInfixes ops
 
       val toks = tokensLayeredInfixes layeredOps
-
-(*
-      val toks = List.concat (List.map (List.map opClean o snd) layeredOps)
-
-      fun iprinter (a,t) = (if a then ppLeftInfix else ppRightInfix) t
-*)
 
       val iprinters = List.map ppGenInfix layeredOps
     in

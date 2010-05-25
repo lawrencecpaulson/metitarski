@@ -64,7 +64,7 @@ fun outputProblem outputDir {name,comments,goal} =
 
       val formulas =
           let
-            val name = "goal"
+            val name = Tptp.FormulaName "goal"
             val role = Tptp.ConjectureRole
             val body = Tptp.FofFormulaBody (Formula.parse goal)
             val source = Tptp.NoFormulaSource
@@ -82,10 +82,13 @@ fun outputProblem outputDir {name,comments,goal} =
              includes = includes,
              formulas = formulas}
 
-      val mapping = Tptp.defaultTptpMapping
+      val mapping = Tptp.defaultMapping
 
       val () =
-          Tptp.write {problem = problem, mapping = mapping, filename = filename}
+          Tptp.write
+            {problem = problem,
+             mapping = mapping,
+             filename = filename}
     in
       ()
     end;

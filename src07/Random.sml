@@ -1,44 +1,48 @@
-(* Random -- Moscow ML library 1995-04-23, 1999-02-24 *)
+(*  Title:      Tools/random_word.ML
+    Author:     Makarius
+
+Simple generator for pseudo-random numbers, using unboxed word
+arithmetic only.  Unprotected concurrency introduces some true
+randomness.
+*)
 
 structure Random :> Random =
 struct
 
-type generator = {seedref : real ref}
+(* random words: 0w0 <= result <= max_word *)
 
-(* Generating random numbers.  Paulson, page 96 *)
+(*minimum length of unboxed words on all supported ML platforms*)
+val _ = Word.wordSize >= 30
+  orelse raise Fail ("Bad platform word size");
 
-val a = 16807.0 
-val m = 2147483647.0 
-fun nextrand seed = 
-    let val t = a*seed 
-    in t - m * real(floor(t/m)) end
+val max_word = 0wx3FFFFFFF;
+val top_bit = 0wx20000000;
 
-fun newgenseed seed =
-    {seedref = ref (nextrand seed)};
+(*multiplier according to Borosh and Niederreiter (for modulus = 2^30),
+  see http://random.mat.sbg.ac.at/~charly/server/server.html*)
+val a = 0w777138309;
+fun step x = Word.andb (a * x + 0w1, max_word);
 
-fun newgen () = newgenseed (Time.toReal (Time.now ()));
+fun change r f = r := f (!r);
+local val rand = (*Unsynchronized.*)ref 0w1
+in fun nextWord () = ((*Unsynchronized.*)change rand step; ! rand) end;
 
-fun random {seedref as ref seed} = 
-    (seedref := nextrand seed; seed / m);
+(*NB: higher bits are more random than lower ones*)
+fun nextBool () = Word.andb (nextWord (), top_bit) = 0w0;
 
-fun randomlist (n, {seedref as ref seed0}) = 
-    let fun h 0 seed res = (seedref := seed; res)
-	  | h i seed res = h (i-1) (nextrand seed) (seed / m :: res)
-    in h n seed0 [] end;
 
-fun range (min, max) = 
-    if min > max then raise Fail "Random.range: empty range" 
-    else 
-	fn {seedref as ref seed} =>
-	(seedref := nextrand seed; min + (floor(real(max-min) * seed / m)));
+(* random integers: 0 <= result < k *)
 
-fun rangelist (min, max) =
-    if min > max then raise Fail "Random.rangelist: empty range" 
-    else 
-	fn (n, {seedref as ref seed0}) => 
-	let fun h 0 seed res = (seedref := seed; res)
-	      | h i seed res = h (i-1) (nextrand seed) 
-		               (min + floor(real(max-min) * seed / m) :: res)
-	in h n seed0 [] end
+val max_int = Word.toInt max_word;
 
-end
+fun nextInt k =
+  if k <= 0 orelse k > max_int then raise Fail ("next_int: out of range")
+  else if k = max_int then Word.toInt (nextWord ())
+  else Word.toInt (Word.mod (nextWord (), Word.fromInt k));
+
+(* random reals: 0.0 <= result < 1.0 *)
+
+val scaling = real max_int + 1.0;
+fun nextReal () = real (Word.toInt (nextWord ())) / scaling;
+
+end;

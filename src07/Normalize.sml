@@ -829,6 +829,7 @@ local
         fun breakSing ((c1,_,fm,c2,_),best) =
             let
               val cFms = count2 (c1,c2)
+
               fun countCls cFm = countClauses (count2 (cFms,cFm))
             in
               minBreak countCls fm best
