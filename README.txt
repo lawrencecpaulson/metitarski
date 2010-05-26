@@ -43,6 +43,11 @@ apart from the final result. The second requests the prover to display the final
 The default value of "verbose" is 1, whilst 2 presents more detail. The third option
 specifies the TPTP directory.
 
+Release 1.4 introduces experimental, limited support for problems involving
+existential quantification. In the supplied set of problems, the existential
+ones have names beginning with the letter X. Suggestions for more interesting
+problems are welcome!
+
 PERL SCRIPTS
 
 Directory scripts contains Perl scripts that are useful for generating and running
@@ -100,4 +105,4 @@ MetiTarski can solve them or not.
 
 Lawrence C Paulson
 Computer Laboratory, University of Cambridge
-February 2010
+May 2010
