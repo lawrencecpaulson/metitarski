@@ -320,7 +320,8 @@ fun simpkConj fms =
   Variables in the algebraic causes are taken as universal.*)
 fun call_qepcad_conj cl ths = 
   let val th_fms = map fmlOfClause ths
-      val cl_fms = map (qepcad_abs_fm o Literal.toFormula o Literal.negate) (LiteralSet.toList cl)
+      val cl_fms = map (Literal.toFormula o Literal.negate) (LiteralSet.toList cl)
+                       (*qepcad_abs_fm could be inserted here*)
       val fm = simpkConj (cl_fms @ th_fms)
   in call_qepcad' (frees_in_fm fm @ vars_in_fms cl_fms) (vars_in_fms th_fms) fm  
   end;  (* Is there a danger of variable name clashes?*)
