@@ -1,0 +1,6 @@
+%---- Exists Problem
+
+fof(exists1,conjecture, ? [X] : X > 2).
+
+include('Axioms/general.ax').
+

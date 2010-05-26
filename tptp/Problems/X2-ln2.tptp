@@ -1,0 +1,8 @@
+%---- Exists Problem
+
+fof(exists2,conjecture, ? [X,Y] : ln(X) > ln(Y)).
+
+include('Axioms/general.ax').
+include('Axioms/ln-lower.ax').
+include('Axioms/ln-upper.ax').
+

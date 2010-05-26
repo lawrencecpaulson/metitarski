@@ -1,0 +1,10 @@
+%---- Exists Problem
+
+%Not provable with the current system:
+%  we do not have a lower bound for logarithms that tends to infinity.
+
+fof(exists2,conjecture, ! [Y] : ? [X] : ln(X) > Y).
+
+include('Axioms/general.ax').
+include('Axioms/ln-lower.ax').
+

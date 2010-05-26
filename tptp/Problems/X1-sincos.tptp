@@ -1,0 +1,8 @@
+%---- Exists Problem
+
+fof(exists1_ln,conjecture, ? [X] : sin(X) > cos(X)).
+
+include('Axioms/general.ax').
+include('Axioms/sin.ax').
+include('Axioms/cos.ax').
+

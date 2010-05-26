@@ -1,0 +1,7 @@
+%---- Exists Problem
+
+fof(exists1_ln,conjecture, ? [X] : ln(X) > 4).
+
+include('Axioms/general.ax').
+include('Axioms/ln-lower.ax').
+

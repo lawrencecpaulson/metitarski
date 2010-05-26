@@ -1,0 +1,8 @@
+%---- Exists Problem
+% Proved once?? Should NOT be provable with existing bounds.
+
+fof(exists2_tan,conjecture, ! [Y] : ? [X] : tan(X) > Y).
+
+include('Axioms/general.ax').
+include('Axioms/tan-lower.ax').
+

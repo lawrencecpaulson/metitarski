@@ -1,0 +1,7 @@
+%---- Exists Problem
+
+fof(exists2,conjecture, ! [Y] : ? [X] : cosh(X) > Y).
+
+include('Axioms/general.ax').
+include('Axioms/cosh-lower.ax').
+

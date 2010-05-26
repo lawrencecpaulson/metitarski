@@ -1,0 +1,8 @@
+%---- Exists Problem
+
+fof(exists1,conjecture, ? [X] : tan(X) > X).
+
+include('Axioms/general.ax').
+include('Axioms/tan-lower.ax').
+include('Axioms/pi.ax').
+

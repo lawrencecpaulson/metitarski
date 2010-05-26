@@ -1,0 +1,6 @@
+%---- Exists Problem
+
+fof(exists2,conjecture, ? [X] : cosh(X) > 2000000).
+
+include('Axioms/general.ax').
+include('Axioms/cosh-lower.ax').

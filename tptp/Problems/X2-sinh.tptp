@@ -1,0 +1,8 @@
+%---- Exists Problem
+% Processor time: 374.774 = 0.119 (Metis) + 374.655 (QEPCAD)....
+
+fof(exists2,conjecture, ! [Y] : ? [X] : sinh(X) > Y).
+
+include('Axioms/general.ax').
+include('Axioms/sinh-lower.ax').
+

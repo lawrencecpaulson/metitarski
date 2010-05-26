@@ -1,0 +1,8 @@
+%---- Exists Problem (related to X2-exp5r)
+
+fof(exists1,conjecture, ? [X] : 2*exp(X) < exp(2*X)).
+
+include('Axioms/general.ax').
+include('Axioms/exp-lower.ax').
+include('Axioms/exp-upper.ax').
+
