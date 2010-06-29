@@ -126,6 +126,9 @@ fun union_cl s t = foldl insert_cl t s;
 
 fun new_clause thm = Clause.mk {parameters = Clause.default, id = Clause.newId(), thm = thm}
 
+(*The largest literals are deleted first. This heuristic yields uniform and sometimes spectacular benefits.*)
+fun decreasingLitSize (t1,t2) = Int.compare (Literal.symbols t2, Literal.symbols t1)
+
 fun qepcad_arith_simplify_clause cl =
   let val ths = map Clause.thm (!algebraic_clauses)
       fun decide e lits =
@@ -139,8 +142,9 @@ fun qepcad_arith_simplify_clause cl =
 		  (chatting 1 andalso chat ("DELETED literal " ^ Literal.toString e ^ "\nfrom " ^ clause_to_string cl ^ "\n");
 		   qepcad_simp_lits_helper (new_clause (Thm.resolve e (Clause.thm cl) eth)) c l)
 	      | NONE => qepcad_simp_lits_helper cl (e::c) l
+      val lits = LiteralSet.toList (Clause.literals cl)
   in
-     qepcad_simp_lits_helper cl [] (LiteralSet.toList (Clause.literals cl))
+     qepcad_simp_lits_helper cl [] (sort decreasingLitSize lits)
   end; 
 
 (*A clause whose algebraic part, when negated, is inconsistent with the other algebraic 
