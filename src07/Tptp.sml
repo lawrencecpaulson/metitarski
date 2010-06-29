@@ -613,11 +613,13 @@ fun ppVar mapping v =
     in
       Print.addString s
     end;
+    
 val fixMinus = String.translate (fn c => if c = #"~" then "-" else str c);
 
 fun ppFnName mapping fa = Print.addString (fnToTptp mapping fa);
 
 fun atomic (Term.Var v) = true
+  | atomic (Term.Rat _) = true
   | atomic (Term.Fn (c,[])) = true
   | atomic (Term.Fn (_,_)) = false;
 
@@ -637,17 +639,19 @@ fun ppTerm_infix mapping =
 		Print.addString ")"]
       
       and basic (Term.Var v) = ppVar mapping v
-	| basic (Term.Fn (c,[])) = Print.addString (fixMinus c)
+	| basic (Term.Fn (c,[])) = Print.addString c
 	| basic (Term.Fn ("-",[tm])) = 
 	    Print.blockProgram Print.Inconsistent 0
 	       [Print.addString "-",
 		molecule (tm,false)]
-	| basic (Term.Fn ("rational",[x,y])) = 
-	    Print.blockProgram Print.Inconsistent 0
-	       [term x,
-		Print.addString "/",
-		Print.addBreak 0,
-		term y]
+	| basic (Term.Rat r) = 
+	   (case Rat.quotient_of_rat r of
+	        (m,1) => Print.addString (fixMinus (IntInf.toString m))
+	      | (m,n) => Print.blockProgram Print.Inconsistent 0
+			    [Print.addString (fixMinus (IntInf.toString m)),
+			     Print.addString "/",
+			     Print.addBreak 0,
+			     Print.addString (IntInf.toString n)])
 	| basic (Term.Fn (f,tms)) = funargs f tms
       
       and molecule (tm,r) =
@@ -666,6 +670,7 @@ fun ppTerm_plain mapping =
       fun term tm =
           case tm of
             Term.Var v => ppVar mapping v
+          | Term.Rat r => Print.addString (Rat.toString r)
           | Term.Fn (f,tms) =>
             case length tms of
               0 => ppConst mapping f
@@ -1410,7 +1415,6 @@ local
     val constantParser =
         someAlphaNum isConstant ||
         definedParser ||
-        numberParser ||
         systemParser ||
         quoteParser;
   end;
@@ -1448,16 +1452,16 @@ local
         (r,tms)
       end;
 
-    fun makeDecimal (a,b) =
-      let val n = String.size b
-	  val i = Option.valOf (IntInf.fromString a)
-	  val j = Option.valOf (IntInf.fromString b)
-	  val tenn = Useful.exp op* 10 n 1
-      in  Rat.rat_of_quotient (i*tenn+j, tenn)  end; 
+    fun makeDecimal (a, NONE) = Rat.rat_of_intinf (Option.valOf (IntInf.fromString a))
+      | makeDecimal (a, SOME ((), b)) =
+	  let val n = String.size b
+	      val i = Option.valOf (IntInf.fromString a)
+	      val j = Option.valOf (IntInf.fromString b)
+	      val tenn = Useful.exp op* 10 n 1
+	  in  Rat.rat_of_quotient (i*tenn+j, tenn)  end; 
   
     fun decimalParser input =
-	(numberParser ++ (punctParser #".") ++ numberParser >>
-	 (fn (a, ((), b)) => makeDecimal (a,b))
+	(numberParser ++ optional ((punctParser #".") ++ numberParser) >> makeDecimal
 	) input
   
   fun termParser mapping input =
@@ -1480,7 +1484,7 @@ local
 
   and nonFunctionArgumentsTermParser mapping input =
 	(varParser >> mkVar mapping ||
-	 (decimalParser >> Poly.mk_rational) ||
+	 (decimalParser >> Term.Rat) ||
 	 (constantParser >> mkConst mapping) ||
 	 ((punctParser #"(" ++ termParser mapping ++ punctParser #")") 
 	  >> (fn ((),(t,())) => t)) ) input

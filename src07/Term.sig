@@ -20,6 +20,7 @@ type const = functionName
 
 datatype term =
     Var of var
+  | Rat of Rat.rat
   | Fn of functionName * term list
 
 (* ------------------------------------------------------------------------- *)
@@ -31,6 +32,10 @@ datatype term =
 val destVar : term -> var
 
 val isVar : term -> bool
+
+val destRat : term -> Rat.rat
+
+val isRat : term -> bool
 
 val equalVar : var -> term -> bool
 

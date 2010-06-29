@@ -21,6 +21,7 @@ val anonymousVar = Term.Var anonymousName;
 
 datatype qterm =
     Var
+  | Rat of Rat.rat
   | Fn of NameArity.nameArity * qterm list;
 
 local
@@ -30,9 +31,11 @@ local
       else
         case q1_q2 of
           (Var,Var) => EQUAL
-        | (Var, Fn _) => LESS
-        | (Fn _, Var) => GREATER
+        | (Var, _) => LESS
+        | (Rat r1, Rat r2) => Rat.compare (r1,r2)
+        | (Rat _, Fn _) => LESS
         | (Fn f1, Fn f2) => fnCmp f1 f2 qs
+        | _ => GREATER  (* (Rat _, Var _), (Fn _, Var _), (Fn _, Rat _) *)
 
   and fnCmp (n1,q1) (n2,q2) qs =
     case NameArity.compare (n1,n2) of
@@ -50,14 +53,16 @@ fun equalQterm q1 q2 = compareQterm (q1,q2) = EQUAL;
 fun equalFnQterm f1 f2 = compareFnQterm (f1,f2) = EQUAL;
 
 fun termToQterm (Term.Var _) = Var
+  | termToQterm (Term.Rat r) = Rat r
   | termToQterm (Term.Fn (f,l)) = Fn ((f, length l), map termToQterm l);
 
 local
   fun qm [] = true
     | qm ((Var,_) :: rest) = qm rest
-    | qm ((Fn _, Var) :: _) = false
+    | qm ((Rat q, Rat r) :: rest) = Rat.eq (q,r) andalso qm rest
     | qm ((Fn (f,a), Fn (g,b)) :: rest) =
-      NameArity.equal f g andalso qm (zip a b @ rest);
+      NameArity.equal f g andalso qm (zip a b @ rest)
+    | qm _ = false
 in
   fun matchQtermQterm qtm qtm' = qm [(qtm,qtm')];
 end;
@@ -65,9 +70,10 @@ end;
 local
   fun qm [] = true
     | qm ((Var,_) :: rest) = qm rest
-    | qm ((Fn _, Term.Var _) :: _) = false
+    | qm ((Rat q, Term.Rat r) :: rest) = Rat.eq (q,r) andalso qm rest
     | qm ((Fn ((f,n),a), Term.Fn (g,b)) :: rest) =
-      Name.equal f g andalso n = length b andalso qm (zip a b @ rest);
+      Name.equal f g andalso n = length b andalso qm (zip a b @ rest)
+    | qm _ = false
 in
   fun matchQtermTerm qtm tm = qm [(qtm,tm)];
 end;
@@ -78,10 +84,13 @@ local
       (case NameMap.peek qsub v of
          NONE => qn (NameMap.insert qsub (v,qtm)) rest
        | SOME qtm' => if equalQterm qtm qtm' then qn qsub rest else NONE)
-    | qn _ ((Term.Fn _, Var) :: _) = NONE
+    | qn qsub ((Term.Rat q, Rat r) :: rest) =
+      if Rat.eq (q,r) then qn qsub rest
+      else NONE
     | qn qsub ((Term.Fn (f,a), Fn ((g,n),b)) :: rest) =
       if Name.equal f g andalso length a = n then qn qsub (zip a b @ rest)
-      else NONE;
+      else NONE
+    | qn _ _ = NONE
 in
   fun matchTermQterm qsub tm qtm = qn qsub [(tm,qtm)];
 end;
@@ -89,12 +98,10 @@ end;
 local
   fun qv Var x = x
     | qv x Var = x
-    | qv (Fn (f,a)) (Fn (g,b)) =
-      let
-        val _ = NameArity.equal f g orelse raise Error "TermNet.qv"
-      in
-        Fn (f, zipWith qv a b)
-      end;
+    | qv (Rat q) (Rat r) = if Rat.eq (q,r) then Rat q else raise Error "TermNet.qv"
+    | qv (Fn (f,a)) (Fn (g,b)) = if NameArity.equal f g then Fn (f, zipWith qv a b) 
+                                 else raise Error "TermNet.qv"
+    | qv _ _ = raise Error "TermNet.qv"
 
   fun qu qsub [] = qsub
     | qu qsub ((Var, _) :: rest) = qu qsub rest
@@ -105,9 +112,19 @@ local
       in
         qu (NameMap.insert qsub (v,qtm)) rest
       end
+    | qu qsub ((Rat q, Term.Fn ("/",[x,y])) :: rest) = 
+      let val (m,n) = Rat.quotient_of_rat q (*???*)
+          val mt = Rat (Rat.rat_of_intinf m)
+          val nt = Rat (Rat.rat_of_intinf n)
+      in qu qsub ([(mt,x),(nt,y)] @ rest)
+      end
+    | qu qsub ((Rat q, Term.Rat r) :: rest) =
+      if Rat.eq (q,r) then qu qsub rest
+      else raise Error "TermNet.qu"
     | qu qsub ((Fn ((f,n),a), Term.Fn (g,b)) :: rest) =
       if Name.equal f g andalso n = length b then qu qsub (zip a b @ rest)
-      else raise Error "TermNet.qu";
+      else raise Error "TermNet.qu"
+    | qu qsub (_ :: rest) = raise Error "TermNet.qu";  (*Differing constructors*)
 in
   fun unifyQtermQterm qtm qtm' = total (qv qtm) qtm';
 
@@ -116,6 +133,7 @@ end;
 
 local
   fun qtermToTerm Var = anonymousVar
+    | qtermToTerm (Rat r) = Term.Rat r
     | qtermToTerm (Fn ((f,_),l)) = Term.Fn (f, map qtermToTerm l);
 in
   val ppQterm = Print.ppMap qtermToTerm Term.pp;
@@ -160,6 +178,17 @@ fun null net = size net = 0;
 
 fun singles qtms a = foldr Single a qtms;
 
+(*Rationals as dummy functions*)
+fun ratArity r = (Rat.toString r, 0)   (*?? or just ""?? *)
+
+fun qdestRF Var = raise Bug "qdestRF"
+  | qdestRF (Rat r) = (ratArity r, [])
+  | qdestRF (Fn fl) = fl;
+
+fun destRF (Term.Var _) = raise Bug "destRF"
+  | destRF (Term.Rat r) = (Rat.toString r, [])
+  | destRF (Term.Fn fl) = fl;
+
 local
   fun pre NONE = (0,NONE)
     | pre (SOME (i,n)) = (i, SOME n);
@@ -170,8 +199,9 @@ local
       else add a input1 (add n [qtm'] (Multiple (NONE, NameArityMap.new ())))
     | add a (Var :: qtms) (Multiple (vs,fs)) =
       Multiple (SOME (oadd a qtms vs), fs)
-    | add a (Fn (f,l) :: qtms) (Multiple (vs,fs)) =
+    | add a (qtm :: qtms) (Multiple (vs,fs)) =
       let
+        val (f,l) = qdestRF qtm
         val n = NameArityMap.peek fs f
       in
         Multiple (vs, NameArityMap.insert fs (f, oadd a (l @ qtms) n))
@@ -281,10 +311,12 @@ fun foldEqualTerms pat inc acc =
           if equalQterm pat qtm then fold (pats,net) else acc
         | fold (Var :: pats, Multiple (v,_)) =
           (case v of NONE => acc | SOME net => fold (pats,net))
-        | fold (Fn (f,a) :: pats, Multiple (_,fns)) =
-          (case NameArityMap.peek fns f of
+        | fold (pat :: pats, Multiple (_,fns)) =
+          let val (f,a) = qdestRF pat
+          in case NameArityMap.peek fns f of
              NONE => acc
-           | SOME net => fold (a @ pats, net))
+           | SOME net => fold (a @ pats, net)
+          end
         | fold _ = raise Bug "TermNet.foldEqualTerms.fold";
     in
       fn net => fold ([pat],net)
@@ -307,8 +339,9 @@ local
          fold inc acc ((pats, stackAddQterm qtm stack, net) :: rest))
     | fold
         inc acc
-        (((pat as Fn (f,a)) :: pats, stack, Multiple (v,fns)) :: rest) =
+        ((pat :: pats, stack, Multiple (v,fns)) :: rest) =
       let
+        val (f,a) = qdestRF pat
         val rest =
             case v of
               NONE => rest
@@ -354,10 +387,14 @@ local
         val rest =
             case tm of
               Term.Var _ => rest
-            | Term.Fn (f,l) =>
-              case NameArityMap.peek fs (f, length l) of
+            | Term.Rat r =>
+              (case NameArityMap.peek fs (ratArity r) of
                 NONE => rest
-              | SOME n => (n, l @ tms) :: rest
+              | SOME n => (n, tms) :: rest)
+            | Term.Fn (f,l) =>
+              (case NameArityMap.peek fs (f, length l) of
+                NONE => rest
+              | SOME n => (n, l @ tms) :: rest)
       in
         mat acc rest
       end
@@ -385,8 +422,9 @@ local
       (case NameMap.peek qsub v of
          NONE => mat acc (foldTerms (unseenInc qsub v tms) rest net)
        | SOME qtm => mat acc (foldEqualTerms qtm (seenInc qsub tms) rest net))
-    | mat acc ((qsub, Multiple (_,fns), Term.Fn (f,a) :: tms) :: rest) =
+    | mat acc ((qsub, Multiple (_,fns), tm :: tms) :: rest) =
       let
+        val (f,a) = destRF tm
         val rest =
             case NameArityMap.peek fns (f, length a) of
               NONE => rest
@@ -416,8 +454,9 @@ local
       (case NameMap.peek qsub v of
          NONE => mat acc (foldTerms (inc qsub v tms) rest net)
        | SOME qtm => mat acc (foldUnifiableTerms qtm (inc qsub v tms) rest net))
-    | mat acc ((qsub, Multiple (v,fns), Term.Fn (f,a) :: tms) :: rest) =
+    | mat acc ((qsub, Multiple (v,fns), tm :: tms) :: rest) =
       let
+        val (f,a) = destRF tm
         val rest = case v of NONE => rest | SOME net => (qsub,net,tms) :: rest
 
         val rest =

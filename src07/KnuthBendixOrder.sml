@@ -49,13 +49,12 @@ val non_uniformWeight_map =
     ("arctan", 2500),
     ("sqrt", 2500),
     ("abs", 20000),  (*gives markedly better results for slowest abs problems*)
-    ("/", 250),
-    ("rational", 1)];
+    ("/", 250)];
 
 fun non_uniformWeight s =
   case StringMap.peek non_uniformWeight_map s of
       SOME n => n
-    | NONE => if (Option.isSome (IntInf.fromString s)) then 1 else 5;
+    | NONE   => 5;
 
 
 (*LCP: Extended KBO has a subterm coefficient function.*)
@@ -102,6 +101,7 @@ val default : kbo = {weight = non_uniformWeight,
 (* ------------------------------------------------------------------------- *)
 
 fun addVars (Term.Var v, s) = NameSet.add s v
+  | addVars (Term.Rat _, s) = s
   | addVars (Term.Fn (_,ts), w) = foldl addVars w ts;
 
 fun vars t = addVars (t, NameSet.empty);
@@ -114,12 +114,14 @@ fun compare {weight,subterm_coeff,precedence} =
     let
 
       fun addWt (Term.Var _, w) = w+1
+        | addWt (Term.Rat _, w) = w+3
         | addWt (Term.Fn (f,ts), w) = w + weight f + (subterm_coeff f * foldl addWt 0 ts)
 
       fun wt t = addWt (t,0)
 
       fun coeffsum pv t = 
         let fun addCoeffs (Term.Var v, w) = if pv v then w+1 else w
+              | addCoeffs (Term.Rat _, w) = w
               | addCoeffs (Term.Fn (f,ts), w) = w + (subterm_coeff f * foldl addCoeffs 0 ts)
         in  addCoeffs (t,0)  end
 
@@ -136,6 +138,9 @@ fun compare {weight,subterm_coeff,precedence} =
 		  | EQUAL => firstNotEqualTerm weightCmp (zip a1 a2)
 		  | GREATER => if vars_less (tm2, vars tm2) (tm1, vars tm1)
                                then SOME GREATER else NONE)
+	      | precedenceCmp (Term.Rat r1) (Term.Rat r2) = SOME (Rat.compare (r1,r2))
+	      | precedenceCmp (Term.Rat _) (Term.Fn _) = SOME LESS
+	      | precedenceCmp (Term.Fn _) (Term.Rat _) = SOME GREATER
 	      | precedenceCmp _ _ = NONE
           in
             case Int.compare (wt tm1, wt tm2) of

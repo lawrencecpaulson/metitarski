@@ -245,9 +245,10 @@ fun pathConv conv path tm =
 
 fun subtermConv conv i = pathConv conv [i];
 
-fun subtermsConv _ (tm as Term.Var _) = allConv tm
-  | subtermsConv conv (tm as Term.Fn (_,a)) =
-    everyConv (map (subtermConv conv) (interval 0 (length a))) tm;
+fun subtermsConv conv (tm as Term.Fn (_,a)) =
+    everyConv (map (subtermConv conv) (interval 0 (length a))) tm
+  | subtermsConv _ tm = allConv tm
+    
 
 (* ------------------------------------------------------------------------- *)
 (* Applying a conversion to every subterm, with some traversal strategy.     *)

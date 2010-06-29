@@ -3,14 +3,11 @@ sig
 
 val delFirstTerm : Term.term * Term.term list -> Term.term list
 
-val mk_numeric : Int.int -> Term.term
-val dest_numeric : Term.term -> Int.int option
-val mk_rational : Rat.rat -> Term.term
-val is_rational : Term.term -> bool
-val dest_rational : Term.term -> Rat.rat option
-val is_numeric : Term.term -> bool
+val is_natural : Term.term -> bool
+val isInt : int -> Term.term -> bool
 val zero : Term.term
 val one : Term.term
+val minusone : Term.term
 val mk_sum : Term.term * Term.term -> Term.term
 val mk_prod : Term.term * Term.term -> Term.term
 val mk_quo : Term.term * Term.term -> Term.term

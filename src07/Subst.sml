@@ -70,6 +70,7 @@ fun subst sub =
           (case peek sub v of
              SOME tm' => if Portable.pointerEqual (tm,tm') then tm else tm'
            | NONE => tm)
+        | tmSub (Term.Rat r) = Term.Rat r
         | tmSub (tm as Term.Fn (f,args)) =
           let
             val args' = Sharing.map tmSub args
@@ -139,7 +140,7 @@ local
   fun inv (v, Term.Var w, s) =
       if NameMap.inDomain w s then raise Error "Subst.invert: non-injective"
       else NameMap.insert s (w, Term.Var v)
-    | inv (_, Term.Fn _, _) = raise Error "Subst.invert: non-variable";
+    | inv (_, _, _) = raise Error "Subst.invert: non-variable";
 in
   fun invert (Subst m) = Subst (NameMap.foldl inv (NameMap.new ()) m);
 end;
@@ -210,6 +211,9 @@ local
       in
         matchList sub rest
       end
+    | matchList sub ((Term.Rat q, Term.Rat r) :: rest) =
+      if Rat.eq (q,r) then matchList sub rest
+      else raise Error "Subst.match: different structure"
     | matchList sub ((Term.Fn (f1,args1), Term.Fn (f2,args2)) :: rest) =
       if Name.equal f1 f2 andalso length args1 = length args2 then
         matchList sub (zip args1 args2 @ rest)
@@ -237,11 +241,16 @@ local
            NONE => solve (compose sub (singleton (v,tm))) rest
          | SOME tm' => solve' sub tm' tm rest)
     | solve' sub tm1 (tm2 as Term.Var _) rest = solve' sub tm2 tm1 rest
+    | solve' sub (Term.Rat q) (Term.Rat r) rest =
+      if Rat.eq (q,r) then solve sub rest
+      else
+        raise Error "Subst.unify: different structure"
     | solve' sub (Term.Fn (f1,args1)) (Term.Fn (f2,args2)) rest =
       if Name.equal f1 f2 andalso length args1 = length args2 then
         solve sub (zip args1 args2 @ rest)
       else
-        raise Error "Subst.unify: different structure";
+        raise Error "Subst.unify: different structure"
+    | solve' sub _ _ rest = raise Error "Subst.unify: different structure";
 in
   fun unify sub tm1 tm2 = solve sub [(tm1,tm2)];
 end;

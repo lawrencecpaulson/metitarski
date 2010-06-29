@@ -7,7 +7,9 @@ sig
   val rat_of_intinf: IntInf.int -> rat
   val rat_of_quotient: IntInf.int * IntInf.int -> rat
   val quotient_of_rat: rat -> IntInf.int * IntInf.int
-  val string_of_rat: rat -> string
+  val dest_integer: rat -> IntInf.int option
+  val toString: rat -> string
+  val compare: rat * rat -> order
   val eq: rat * rat -> bool
   val le: rat * rat -> bool
   val lt: rat * rat -> bool
@@ -25,8 +27,8 @@ end;
 
 structure Rat: RAT =
 struct
-(*keep them normalized!*)
 
+(* sign, numerator, denominator *)
 datatype rat = Rat of bool * IntInf.int * IntInf.int;
 
 fun gcd (x, y) =
@@ -48,6 +50,7 @@ fun rat_of_intinf i =
 
 fun rat_of_int i = rat_of_intinf (IntInf.fromInt i);
 
+(*keep them normalized!*)
 fun norm (a, 0, q) =
       Rat (true, 0, 1)
   | norm (a, p, q) =
@@ -65,31 +68,33 @@ fun rat_of_quotient (p, 0) = zero
 
 fun quotient_of_rat (Rat (a, p, q)) = (if a then p else ~p, q);
 
+fun dest_integer (Rat (a, p, q)) =
+  if q=1 then SOME (if a then p else ~p) 
+  else NONE;
+
 fun string_of_int n = 
   if n<0 then "(-" ^ IntInf.toString (~n) ^ ")" else IntInf.toString n;
 
 fun string_of_rat_aux (p,1) = string_of_int p
-  | string_of_rat_aux (p,q) =
-     if p<0 then "(-" ^ IntInf.toString (~p) ^ "/" ^ string_of_int q ^ ")"
-     else "(" ^ string_of_int p ^ "/" ^ string_of_int q ^ ")";
+  | string_of_rat_aux (p,q) = 
+     if p<0 then "(-" ^ IntInf.toString (~p) ^ "/" ^ IntInf.toString q ^ ")"
+     else "(" ^ IntInf.toString p ^ "/" ^ IntInf.toString q ^ ")";
 
-fun string_of_rat r = string_of_rat_aux (quotient_of_rat r);
+fun toString r = string_of_rat_aux (quotient_of_rat r);
+
+fun compare (Rat (false, _, _), Rat (true, _, _)) = LESS
+  | compare (Rat (true, _, _), Rat (false, _, _)) = GREATER
+  | compare (Rat (a, p1, q1), Rat (_, p2, q2)) = (*Identical signs*)
+      let val (r1, r2, _) = common (p1, q1, p2, q2)
+      in if a then IntInf.compare (r1,r2) else IntInf.compare (r2,r1) end;
 
 fun eq (Rat (false, _, _), Rat (true, _, _)) = false
   | eq (Rat (true, _, _), Rat (false, _, _)) = false
   | eq (Rat (_, p1, q1), Rat (_, p2, q2)) = p1 = p2 andalso q1 = q2
 
-fun le (Rat (false, _, _), Rat (true, _, _)) = true
-  | le (Rat (true, _, _), Rat (false, _, _)) = false
-  | le (Rat (a, p1, q1), Rat (_, p2, q2)) =
-      let val (r1, r2, _) = common (p1, q1, p2, q2)
-      in if a then r1 <= r2 else r2 <= r1 end;
+fun le (r1,r2) = (compare (r1,r2) <> GREATER);
 
-fun lt (Rat (false, _, _), Rat (true, _, _)) = true
-  | lt (Rat (true, _, _), Rat (false, _, _)) = false
-  | lt (Rat (a, p1, q1), Rat (_, p2, q2)) =
-      let val (r1, r2, _) = common (p1, q1, p2, q2)
-      in if a then r1 < r2 else r2 < r1 end;
+fun lt (r1,r2) = (compare (r1,r2) = LESS);
 
 fun ord (Rat (false, _, _), Rat (true, _, _)) = LESS
   | ord (Rat (true, _, _), Rat (false, _, _)) = GREATER

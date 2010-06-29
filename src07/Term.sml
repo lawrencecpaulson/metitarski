@@ -22,6 +22,7 @@ type const = functionName;
 
 datatype term =
     Var of Name.name
+  | Rat of Rat.rat  (*LCP Rational numbers are primitive*)
   | Fn of Name.name * term list;
 
 (* ------------------------------------------------------------------------- *)
@@ -31,10 +32,16 @@ datatype term =
 (* Variables *)
 
 fun destVar (Var v) = v
-  | destVar (Fn _) = raise Error "destVar";
+  | destVar _ = raise Error "destVar";
 
 fun isVar (Var v) = true
-  | isVar (Fn _) = false;
+  | isVar _ = false;
+
+fun destRat (Rat r) = r
+  | destRat _ = raise Error "destRat";
+
+fun isRat (Rat _) = true
+  | isRat _ = false;
 
 fun equalVar v (Var v') = Name.equal v v'
   | equalVar _ _ = false;
@@ -42,7 +49,7 @@ fun equalVar v (Var v') = Name.equal v v'
 (* Functions *)
 
 fun destFn (Fn f) = f
-  | destFn (Var _) = raise Error "destFn";
+  | destFn _ = raise Error "destFn";
 
 val isFn = can destFn;
 
@@ -56,17 +63,16 @@ fun fnFunction tm = (fnName tm, fnArity tm);
 
 local
   fun func fs [] = fs
-    | func fs (Var _ :: tms) = func fs tms
-    | func fs (Fn (n,l) :: tms) =
-      func (NameAritySet.add fs (n, length l)) (l @ tms);
+    | func fs (Fn (n,l) :: tms) = func (NameAritySet.add fs (n, length l)) (l @ tms)
+    | func fs (_ :: tms) = func fs tms
 in
   fun functions tm = func NameAritySet.empty [tm];
 end;
 
 local
   fun func fs [] = fs
-    | func fs (Var _ :: tms) = func fs tms
-    | func fs (Fn (n,l) :: tms) = func (NameSet.add fs n) (l @ tms);
+    | func fs (Fn (n,l) :: tms) = func (NameSet.add fs n) (l @ tms)
+    | func fs (_ :: tms) = func fs tms
 in
   fun functionNames tm = func NameSet.empty [tm];
 end;
@@ -95,12 +101,13 @@ fun isBinop f = can (destBinop f);
 (* ------------------------------------------------------------------------- *)
 
 val VAR_SYMBOLS = 1;
-
+val RAT_SYMBOLS = 1;
 val FN_SYMBOLS = 1;
 
 local
   fun sz n [] = n
     | sz n (Var _ :: tms) = sz (n + VAR_SYMBOLS) tms
+    | sz n (Rat _ :: tms) = sz (n + RAT_SYMBOLS) tms
     | sz n (Fn (func,args) :: tms) = sz (n + FN_SYMBOLS) (args @ tms);
 in
   fun symbols tm = sz 0 [tm];
@@ -124,8 +131,15 @@ local
                LESS => LESS
              | EQUAL => cmp tms1 tms2
              | GREATER => GREATER)
-          | (Var _, Fn _) => LESS
-          | (Fn _, Var _) => GREATER
+          | (Var _, _) => LESS
+          | (_, Var _) => GREATER
+          | (Rat r1, Rat r2) =>
+            (case Rat.compare (r1,r2) of
+               LESS => LESS
+             | EQUAL => cmp tms1 tms2
+             | GREATER => GREATER)
+          | (Rat _, _) => LESS
+          | (_, Rat _) => GREATER
           | (Fn (f1,a1), Fn (f2,a2)) =>
             (case Name.compare (f1,f2) of
                LESS => LESS
@@ -151,6 +165,7 @@ type path = int list;
 
 fun subterm tm [] = tm
   | subterm (Var _) (_ :: _) = raise Error "Term.subterm: Var"
+  | subterm (Rat _) (_ :: _) = raise Error "Term.subterm: Rat"
   | subterm (Fn (_,tms)) (h :: t) =
     if h >= length tms then raise Error "Term.replace: Fn"
     else subterm (List.nth (tms,h)) t;
@@ -164,8 +179,8 @@ local
         val acc = (rev path, tm) :: acc
       in
         case tm of
-          Var _ => subtms rest acc
-        | Fn (_,args) => subtms (map f (enumerate args) @ rest) acc
+          Fn (_,args) => subtms (map f (enumerate args) @ rest) acc
+        | _ => subtms rest acc
       end;
 in
   fun subterms tm = subtms [([],tm)] [];
@@ -175,6 +190,7 @@ fun replace tm ([],res) = if equal res tm then tm else res
   | replace tm (h :: t, res) =
     case tm of
       Var _ => raise Error "Term.replace: Var"
+    | Rat _ => raise Error "Term.replace: Rat"
     | Fn (func,tms) =>
       if h >= length tms then raise Error "Term.replace: Fn"
       else
@@ -193,13 +209,13 @@ fun find pred =
           if pred tm then SOME (rev path)
           else
             case tm of
-              Var _ => search rest
-            | Fn (_,a) =>
+              Fn (_,a) =>
               let
                 val subtms = map (fn (i,t) => (i :: path, t)) (enumerate a)
               in
                 search (subtms @ rest)
               end
+            | _ => search rest
     in
       fn tm => search [([],tm)]
     end;
@@ -215,6 +231,7 @@ val pathToString = Print.toString ppPath;
 local
   fun free _ [] = false
     | free v (Var w :: tms) = Name.equal v w orelse free v tms
+    | free v (Rat _ :: tms) = free v tms
     | free v (Fn (_,args) :: tms) = free v (args @ tms);
 in
   fun freeIn v tm = free v [tm];
@@ -223,6 +240,7 @@ end;
 local
   fun free vs [] = vs
     | free vs (Var v :: tms) = free (NameSet.add vs v) tms
+    | free vs (Rat _ :: tms) = free vs tms
     | free vs (Fn (_,args) :: tms) = free vs (args @ tms);
 in
   val freeVarsList = free NameSet.empty;
@@ -267,6 +285,7 @@ val isFnHasType = can destFnHasType;
 fun isTypedVar tm =
     case tm of
       Var _ => true
+    | Rat _ => false
     | Fn func =>
       case total destFnHasType func of
         SOME (Var _, _) => true
@@ -281,11 +300,11 @@ local
     | sz n vs (Var v :: tms) = 
         if List.exists (Name.equal v) vs then sz (n+10) vs tms
         else sz (n+450) (v::vs) tms
+    | sz n vs (Rat _ :: tms) = sz n vs tms
     | sz n vs (Fn (_,[]) :: tms) = sz n vs tms
     | sz n vs (Fn (f,args) :: tms) = 
         case f of
-            "rational" => sz n vs tms
-          | "+"        => sz (n+7) vs (args @ tms)
+            "+"        => sz (n+7) vs (args @ tms)
           | "-"        => sz (n+7) vs (args @ tms)
           | "*"        => sz (n+12) vs (args @ tms)
           | "^"        => sz (n+7) vs (args @ tms)
@@ -299,6 +318,7 @@ local
 local
   fun subtms [] acc = acc
     | subtms ((_, Var _) :: rest) acc = subtms rest acc
+    | subtms ((_, Rat _) :: rest) acc = subtms rest acc
     | subtms ((_, Fn (":", [Var _, _])) :: rest) acc = subtms rest acc
     | subtms ((path, tm as Fn func) :: rest) acc =
              let
@@ -336,9 +356,8 @@ fun destFnApp ((f,a) : Name.name * term list) =
 val isFnApp = can destFnApp;
 
 fun destApp tm =
-    case tm of
-      Var _ => raise Error "Term.destApp"
-    | Fn func => destFnApp func;
+    case tm of Fn func => destFnApp func
+      | _ => raise Error "Term.destApp";
 
 val isApp = can destApp;
 
@@ -478,14 +497,23 @@ fun pp inputTerm =
 
       fun isBrack tm = Option.isSome (destBrack tm)
 
+fun string_of_rat_aux (p,1) = IntInf.toString p
+  | string_of_rat_aux (p,q) = "rational " ^ IntInf.toString p ^ " "  ^ IntInf.toString q
+(*???***)
+
+fun toString r = string_of_rat_aux (Rat.quotient_of_rat r) (*???***)
+
+
       fun functionArgument bv tm =
           Print.sequence
             (Print.addBreak 1)
             (if isBrack tm then customBracket bv tm
-             else if isVar tm orelse isConst tm then basic bv tm
+             else if isVar tm orelse isRat tm orelse isConst tm then basic bv tm
              else bracket bv tm)
 
       and basic bv (Var v) = varName bv v
+        | basic bv (Rat r) = Print.ppString (toString r) (*???***)
+
         | basic bv (Fn (f,args)) =
           Print.blockProgram Print.Inconsistent 2
             (functionName bv f :: map (functionArgument bv) args)
@@ -557,16 +585,11 @@ local
 
     val symbolToken =
         let
-          fun isNeg c = str c = !negation
-
           val symbolChars = explode "<>=-*+/\\?@|!$%&#^:;~"
 
           fun isSymbol c = mem c symbolChars
-
-          fun isNonNegSymbol c = not (isNeg c) andalso isSymbol c
         in
-          some isNeg >> str ||
-          (some isNonNegSymbol ++ many (some isSymbol)) >> (implode o op::)
+          some isSymbol >> str
         end;
 
     val punctToken =
@@ -628,6 +651,9 @@ local
               val const =
                   functionName bv >> (fn f => Fn (Name.fromString f, []))
 
+              val unary_minus =
+                  (some (Useful.equal "-") ++ basic bv) >> (fn (_,s) => Fn ("-", [s]))
+
               fun bracket (ab,a,b) =
                   (some (Useful.equal a) ++ term bv ++ some (Useful.equal b)) >>
                   (fn (_,(tm,_)) =>
@@ -648,6 +674,7 @@ local
             in
               var ||
               const ||
+              unary_minus ||
               first (map bracket bracks) ||
               first (map quantifier quants)
             end tokens

@@ -18,13 +18,13 @@ fun chatting l = tracing {module = "Active", level = l};
 (* Splitting of literals.                                                    *)
 (* ------------------------------------------------------------------------- *)
 
-fun is_special_function_term (Term.Var _)    = false 
-  | is_special_function_term (Term.Fn(f,[])) = false
-  | is_special_function_term (Term.Fn(f,_))  = Poly.is_special_function f;
+fun is_special_function_term (Term.Fn(f,_::_)) = Poly.is_special_function f
+  | is_special_function_term _                 = false;
 
 (*It seems natural to include the further condition Poly.is_ground u or Poly.is_ground t. However, 
   it appears to make no difference.*)
-fun is_elem_prod (Term.Fn("*", [t,u])) = is_special_function_term t andalso not (Poly.is_numeric u)
+fun is_elem_prod (Term.Fn("*", [t, Term.Rat r])) = false
+  | is_elem_prod (Term.Fn("*", [t,u]))           = is_special_function_term t
   | is_elem_prod _ = false;
 
 fun has_split (pol, ("<=",[t,u])) = is_elem_prod t orelse is_elem_prod u
@@ -106,7 +106,7 @@ fun dest_prod0 (Term.Fn("*",[s,t])) = SOME (s,t)
 
 fun dest_prod t = if Poly.is_algebraic false t then NONE else dest_prod0 t;
 
-fun factors (Term.Fn ("-",[s])) = Term.Fn ("~1", []) :: factors s
+fun factors (Term.Fn ("-",[s]))   = Poly.minusone :: factors s
   | factors (Term.Fn ("*",[s,t])) = factors s @ factors t
   | factors t = [t];
 

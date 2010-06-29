@@ -40,16 +40,16 @@ fun inference (Thm (_,inf)) = inf;
 
 (* Tautologies *)
 
-fun some_ge0 (true, ("<=",[Term.Fn("0",[]), t])) = SOME t
+fun some_ge0 (true, ("<=",[s,t])) = if Poly.isInt 0 s then SOME t else NONE
   | some_ge0 _ = NONE;
 
-fun some_gt0 (false, ("<=",[t, Term.Fn("0",[])])) = SOME t
+fun some_gt0 (false, ("<=",[t,s])) = if Poly.isInt 0 s then SOME t else NONE
   | some_gt0 _ = NONE;
 
-fun some_le0 (true, ("<=",[t, Term.Fn("0",[])])) = SOME t
+fun some_le0 (true, ("<=",[t,s])) = if Poly.isInt 0 s then SOME t else NONE
   | some_le0 _ = NONE;
 
-fun some_lt0 (false, ("<=",[Term.Fn("0",[]), t])) = SOME t
+fun some_lt0 (false, ("<=",[s,t])) = if Poly.isInt 0 s then SOME t else NONE
   | some_lt0 _ = NONE;
 
 (*A clause that contains literals of the form x<=0 and x>=0 is a tautology. 

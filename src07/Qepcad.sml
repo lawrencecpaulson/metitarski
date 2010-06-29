@@ -17,7 +17,7 @@ fun chatting l = tracing {module = "Qepcad", level = l};
 
 val write_trace_file = false;
 
-val no_ = String.translate (fn c => if c = #"_" then "" else str c);
+val no_underscores = String.translate (fn c => if c = #"_" then "" else str c);
 
 (* ---------------------------------------------------------------------- *)
 (* Abstraction of a Formula for qepcad.                                   *)
@@ -31,20 +31,18 @@ fun qepcad_pn (Term.Var v) = [v]
   | qepcad_pn (Term.Fn("*", args)) = qepcad_pn_args "prod" args
   | qepcad_pn (Term.Fn("/", args)) = qepcad_pn_args "quo" args
   | qepcad_pn (Term.Fn("^", args)) = qepcad_pn_args "expt" args
-  | qepcad_pn (Term.Fn(s,[])) = 
-         (case (IntInf.fromString s) of NONE => [s]
-	  | SOME n => if n<0 then ["neg", IntInf.toString (~n)] else [s])
   | qepcad_pn (Term.Fn(f, args)) = qepcad_pn_args f args
 and qepcad_pn_args f args = f :: List.concat (map qepcad_pn args);
 
-fun qepcad_pn_term t = Term.Fn(no_ (String.concatWith "Q" (qepcad_pn t)), []);
+fun qepcad_pn_term t = Term.Fn(no_underscores (String.concatWith "Q" (qepcad_pn t)), []);
 
 fun qepcad_abs_term t =
   case t of
-    Term.Var x => t
+    Term.Var _ => t
+  | Term.Rat _ => t
   | Term.Fn (s,[]) => t
   | Term.Fn("/", _) => t
-  | Term.Fn("^",[t1,t2]) => if Poly.is_numeric t2 then Term.Fn("^", [qepcad_abs_term t1, t2]) 
+  | Term.Fn("^",[t1,t2]) => if Poly.is_natural t2 then Term.Fn("^", [qepcad_abs_term t1, t2]) 
                             else qepcad_pn_term t
   | Term.Fn(f,args) => if mem f Poly.algebraic_ops then Term.Fn(f, map qepcad_abs_term args) 
                        else qepcad_pn_term t
@@ -79,16 +77,13 @@ val qepcad_abs_fm =
 (* Printing of RCF terms to qepcad.                                          *)
 (* ------------------------------------------------------------------------- *)
 
-fun varname x = "V" ^ no_ (Name.toString x);
+fun varname x = "V" ^ no_underscores (Name.toString x);
 
 fun qepcad_print_term t =
   case t of
     Term.Var x => varname x
-  | Term.Fn("rational",_) => Rat.string_of_rat (Option.valOf (Poly.dest_rational t))
-  | Term.Fn("/", _) =>       Rat.string_of_rat (Option.valOf (Poly.dest_rational t))
-  | Term.Fn (s,[]) =>   (*FIXME: why not just return s? Problem with sign?*)
-       (case (IntInf.fromString s) of NONE => no_ s
-	  | SOME n => Rat.string_of_rat (Rat.rat_of_intinf n))
+  | Term.Rat r => Rat.toString r
+  | Term.Fn (s,[]) => no_underscores s
   | Term.Fn("-",[tm]) => "(-" ^ qepcad_print_term tm ^ ")"
   | Term.Fn("^",[tm1,tm2]) => qepcad_infix_term "^" tm1 tm2
   | Term.Fn("*",[tm1,tm2]) => qepcad_infix_term " " tm1 tm2
@@ -137,14 +132,15 @@ end;
 fun string_tuple [] = "()"
   | string_tuple ss = "(" ^ String.concatWith "," ss ^ ")";
 
-fun frees_in_term (Term.Var x) = []
-  | frees_in_term (Term.Fn (s,[])) = 
-      (case IntInf.fromString s of SOME _ => [] | NONE => [s])  (*exclude numbers!!*)
+fun frees_in_term (Term.Var _) = []
+  | frees_in_term (Term.Rat _) = []
+  | frees_in_term (Term.Fn (s,[])) = [s]
   | frees_in_term (Term.Fn (f,args)) = frees_in_terms args
 and frees_in_terms [] = []
   | frees_in_terms (t::ts) = Useful.union (frees_in_term t) (frees_in_terms ts);
 
 fun vars_in_term (Term.Var x) = [varname x]
+  | vars_in_term (Term.Rat _) = []
   | vars_in_term (Term.Fn (f,args)) = vars_in_terms args
 and vars_in_terms [] = []
   | vars_in_terms (t::ts) = Useful.union (vars_in_term t) (vars_in_terms ts);
