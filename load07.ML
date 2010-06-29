@@ -10,6 +10,7 @@ use"Random.sig"; use"Random.sml";
 if poly then use "PortablePolyml.sml"
         else use "PortableSmlNJ.sml";
 use"Useful.sig"; use"Useful.sml"; 
+use"rat.sml";  (*John Harrison's code*)
 use"Lazy.sig"; use"Lazy.sml"; 
 use"Set.sig"; use"RandomSet.sml"; use"Set.sml"; 
 use"Ordered.sig"; use"Ordered.sml"; 
@@ -28,7 +29,6 @@ use"Subst.sig"; use"Subst.sml";
 use"Atom.sig"; use"Atom.sml"; 
 use"Formula.sig"; use"Formula.sml"; 
 use"Literal.sig"; use"Literal.sml"; 
-use"rat.sml";  (*John Harrison's code*)
 use"KnuthBendixOrder.sig"; use"KnuthBendixOrder.sml"; 
 use"Poly.sig"; use"Poly.sml";
 use"Qepcad.sig"; use"Qepcad.sml";
