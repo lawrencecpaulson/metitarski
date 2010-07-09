@@ -91,7 +91,7 @@ in
         beginOpt (stringOpt endOpt) (fn _ => fn s => TPTP := SOME s)},
      {switches = ["-q","--quiet"], arguments = [],
       description = "Run quietly; indicate provability with return value",
-      processor = beginOpt endOpt (fn _ => QUIET := true)},
+      processor = beginOpt endOpt (fn _ => (traceLevel := 0; QUIET := true))},
      {switches = ["--test"], arguments = [],
       description = "Skip the proof search for the input problems",
       processor = beginOpt endOpt (fn _ => TEST := true)}];
