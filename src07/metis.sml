@@ -452,7 +452,7 @@ in
      | Bug s => die ("BUG found in "^PROGRAM^" program:\n" ^ s^ "  file = " ^ filename)
      | Qepcad.Crash => die "QEPCAD crashed!\n"
      | Qepcad.CPU_Exceeded => die ("Processor time limit exceeded (QEPCAD)\n")
-(*     | _ => die ("Exception raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename)*)
+     | _ => die ("Exception raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename)
 
   fun proveAll mapping filenames =
       List.all
