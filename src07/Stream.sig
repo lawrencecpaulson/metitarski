@@ -90,6 +90,8 @@ val mapsConcat :
 
 val memoize : 'a stream -> 'a stream
 
+val listConcat : 'a list stream -> 'a stream
+
 val concatList : 'a stream list -> 'a stream
 
 val toList : 'a stream -> 'a list

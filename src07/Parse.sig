@@ -16,7 +16,8 @@ exception NoParse
 (* Recursive descent parsing combinators.                                    *)
 (* ------------------------------------------------------------------------- *)
 
-(* Recommended fixities:
+(*
+  Recommended fixities:
 
   infixr 9 >>++
   infixr 8 ++

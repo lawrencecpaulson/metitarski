@@ -197,6 +197,8 @@ end;
 fun fromList [] = Nil
   | fromList (x :: xs) = Cons (x, fn () => fromList xs);
 
+fun listConcat s = concat (map fromList s);
+
 fun toString s = implode (toList s);
 
 fun fromString s = fromList (explode s);

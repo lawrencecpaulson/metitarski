@@ -13,10 +13,10 @@ all: build test
 MSRC = src07/Portable.sig  src07/PortablePolyml.sml  src07/PortableSmlNJ.sml	\
        src07/Useful.sig src07/Useful.sml	\
        src07/Lazy.sig src07/Lazy.sml	\
-       src07/Set.sig src07/RandomSet.sml src07/Set.sml	\
+       src07/Set.sig src07/Set.sml	\
        src07/Ordered.sig src07/Ordered.sml	\
        src07/ElementSet.sig src07/ElementSet.sml	\
-       src07/Map.sig src07/RandomMap.sml src07/Map.sml	\
+       src07/Map.sig src07/Map.sml	\
        src07/KeyMap.sig src07/KeyMap.sml	\
        src07/Sharing.sig src07/Sharing.sml	\
        src07/Stream.sig src07/Stream.sml	\

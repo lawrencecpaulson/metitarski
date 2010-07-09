@@ -305,6 +305,8 @@ val time : unit -> string
 
 val date : unit -> string
 
+val readDirectory : {directory : string} -> {filename : string} list
+
 val readTextFile : {filename : string} -> string
 
 val writeTextFile : {contents : string, filename : string} -> unit

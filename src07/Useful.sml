@@ -54,7 +54,6 @@ in
 end;
 
 fun trace message = !tracePrint message;
-fun chat s = (trace s; true);
 
 (* ------------------------------------------------------------------------- *)
 (* Combinators.                                                              *)
@@ -447,12 +446,12 @@ local
   fun calcPrimes ps n i =
       if List.exists (fn p => divides p i) ps then calcPrimes ps n (i + 1)
       else
-      let
+        let
           val ps = ps @ [i]
           and n = n - 1
-      in
+        in
           if n = 0 then ps else calcPrimes ps n (i + 1)
-      end;
+        end;
 
   val primesList = ref [2];
 in
@@ -463,30 +462,30 @@ in
         val k = n - length ps
       in
         if k <= 0 then List.take (ps,n)
-      else
-        let
+        else
+          let
             val ps = calcPrimes ps k (List.last ps + 1)
 
             val () = primesList := ps
-        in
+          in
             ps
           end
-        end;
+      end;
 end;
 
-  fun primesUpTo n =
-      let
+fun primesUpTo n =
+    let
       fun f k =
-            let
+          let
             val l = primes k
 
             val p = List.last l
-            in
+          in
             if p < n then f (2 * k) else takeWhile (fn j => j <= n) l
-            end
-      in
+          end
+    in
       f 8
-      end;
+    end;
 
 (* ------------------------------------------------------------------------- *)
 (* Strings.                                                                  *)
@@ -718,6 +717,29 @@ fun time () = Date.fmt "%H:%M:%S" (Date.fromTimeLocal (Time.now ()));
 
 fun date () = Date.fmt "%d/%m/%Y" (Date.fromTimeLocal (Time.now ()));
 
+fun readDirectory {directory = dir} =
+    let
+      val dirStrm = OS.FileSys.openDir dir
+
+      fun readAll acc =
+          case OS.FileSys.readDir dirStrm of
+            NONE => acc
+          | SOME file =>
+            let
+              val filename = OS.Path.joinDirFile {dir = dir, file = file}
+
+              val acc = {filename = filename} :: acc
+            in
+              readAll acc
+            end
+
+      val filenames = readAll []
+
+      val () = OS.FileSys.closeDir dirStrm
+    in
+      rev filenames
+    end;
+
 fun readTextFile {filename} =
   let
     open TextIO
@@ -742,15 +764,17 @@ fun writeTextFile {contents,filename} =
 (* Profiling and error reporting.                                            *)
 (* ------------------------------------------------------------------------- *)
 
+fun chat s = (TextIO.output (TextIO.stdErr, s ^ "\n"); true);
+
 local
-  fun err x s = TextIO.output (TextIO.stdErr, x ^ ": " ^ s ^ "\n");
+  fun err x s = chat (x ^ ": " ^ s);
 in
   fun try f x = f x
       handle e as Error _ => (err "try" (errorToString e); raise e)
            | e as Bug _ => (err "try" (bugToString e); raise e)
            | e => (err "try" "strange exception raised"; raise e);
 
-  val warn = err "WARNING";
+  val warn = ignore o err "WARNING";
 
   fun die s = (err "\nFATAL ERROR" s; OS.Process.exit OS.Process.failure);
 end;

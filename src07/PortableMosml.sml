@@ -92,6 +92,13 @@ fun Array_modifyi f a =
       modifyi f (a,0,NONE)
     end;
 
+fun Substring_full s =
+    let
+      open Substring
+    in
+      all s
+    end;
+
 fun TextIO_inputLine h =
     let
       open TextIO
