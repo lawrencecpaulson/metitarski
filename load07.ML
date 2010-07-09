@@ -12,11 +12,11 @@ if poly then use "PortablePolyml.sml"
 use"Useful.sig"; use"Useful.sml"; 
 use"rat.sml";  (*John Harrison's code*)
 use"Lazy.sig"; use"Lazy.sml"; 
-use"Set.sig"; use"RandomSet.sml"; use"Set.sml"; 
+use"Map.sig"; use"Map.sml"; 
+use"Set.sig"; use"Set.sml"; 
 use"Ordered.sig"; use"Ordered.sml"; 
-use"ElementSet.sig"; use"ElementSet.sml"; 
-use"Map.sig"; use"RandomMap.sml"; use"Map.sml"; 
 use"KeyMap.sig"; use"KeyMap.sml"; 
+use"ElementSet.sig"; use"ElementSet.sml"; 
 use"Sharing.sig"; use"Sharing.sml"; 
 use"Stream.sig"; use"Stream.sml"; 
 use"Heap.sig"; use"Heap.sml"; 
