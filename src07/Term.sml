@@ -497,13 +497,6 @@ fun pp inputTerm =
 
       fun isBrack tm = Option.isSome (destBrack tm)
 
-fun string_of_rat_aux (p,1) = IntInf.toString p
-  | string_of_rat_aux (p,q) = "rational " ^ IntInf.toString p ^ " "  ^ IntInf.toString q
-(*???***)
-
-fun toString r = string_of_rat_aux (Rat.quotient_of_rat r) (*???***)
-
-
       fun functionArgument bv tm =
           Print.sequence
             (Print.addBreak 1)
@@ -512,7 +505,7 @@ fun toString r = string_of_rat_aux (Rat.quotient_of_rat r) (*???***)
              else bracket bv tm)
 
       and basic bv (Var v) = varName bv v
-        | basic bv (Rat r) = Print.ppString (toString r) (*???***)
+        | basic bv (Rat r) = Print.ppString (Rat.toString r)
 
         | basic bv (Fn (f,args)) =
           Print.blockProgram Print.Inconsistent 2
