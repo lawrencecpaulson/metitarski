@@ -1,20 +1,21 @@
 (* ========================================================================= *)
-(* METIS FIRST ORDER PROVER                                                  *)
+(* METITARSKI PROVER                                                         *)
 (*                                                                           *)
+(* Copyright (c) 2007-2010 Lawrence C Paulson                                *)
 (* Copyright (c) 2001-2009 Joe Hurd                                          *)
 (*                                                                           *)
-(* Metis is free software; you can redistribute it and/or modify             *)
+(* MetiTarski is free software; you can redistribute it and/or modify        *)
 (* it under the terms of the GNU General Public License as published by      *)
 (* the Free Software Foundation; either version 2 of the License, or         *)
 (* (at your option) any later version.                                       *)
 (*                                                                           *)
-(* Metis is distributed in the hope that it will be useful,                  *)
+(* MetiTarski is distributed in the hope that it will be useful,             *)
 (* but WITHOUT ANY WARRANTY; without even the implied warranty of            *)
 (* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the             *)
 (* GNU General Public License for more details.                              *)
 (*                                                                           *)
 (* You should have received a copy of the GNU General Public License         *)
-(* along with Metis; if not, write to the Free Software                      *)
+(* along with MetiTarski; if not, write to the Free Software                 *)
 (* Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA *)
 (* ========================================================================= *)
 
@@ -442,7 +443,7 @@ in
       in
         refuteAll filename tptp problems []
       end
-    handle (*LCP*)
+    handle
        IO.Io {name,function,...} => 
 	 die ("Exception IO raised: name = " ^ name ^ 
 		 " function = " ^ function ^ "  file = " ^ filename ^"\n")
@@ -503,4 +504,4 @@ in
   print (runtime_msg());
   exit {message = NONE, usage = false, success = success}
 end
-handle Thread.Thread.Interrupt => cleanup();
+handle _ => cleanup();
