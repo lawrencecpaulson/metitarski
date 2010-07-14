@@ -47,7 +47,7 @@ fun orient_split (atm as ("<=",[t,u])) =
   else if is_elem_prod u 
   then (*move affected term to lhs*)
        ("<=", map Poly.simp_mk_neg [u, t])
-  else die "make_split: bad literal";
+  else raise Bug "make_split: bad literal";
 
 fun leLit (t,u) = (true, ("<=",[t,u]));
 
@@ -85,7 +85,7 @@ fun make_split (cl, (pol,atm), lits) =
 	   ((pol, ("<=",[t, mk_quo(v,u)])) :: leLit(u,zero) :: lits),
 	   ((pol, ("<=",[mk_quo(v,u), t])) :: leLit(zero,u) :: lits),
 	   ((pol, ("<=",[zero,v])) :: Literal.negate (eq0Lit u)  :: lits)]
-      else die "make_split: not elementary function"
+      else raise Bug "make_split: not elementary function"
   end;
 		   
 fun quotient_split_clause cl acc =
@@ -1099,7 +1099,7 @@ fun add active cl =
           val () = Print.trace ppCls "Active.add: cls" cls
 *)
         in
-          (active,cls)
+          (active, List.mapPartial (total Clause.arith) cls)
         end;
 
 end

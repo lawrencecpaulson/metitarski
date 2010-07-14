@@ -248,13 +248,15 @@ fun rewrite rewr (cl as Clause {parameters,id,thm}) =
     handle Error err => raise Error ("Clause.rewrite:\n" ^ err);
 *)
 
-fun arith_normalize th = (*LCP*)
-  let val th' = Thm.arith th
+
+fun arith cl = (*LCP*)
+  let val Clause {parameters, thm = th, ...} = cl
+      val th' = Thm.arith th
       val _ = chatting 2 andalso 
               (Thm.equal th' th orelse
                chat ("\nNormalized " ^ Thm.toString th ^ 
                      "\n  Result:  " ^ Thm.toString th' ^ "\n"))
-  in  th'  end;
+  in  Clause {parameters = parameters, id = newId (), thm = th'}  end;
 
 
 (* ------------------------------------------------------------------------- *)
@@ -310,7 +312,6 @@ fun resolve (cl1,lit1) (cl2,lit2) =
 *)
               raise Error "resolve: clause2: ordering constraints"
       val th = Thm.resolve lit1 th1 th2
-      val th = arith_normalize th (*LCP*)
 (*MetisTrace5
       val () = Print.trace Thm.pp "Clause.resolve: th" th
 *)
@@ -361,7 +362,6 @@ fun paramodulate (cl1,lit1,ort1,tm1) (cl2,lit2,path2,tm2) =
 (*MetisTrace5
       val () = Print.trace Thm.pp "Clause.paramodulate: th" th
 *)
-      val th = arith_normalize th (*LCP*)
     in
       Clause {parameters = parameters, id = newId (), thm = th}
     end

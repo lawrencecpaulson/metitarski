@@ -86,6 +86,8 @@ val rewrite : Rewrite.rewrite -> clause -> clause
 (* Inference rules: these generate new clause ids.                           *)
 (* ------------------------------------------------------------------------- *)
 
+val arith : clause -> clause
+
 val factor : clause -> clause list
 
 val resolve : clause * Literal.literal -> clause * Literal.literal -> clause

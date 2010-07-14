@@ -215,7 +215,7 @@ fun open_qepcad() = case !qe_proc of
   | NONE =>
       let
         val qe = case OS.Process.getEnv"qe" of
-                     NONE => die "Environment variable qe not set\n"
+                     NONE => raise Bug "Environment variable qe not set\n"
                    | SOME s => s ^ "/bin/"
 	val proc = Unix.execute(qe ^ "qepcadd",["+N12000000"]) : (TextIO.instream, TextIO.outstream) Unix.proc
 	val (instr,outstr) = Unix.streamsOf proc

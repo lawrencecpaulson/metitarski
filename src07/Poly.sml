@@ -150,7 +150,7 @@ and horner_cmul pol1 (Fn("+",[d, Fn("*",[y, q])])) =
       horner_add (horner_mul pol1 d)
 		 (Fn("+",[zero,
 			  Fn("*", [y, horner_mul pol1 q])]))
-  | horner_cmul pol1 pol2 = die ("horner_cmul: pol1 = " ^ Term.toString pol1 ^ "  pol2 = " ^ Term.toString pol2);
+  | horner_cmul pol1 pol2 = raise Bug ("horner_cmul: pol1 = " ^ Term.toString pol1 ^ "  pol2 = " ^ Term.toString pol2);
 
 fun horner_pow p n = 
   if n > 0 then funpow n (horner_mul p) one
@@ -199,7 +199,7 @@ fun simp_mk_neg (Fn ("+",[s,t])) = eval_Fn ("+",[simp_mk_neg s, simp_mk_neg t])
   | simp_mk_neg (Fn ("*",[s,t])) = eval_Fn ("*",[s, simp_mk_neg t])  (*coeff is in t*)
   | simp_mk_neg t = eval_Fn ("-",[t])   
 
-fun simp_mk_prod (t, u) = if isInt 1 u then t else mk_prod (t, u);
+fun simp_mk_prod (t, u) = if isInt 1 u then t else eval_Fn("*", [t, u]);
 
 (*Products are nested to the right, with any rational coefficient innermost.
   In that way, the dominant factor will be the popular operand.*)
@@ -242,9 +242,7 @@ fun arith_simplify_term (Fn ("+",[s,t])) =
   | arith_simplify_term (Fn ("*",[s,t])) =
       let val (s', t') = (arith_simplify_term s, arith_simplify_term t) 
       in
-	if isInt 0 s' then zero
-	else 
-	if isInt 0 t' then zero
+	if isInt 0 s' orelse isInt 0 t' then zero
 	else arith_simplify_product (s',t')
       end
   | arith_simplify_term (Fn ("/",[s,t])) =
@@ -319,7 +317,7 @@ fun simp_mk_quo (Fn ("+",[s,t]), r) = eval_Fn ("+",[simp_mk_quo (s,r), simp_mk_q
   | simp_mk_quo (Fn ("*",[s,t]), r) = eval_Fn ("*",[s, simp_mk_quo (t,r)])  (*coeff is in t*)
   | simp_mk_quo (Fn ("-",[t]), r) = eval_Fn ("-",[simp_mk_quo (t,r)])   
   | simp_mk_quo (Rat r', r) = Term.Rat (Rat.mult (r', Rat.inv r))
-  | simp_mk_quo (t,r) = mk_prod (t, Term.Rat (Rat.inv r));
+  | simp_mk_quo (t,r) = simp_mk_prod (t, Term.Rat (Rat.inv r));
 
 fun addfacts ts (Fn ("*",[s,t])) = addfacts (addfacts ts t) s
   | addfacts ts t = if isInt 1 t then ts else t::ts;
