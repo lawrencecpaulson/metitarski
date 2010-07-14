@@ -112,12 +112,6 @@ local
       in
         qu (NameMap.insert qsub (v,qtm)) rest
       end
-    | qu qsub ((Rat q, Term.Fn ("/",[x,y])) :: rest) = 
-      let val (m,n) = Rat.quotient_of_rat q (*???*)
-          val mt = Rat (Rat.rat_of_intinf m)
-          val nt = Rat (Rat.rat_of_intinf n)
-      in qu qsub ([(mt,x),(nt,y)] @ rest)
-      end
     | qu qsub ((Rat q, Term.Rat r) :: rest) =
       if Rat.eq (q,r) then qu qsub rest
       else raise Error "TermNet.qu"
@@ -179,7 +173,7 @@ fun null net = size net = 0;
 fun singles qtms a = foldr Single a qtms;
 
 (*Rationals as dummy functions*)
-fun ratArity r = (Rat.toString r, 0)   (*?? or just ""?? *)
+fun ratArity r = (Rat.toString r, 0)   (*much better than just "" *)
 
 fun qdestRF Var = raise Bug "qdestRF"
   | qdestRF (Rat r) = (ratArity r, [])
