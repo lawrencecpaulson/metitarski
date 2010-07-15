@@ -212,7 +212,6 @@ fun iterate resolution =
                         case decision LiteralSet.empty (map Clause.thm (!algebraic_clauses)) of
             		   SOME cl => (chatting 1 andalso 
             		               chat "\nAlgebraic Clauses are inconsistent!!\n";
-            		               chat (Thm.toString cl);
                                        new_clause cl :: cls)
             		 | NONE => cls))
             val waiting = Waiting.add waiting (d,cls)
