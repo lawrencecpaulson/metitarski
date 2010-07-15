@@ -10,6 +10,5 @@ fof(log_error_analysis_3,conjecture, ! [X] : ((0 <= X & X <= 1) => abs(ln (1+X) 
 %Validated by Maple, 27-06-2008.
 
 include('Axioms/general.ax').
-include('Axioms/ln-upper.ax').
-include('Axioms/ln-lower.ax').
+include('Axioms/ln-extended.ax').
 include('Axioms/abs.ax').

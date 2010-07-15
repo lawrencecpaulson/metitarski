@@ -11,7 +11,5 @@ fof(atan_error_analysis_4,conjecture, ! [X] : ((0 < X & X <= 1) => abs((arctan(X
 
 include('Axioms/general.ax').
 include('Axioms/atan-extended.ax').
-include('Axioms/atan-upper.ax').
-include('Axioms/atan-lower.ax').
 include('Axioms/abs.ax').
 include('Axioms/pi.ax').
