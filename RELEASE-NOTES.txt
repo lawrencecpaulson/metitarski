@@ -1,12 +1,12 @@
-MetiTarski release 1.5 2010-07-20
+MetiTarski release 1.5 2010-07-23
 
-* Modifications to heuristics: now all new clauses receive arithmetic simplification.
+* Modifications to heuristics, e.g., now all new clauses receive arithmetic simplification.
 
 * Efficiency improvements, in particular, direct support for rational numbers as constants.
 
 * Faster set and map data structures, supplied by Joe Hurd.
 
-* Corrected the log error analysis problems (using Maple). A few other new problems.
+* Corrected the log error analysis problems (using Maple). Added a few other problems.
 
 MetiTarski release 1.4  26-05-2010
 
