@@ -105,32 +105,6 @@ fun initialModel axioms conjecture parm =
       m
     end;
 
-fun checkModels parms models (fv,cl) =
-    let
-      fun check ((parm,model),z) =
-          let
-            val {maxChecks,weight,...} : modelParameters = parm
-            val n = {maxChecks = maxChecks}
-            val {T,F} = Model.check Model.interpretClause n model fv cl
-          in
-            Math.pow (1.0 + Real.fromInt T / Real.fromInt (T + F), weight) * z
-          end
-    in
-      List.foldl check 1.0 (zip parms models)
-    end;
-
-fun perturbModels parms models cls =
-    let
-      fun perturb (parm,model) =
-          let
-            val {perturbations,...} : modelParameters = parm
-          in
-            perturbModel model cls perturbations
-          end
-    in
-      app perturb (zip parms models)
-    end;
-
 (* ------------------------------------------------------------------------- *)
 (* Clause weights.                                                           *)
 (* ------------------------------------------------------------------------- *)
@@ -143,7 +117,7 @@ local
 
   fun clauseLiterals cl = Real.fromInt (LiteralSet.size cl);
 
-  fun priority cl = Math.ln (Real.fromInt (Clause.id cl));  (*LCP*)
+  fun priority cl = Math.ln (Real.fromInt (Clause.id cl)) / 10.0;  (*LCP*)
 in
   fun clauseWeight (parm : parameters) mods dist mcl cl =
       let
@@ -155,7 +129,6 @@ in
         val symbolsW = Math.pow (clauseSymbols lits, symbolsWeight)
         val variablesW = Math.pow (clauseVariables lits, variablesWeight)
         val literalsW = Math.pow (clauseLiterals lits, literalsWeight)
-        val modelsW = checkModels models mods mcl
 (*MetisTrace4
         val () = trace ("Waiting.clauseWeight: dist = " ^
                         Real.toString dist ^ "\n")
@@ -168,7 +141,7 @@ in
         val () = trace ("Waiting.clauseWeight: modelsW = " ^
                         Real.toString modelsW ^ "\n")
 *)
-        val weight = dist * symbolsW * variablesW * literalsW * modelsW + priority cl
+        val weight = dist * symbolsW * variablesW * literalsW + priority cl
 (*MetisTrace3
         val () = trace ("Waiting.clauseWeight: weight = " ^
                         Real.toString weight ^ "\n")
@@ -192,7 +165,8 @@ fun add' waiting dist mcls cls =
       val Waiting {parameters,clauses,models} = waiting
       val {models = modelParameters, ...} = parameters
 
-      val dist = dist + Math.ln (Real.fromInt (length cls))
+      val dist = (if dist < 0.0 (*from new*) then 2.5
+                  else dist + Math.ln (Real.fromInt (length cls))*1.5)
 
       fun addCl ((mcl,cl),acc) =
           let
@@ -202,8 +176,6 @@ fun add' waiting dist mcls cls =
           end
 
       val clauses = List.foldl addCl clauses (zip mcls cls)
-
-      val () = perturbModels modelParameters models mcls
     in
       Waiting {parameters = parameters, clauses = clauses, models = models}
     end;
@@ -244,7 +216,7 @@ in
 
         val waiting = empty parameters mAxioms mConjecture
       in
-        add' waiting 0.0 (mAxioms @ mConjecture) (axioms @ conjecture)
+        add' waiting ~1.0 (mAxioms @ mConjecture) (axioms @ conjecture)
       end;
 end;
 
