@@ -1100,7 +1100,7 @@ local
 	  | Proof.Split (cl,_) => Print.skip
           | Proof.Assume atm => ppProofAtom mapping atm
           | Proof.Subst _ => Print.skip
-          | Proof.Resolve (atm,_,_) => ppProofAtom mapping atm
+          | Proof.Resolve (atm,_,_) => if fullProofs then ppProofAtom mapping atm else Print.skip
           | Proof.Refl tm => ppProofTerm mapping tm
           | Proof.Equality (lit,path,tm) =>
             Print.program
@@ -1123,7 +1123,7 @@ local
                  (ppProofTerm mapping))));
 
   fun ppProofParent mapping (p,s) =
-      if Subst.null s then ppParent p
+      if Subst.null s orelse not fullProofs then ppParent p
       else Print.ppOp2 " :" ppParent (ppProofSubst mapping) (p,s);
 in
   fun ppFormulaSource mapping source =
@@ -1191,12 +1191,14 @@ in
                  Print.addString ",",
                  Print.addBreak 1,
                  Print.blockProgram Print.Inconsistent 1
-                   [Print.addString "[",
-                    Print.addString name,
-                    Print.addString ",",
-                    Print.addBreak 1,
-                    ppProof mapping inference,
-                    Print.addString "]"]]
+                  ([Print.addString "[", Print.addString name] @
+                   (if fullProofs then
+		     [Print.addString ",",
+		      Print.addBreak 1,
+		      ppProof mapping inference,
+		      Print.addString "]"]
+		   else []))
+                ]
               else
                 [Print.addString name,
                  Print.addString ",",
