@@ -4,9 +4,8 @@ fof(atan_problem_1,conjecture, ! [X,Y,Z] : ((0 < X & 0 < Y & Y^2 = 3 & 0 < Z & Z
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities.
-% (l) If x > 0 then arctan x > 8(3)^1/2x/(3*(3)^1/2+(75+80x^2)^1/2)
 
-% The large number of variables makes this problem difficult.
+% The large number of variables makes this form of problem difficult.
 
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').

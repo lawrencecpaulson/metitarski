@@ -1,6 +1,6 @@
 %---- Log Upper Bound Problem
 
-fof(log_upper_bound_problem_18,conjecture, ! [X] : ((1/8 <= X & X <= 70) => ln(1+X) <= 1/12 + X/sqrt(1+X))).
+fof(log_upper_bound_problem_18,conjecture, ! [X] : ((0 < X & X <= 150) => ln(1+X) <= 1/12 + X/sqrt(1+X))).
 
 % This problem is hard to prove using our heuristics. The conjecture clause is simplified to
 %   ~ -1 / 12 + ln(1 + u) <= u / sqrt(1 + u)
@@ -10,6 +10,7 @@ fof(log_upper_bound_problem_18,conjecture, ! [X] : ((1/8 <= X & X <= 70) => ln(1
 % However, this term passes through zero at approximately the point u = 1/12.
 % With our use of bounds, we cannot undertake the required case analysis precisely.
 % The problem can be solved if we assume 1/8 <= u, which ensures that the divisor is positive.
+% It can be solved (slowly) now that the splitting role includes an instance of trichotomy.
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.

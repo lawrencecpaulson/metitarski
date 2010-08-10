@@ -1,6 +1,5 @@
 %---- Log Lower Bound Problem
 
-%---- 17s   -1 < X <= 0 ==> X/sqrt(1+X) <= ln (1+X)
 fof(log_lower_bound_problem_17,conjecture, ! [X] : ((-1 < X & X <= 0) => X/sqrt(1+X) <= ln(1+X))).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
@@ -11,6 +10,7 @@ fof(log_lower_bound_problem_17,conjecture, ! [X] : ((-1 < X & X <= 0) => X/sqrt(
 
 % Not provable with our current bounds because the argument of ln approaches zero.
 % At best we can handle ln(Y) for Y >= 1/2 (or Y >= 2^(-k) for some k).
+% Also, our bounds for the square root are not close at zero.
 
 % Checked via gnuplot, 20-12-2007. Graphs show that even with n=3 our bounds are too loose!
 

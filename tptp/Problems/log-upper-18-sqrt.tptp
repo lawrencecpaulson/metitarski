@@ -1,6 +1,6 @@
 %---- Log Upper Bound Problem
 
-fof(log_upper_bound_problem_18,conjecture, ! [X] : (0 <= X => ln(1+X) <= X/(sqrt(1+X))) ).
+fof(log_upper_bound_problem_18,conjecture, ! [X] : (0 <= X => ln(1+X) <= X/sqrt(1+X)) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.

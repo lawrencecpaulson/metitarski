@@ -1,6 +1,6 @@
 %---- Absolute Value Problem
 
-fof(abs_problem_5,conjecture, ! [X] : ((-1/3 < X & X<=1) => abs(ln(1+X)) <= (abs(X) + 1/8)/sqrt(1+X)) ).
+fof(abs_problem_5,conjecture, ! [X] : ((-0.99 < X & X<=100) => abs(ln(1+X)) <= abs(X)/sqrt(1+X)) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.
@@ -10,6 +10,7 @@ fof(abs_problem_5,conjecture, ! [X] : ((-1/3 < X & X<=1) => abs(ln(1+X)) <= (abs
 
 % This way of weakening abs-problem-5-sqrt avoids the difficulties
 % described in log-upper-18-sqrt-weak.tptp, although this problem is still difficult to solve.
+% 05-Aug-2010: widened range of X and restored the RHS
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
