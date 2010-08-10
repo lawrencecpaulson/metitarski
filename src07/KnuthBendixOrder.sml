@@ -49,7 +49,7 @@ val non_uniformWeight_map =
     ("arctan", 2500),
     ("sqrt", 2500),
     ("abs", 20000),  (*gives markedly better results for slowest abs problems*)
-    ("/", 250)];
+    ("/", 175)];
 
 fun non_uniformWeight s =
   case StringMap.peek non_uniformWeight_map s of
