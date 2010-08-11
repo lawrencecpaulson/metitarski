@@ -1,6 +1,6 @@
 %---- Sine-Cosine (Tan) Problem
 
-fof(sin_cos_problem_3,conjecture, ![X] : ((0 < X & X < pi/2 - 1/1000) => X / (pi-2*X) <= pi/4 * sin(X)/cos(X)) ).
+fof(sin_cos_problem_3,conjecture, ![X] : ((0 < X & X < pi/2 - 0.00025) => X / (pi-2*X) < pi/4 * sin(X)/cos(X)) ).
 
 % Source 2: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities.
