@@ -8,10 +8,12 @@ obtained from
 To build QEPCAD on a 64-bit machine, you should download version 1.54 or later. 
 Instructions for building QEPCAD are available from the website above.	
 
-To build MetiTarski, you need Poly/ML. The Makefile probably will require modification to
-work on your system. It needs to locate Poly/ML and furthermore its libraries
-unless they have been installed centrally. Tips on how to make this portable are
-requested!
+To build MetiTarski, you need Poly/ML version 5.3 or later. The Makefile
+probably will require modification to work on your system. The variable POLYDIR
+is used to locate Poly/ML and its libraries; it can be left undefined if they
+have been installed centrally (which is usually the case). The switch -segprot
+is required on Darwin/MacOS X but should be commented out on Linux systems. Tips
+on how to make the Makefile portable are requested!
 
 AXIOM AND PROBLEM FILES
 
