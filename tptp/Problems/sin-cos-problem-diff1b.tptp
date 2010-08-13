@@ -1,0 +1,12 @@
+%---- Sine-Cosine Problem
+
+fof(sin_cos_problem_diff,conjecture, ![X] : (X != 0 => abs(sin(X)/X - (1-cos(X))/X^2) <= 1/2)).
+
+% Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
+% Trigonometric Function Inequalities.
+% |(1 - cos(X)/X)^(n)| <= 1 / (n+1) for all X, integer n > 0
+
+include('Axioms/general.ax').
+include('Axioms/abs.ax').
+include('Axioms/sin.ax').
+include('Axioms/cos.ax').
