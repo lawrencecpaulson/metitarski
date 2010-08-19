@@ -12,6 +12,7 @@ all: build test
 #The Metis files
 MSRC = src07/Portable.sig  src07/PortablePolyml.sml  src07/PortableSmlNJ.sml	\
        src07/Useful.sig src07/Useful.sml	\
+       src07/Polyhash.sig src07/Polyhash.sml	\
        src07/Lazy.sig src07/Lazy.sml	\
        src07/Set.sig src07/Set.sml	\
        src07/Ordered.sig src07/Ordered.sml	\

@@ -1,3 +1,7 @@
+* Introduced a cache for QEPCAD calls, eliminating duplicates and improving performance.
+
+* Still more new problems.
+
 MetiTarski release 1.5 2010-07-23
 
 * Modifications to heuristics, e.g., now all new clauses receive arithmetic simplification.

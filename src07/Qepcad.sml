@@ -23,6 +23,8 @@ val no_underscores = String.translate (fn c => if c = #"_" then "" else str c);
 (* Abstraction of a Formula for qepcad.                                   *)
 (* ---------------------------------------------------------------------- *)
 
+(* The following code is unused, and doesn't handle rational numbers! *)
+
 (*Creates a constant from a term, in order to perform abstraction.*)
 fun qepcad_pn (Term.Var v) = [v]
   | qepcad_pn (Term.Fn("+", args)) = qepcad_pn_args "sum" args
@@ -68,6 +70,41 @@ val qepcad_abs_fm =
      in fm' end);
 
 
+(* ---------------------------------------------------------------------- *)
+(* Hashing for terms and literals.                                        *)
+(* ---------------------------------------------------------------------- *)
+
+val xor_words = List.foldl Word.xorb 0w0;
+
+fun hashw_rat (r, w) =
+  let val (n,d) = Rat.quotient_of_rat r 
+  in  Polyhash.hashw_int (n, Polyhash.hashw_int (d, w))  end;
+
+fun hashw_term (Term.Var v, w) = Polyhash.hashw_string (v,w)
+  | hashw_term (Term.Rat r, w) = hashw_rat (r,w)
+  | hashw_term (Term.Fn (f,args), w) = Polyhash.hashw_string (f, (hashw_terms (args, w)))
+and hashw_terms ([], w) = w
+  | hashw_terms (t::ts, w) = hashw_term (t, (hashw_terms (ts, w)));
+
+fun hashw_atom ((f,args), w) = Polyhash.hashw_string (f, (hashw_terms (args, w)));
+
+fun hash_literal (true, atm) = hashw_atom (atm, 0w0) 
+  | hash_literal (false, atm) = hashw_atom (atm, 0w1);
+
+fun hash_literal_set lits = xor_words (map hash_literal (LiteralSet.toList lits));
+
+fun hash_literal_set_list [] = 0w0
+  | hash_literal_set_list (x::xs) =
+      Polyhash.hashw (hash_literal_set x, hash_literal_set_list xs);
+
+val equal_literal_set_list = ListPair.all (uncurry LiteralSet.equal)
+
+exception HASH_QEPCAD;
+
+(*Create a hash table for clauses, of the given size*)
+fun mk_qepcad_table n =
+      Polyhash.mkTable (Word.toInt o hash_literal_set_list, equal_literal_set_list)
+                       (n, HASH_QEPCAD);
 
 (* ---------------------------------------------------------------------- *)
 (* Generate the Textual Formula for qepcad.                               *)
@@ -311,6 +348,14 @@ fun simpkConj fms =
       if List.exists (fn Formula.False => true | _ => false) fms then Formula.False 
       else Formula.listMkConj (List.filter (fn Formula.True => false | _ => true) fms)
 
+
+(*Use a hash table to detect duplicates.*)
+val qepcad_full_ht = mk_qepcad_table 7000
+val qepcad_fml_ht = mk_qepcad_table 7000
+
+fun thm_mem x = List.exists (LiteralSet.equal x);
+fun thm_subset s t = List.all (fn x => thm_mem x t) s;
+
 (*Variables in the clause being examined are taken as fixed and are therefore
   combined with constants of the clause and quantified existentially.
   Variables in the algebraic causes are taken as universal.*)
@@ -319,9 +364,29 @@ fun call_qepcad_conj cl ths =
       val cl_fms = map (Literal.toFormula o Literal.negate) (LiteralSet.toList cl)
                        (*qepcad_abs_fm could be inserted here*)
       val fm = simpkConj (cl_fms @ th_fms)
-  in call_qepcad' (frees_in_fm fm @ vars_in_fms cl_fms) (vars_in_fms th_fms) fm  
+      fun doit() = 
+	let val b = call_qepcad' (frees_in_fm fm @ vars_in_fms cl_fms) 
+				 (vars_in_fms th_fms) fm
+	in  Polyhash.insert qepcad_full_ht (cl::ths, b); 
+	    if b then Polyhash.insert qepcad_fml_ht ([cl], ths) else (); 
+	    b
+	end
+  in 
+      case Polyhash.peek qepcad_full_ht (cl::ths) of
+      	  SOME b => (chatting 2 andalso 
+      	               chat ("\nCached QEPCAD result for\n" ^ Formula.toString fm ^ "\n"); 
+      	             b)
+      	| NONE =>
+           case Polyhash.peek qepcad_fml_ht [cl] of
+      	      SOME ths0 =>
+                if thm_subset ths0 ths then
+      	            (chatting 2 andalso 
+      	             chat ("\nCached QEPCAD formula:\n" ^ 
+      	                   Formula.toString (simpkConj cl_fms) ^ "\n"); 
+      	             true)
+      	        else doit()
+        | NONE => doit()
   end;  (* Is there a danger of variable name clashes?*)
-
 
 end
 

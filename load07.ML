@@ -9,6 +9,7 @@ use "Portable.sig";
 use"Random.sig"; use"Random.sml"; 
 if poly then use "PortablePolyml.sml"
         else use "PortableSmlNJ.sml";
+use"Polyhash.sig"; use"Polyhash.sml"; 
 use"Useful.sig"; use"Useful.sml"; 
 use"rat.sml";  (*John Harrison's code*)
 use"Lazy.sig"; use"Lazy.sml"; 
