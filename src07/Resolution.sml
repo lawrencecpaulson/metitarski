@@ -8,7 +8,7 @@ struct
 
 open Useful;
 
-(*Setting it to false delivers inferior results, although it makes fewer QEPCAD calls.*)
+(*Setting it to false delivers terrible results, although it makes fewer QEPCAD calls.*)
 val subsumption = true;
 
 val algebraic_clauses : Clause.clause list ref = ref [];
