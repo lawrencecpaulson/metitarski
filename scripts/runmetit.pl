@@ -77,7 +77,7 @@ foreach my $file (@ARGV) {
   my (@pathcomps)=split(/\//, $file);   #components of pathname: last is filename
   my ($probname)=split(/\./, $pathcomps[-1]);   #problem name is filename minus extension
   my $outcome = "timed out";  my $cputime;  my $qepcadtime;
-  open Metit, "(ulimit -S -t $timelim; $metit $switches $file) |" or die "unable to launch metit: $!";
+  open Metit, "ulimit -S -t $timelim; $metit $switches $file |" or die "unable to launch metit: $!";
   while (<Metit>) {
       print if ($verbose || /ERROR/);
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
