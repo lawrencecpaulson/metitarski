@@ -1,6 +1,6 @@
-%---- Two Variable Problem
+% formerly two-variable-problem-8.tptp, but it involves three variables!
 
-fof(two_variable_problem_8,conjecture, ! [X,Y,Z] : ((0 < X & 0 < Y & 0 < Z) => ln(1+X/Y) * ln(1+Z/X) < Z/Y)).
+fof(lfi_g,conjecture, ! [X,A,B] : ((0 < X & 0 < A & 0 < B) => ln(1+X/A) * ln(1+B/X) < B/A)).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.
@@ -8,5 +8,4 @@ fof(two_variable_problem_8,conjecture, ! [X,Y,Z] : ((0 < X & 0 < Y & 0 < Z) => l
 %   [not a/b as the text says]
 
 include('Axioms/general.ax').
-include('Axioms/ln-general.ax').
 include('Axioms/ln-upper.ax').

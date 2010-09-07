@@ -1,15 +1,17 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_2,conjecture, ! [X,Y,Z] : ((Y < X & Z != 0) => (Y-X) / sqrt((X^2+Z)*(Y^2+Z)) <= 1/Z*(arctan(Y/Z) - arctan(X/Z))) ).
+fof(atan_problem_2,conjecture, ! [A,B,T] : ((0 <= B & B < A & T > 0) => (arctan(B/T) - arctan(A/T))/T <= (A-B) / sqrt((A^2+T)*(B^2+T))) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
-% Trigonometric Function Inequalities.
-% (m) If a > b then for all t in R, t#0, b-a/((a^2+t)(b^2+t))^1/2 <= 1/t (arctan b/t - arctan a/t)
+% Trigonometric Function Inequalities. [Corrected, with the help of Maple!]
+% (m) If a > b then for all t>0, (a-b)/sqrt((a^2+t)(b^2+t)) >= 1/t (arctan(b/t) - arctan(a/t))
 
 % The large number of variables makes this problem difficult.
 
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').
+include('Axioms/atan-upper.ax').
+include('Axioms/pi.ax').
 include('Axioms/sqrt-upper.ax').
 include('Axioms/sqrt-lower.ax').
 

@@ -1,6 +1,6 @@
-%---- Two Variable Problem
+% formerly two-variable-problem-4.tptp
 
-fof(two_variable_problem_4,conjecture, ! [X,Y] : ((0 < X & -5 < Y & Y < 2) => X * Y <= 1/4 + X * ln(X) + exp(Y-1))).
+fof(lfi_e,conjecture, ! [X,Y] : (0 < X => X * Y <= X * ln(X) + exp(Y-1))).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.

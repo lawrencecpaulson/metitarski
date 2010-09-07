@@ -1,6 +1,6 @@
 %---- Sine Problem
 
-fof(sin_problem_1,conjecture, ! [X] : ((abs(X) < pi/2 & ~ X = 0) => 2/pi < sin(X) / X)).
+fof(sin_problem_1,conjecture, ! [X] : ((abs(X) < pi/2 & X != 0) => 2/pi < sin(X) / X)).
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.3.79 sin x/x > 2/pi (-pi/2 < x < pi/2)

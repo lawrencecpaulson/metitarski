@@ -1,0 +1,10 @@
+% Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
+% Exponential Function Inequalities.
+% (b) for x>0, x^(1/x) <= 3^(1/3)  [ = 1.4422... ]
+
+fof(efi_b,conjecture, ! [X] : ((0 < X & X < 6) => exp(ln(X)/X) <= exp(ln(3)/3))).
+
+include('Axioms/general.ax').
+include('Axioms/exp-extended.ax').
+include('Axioms/ln-extended.ax').
+

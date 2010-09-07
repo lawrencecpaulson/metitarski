@@ -1,0 +1,14 @@
+%---- Inverse Tangent Problem
+
+fof(atan_problem_2,conjecture, ! [A,B,T,S] : ((0 <= B & B < A & T > 0 & 0 <= S & S^2 = (A^2+T)*(B^2+T)) => (arctan(B/T) - arctan(A/T))/T <= (A-B) / S) ).
+
+% Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
+% Trigonometric Function Inequalities. [Corrected, with the help of Maple!]
+% (m) If a > b then for all t>0, (a-b)/sqrt((a^2+t)(b^2+t)) >= 1/t (arctan(b/t) - arctan(a/t))
+
+% The large number of variables makes this problem difficult.
+
+include('Axioms/general.ax').
+include('Axioms/atan-lower.ax').
+include('Axioms/atan-upper.ax').
+include('Axioms/pi.ax').
