@@ -1,6 +1,11 @@
+MetiTarski release 1.6 2010-09-09
+
+* Corrected a serious error in the file ln-extended.ax: the lower bounds were identical to 
+	the upper bounds!
+
 * Introduced a cache for QEPCAD calls, eliminating duplicates and improving performance.
 
-* Still more new problems.
+* Many more new problems.
 
 MetiTarski release 1.5 2010-07-23
 
