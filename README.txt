@@ -50,6 +50,27 @@ existential quantification. In the supplied set of problems, the existential
 ones have names beginning with the letter X. Suggestions for more interesting
 problems are welcome!
 
+COMMAND LINE OPTIONS
+
+The following options are the most important.
+
+--show proof
+      A proof (if found) will be produced on the standard output.
+-t or --verbose <0..10>
+      specifies the degree of verbosity for the proof search
+--tptp <dir>
+      specifies the TPTP installation directory
+--tstp
+      generates standard TSTP proofs (no infixes, etc.), for use with TSTP analysis tools
+--full
+      includes variable instantiations in proofs
+--maxweight <positive integer>
+      sets the maximum weight of a retained clause
+--qlimit <positive integer>
+      specifies the maximum number of variables for QEPCAD
+-q or --quiet
+      no output: indicates provability with return value
+
 PERL SCRIPTS
 
 Directory scripts contains Perl scripts that are useful for generating and running
