@@ -90,6 +90,7 @@ foreach my $file (@ARGV) {
         $proofpresent=1;
         open TSTP, ">$probname.txt" or die "can't open the proof output file: $!";
       }
+      print TSTP "% " if (/SZS output/);   #Status lines must be commented out
       print TSTP if ($proofpresent);
       if (/SZS output end CNFRefutation/) {
         $proofpresent=0;
