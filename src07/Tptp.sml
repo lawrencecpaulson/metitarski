@@ -6,8 +6,8 @@
 structure Tptp :> Tptp =
 struct
 
-val standardTPTP = false;   (*True = Standard TPTP, False = infix notation*)
-val fullProofs = false;     (*True = include variable instantiations in proofs*)
+val standardTSTP = ref false;   (*True = Standard TSTP, False = infix notation, etc.*)
+val fullProofs = ref false;     (*True = include variable instantiations in proofs*)
 
 open Useful;
 
@@ -665,12 +665,17 @@ fun ppFnName mapping fa = Print.addString (fnToTptp mapping fa);
 
 fun ppConst mapping c = ppFnName mapping (c,0);
 
+
 fun ppTerm_plain mapping =
     let
+      fun int n = 
+	if n<0 then "neg(" ^ IntInf.toString (~n) ^ ")" else IntInf.toString n
+      fun rat2 (p,1) = int p
+	| rat2 (p,q) = "divide(" ^ int p ^ "," ^ IntInf.toString q ^ ")"
       fun term tm =
           case tm of
             Term.Var v => ppVar mapping v
-          | Term.Rat r => Print.addString (Rat.toString r)
+          | Term.Rat r => Print.addString (rat2 (Rat.quotient_of_rat r))
           | Term.Fn (f,tms) =>
             case length tms of
               0 => ppConst mapping f
@@ -686,12 +691,12 @@ fun ppTerm_plain mapping =
 
 fun ppRelName mapping ra = Print.addString (relToTptp mapping ra);
 
-val ppTerm = if standardTPTP then ppTerm_plain else ppTerm_infix;
+fun ppTerm t = if !standardTSTP then ppTerm_plain t else ppTerm_infix t;
 
 fun ppProp mapping p = ppRelName mapping (p,0);
 
 fun ppAtom mapping (r,tms) =
-  if standardTPTP then 
+  if !standardTSTP then 
     case length tms of
       0 => ppProp mapping r
     | a =>
@@ -1056,7 +1061,7 @@ local
         Proof.Axiom _ => "canonicalize"
       | Proof.Arith _ => "arithmetic"
       | Proof.Decision _ => "decision"
-      | Proof.Split _ => "factor split"
+      | Proof.Split _ => "split"
       | Proof.Assume _ => "assume"
       | Proof.Subst _ => "subst"
       | Proof.Resolve _ => "resolve"
@@ -1100,7 +1105,7 @@ local
 	  | Proof.Split (cl,_) => Print.skip
           | Proof.Assume atm => ppProofAtom mapping atm
           | Proof.Subst _ => Print.skip
-          | Proof.Resolve (atm,_,_) => if fullProofs then ppProofAtom mapping atm else Print.skip
+          | Proof.Resolve (atm,_,_) => if !fullProofs then ppProofAtom mapping atm else Print.skip
           | Proof.Refl tm => ppProofTerm mapping tm
           | Proof.Equality (lit,path,tm) =>
             Print.program
@@ -1123,7 +1128,7 @@ local
                  (ppProofTerm mapping))));
 
   fun ppProofParent mapping (p,s) =
-      if Subst.null s orelse not fullProofs then ppParent p
+      if Subst.null s orelse not (!fullProofs) then ppParent p
       else Print.ppOp2 " :" ppParent (ppProofSubst mapping) (p,s);
 in
   fun ppFormulaSource mapping source =
@@ -1192,12 +1197,12 @@ in
                  Print.addBreak 1,
                  Print.blockProgram Print.Inconsistent 1
                   ([Print.addString "[", Print.addString name] @
-                   (if fullProofs then
+                   (if !fullProofs then
 		     [Print.addString ",",
 		      Print.addBreak 1,
 		      ppProof mapping inference,
 		      Print.addString "]"]
-		   else []))
+		   else [Print.addString "]"]))
                 ]
               else
                 [Print.addString name,

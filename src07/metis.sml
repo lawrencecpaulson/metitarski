@@ -90,6 +90,12 @@ in
       description = "specify the TPTP installation directory",
       processor =
         beginOpt (stringOpt endOpt) (fn _ => fn s => TPTP := SOME s)},
+     {switches = ["--tstp"], arguments = [],
+      description = "generate standard TSTP: no infixes, etc.",
+      processor = beginOpt endOpt (fn _ => Tptp.standardTSTP := true)},
+     {switches = ["--full"], arguments = [],
+      description = "include variable instantiations in proofs",
+      processor = beginOpt endOpt (fn _ => Tptp.fullProofs := true)},
      {switches = ["-q","--quiet"], arguments = [],
       description = "Run quietly; indicate provability with return value",
       processor = beginOpt endOpt (fn _ => (traceLevel := 0; QUIET := true))},
@@ -101,7 +107,7 @@ end;
 (*LCP:  version numbering and date stamp*)
 val dateString = Date.fmt "%d %b %Y" (Date.fromTimeLocal (Time.now()));
 
-val versionString = "MetiTarski 1.6 (built "^ dateString ^")"^"\n";
+val versionString = "MetiTarski 1.7 (built "^ dateString ^")"^"\n";
 
 val programOptions =
     {name = PROGRAM,

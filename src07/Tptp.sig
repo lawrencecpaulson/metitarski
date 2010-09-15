@@ -7,6 +7,13 @@ signature Tptp =
 sig
 
 (* ------------------------------------------------------------------------- *)
+(* Output options.                                                           *)
+(* ------------------------------------------------------------------------- *)
+
+val standardTSTP : bool ref   (*True = Standard TSTP, False = infix notation, etc.*)
+val fullProofs   : bool ref   (*True = include variable instantiations in proofs*)
+
+(* ------------------------------------------------------------------------- *)
 (* Mapping to and from TPTP variable, function and relation names.           *)
 (* ------------------------------------------------------------------------- *)
 
