@@ -1,0 +1,30 @@
+%---- Sine-Cosine Problem
+
+% 0.875: Processor time: 426.605 = 381.170 (Metis) + 45.435 (QEPCAD)
+% 0.4: Processor time: 1940.701 = 1804.006 (Metis) + 136.695 (QEPCAD)
+% 0.2: Processor time: 1971.659 = 1836.206 (Metis) + 135.452 (QEPCAD)
+% 0.15: Processor time: 1962.935 = 1827.994 (Metis) + 134.941 (QEPCAD)
+% 0.1: Assertion failed: (n != 0), function ScanObjectAddress, file gc.cpp, line 448.
+fof(sin_cos_problem_7,conjecture, ![X] : ((0.15 < X & X < 1.57) => -ln(cos(X)) < 0.55*sin(X)^2 / cos(X))).
+
+% with 0.5, didn't terminate.
+% with 0.75, "assertion failed"
+% with 1.0, Processor time: 2191.399 = 2084.958 (Metis) + 106.441 (QEPCAD)
+% with 1.5, Processor time: 244.248 = 232.268 (Metis) + 11.980 (QEPCAD)
+%fof(sin_cos_problem_7,conjecture, ![X] : ((0.875 < X & X < 1.57) => -ln(cos(X)) < 0.5001*sin(X)^2 / cos(X))).
+
+% Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
+% Trigonometric Function Inequalities. [Corrected, with the help of Maple!]
+% (g) if |x| < pi/2 and x != 0 then ln sec x < (1/2) sin x tan x
+
+% Can't use pi/2 because, with our inexact bounds, cos(X) will pass through zero
+
+include('Axioms/general.ax').
+%%%%%include('Axioms/ln-lower.ax').
+include('Axioms/sin.ax').
+include('Axioms/cos.ax').
+
+cnf(log_lower_bound_cf3,axiom,
+    ( ~ 0 < X
+    | ~ lgen(R, Y, (1/2)*(1+5*X)*(X-1)/(X*(2+X)))
+    | lgen(R,Y,ln(X)) )).
