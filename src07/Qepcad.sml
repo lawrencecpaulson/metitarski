@@ -321,7 +321,7 @@ fun call_qepcad' [] [] fm = false    (*no variables, so abandon*)
                    respond_to_prompt "Enter a prenex formula" fml;
                    respond_to_prompt "Before Normalization" "go";
                    respond_to_prompt "rojection" "go";
-                   	(*covers "At the end of projection phase" and ""Before Projection""*)
+                   	(*covers "At the end of projection phase" and "Before Projection"*)
                    respond_to_prompt "Before Choice" "go";
                    respond_to_prompt "Before Solution" "solution T";
                    strings_in_stream ["FALSE","TRUE"] from_qep)
