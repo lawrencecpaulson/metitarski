@@ -404,7 +404,13 @@ fun mk_relation (a, Fn ("+",[t1,t2])) = (*t2 is "biggest" term in Horner nf*)
 fun affix_sign true  fm = fm
   | affix_sign false fm = simp_Not fm;
      
-fun simp_eq_zero (Fn("arctan",[t]), lits) = 
+(** It seems obvious that "abs" should be included in the simplifications below, 
+    but tests on 100 problems demonstrate that if anything, it is harmful. **)
+
+(*Simplify literals of the form f(t)=0. Only benefits a few problems.*)
+fun simp_eq_zero (Fn("abs",[t]), lits) = 
+      (make_Atom("=",[t, zero]), lits)
+  | simp_eq_zero (Fn("arctan",[t]), lits) = 
       (make_Atom("=",[t, zero]), lits)
   | simp_eq_zero (Fn("exp",[t]), lits) = (Formula.False, lits)
   | simp_eq_zero (Fn("ln",[t]), lits) = 
@@ -418,6 +424,7 @@ fun simp_eq_zero (Fn("arctan",[t]), lits) =
   | simp_eq_zero (t, lits) =
       (make_Atom("=",[t, zero]), lits);
 
+(*Simplify literals of the form f(t)<=0.*)
 fun simp_le_zero (Fn("arctan",[t]), lits) = 
       (make_Atom("<=",[t, zero]), lits)
   | simp_le_zero (Fn("exp",[t]), lits) = (Formula.False, lits)
@@ -439,6 +446,7 @@ fun simp_le_zero (Fn("arctan",[t]), lits) =
   | simp_le_zero (t, lits) =
       (make_Atom("<=",[t, zero]), lits);
 
+(*Simplify literals of the form 0<=f(t).*)
 fun simp_ge_zero (Fn("arctan",[t]), lits) =
       (make_Atom("<=",[zero, t]), lits)
   | simp_ge_zero (Fn("exp",[t]), lits) = (Formula.True, lits)
@@ -458,10 +466,14 @@ fun simp_ge_zero (Fn("arctan",[t]), lits) =
       	 | EQUAL => raise Bug "simp_ge_zero")
   | simp_ge_zero (t, lits) = (make_Atom("<=",[zero, t]), lits);
 
-fun simp_rel_zero (le as Formula.Atom("<=",[s,t]), lits) = 
+fun simp_rel_zero (lit as Formula.Atom("<=",[s,t]), lits) = 
       if isInt 0 s then simp_ge_zero (t, lits)
       else if isInt 0 t then simp_le_zero (s, lits)
-      else (le, lits)
+      else (lit, lits)
+  | simp_rel_zero (lit as Formula.Atom("=",[s,t]), lits) = 
+      if isInt 0 s then simp_eq_zero (t, lits)
+      else if isInt 0 t then simp_eq_zero (s, lits)
+      else (lit, lits)
   | simp_rel_zero (lit, lits) = (lit, lits);
 
 infix ##;
