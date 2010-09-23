@@ -1,0 +1,15 @@
+%---- Arcsin Problem
+
+fof(asin_5,conjecture, ! [X] : ((0 < X & X < 0.6) => (6*(sqrt(1+X) - sqrt(1-X)))/(4 + sqrt(1+X) + sqrt(1-X)) < arcsin(X) )).
+
+% Our bounds are unfortunately not accurate enough to prove this for the full interval (0,1).
+
+% Source:
+% Ling Zhu. New Inequalities of Shafer-Fink Type for Arc Hyperbolic Sine.
+% Journal of Inequalities and Applications (2008). doi:10.1155/2008/368275
+% SUPER SLOW, Processor time: 649.968 = 633.162 (Metis) + 16.806 (QEPCAD)
+
+include('Axioms/general.ax').
+include('Axioms/asin-lower.ax').
+include('Axioms/sqrt-upper.ax').
+include('Axioms/sqrt-lower.ax').
