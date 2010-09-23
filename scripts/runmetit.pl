@@ -12,13 +12,17 @@ $SIG{'HUP'} = 'IGNORE';
 my $timelim=60;  #processor time limit
 my $stdout = 0;
 my $verbose = 0;
+my $tstp = 0;
 my $proofs = 0;
 my $qlimit = 0;
 my $maxweight = 0;
 my $decimals=1;   #number of decimal places for runtimes
 my ($suffix, $tptp);
-GetOptions ('time=i' => \$timelim, 'decimals=i' => \$decimals, 'tptp=s' => \$tptp, 'qlimit=i' => \$qlimit, 'maxweight=i' => \$maxweight, 'stdout' => \$stdout, 'proofs' => \$proofs, 'verbose=i' => \$verbose, 'suffix=s' => \$suffix)
-  or die "usage: [--time=i] [--decimals=i] [--tptp=s] [--maxweight=i] [--stdout] [--proofs] [--verbose=i] [--suffix=s] <files>\n";
+GetOptions ('time=i' => \$timelim, 'decimals=i' => \$decimals, 'tptp=s' => \$tptp, 
+            'qlimit=i' => \$qlimit, 'maxweight=i' => \$maxweight, 
+            'stdout' => \$stdout, 'tstp' => \$tstp, 'proofs' => \$proofs, 
+            'verbose=i' => \$verbose, 'suffix=s' => \$suffix)
+  or die "usage: [--time=i] [--decimals=i] [--tptp=s] [--maxweight=i] [--stdout] [--tstp] [--proofs] [--verbose=i] [--suffix=s] <files>\n";
 
 my $options=$ENV{'OPTS'};
 
@@ -30,7 +34,8 @@ my ($sec,$min,$hour,$mday,$mon,$year) = localtime;
 my $yyyymmdd = sprintf "%4d-%02d-%02d", $year+1900, $mon+1, $mday;
 
 my $switches = " --verbose $verbose";
-$switches .= $proofs == 1 ? " --show proof" : "";
+$switches .= $tstp == 1 ? " --tstp" : "";
+$switches .= $tstp + $proofs >= 1 ? " --show proof" : "";
 $switches .= $qlimit == 0 ? "" : " --qlimit $qlimit";
 
 if (defined($tptp)) {
@@ -88,7 +93,7 @@ foreach my $file (@ARGV) {
       $maxweightUsed = $1 if (/Maximum weight in proof search:\s+([0-9:.]+)/ and $1 > $maxweightUsed);
       if (/SZS output start CNFRefutation/) {
         $proofpresent=1;
-        open TSTP, ">$probname.txt" or die "can't open the proof output file: $!";
+        open TSTP, ">$probname.tstp" or die "can't open the proof output file: $!";
       }
       print TSTP "% " if (/SZS output/);   #Status lines must be commented out
       print TSTP if ($proofpresent);
