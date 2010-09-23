@@ -1,12 +1,15 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_2,conjecture, ! [T,S] : ((0 < T & T < 8 & 0 <= S & S^2 = (9+T)*(1+T)) => (arctan(1/T) - arctan(3/T))/T <= 1/S) ).
+fof(atan_problem_2,conjecture, ! [T,S] : ((T != 0 & 0 <= S & S^2 = (9+T^2)*(1+T^2)) => 0.025 + (arctan(3/T) - arctan(1/T))/T > 2/S) ).
 
-% Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
-% Trigonometric Function Inequalities. [Corrected, with the help of Maple!]
-% (m) If a > b then for all t>0, (a-b)/sqrt((a^2+t)(b^2+t)) >= 1/t (arctan(b/t) - arctan(a/t))
+% The American Mathematical Monthly, Vol. 73, No. 4 (Apr., 1966), p. 424
+% via P. S. Bullen [The version in his Dictionary of Inequalities contains many errors]
 
-% Here, A = 3 and B = 1
+% If a<b and t<>0 then arctan(b/t)-arctan(a/t))/t > (b-a)/sqrt((a^2+t^2)*(b^2+t^2))
+
+% Here, A = 1 and B = 3
+
+% SUPER SLOW, Processor time: 845.329 = 15.375 (Metis) + 829.954 (QEPCAD)
 
 include('Axioms/general.ax').
 include('Axioms/pi.ax').

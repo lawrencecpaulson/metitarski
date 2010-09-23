@@ -1,16 +1,16 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_2,conjecture, ! [T] : ((0.25 <= T & T < 5) => (arctan(1/T) - arctan(2/T))/T <= 0.5 + 1/sqrt((4+T)*(1+T))) ).
+fof(atan_problem_2,conjecture, ! [T] : (0 < T => 0.5 + (arctan(2/T) - arctan(1/T))/T > 1/sqrt((4+T^2)*(1+T^2))) ).
 
-% Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
-% Trigonometric Function Inequalities. [Corrected, with the help of Maple!]
-% (m) If a > b then for all t>0, (a-b)/sqrt((a^2+t)(b^2+t)) >= 1/t (arctan(b/t) - arctan(a/t))
+% The American Mathematical Monthly, Vol. 73, No. 4 (Apr., 1966), p. 424
+% via P. S. Bullen [The version in his Dictionary of Inequalities contains many errors]
 
-% Here, A = 2 and B = 1
+% If a<b and t<>0 then arctan(b/t)-arctan(a/t))/t > (b-a)/sqrt((a^2+t^2)*(b^2+t^2))
+
+% Here, A = 1 and B = 2
 
 include('Axioms/general.ax').
 include('Axioms/pi.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
-include('Axioms/sqrt-upper.ax').
 include('Axioms/sqrt-lower.ax').
