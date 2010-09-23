@@ -46,6 +46,8 @@ val non_uniformWeight_map =
     ("sinh", 2500),
     ("cosh", 2500),
     ("tanh", 2500),
+    ("arcsin", 5000),
+    ("arccos", 5000),
     ("arctan", 2500),
     ("sqrt", 2500),
     ("abs", 20000),  (*gives markedly better results for slowest abs problems*)
@@ -65,6 +67,8 @@ val subterm_coeff_map =
     ("sin", 100),
     ("cos", 100),
     ("tan", 100),
+    ("arcsin", 200),  (*The larger number allows for the coefficient of sqrt.*)
+    ("arccos", 200),
     ("arctan", 100),
     ("sinh", 100),
     ("cosh", 100),
