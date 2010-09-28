@@ -3,8 +3,9 @@
 fof(asin_4,conjecture, ! [X] : ((-0.2 <= X & X < 0.38) => abs(pi*X) <= abs(arcsin(4*(X*(1-X)))) )).
 
 %The problem should really be as follows, but our bounds aren't good enough.
-%The extension to negative numbers is a little silly, but makes it more of a challenge.Courtesy
 %fof(asin_4,conjecture, ! [X] : ((0 <= X & X <= 0.5) => pi*X <= arcsin(4*(X*(1-X))) )).
+
+%The extension to negative numbers is silly, but makes it more of a challenge.
 
 % Source: LCP (from sin-problem-5)
 
