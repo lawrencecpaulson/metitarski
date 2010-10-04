@@ -15,3 +15,4 @@ include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').
 include('Axioms/exp-extended.ax').
 include('Axioms/sqrt-upper.ax').
+include('Axioms/sqrt-extended.ax').
