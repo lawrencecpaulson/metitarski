@@ -605,7 +605,7 @@ local
       let
         val quants = !binders
         and iOps = infixes
-        and neg = !negation
+        and neg = "-"  (*LCP*)
         and bracks = ("(",")") :: !brackets
 
         val bracks = map (fn (b1,b2) => (b1 ^ b2, b1, b2)) bracks
@@ -672,18 +672,10 @@ local
               first (map quantifier quants)
             end tokens
 
-        and molecule bv tokens =
-            let
-              val negations = many (some (Useful.equal neg)) >> length
-
-              val function =
-                  (functionName bv ++ many (basic bv)) >>
-                  (fn (f,args) => Fn (Name.fromString f, args)) ||
-                  basic bv
-            in
-              (negations ++ function) >>
-              (fn (n,tm) => funpow n (fn t => Fn (Name.fromString neg, [t])) tm)
-            end tokens
+        and molecule bv = 
+             (functionName bv ++ many (basic bv)) 
+                >> (fn (f,args) => Fn (Name.fromString f, args)) ||
+             basic bv
 
         and term bv tokens = iParser (molecule bv) tokens
       in
