@@ -2,7 +2,11 @@
 
 fof(Nichols_Plot_Disk_Drive_Meets_1_6,conjecture, ! [X] : ((X = 354991/512) => (10/2.30 * ln (((28*120)*10^10)^2 / (9*X^10 + 3.09*10^8*X^8 + 1.03*10^16*X^6 + 10^22*X^4 + 4*10^24*X^2)) < ((-12/pi)*(-pi - arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000)))) - 18)) ) ).
 
+% The weak version eliminates a logarithm and a square root from the left-hand side, 
+%     which is smaller by approximately 0.075
+% We eliminate the square root by squaring the argument of logarithm and halving the result.
 
+% The difference between the left and right hand side is nearly 64!
 
 % Source: Formal Methods for Control Engineering: A Validated Decision Procedure for Nichols Plot Analysis
 % Author: R. Hardy (PhD. thesis, University of St. Andrews)
@@ -28,8 +32,5 @@ include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
-include('Axioms/ln-general.ax').
-include('Axioms/sqrt-lower.ax').
-include('Axioms/sqrt-upper.ax').
 include('Axioms/pi.ax').
 

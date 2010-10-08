@@ -4,10 +4,8 @@ fof(atan_error_analysis_4,conjecture, ! [X] : ((0 < X & X <= 1) => abs((arctan(X
 
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.4.49 0 <= x <= 1 arctan(x)/x = 1 + sum (k=1 to 8) a2k x^(2k) + epsilon (x)
-% |epsilon(x)| <= 2*10^-8
+% |epsilon(x)| <= 2*10^-8   [1.735*10^(-8) according to Maple]
 % a2 = -0.3333314528 a4 = 0.1999355085 a6 = - 0.1420889944 a8 = 0.1065626393 a10 = -0.0752896400 a12 = 0.0429096138 a14 = -0.0161657367 a16 = 0.0028662257 
-
-% Without more precise bounds for atan, we can prove this only for a narrow interval.
 
 include('Axioms/general.ax').
 include('Axioms/atan-extended.ax').

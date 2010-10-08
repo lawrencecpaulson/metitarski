@@ -2,7 +2,8 @@
 
 fof(Nichols_Plot_Disk_Drive_Meets_1_7,conjecture, ! [X] : ((X = 15839/128) => (20/ln(10) * ln ((28*130)*10^10 / sqrt(9*X^10 + 3.09*10^8*X^8 + 1.03*10^16*X^6 + 10^22*X^4 + 4*10^24*X^2)) < ((-12/pi)*(-pi - arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000)))) - 18)) ) ).
 
-
+% This problem formulation is difficult because the argument of sqrt is around 2.44*10^30
+%	 and our bounds become extremely inaccurate. It becomes easy with scaling.
 
 % Source: Formal Methods for Control Engineering: A Validated Decision Procedure for Nichols Plot Analysis
 % Author: R. Hardy (PhD. thesis, University of St. Andrews)
@@ -21,15 +22,14 @@ fof(Nichols_Plot_Disk_Drive_Meets_1_7,conjecture, ! [X] : ((X = 15839/128) => (2
 % The denominator goes to zero
 %      when u = +/- 1761.660660 and 0!
 
-
-
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
-include('Axioms/ln-general.ax').
-include('Axioms/sqrt-lower.ax').
-include('Axioms/sqrt-upper.ax').
 include('Axioms/pi.ax').
 
+cnf(sqrt_lower_bound_scaled_1,axiom,
+    ( ~ 0 <= X
+    | ~ lgen(R, Y, 4*10^15*X*(X + 10^30) / (X^2 + 6*10^30*X + 10^60))
+    | lgen(R,Y,sqrt(X)) )).

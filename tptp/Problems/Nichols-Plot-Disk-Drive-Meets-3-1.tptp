@@ -2,6 +2,12 @@
 
 fof(Nichols_Plot_Disk_Drive_Meets_3_1,conjecture, ! [X] : (9601/512 <= X => (28*130)*10^10 / sqrt(9*X^10 + 3.09*10^8*X^8 + 1.03*10^16*X^6 + 10^22*X^4 + 4*10^24*X^2) <= 0.71)).
 
+% This problem formulation is difficult because the argument of sqrt is around 2.64*10^27
+%	 and our bounds become extremely inaccurate. 
+% It becomes trivial with accurate scaling.
+
+% It also becomes trivial with sqrt-general.ax, which eliminates the sqrt function.
+
 % Source: Formal Methods for Control Engineering: A Validated Decision Procedure for Nichols Plot Analysis
 % Author: R. Hardy (PhD. thesis, University of St. Andrews)
 % Chapter 8: Case Studies, 8.3 Disk Drive Read System, 8.3.2 Analysis of a Disk Drive Reader that Meets its Requirements
@@ -19,15 +25,9 @@ fof(Nichols_Plot_Disk_Drive_Meets_3_1,conjecture, ! [X] : (9601/512 <= X => (28*
 % The denominator goes to zero
 %      when u = +/- 1761.660660 and 0!
 
-
 include('Axioms/general.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-upper.ax').
-include('Axioms/ln-lower.ax').
-include('Axioms/ln-upper.ax').
-include('Axioms/ln-general.ax').
-include('Axioms/sqrt-general.ax').
-include('Axioms/sqrt-lower.ax').
-include('Axioms/sqrt-upper.ax').
-include('Axioms/pi.ax').
 
+cnf(sqrt_lower_bound_scaled_1,axiom,
+    ( ~ 0 <= X
+    | ~ lgen(R, Y, (2*10^14)*X*(X + 2.5*10^27) / (X^2 + (1.5*10^28)*X + 6.25*10^54))
+    | lgen(R,Y,sqrt(X)) )).

@@ -1,7 +1,11 @@
 %---- Analysis of an Inverted Pendulum that Fails to Meet its Requirements
 
+fof(Nichols_Plot_Inverted_Pendulum_Fails_2_4,conjecture,(! [X] : (( 231/512 <= X & X <= 633/512) => (-2*10^-3 - pi/4 <= arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660)) & arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660)) <= 5.5*10^-5) ))).
 
-fof(Nichols_Plot_Inverted_Pendulum_Fails_2_4,conjecture,(! [X] : (( 231/512 <= X & X <= 633/512) => (-pi/4 <= arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660)) & arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660)) <= 0) ))).
+% The original problem is incorrect. The expression is supposed to range from -pi/4 to 0.
+% Actually, it ranges from -1.68*10^-3 - pi/4 to 5.26*10^-5 !
+
+% The denominator goes to zero when u = +/- 0.202... (and two imaginary roots).
 
 % Source: Formal Methods for Control Engineering: A Validated Decision Procedure for Nichols Plot Analysis
 % Author: R. Hardy (PhD. thesis, University of St. Andrews)
@@ -16,12 +20,6 @@ fof(Nichols_Plot_Inverted_Pendulum_Fails_2_4,conjecture,(! [X] : (( 231/512 <= X
 % For w in [0,0.2022677445) argument(G) = -arctan( ((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660)) )
 % For w = 0.2022677445 argument(G) = -Pi
 % For w in (0.2022677445, infinity) argument(G) = -arctan( (105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660) ) - Pi
-
-% Something is wrong with this problem: the denominator goes to zero
-%      when u = +/- 0.2022677445!   (There are also two imaginary roots.)
-
-
-
 
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').

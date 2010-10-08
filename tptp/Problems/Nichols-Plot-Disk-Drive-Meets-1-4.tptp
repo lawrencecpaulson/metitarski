@@ -1,9 +1,12 @@
 %---- Analysis of a Disk Drive Reader that Meets its Requirements
 
+fof(Nichols_Plot_Disk_Drive_Meets_1_4,conjecture,(! [X] : ((15839/128 <= X & X <= 354991/512) => (-2*10^(-6) <= arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000))) & arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000))) <= 1.5*10^(-5) + pi/4) ))).
 
-fof(Nichols_Plot_Disk_Drive_Meets_1_4,conjecture,(! [X] : ((15839/128 <= X & X <= 354991/512) => (0 <= arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000))) & arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000))) <= pi/4) ))).
+% The original problem is incorrect. The expression is supposed to range from 0 to pi/4.
+% Actually, it ranges from -1.63*10^-6 to pi/4 + 1.39*10^-6 !
+% (Our most accurate bounds are only good for five decimal places however.)
 
-% proved in 27152.393 secs.
+% SLOW: Processor time: 56.491 = 1.828 (Metis) + 54.663 (QEPCAD)
 
 % Source: Formal Methods for Control Engineering: A Validated Decision Procedure for Nichols Plot Analysis
 % Author: R. Hardy (PhD. thesis, University of St. Andrews)
@@ -22,10 +25,9 @@ fof(Nichols_Plot_Disk_Drive_Meets_1_4,conjecture,(! [X] : ((15839/128 <= X & X <
 % The denominator goes to zero
 %      when u = +/- 1761.660660 and 0!
 
-
-
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
+include('Axioms/atan-extended.ax').
 include('Axioms/pi.ax').
 
