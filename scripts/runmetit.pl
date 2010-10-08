@@ -6,6 +6,7 @@
 use strict;
 use English;
 use Getopt::Long;
+use Parallel::ForkManager;
 
 $SIG{'HUP'} = 'IGNORE';
 
@@ -17,12 +18,13 @@ my $proofs = 0;
 my $qlimit = 0;
 my $maxweight = 0;
 my $decimals=1;   #number of decimal places for runtimes
+my $maxthreads = 2;
 my ($suffix, $tptp);
-GetOptions ('time=i' => \$timelim, 'decimals=i' => \$decimals, 'tptp=s' => \$tptp, 
+GetOptions ('time=i' => \$timelim, 'threads=i' => \$maxthreads, 'decimals=i' => \$decimals, 'tptp=s' => \$tptp, 
             'qlimit=i' => \$qlimit, 'maxweight=i' => \$maxweight, 
             'stdout' => \$stdout, 'tstp' => \$tstp, 'proofs' => \$proofs, 
             'verbose=i' => \$verbose, 'suffix=s' => \$suffix)
-  or die "usage: [--time=i] [--decimals=i] [--tptp=s] [--maxweight=i] [--stdout] [--tstp] [--proofs] [--verbose=i] [--suffix=s] <files>\n";
+  or die "usage: [--time=i] [--threads=i] [--decimals=i] [--tptp=s] [--maxweight=i] [--stdout] [--tstp] [--proofs] [--verbose=i] [--suffix=s] <files>\n";
 
 my $options=$ENV{'OPTS'};
 
@@ -48,40 +50,31 @@ $switches .= " --maxweight $maxweight" if ($maxweight);
 @ARGV = glob "*.tptp" if (@ARGV == 0); #no filenames given?  Default is all .tptp files
 @ARGV = sort {lc $a cmp lc $b} @ARGV;  #ignore case
 
-my $logfilename = "STATUS-Metit-$yyyymmdd-$timelim";
-if (defined($suffix)) {
-  $logfilename .= "-$suffix.log"
-} else {
-  $logfilename .= ".log"
-};   
-
-unless ($stdout) {
-  open LOGFILE, ">$logfilename" or die "can't open the log file: $!";
-  select LOGFILE;
-}
+my $user = $ENV{USER};
 
 #Create a separate copy of the executable, allowing this run to proceed undisturbed
 chomp (my $metitpath=`which metit`);
-my $metit="/tmp/metit$$";
+my $metit="/tmp/$user-metit$$";
 system "/bin/cp", $metitpath, $metit;
 
-chomp (my $hostname=`hostname -s`);
-chomp (my $version=`$metit -v`);
-print "$version run on host $hostname ($current_date) with $options $switches\n";
-print "Session ", $suffix, "\n" if (defined($suffix));
+my $tmpfilename = "/tmp/$user-runmetit$$";
+unless ($stdout) {
+  open TMPFILE, ">$tmpfilename" or die "can't create the tmp file: $!";
+  select TMPFILE;
+}
 
-my $nproblems=0;  #total number of problems
-my $nproved=0;    #number proved
+my $proofdir = "Proofs-Metit-$yyyymmdd-$timelim";
+$proofdir .= "-$suffix" if (defined($suffix));   
+mkdir $proofdir, 0755 or die "Cannot make proof directory $proofdir$: $!" if ($proofs);
 my $proofpresent=0;
-my $cputime_fmt = ";%7.$decimals" . "f seconds";
-my $maxweightUsed=0;
-my $maxTime=0;
-my $totalTime=0;
+
+my $manager = new Parallel::ForkManager( $maxthreads );
 
 foreach my $file (@ARGV) {
+  $manager->start and next;
   my (@pathcomps)=split(/\//, $file);   #components of pathname: last is filename
   my ($probname)=split(/\./, $pathcomps[-1]);   #problem name is filename minus extension
-  my $outcome = "timed out";  my $cputime;  my $qepcadtime;
+  my $outcome = "timed out";  my $cputime=-1;  my $qepcadtime=-1;  my $maxweightUsed=0;
   open Metit, "ulimit -S -t $timelim; $metit $switches $file |" or die "unable to launch metit: $!";
   while (<Metit>) {
       print if ($verbose || /ERROR/);
@@ -90,10 +83,10 @@ foreach my $file (@ARGV) {
       $outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
       $cputime = "$1" if (/Processor time:\s+([0-9:.]+)/);
       $qepcadtime = "$1" if (/\s+([0-9:.]+) \(QEPCAD\)/);
-      $maxweightUsed = $1 if (/Maximum weight in proof search:\s+([0-9:.]+)/ and $1 > $maxweightUsed);
+      $maxweightUsed = $1 if (/Maximum weight in proof search:\s+([0-9:.]+)/);
       if (/SZS output start CNFRefutation/) {
         $proofpresent=1;
-        open TSTP, ">$probname.tstp" or die "can't open the proof output file: $!";
+        open TSTP, ">$proofdir/$probname.tstp" or die "can't open the proof output file: $!";
       }
       print TSTP "% " if (/SZS output/);   #Status lines must be commented out
       print TSTP if ($proofpresent);
@@ -103,36 +96,73 @@ foreach my $file (@ARGV) {
       }
   }
   close Metit;
-  print $probname, "; ", $outcome;
-  printf $cputime_fmt, $cputime if ($outcome eq "proved");
-  printf "$cputime_fmt (QEPCAD)", $qepcadtime if (defined $cputime and $qepcadtime > 1 + $cputime/2);
-  print "\n";
-  $nproblems++;
-  if ($outcome eq "proved") {
-    $nproved++;
-    $totalTime+=$cputime;
-    $maxTime = $cputime if (defined $cputime and $cputime > $maxTime);
-  }
+  print "$probname; $outcome; $cputime; $qepcadtime; $maxweightUsed\n";
+  $manager->finish;
 }
+$manager->wait_all_children; 
 
-print "Maximum weight in proof search: $maxweightUsed\n";
-printf "Total cputime (for proofs): %7.1f\n", $totalTime;
-printf "Maximum cputime: %7.1f\n", $maxTime;
+chomp (my $hostname=`hostname -s`);
+chomp (my $version=`$metit -v`);
 
-printf "Proved %g problems out of %g or %2.0f percent\n", 
-  $nproved, $nproblems, 100 * $nproved / $nproblems;
-
-$sec = time - $BASETIME;
-use integer;
-$min  = $sec / 60;  $sec = $sec % 60;
-$hour = $min / 60;  $min   = $min   % 60;
-my $day  = $hour / 24; $hour  = $hour  % 24;
-
-print "Elapsed time";
-printf " %d days", $day if ($day > 0);
-printf " %d:%02d:%02d\n", $hour, $min, $sec;
-system "/bin/rm", $metit;
+my $nproblems=0;  #total number of problems
+my $nproved=0;    #number proved
+my $cputime_fmt = ";%7.$decimals" . "f seconds";
+my $maxTime=0;
+my $totalTime=0;
+my $totalRCFTime=0;
 
 unless ($stdout) {
+  close TMPFILE;
+  my $logfilename = "STATUS-Metit-$yyyymmdd-$timelim";
+  if (defined($suffix)) {
+    $logfilename .= "-$suffix.log"
+  } else {
+    $logfilename .= ".log"
+  };   
+  open LOGFILE, ">$logfilename" or die "can't open the log file: $!";
+  select LOGFILE;
+  print "$version run on host $hostname ($current_date) with $options $switches\n";
+  print "Session ", $suffix, "\n" if (defined($suffix));
+  
+  open Log, "sort --ignore-case $tmpfilename |" or die "unable to open $tmpfilename: $!";
+  my $maxweightUsed=0; 
+  while (<Log>) {
+    my ($probname,$outcome,$cputime,$qepcadtime,$wgt) = /([^;]+); ([^;]+); ([^;]+); ([^;]+); ([^;]+)/;
+    next if (/ERROR/ or not (defined($probname)));
+    print $probname, "; ", $outcome;
+    printf $cputime_fmt, $cputime if ($outcome eq "proved");
+    printf "$cputime_fmt (QEPCAD)", $qepcadtime if (defined $cputime and $qepcadtime > 1 + $cputime/3);
+    print "\n";
+    $nproblems++;
+    if ($outcome eq "proved") {
+      $nproved++;
+      $totalTime+=$cputime;
+      $totalRCFTime+=$qepcadtime;
+      $maxweightUsed = $wgt if ($wgt > $maxweightUsed);
+      $maxTime = $cputime if (defined $cputime and $cputime > $maxTime);
+    }
+  }
+  close Log;
+
+  print "\nMaximum weight in proof search: $maxweightUsed";
+  printf "Total cputime for proofs: %7.1f; %7.1f (QEPCAD)\n", $totalTime, $totalRCFTime;
+  printf "Maximum cputime: %7.1f\n", $maxTime;
+  
+  printf "Proved %g problems out of %g or %2.0f percent\n", 
+    $nproved, $nproblems, 100 * $nproved / $nproblems;
+  
+  $sec = time - $BASETIME;
+  use integer;
+  $min  = $sec / 60;  $sec = $sec % 60;
+  $hour = $min / 60;  $min   = $min   % 60;
+  my $day  = $hour / 24; $hour  = $hour  % 24;
+  
+  print "Elapsed time";
+  printf " %d days", $day if ($day > 0);
+  printf " %d:%02d:%02d\n", $hour, $min, $sec;
+  system "/bin/rm", $metit;
+  system "/bin/rm", $tmpfilename;
+  
+  # protection!
   system "/bin/chmod", "444", $logfilename;
 }
