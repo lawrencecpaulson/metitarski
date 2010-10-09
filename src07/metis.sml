@@ -139,6 +139,25 @@ fun processOptions () =
     end;
 
 (* ------------------------------------------------------------------------- *)
+(* Top level. LCP:  reporting runtime and killing child processes            *)
+(* ------------------------------------------------------------------------- *)
+
+fun runtime_msg () =
+  let val {utime,cutime, ...} = Posix.ProcEnv.times()
+      val tot_utime = Time.+(utime,cutime);
+  in  "Processor time: " ^ 
+      Time.toString tot_utime ^ " = " ^ 
+      Time.toString utime ^ " (Metis) + " ^ Time.toString cutime ^ " (QEPCAD)\n"
+  end;
+
+(*Close, print runtime, quit.*)
+fun fail_cleanly msg =
+  (print (msg ^ ": Terminating...\n"); 
+   Qepcad.close_qepcad true;  
+   print (runtime_msg());
+   OS.Process.exit OS.Process.failure);
+
+(* ------------------------------------------------------------------------- *)
 (* The core application.                                                     *)
 (* ------------------------------------------------------------------------- *)
 
@@ -451,15 +470,15 @@ in
       end
     handle
        IO.Io {name,function,...} => 
-	 die ("Exception IO raised: name = " ^ name ^ 
+	 fail_cleanly ("Exception IO raised: name = " ^ name ^ 
 		 " function = " ^ function ^ "  file = " ^ filename ^"\n")
-     | Parse.NoParse => die ("Can't parse file " ^ filename)
+     | Parse.NoParse => fail_cleanly ("Can't parse file " ^ filename)
      | Thread.Thread.Interrupt => raise Thread.Thread.Interrupt
-     | Error s => die (PROGRAM^" failed:\n" ^ s ^ "  file = " ^ filename)
-     | Bug s => die ("BUG found in "^PROGRAM^" program:\n" ^ s^ "  file = " ^ filename)
-     | Qepcad.Crash => die "QEPCAD crashed!\n"
-     | Qepcad.CPU_Exceeded => die ("Processor time limit exceeded (QEPCAD)\n")
-     | _ => die ("Exception raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename)
+     | Error s => fail_cleanly (PROGRAM^" failed:\n" ^ s ^ "  file = " ^ filename)
+     | Bug s => fail_cleanly ("BUG found in "^PROGRAM^" program:\n" ^ s^ "  file = " ^ filename)
+     | Qepcad.Crash => fail_cleanly "QEPCAD crashed!\n"
+     | Qepcad.CPU_Exceeded => fail_cleanly ("Processor time limit exceeded (QEPCAD)\n")
+     | _ => fail_cleanly ("Exception raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename)
 
   fun proveAll mapping filenames =
       List.all
@@ -469,27 +488,13 @@ in
 end;
 
 (* ------------------------------------------------------------------------- *)
-(* Top level. LCP:  reporting runtime and killing child processes            *)
+(* Top level. LCP                                                            *)
 (* ------------------------------------------------------------------------- *)
-
-fun runtime_msg () =
-  let val {utime,cutime, ...} = Posix.ProcEnv.times()
-      val tot_utime = Time.+(utime,cutime);
-  in  "Processor time: " ^ 
-      Time.toString tot_utime ^ " = " ^ 
-      Time.toString utime ^ " (Metis) + " ^ Time.toString cutime ^ " (QEPCAD)\n"
-  end;
-
-(*Close, print runtime, quit.*)
-fun cleanup() =
-  (print ("Terminating...\n"); 
-   Qepcad.close_qepcad true;  
-   print (runtime_msg());
-   OS.Process.exit OS.Process.failure);
 
 (*For the Poly/ML signal structure, not the SML/NJ one. It will run AS A SEPARATE THREAD*)
 fun sig_xcpu_handler i = (print ("Processor time limit exceeded...\n"); Thread.Thread.broadcastInterrupt());
 fun sig_int_handler i = (print ("Interrupt signal received...\n"); Thread.Thread.broadcastInterrupt());
+fun sig_alrm_handler i = (print ("Alarm signal received...\n"); Thread.Thread.broadcastInterrupt());
 
 (*LCP: export from Poly/ML requires these declarations to be made within a function!
    also our version performs process communication.*)
@@ -501,6 +506,7 @@ let
   val work = processOptions ()
   val _ = Signal.signal (Qepcad.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
   val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
+  val _ = Signal.signal (Posix.Signal.alrm, Signal.SIG_HANDLE sig_alrm_handler);
   val () = if null work then usage "no input problem files" else ();
 
   val success = proveAll Tptp.defaultMapping work
@@ -510,4 +516,4 @@ in
   print (runtime_msg());
   exit {message = NONE, usage = false, success = success}
 end
-handle _ => cleanup();
+handle _ => fail_cleanly "EXCEPTION RAISED";

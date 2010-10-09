@@ -1,7 +1,5 @@
 #!/usr/bin/perl -w
 #Runs MetiTarski on a list of files.
-#Example:
-# env OPTS="--time 10" runmetit.pl [-t seconds] *.p
 
 use strict;
 use English;
@@ -75,8 +73,12 @@ foreach my $file (@ARGV) {
   my (@pathcomps)=split(/\//, $file);   #components of pathname: last is filename
   my ($probname)=split(/\./, $pathcomps[-1]);   #problem name is filename minus extension
   my $outcome = "timed out";  my $cputime=-1;  my $qepcadtime=-1;  my $maxweightUsed=0;
-  open Metit, "ulimit -S -t $timelim; $metit $switches $file |" or die "unable to launch metit: $!";
-  while (<Metit>) {
+  eval {
+    local $SIG{ALRM} = sub { die "alarm\n" }; # NB: \n required
+    alarm ($timelim*4);
+    open Metit, "ulimit -S -t $timelim; $metit $switches $file |" 
+         or die "unable to launch metit: $!";
+    while (<Metit>) {
       print if ($verbose || /ERROR/);
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
       $outcome = "gave up" if (/status GaveUp/);
@@ -94,6 +96,12 @@ foreach my $file (@ARGV) {
         $proofpresent=0;
         close TSTP;
       }
+    }
+    alarm 0;
+  };
+  if ($@) {
+      die unless $@ eq "alarm\n";   # propagate unexpected errors
+      # timed out
   }
   close Metit;
   print "$probname; $outcome; $cputime; $qepcadtime; $maxweightUsed\n";
