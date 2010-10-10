@@ -8,9 +8,11 @@ fof(abs_problem_5,conjecture, ! [X] : ((-1 < X) => abs(ln(1+X)) <= abs(X)/sqrt(1
 
 % Related to log-lower-17 and log-upper-18
 
+% Not provable with our current bounds: 
+%   the argument of ln approaches zero, and can also be arbitrarily large
+
 include('Axioms/general.ax').
-include('Axioms/ln-lower.ax').
-include('Axioms/ln-upper.ax').
+include('Axioms/ln-extended.ax').
 include('Axioms/sqrt-upper.ax').
 include('Axioms/sqrt-lower.ax').
 include('Axioms/abs.ax').

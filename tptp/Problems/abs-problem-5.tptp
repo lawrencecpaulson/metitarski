@@ -8,7 +8,9 @@ fof(abs_problem_5,conjecture, ! [X,Y] : ((-1 < X & 0 <= Y & Y^2 = 1+X) => abs(ln
 
 % Related to log-lower-17 and log-upper-18
 
+% Not provable with our current bounds: 
+%   the argument of ln approaches zero, and can also be arbitrarily large
+
 include('Axioms/general.ax').
-include('Axioms/ln-lower.ax').
-include('Axioms/ln-upper.ax').
+include('Axioms/ln-extended.ax').
 include('Axioms/abs.ax').
