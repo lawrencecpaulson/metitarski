@@ -1,6 +1,6 @@
 %---- Log Upper Bound Problem
 
-fof(log_upper_bound_problem_18,conjecture, ! [X,Y] : ((0 <= X & X <= 450 & 0 <= Y & Y^2 = 1+X) => ln(1+X) <= X/Y) ).
+fof(log_upper_bound_problem_18,conjecture, ! [X,Y] : ((0 <= X & X <= 3500 & 0 <= Y & Y^2 = 1+X) => ln(1+X) <= X/Y) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.
@@ -8,8 +8,7 @@ fof(log_upper_bound_problem_18,conjecture, ! [X,Y] : ((0 <= X & X <= 450 & 0 <= 
 
 % Related to log-lower-17
 
-% Checked via gnuplot, 20-12-2007. Graphs show that even with n=3 our bounds are too loose!
 % This weaker version limits the range of X.
 
 include('Axioms/general.ax').
-include('Axioms/ln-upper.ax').
+include('Axioms/ln-extended.ax').

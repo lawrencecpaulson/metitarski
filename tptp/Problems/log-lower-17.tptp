@@ -9,9 +9,6 @@ fof(log_lower_bound_problem_17,conjecture, ! [X,Y] : ((-1 < X & X <= 0 & 0 <= Y 
 % Related to log-upper-18
 
 % Not provable with our current bounds because the argument of ln approaches zero.
-% At best we can handle ln(Y) for Y >= 1/2 (or Y >= 2^(-k) for some k).
-
-% Checked via gnuplot, 20-12-2007. Graphs show that even with n=3 our bounds are too loose!
 
 include('Axioms/general.ax').
-include('Axioms/ln-lower.ax').
+include('Axioms/ln-extended.ax').
