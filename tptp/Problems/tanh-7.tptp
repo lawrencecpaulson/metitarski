@@ -3,7 +3,7 @@
 fof(tanh_7,conjecture, ! [X] : (0 <= X => tanh(2*X) <= 2*tanh(X)) ).
 
 % Source: LCP
-% I don't know of any bounds that suffice to prove this fact for all non-negative X.
+% Not provable because X is unbounded
 
 include('Axioms/general.ax').
 include('Axioms/tanh-lower.ax').

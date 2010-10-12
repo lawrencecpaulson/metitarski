@@ -3,7 +3,7 @@
 fof(tan_1_2v,conjecture, ! [X,Y] : ((0 <= X & X <= 1 & 0 <= Y & Y <= 1) => tan(X)*tan(Y) <= tan(1)*tan(X*Y)) ).
 
 % The two sides of the inequality appear to converge at both endpoints of the interval [0,1]
-% Because the tangent bounds are only exact at zero, the problem as stated looks impossible to prove.
+% Not provable: the tangent bounds are only exact at zero
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities, page 251.

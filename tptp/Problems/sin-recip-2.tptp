@@ -2,7 +2,9 @@
 
 fof(sin_recip_2,conjecture, ! [X] : (X>0 => 0 < 0.0496 + X^2*sin(1/X))).
 
-% Source: composed to investigate division by zero and range reduction 
+% Not provable: no hope of proving a result about sin(1/X) as X approaches 0.
+
+% Source: LCP. Composed to investigate division by zero and range reduction 
 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').

@@ -1,7 +1,7 @@
 %---- tanh Problem
 
 fof(tanh_8,conjecture, ! [X] : abs((1 - tanh(X)^2)*sinh(2*X)) <= 2 ).
-% I don't know of any bounds that suffice to prove this fact for all X.
+% Not provable because X is unbounded
 
 % Source: LCP
 

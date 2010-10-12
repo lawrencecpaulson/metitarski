@@ -1,12 +1,12 @@
 %---- Sine-Cosine Problem
 
+% Outcomes for various lower bounds for X:
 % 0.875: Processor time: 426.605 = 381.170 (Metis) + 45.435 (QEPCAD)
-% 0.4: Processor time: 1940.701 = 1804.006 (Metis) + 136.695 (QEPCAD)
-% 0.2: Processor time: 1971.659 = 1836.206 (Metis) + 135.452 (QEPCAD)
 % 0.15: Processor time: 1962.935 = 1827.994 (Metis) + 134.941 (QEPCAD)
 % 0.1: Assertion failed: (n != 0), function ScanObjectAddress, file gc.cpp, line 448.
 fof(sin_cos_problem_7,conjecture, ![X] : ((0.15 < X & X < 1.57) => -ln(cos(X)) < 0.55*sin(X)^2 / cos(X))).
 
+% Stricter problem formulation:
 % with 0.5, didn't terminate.
 % with 0.75, "assertion failed"
 % with 1.0, Processor time: 2191.399 = 2084.958 (Metis) + 106.441 (QEPCAD)

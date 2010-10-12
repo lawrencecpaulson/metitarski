@@ -3,7 +3,7 @@
 fof(tanh_2,conjecture, ! [X] : abs(tanh(X)) <= 1 ).
 
 % Source: LCP
-% I don't know of any bounds that suffice to prove this well-known fact for all X.
+% Not provable with any continued-fraction upper bounds for tanh
 
 include('Axioms/general.ax').
 include('Axioms/tanh-lower.ax').

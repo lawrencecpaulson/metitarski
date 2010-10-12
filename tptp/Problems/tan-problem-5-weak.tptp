@@ -8,13 +8,4 @@ include('Axioms/general.ax').
 include('Axioms/cos.ax').
 include('Axioms/pi.ax').
 include('Axioms/tan-upper.ax').
-
-% include('Axioms/sqrt-lower.ax').
-% Proof takes too long with full axiom file!
-
-%---- Sqrt Lower Bound Definitions (n=1)
-
-cnf(sqrt_lower_bound_case_1,axiom,
-    ( ~ 0 <= X
-    | ~ lgen(R, Y, 4*X*(X+1)/(X^2+6*X+1))
-    | lgen(R,Y,sqrt(X)) )).
+include('Axioms/sqrt-lower.ax').

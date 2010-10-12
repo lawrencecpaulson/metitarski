@@ -7,8 +7,7 @@ fof(Nichols_Plot_Disk_Drive_Meets_2_7,conjecture, ! [X] : ((X = 9745/512) => (20
 % This problem formulation is difficult because the argument of sqrt is around 2.76*10^27
 %	 and our bounds become extremely inaccurate. It requires scaling.
 
-%SUPER SLOW: Processor time: 400.274 = 399.885 (Metis) + 0.389 (QEPCAD)
-%But only 41s if we delete include('Axioms/sqrt-upper.ax').  Interval arithmetic?
+% Much slower with include('Axioms/sqrt-upper.ax').
 
 % Source: Formal Methods for Control Engineering: A Validated Decision Procedure for Nichols Plot Analysis
 % Author: R. Hardy (PhD. thesis, University of St. Andrews)
@@ -32,7 +31,6 @@ include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
-include('Axioms/sqrt-upper.ax').
 include('Axioms/pi.ax').
 
 cnf(sqrt_lower_bound_scaled_1,axiom,

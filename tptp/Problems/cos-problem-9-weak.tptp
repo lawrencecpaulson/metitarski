@@ -1,6 +1,6 @@
 %---- Cosine Problem
 
-fof(cos_problem_9,conjecture, ! [X] : ((2 < X & X <= 3) => cos(pi/X) <= 1/80 + cos(pi/(X+1))^2) ).
+fof(cos_problem_9,conjecture, ! [X] : ((2 < X & X <= 3 - 0.0001) => cos(pi/X) <= cos(pi/(X+1))^2) ).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.4.8 Let 2 < a <= 3. Then cos pi/a <= cos^2 pi/(a+1). 

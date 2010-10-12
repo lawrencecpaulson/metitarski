@@ -2,7 +2,7 @@
 
 fof(exists2,conjecture, ! [Y] : ? [X] : sinh(X) > Y).
 
+% SLOW, Processor time: 92.490 = 0.195 (Metis) + 92.295 (QEPCAD)
+
 include('Axioms/general.ax').
-include('Axioms/hyperbolic.ax').
-include('Axioms/exp-lower.ax').
-include('Axioms/exp-upper.ax').
+include('Axioms/sinh-lower.ax').

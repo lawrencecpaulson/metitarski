@@ -1,0 +1,13 @@
+%---- Sine Problem
+
+fof(sin_problem_344,conjecture, ! [X,Y,Z] : ((0.1 < X & X < 3 & 0.1 < Y & Y < 3 & 0.1 < Z & Z < 3) => abs(sin(X+Y+Z)) < sin(X) + sin(Y) + sin(Z))).
+
+% Source: Analytic Inequalities, D.S.Mitrinovic
+% 3.4.4: If 0 < x_i < pi, then |sin(x_1 + ... + x_n)| < sin(x_1) + ... + sin(x_n)
+
+% Very difficult to prove even with restricted variable ranges. Slow QEPCAD calls.
+
+include('Axioms/general.ax').
+include('Axioms/abs.ax').
+include('Axioms/sin.ax').
+

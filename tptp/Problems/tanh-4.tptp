@@ -3,7 +3,7 @@
 fof(tanh_4,conjecture, ! [X] : -tanh(X) <= tanh(1-X) ).
 
 % Source: LCP
-% I don't know of any bounds that suffice to prove this fact for all X.
+% Not provable because X is unbounded
 % More generally, tanh(a-X) >= -tanh(X)    for a>=0
 
 include('Axioms/general.ax').

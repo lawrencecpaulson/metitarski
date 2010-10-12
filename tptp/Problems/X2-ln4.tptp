@@ -2,6 +2,8 @@
 
 fof(exists2,conjecture, ? [X,Y] : ln(X)+ln(Y) > ln(X+Y)).
 
+% Apparently very difficult and never proved (10/2010).
+
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').

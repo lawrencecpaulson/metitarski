@@ -2,6 +2,8 @@
 
 fof(log_upper_bound_problem_21,conjecture, ! [X,Y] : ((0 < X & 0 <= Y & Y^2 = X^2 + X) =>  ln(1 + 1/X) < 1/Y) ).
 
+% Probably not provable as X approaches zero: the argument of log approaches infinity
+
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.18: For x > 0, 2/2x+1 < log(1+1/x) < 1 / sqrt(x^2+x)
 
@@ -12,3 +14,4 @@ fof(log_upper_bound_problem_21,conjecture, ! [X,Y] : ((0 < X & 0 <= Y & Y^2 = X^
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').
+include('Axioms/ln-extended.ax').

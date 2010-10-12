@@ -2,6 +2,7 @@
 
 fof(tan_problem_5,conjecture, ![X] : ((-pi/2 <= X & X < pi/2) => tan(X/2) <= sqrt(1 - cos(X))) ).
 
+% Not provable because pi is not known exactly.
 % Source: LCP
 
 include('Axioms/general.ax').

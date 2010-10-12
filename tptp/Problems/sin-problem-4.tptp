@@ -2,6 +2,8 @@
 
 fof(sin_problem_4,conjecture, ! [X] : ((0 < X & X < 1) => pi < sin (pi*X) / (X*(1-X)))).
 
+% Not provable because pi is not known exactly.
+
 % Source: Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables, Milton Abramowitz and Irene A. Stegun.
 % 4.3.82 pi < sin pi x / x (1-x) <= 4 (0 < x < 1)
 
