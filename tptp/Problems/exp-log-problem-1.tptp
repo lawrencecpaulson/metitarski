@@ -11,4 +11,3 @@ include('Axioms/exp-lower.ax').
 include('Axioms/exp-general.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/ln-lower.ax').
-include('Axioms/ln-general.ax').

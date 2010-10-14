@@ -8,4 +8,3 @@ fof(log_lower_bound_problem_24,conjecture, ! [X] : (0 < X =>  X + X^2/2 - X^3/6 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
-include('Axioms/ln-general.ax').

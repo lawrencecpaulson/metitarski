@@ -1,12 +1,12 @@
 %---- Cosine Problem
 
-fof(cos_problem_1,conjecture, ! [X] : ((0 < X & X < 100/201) => cos(pi*X) > 1 - 2*X) ).
+fof(cos_problem_1,conjecture, ! [X] : ((0 < X & X < 1/2 - 2.1*10^-8) => cos(pi*X) > 1 - 2*X) ).
 
-%Moving slightly below 1/2 makes it trivial.
+% Limiting X to slightly below 1/2 makes it trivial.
 
-% Source: Analytic Inequalities, D.S.Mitrinovic
-% 3.4.9 If 0 < r < 1/2, then cos pi r > 1 - 2r
+% Source: Analytic Inequalities, D.S.Mitrinovic, page 237
+% 3.4.9 If 0 < r < 1/2, then cos (pi r) > 1 - 2r
 
 include('Axioms/general.ax').
-include('Axioms/cos.ax').
+include('Axioms/cos-extended.ax').
 include('Axioms/pi.ax').

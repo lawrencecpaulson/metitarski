@@ -7,6 +7,5 @@ fof(two_variable_problem_9,conjecture, ! [X,Y] : ((0 < Y & Y < X) => (1/2)*(Y+X)
 % This problem is a variant of two-variable-problem-1.tptp.
 
 include('Axioms/general.ax').
-include('Axioms/ln-general.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
