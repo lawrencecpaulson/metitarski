@@ -27,7 +27,7 @@ fof(Nichols_Plot_Disk_Drive_Meets_3_1,conjecture, ! [X] : (9601/512 <= X => (28*
 
 include('Axioms/general.ax').
 
-cnf(sqrt_lower_bound_scaled_1,axiom,
+cnf(sqrt_lower_bound_1_scaled,axiom,
     ( ~ 0 <= X
     | ~ lgen(R, Y, (2*10^14)*X*(X + 2.5*10^27) / (X^2 + (1.5*10^28)*X + 6.25*10^54))
     | lgen(R,Y,sqrt(X)) )).

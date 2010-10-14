@@ -33,7 +33,7 @@ include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/pi.ax').
 
-cnf(sqrt_lower_bound_scaled_1,axiom,
+cnf(sqrt_lower_bound_1_scaled,axiom,
     ( ~ 0 <= X
     | ~ lgen(R, Y, 4*10^14*X*(X + 10^28) / (X^2 + 6*10^28*X + 10^56))
     | lgen(R,Y,sqrt(X)) )).

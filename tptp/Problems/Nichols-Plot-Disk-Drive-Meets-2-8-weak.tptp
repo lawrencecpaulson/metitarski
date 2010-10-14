@@ -27,6 +27,5 @@ include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
-include('Axioms/ln-general.ax').
 include('Axioms/pi.ax').
 

@@ -1,9 +1,12 @@
 %---- Analysis of an Inverted Pendulum that Fails to Meet its Requirements
 
-fof(Nichols_Plot_Inverted_Pendulum_Fails_1_5,conjecture, ! [X] : ((X = 79/64) => ((4.347) * ln((4250^2)*(15132100*X^10 + 1024027285*X^8 + 21404723599*X^6 + 129098541721*X^4 + 15328072984*X^2 + 277555600) / (3783025*X^6 + 217230815*X^4 + 3120782021*X^2 + 69388900)^2) > ((12/pi)*(arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660))) - 6)) ) ).
+fof(Nichols_Plot_Inverted_Pendulum_Fails_1_5,conjecture, ! [X] : ((X = 79/64) => (4.347 * ln((4250^2)*(15132100*X^10 + 1024027285*X^8 + 21404723599*X^6 + 129098541721*X^4 + 15328072984*X^2 + 277555600) / (3783025*X^6 + 217230815*X^4 + 3120782021*X^2 + 69388900)^2) > ((12/pi)*(arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660))) - 6)) ) ).
 
 % Something is very wrong here! In the original problem, the left side evaluates to -5.9151, 
 % while the right-hand side evaluates to -6.0040... only the original problem has lhs<rhs!!
+
+% The weak version eliminates a logarithm and a square root from the left-hand side.
+% We eliminate the square root by squaring the argument of logarithm and halving the result.
 
 % The denominator goes to zero when u = +/- 0.202... (and two imaginary roots).
 
@@ -27,6 +30,5 @@ include('Axioms/atan-upper.ax').
 include('Axioms/atan-extended.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
-include('Axioms/ln-general.ax').
 include('Axioms/pi.ax').
 

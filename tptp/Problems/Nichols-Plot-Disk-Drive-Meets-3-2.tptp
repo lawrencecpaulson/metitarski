@@ -29,7 +29,7 @@ fof(Nichols_Plot_Disk_Drive_Meets_3_2,conjecture, ! [X] : ((0 < X & X <= 1347/12
 include('Axioms/general.ax').
 include('Axioms/sqrt-lower.ax').
 
-cnf(sqrt_upper_bound_scaled_1,axiom,
+cnf(sqrt_upper_bound_1_scaled,axiom,
     ( ~ 0 <= X
     | ~ lgen(R, (1/96000000000000)*(X^2+3456000000000000000000000000*X+331776000000000000000000000000000000000000000000000000)/(X+576000000000000000000000000), Y)
     | lgen(R,sqrt(X),Y) )).

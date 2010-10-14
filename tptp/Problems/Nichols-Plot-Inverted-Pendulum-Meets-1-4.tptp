@@ -1,10 +1,9 @@
 %---- Analysis of an Inverted Pendulum that Meets its Requirements
 
+fof(Nichols_Plot_Inverted_Pendulum_Meets_1_4,conjecture,(! [X] : ((157/128 <= X & X <= 129/32) => (-5*10^-4 <= arctan((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) & arctan((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) <= pi/4 + 2*10^-4) ))).
 
-fof(Nichols_Plot_Inverted_Pendulum_Meets_1_4,conjecture,(! [X] : ((157/128 <= X & X <= 129/32) => (0 <= arctan((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) & arctan((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) <= pi/4) ))).
-
-% proved in 8139.463 secs.
-
+% This problem contains an error. The quantity above is supposed to lie between 0 and pi/4.
+% Maple shows it exceeds its lower bound by -4.18*10^-4 and its upper bound by 1.5*10^-4.
 
 % Source 1: Applications of Real Number Theorem Proving in PVS
 % Author: H. Gottliebsen, R. Hardy, O. Lightfoot, and U. Martin
@@ -25,9 +24,9 @@ fof(Nichols_Plot_Inverted_Pendulum_Meets_1_4,conjecture,(! [X] : ((157/128 <= X 
 % The denominator goes to zero
 %      when u = +/- 0.19876!   (There are also two imaginary roots.)
 
-
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
+include('Axioms/atan-extended.ax').
 include('Axioms/pi.ax').
 
