@@ -37,6 +37,8 @@ val TEST = ref false;
 
 val TPTP : string option ref = ref NONE;
 
+val cpu_limit = ref 60;
+
 val ITEMS = ["name","goal","clauses","size","category","proof","saturation"];
 
 val extended_items = "all" :: ITEMS;
@@ -80,6 +82,9 @@ in
       description = "hide ITEM (see below for list)",
       processor =
         beginOpt (enumOpt extended_items endOpt) (fn _ => fn s => hide s)},
+     {switches = ["--time"], arguments = ["positive integer"],
+      description = "processor time limit (in seconds)",
+      processor = intOpt (SOME 0, NONE) endOpt (fn k => cpu_limit := k)},
      {switches = ["--maxweight"], arguments = ["positive integer"],
       description = "maximum weight of a retained clause",
       processor = intOpt (SOME 0, NONE) endOpt Waiting.set_maxweight},
@@ -496,6 +501,21 @@ fun sig_xcpu_handler i = (print ("Processor time limit exceeded...\n"); Thread.T
 fun sig_int_handler i = (print ("Interrupt signal received...\n"); Thread.Thread.broadcastInterrupt());
 fun sig_alrm_handler i = (print ("Alarm signal received...\n"); Thread.Thread.broadcastInterrupt());
 
+(*creates a new thread that monitors the cpu usage and sends an interrupt to every thread
+  within a second of detecting that the total usage has exceeded the limit.--DCJM*)
+fun monitor_cpu t =
+  let fun poll cpuT =
+        let val {usr, sys} = Timer.checkCPUTimer cpuT
+        in
+	  if usr > t   (*or, usr+sys to include system kernel time*)
+	  then Thread.Thread.broadcastInterrupt()
+	  else sleeping (cpuT, Time.fromSeconds 1)
+        end
+      and sleeping (cpuT,w) = (OS.Process.sleep w; poll cpuT)
+  in
+     Thread.Thread.fork(fn () => sleeping(Timer.startCPUTimer(), t), [])
+  end;
+
 (*LCP: export from Poly/ML requires these declarations to be made within a function!
    also our version performs process communication.*)
 fun metis () =
@@ -507,9 +527,14 @@ let
   val _ = Signal.signal (Qepcad.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
   val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
   val _ = Signal.signal (Posix.Signal.alrm, Signal.SIG_HANDLE sig_alrm_handler);
-  val () = if null work then usage "no input problem files" else ();
+  val mcpu = if null work then usage "no input problem files" 
+          else monitor_cpu (Time.fromSeconds (!cpu_limit));
 
   val success = proveAll Tptp.defaultMapping work
+    handle Thread.Thread.Interrupt => 
+         if Thread.Thread.isActive mcpu 
+         then fail_cleanly ("Unknown interrupt")
+         else fail_cleanly ("Processor time limit exceeded")
 in
   Qepcad.close_qepcad false;  
   print ("Maximum weight in proof search: " ^ Int.toString (Real.floor (!Waiting.maxweight_used)) ^ "\n");

@@ -24,16 +24,11 @@ GetOptions ('time=i' => \$timelim, 'threads=i' => \$maxthreads, 'decimals=i' => 
             'verbose=i' => \$verbose, 'suffix=s' => \$suffix)
   or die "usage: [--time=i] [--threads=i] [--decimals=i] [--tptp=s] [--maxweight=i] [--stdout] [--tstp] [--proofs] [--verbose=i] [--suffix=s] <files>\n";
 
-my $options=$ENV{'OPTS'};
-
-if (not(defined($options)))
-   {$options=" --time $timelim"};
-
 my $current_date = localtime;
 my ($sec,$min,$hour,$mday,$mon,$year) = localtime; 
 my $yyyymmdd = sprintf "%4d-%02d-%02d", $year+1900, $mon+1, $mday;
 
-my $switches = " --verbose $verbose";
+my $switches = " --verbose $verbose --time $timelim";
 $switches .= $tstp == 1 ? " --tstp" : "";
 $switches .= $tstp + $proofs >= 1 ? " --show proof" : "";
 $switches .= $qlimit == 0 ? "" : " --qlimit $qlimit";
@@ -55,8 +50,15 @@ chomp (my $metitpath=`which metit`);
 my $metit="/tmp/$user-metit$$";
 system "/bin/cp", $metitpath, $metit;
 
+my $logfilename = "STATUS-Metit-$yyyymmdd-$timelim";
+if (defined($suffix)) {
+  $logfilename .= "-$suffix.log"
+} else {
+  $logfilename .= ".log"
+};   
 my $tmpfilename = "/tmp/$user-runmetit$$";
 unless ($stdout) {
+  open LOGFILE, ">$logfilename" or die "can't open the log file: $!";
   open TMPFILE, ">$tmpfilename" or die "can't create the tmp file: $!";
   select TMPFILE;
 }
@@ -73,11 +75,7 @@ foreach my $file (@ARGV) {
   my (@pathcomps)=split(/\//, $file);   #components of pathname: last is filename
   my ($probname)=split(/\./, $pathcomps[-1]);   #problem name is filename minus extension
   my $outcome = "timed out";  my $cputime=-1;  my $qepcadtime=-1;  my $maxweightUsed=0;
-  eval {
-    local $SIG{ALRM} = sub { die "alarm\n" }; # NB: \n required
-    alarm ($timelim*4);
-    open Metit, "ulimit -S -t $timelim; $metit $switches $file |" 
-         or die "unable to launch metit: $!";
+  open Metit, "ulimit -S -t $timelim; $metit $switches $file |" or die "unable to launch metit: $!";
     while (<Metit>) {
       print if ($verbose || /ERROR/);
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
@@ -97,13 +95,8 @@ foreach my $file (@ARGV) {
         close TSTP;
       }
     }
-    alarm 0;
-  };
-  if ($@) {
-      die unless $@ eq "alarm\n";   # propagate unexpected errors
-      # timed out
-  }
   close Metit;
+  print STDOUT "$probname " if ($outcome eq "proved" and not($stdout));
   print "$probname; $outcome; $cputime; $qepcadtime; $maxweightUsed\n";
   $manager->finish;
 }
@@ -111,6 +104,9 @@ $manager->wait_all_children;
 
 chomp (my $hostname=`hostname -s`);
 chomp (my $version=`$metit -v`);
+
+#Now delete the copied executable
+system "/bin/rm", $metit;
 
 my $nproblems=0;  #total number of problems
 my $nproved=0;    #number proved
@@ -121,15 +117,8 @@ my $totalRCFTime=0;
 
 unless ($stdout) {
   close TMPFILE;
-  my $logfilename = "STATUS-Metit-$yyyymmdd-$timelim";
-  if (defined($suffix)) {
-    $logfilename .= "-$suffix.log"
-  } else {
-    $logfilename .= ".log"
-  };   
-  open LOGFILE, ">$logfilename" or die "can't open the log file: $!";
   select LOGFILE;
-  print "$version run on host $hostname ($current_date) with $options $switches\n";
+  print "$version run on host $hostname ($current_date) with $switches\n";
   print "Session ", $suffix, "\n" if (defined($suffix));
   
   open Log, "sort --ignore-case $tmpfilename |" or die "unable to open $tmpfilename: $!";
@@ -168,8 +157,8 @@ unless ($stdout) {
   print "Elapsed time";
   printf " %d days", $day if ($day > 0);
   printf " %d:%02d:%02d\n", $hour, $min, $sec;
-  system "/bin/rm", $metit;
   system "/bin/rm", $tmpfilename;
+  print STDOUT "\n";
   
   # protection!
   system "/bin/chmod", "444", $logfilename;
