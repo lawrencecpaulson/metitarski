@@ -1,7 +1,7 @@
 %---- Nichols Plot Problem
 
 fof(nichols_plot_1,conjecture, ! [X] : ((0.423 <= X & X <= 0.766) => 
-    (-1.5 <= arctan((797*X^6 + 14382*X^4 + 755*X^2 - 3194) / (800*X^8 + 48035*X^6 + 12054*X^4 - 1597*X^2 + 55)) | 
+    (-1.5 <= arctan((797*X^6 + 14382*X^4 + 755*X^2 - 3194) / (800*X^8 + 48035*X^6 + 12054*X^4 - 1597*X^2 + 55)) &
      arctan((797*X^6 + 14382*X^4 + 755*X^2 - 3194) / (800*X^8 + 48035*X^6 + 12054*X^4 - 1597*X^2 + 55)) <= 0.5))).
 
 % Source: Interactions Between PVS and Maple in Symbolic Analysis of Control Systems
