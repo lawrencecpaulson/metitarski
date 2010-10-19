@@ -38,12 +38,14 @@ message of the following format:
 To run MetiTarski on an individual problem, use the binary executable, metit. 
 here is an example:
 
-	 metit --verbose 0 --show proof atan-problem-15.tptp --tptp ..
+	 metit --verbose 0 --show proof --tptp .. atan-problem-15.tptp
 
 Here we see three options being given. The first suppresses all prover output
 apart from the final result. The second requests the prover to display the final proof.
 The default value of "verbose" is 1, whilst 2 presents more detail. The third option
-specifies the TPTP directory.
+specifies the TPTP directory. The last item on the command line is the filename
+containing the problem; you may put a series of file names here and the problems
+will be attempted sequentially.
 
 Release 1.4 introduced experimental, limited support for problems involving
 existential quantification. In the supplied set of problems, the existential
@@ -56,6 +58,8 @@ The following options are the most important.
 
 --show proof
       A proof (if found) will be produced on the standard output.
+--time <integer>
+      limits the processor time used in the proof attempt (default 60 seconds)
 -t or --verbose <0..10>
       specifies the degree of verbosity for the proof search
 --tptp <dir>
@@ -76,15 +80,26 @@ PERL SCRIPTS
 Directory scripts contains Perl scripts that are useful for generating and running
 problem sets: runmetit and addaxioms.
 
-To run MetiTarski on a problem directory, use the Perl script runmetit. 
+MetiTarski can itself be given a list of problems to solve, each in separate files,
+but the Perl script runmetit provides more flexibility. It is especially useful when 
+many problems are to be attempted, each for a limited time. It delivers a logfile of results.
+Here, we use runmetit to run MetiTarski on a directory of problems. 
 
 	runmetit.pl --time 10 --proofs --tptp $HOME/metit-1.2/tptp
 
-The option --time limits the processor time in seconds, but the time limit  
-applies independently to the parent (Metis) process and child (QEPCAD) process.
-Therefore, each run can take up to double the specified time. The option --proofs
-produces proofs as new files having the same names as the original problems.
-Other options are documented in the script itself.
+Here is a summary of the most common options. Others are documented in the script itself.
+
+--time limits the processor time in seconds, but the time limit applies independently to the 
+  parent (Metis) process and child (QEPCAD) process. Therefore, each run can take up to 
+  double the specified time. 
+
+--proofs produces proofs as new files, in a directory entitled Proofs-Metit-yyyy-mm-dd.
+
+--threads (default 2) specifies the maximum number of threads to be used in parallel.
+  (Too many threads may crash your machine!)
+  
+A log file summarising the outcomes for all the problems will be stored in a file entitled
+STATUS-Metit-yyyy-mm-dd.  
 
 The addaxioms script expands "include" directives at the source level in a set
 of problem files, creating a directory of problem files in which each occurrence
