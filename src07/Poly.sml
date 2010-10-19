@@ -418,6 +418,8 @@ fun simp_eq_zero (Fn("abs",[t]), lits) =
        (make_Atom("<=",[t, zero])) :: lits)
   | simp_eq_zero (Fn("sqrt",[t]), lits) = 
       (make_Atom("<=",[t, zero]), lits)
+  | simp_eq_zero (Fn("cbrt",[t]), lits) = 
+      (make_Atom("=",[t, zero]), lits)
   | simp_eq_zero (Fn("*",[t, Rat r]), lits) =
       if Rat.eq (r, Rat.zero) then raise Bug "simp_eq_zero"
       else (make_Atom("=",[t, zero]), lits)
@@ -437,6 +439,8 @@ fun simp_le_zero (Fn("arctan",[t]), lits) =
   | simp_le_zero (Fn("tanh",[t]), lits) = 
       (make_Atom("<=",[t, zero]), lits)
   | simp_le_zero (Fn("sqrt",[t]), lits) = 
+      (make_Atom("<=",[t, zero]), lits)
+  | simp_le_zero (Fn("cbrt",[t]), lits) = 
       (make_Atom("<=",[t, zero]), lits)
   | simp_le_zero (Fn("*",[t, Rat r]), lits) =
       (case Rat.compare (r, Rat.zero) of
@@ -459,6 +463,8 @@ fun simp_ge_zero (Fn("arctan",[t]), lits) =
   | simp_ge_zero (Fn("tanh",[t]), lits) =
       (make_Atom("<=",[zero, t]), lits)
   | simp_ge_zero (Fn("sqrt",[t]), lits) = (Formula.True, lits)
+  | simp_ge_zero (Fn("cbrt",[t]), lits) =
+      (make_Atom("<=",[zero, t]), lits)
   | simp_ge_zero (Fn("*",[t, Rat r]), lits) =
       (case Rat.compare (r, Rat.zero) of
       	   GREATER => (make_Atom("<=",[zero, t]), lits)

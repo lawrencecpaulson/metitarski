@@ -50,6 +50,7 @@ val non_uniformWeight_map =
     ("arccos", 5000),
     ("arctan", 2500),
     ("sqrt", 2500),
+    ("cbrt", 2500),
     ("abs", 20000),  (*gives markedly better results for slowest abs problems*)
     ("/", 175)];
 
@@ -73,7 +74,8 @@ val subterm_coeff_map =
     ("sinh", 100),
     ("cosh", 100),
     ("tanh", 100),
-    ("sqrt", 100)];
+    ("sqrt", 100),
+    ("cbrt", 100)];
 
 fun subterm_coeff s = 
   case StringMap.peek subterm_coeff_map s of
