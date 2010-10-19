@@ -1,0 +1,10 @@
+%---- Sine-Cosine Problem
+
+fof(sin_cos_problem_346b,conjecture, ![X] : ((0 < X & X <= 1.5707) => 10^-12 + cos(X/1.73205) >= cbrt(cos(X)) )).
+
+% Source: Analytic Inequalities, D.S.Mitrinovic (3.4.6), page 236 
+
+include('Axioms/general.ax').
+include('Axioms/cos.ax').
+include('Axioms/cos-extended.ax').
+include('Axioms/cbrt-upper.ax').

@@ -1,0 +1,7 @@
+%---- Cube Root Problem
+
+fof(cbrt_problem_2,conjecture, ![X,Y] : ((0.075 < X & X < 3 & 0.075 < Y & Y < 3) => (cbrt(X+Y) < cbrt(X) + cbrt(Y))) ).
+
+include('Axioms/general.ax').
+include('Axioms/cbrt-lower.ax').
+include('Axioms/cbrt-upper.ax').

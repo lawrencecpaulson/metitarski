@@ -1,0 +1,14 @@
+%---- Sine-Cosine Problem
+
+fof(sin_cos_problem_346b,conjecture, ![X] : ((0 < X & X <= 1.5707) => cos(X/sqrt(3)) >= cbrt(cos(X)) )).
+
+% Source: Analytic Inequalities, D.S.Mitrinovic (3.4.6), page 236 
+
+include('Axioms/general.ax').
+include('Axioms/cos.ax').
+include('Axioms/sqrt-lower.ax').
+include('Axioms/sqrt-upper.ax').
+include('Axioms/cbrt-upper.ax').
+
+% This axiom is essential: many terms of the form sqrt(3) are multiplied together
+cnf(sqrt_squared, axiom, X < 0 | sqrt(X)*sqrt(X) = X).
