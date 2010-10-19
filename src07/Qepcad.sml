@@ -209,8 +209,6 @@ end;
 (* Calling qepcad from ML.                                                *)
 (* ---------------------------------------------------------------------- *)
 
-exception Crash and CPU_Exceeded;
-
 fun string_of_signal s =
   if s = Posix.Signal.hup then "Hangup"
   else if s = Posix.Signal.ill then "Illegal instruction"
@@ -260,18 +258,17 @@ fun open_qepcad() = case !qe_proc of
       	qe_proc := SOME (proc,instr,outstr); (proc,instr,outstr)
       end;
 
+(*We don't want orphaned QEPCAD processes piling up...*)
 fun close_qepcad ignore_outcome = case !qe_proc of
     SOME (proc,instr,outstr) =>
       let
 	val _ = Unix.kill (proc, Posix.Signal.kill)
 	val status = Unix.fromStatus (Unix.reap proc)
       in 
-        TextIO.closeOut outstr; TextIO.closeIn instr; 
 	if ignore_outcome orelse mem status [Unix.W_EXITED, Unix.W_SIGNALED 9] then () 
 	else if status = Unix.W_SIGNALED sigxcpu
-	then (print ("Processor time limit exceeded for QEPCAD\n"); 
-	      OS.Process.exit OS.Process.failure)
-	else (print ("****ERROR: exit status = " ^ stringOfStatus status ^ "\n"); raise Crash)
+	then print "Processor time limit exceeded for QEPCAD\n"
+	else print ("****ERROR: exit status = " ^ stringOfStatus status ^ "\n")
       end
   | NONE => ();
 
@@ -340,7 +337,7 @@ fun call_qepcad' [] [] fm = false    (*no variables, so abandon*)
 	      close_qepcad true; raise (Error s))
 	| exn => 
 	     (print "Exception raised within QEPCAD call\n"; 
-	      close_qepcad true; raise exn)
+	      close_qepcad true; OS.Process.exit OS.Process.failure)
 
 val fmlOfClause = Formula.listMkDisj o map Literal.toFormula o LiteralSet.toList;
 

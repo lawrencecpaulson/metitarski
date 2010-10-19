@@ -157,7 +157,7 @@ fun runtime_msg () =
 
 (*Close, print runtime, quit.*)
 fun fail_cleanly msg =
-  (print (msg ^ ": Terminating...\n"); 
+  (print msg; 
    Qepcad.close_qepcad true;  
    print (runtime_msg());
    OS.Process.exit OS.Process.failure);
@@ -476,14 +476,12 @@ in
     handle
        IO.Io {name,function,...} => 
 	 fail_cleanly ("Exception IO raised: name = " ^ name ^ 
-		 " function = " ^ function ^ "  file = " ^ filename ^"\n")
-     | Parse.NoParse => fail_cleanly ("Can't parse file " ^ filename)
+		 " function = " ^ function ^ "  file = " ^ filename ^ "\n")
+     | Parse.NoParse => fail_cleanly ("Can't parse file " ^ filename ^ "\n")
      | Thread.Thread.Interrupt => raise Thread.Thread.Interrupt
-     | Error s => fail_cleanly (PROGRAM^" failed:\n" ^ s ^ "  file = " ^ filename)
-     | Bug s => fail_cleanly ("BUG found in "^PROGRAM^" program:\n" ^ s^ "  file = " ^ filename)
-     | Qepcad.Crash => fail_cleanly "QEPCAD crashed!\n"
-     | Qepcad.CPU_Exceeded => fail_cleanly ("Processor time limit exceeded (QEPCAD)\n")
-     | _ => fail_cleanly ("Exception raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename)
+     | Error s => fail_cleanly (PROGRAM^" failed:\n" ^ s ^ "  file = " ^ filename ^ "\n")
+     | Bug s => fail_cleanly ("BUG found in "^PROGRAM^" program:\n" ^ s^ "  file = " ^ filename ^ "\n")
+     | _ => fail_cleanly ("Exception raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename ^ "\n")
 
   fun proveAll mapping filenames =
       List.all
@@ -533,12 +531,12 @@ let
   val success = proveAll Tptp.defaultMapping work
     handle Thread.Thread.Interrupt => 
          if Thread.Thread.isActive mcpu 
-         then fail_cleanly ("Unknown interrupt")
-         else fail_cleanly ("Processor time limit exceeded")
+         then fail_cleanly ""
+         else fail_cleanly "Processor time limit exceeded\n"
 in
   Qepcad.close_qepcad false;  
   print ("Maximum weight in proof search: " ^ Int.toString (Real.floor (!Waiting.maxweight_used)) ^ "\n");
   print (runtime_msg());
   exit {message = NONE, usage = false, success = success}
 end
-handle _ => fail_cleanly "EXCEPTION RAISED";
+handle _ => fail_cleanly "Unknown exception raised\n";
