@@ -63,6 +63,14 @@ unless ($stdout) {
   select TMPFILE;
 }
 
+$SIG{INT} = 'clean_up';        # if keyboard interrupt, kill jobs and tmp files
+sub clean_up {
+  system "killall", $metit; 
+  unlink $metit;
+  unlink $tmpfilename;
+  die ("Interrupted. Exiting...\n");
+}
+
 my $proofdir = "Proofs-Metit-$yyyymmdd-$timelim";
 $proofdir .= "-$suffix" if (defined($suffix));   
 mkdir $proofdir, 0755 or die "Cannot make proof directory $proofdir$: $!" if ($proofs);
@@ -74,7 +82,7 @@ foreach my $file (@ARGV) {
   $manager->start and next;
   my (@pathcomps)=split(/\//, $file);   #components of pathname: last is filename
   my ($probname)=split(/\./, $pathcomps[-1]);   #problem name is filename minus extension
-  my $outcome = "timed out";  my $cputime=-1;  my $qepcadtime=-1;  my $maxweightUsed=0;
+  my $outcome = "timed out";  my $cputime=0;  my $qepcadtime=0;  my $wgt=0;
   open Metit, "ulimit -S -t $timelim; $metit $switches $file |" or die "unable to launch metit: $!";
     while (<Metit>) {
       print if ($verbose || /ERROR/);
@@ -83,7 +91,7 @@ foreach my $file (@ARGV) {
       $outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
       $cputime = "$1" if (/Processor time:\s+([0-9:.]+)/);
       $qepcadtime = "$1" if (/\s+([0-9:.]+) \(QEPCAD\)/);
-      $maxweightUsed = $1 if (/Maximum weight in proof search:\s+([0-9:.]+)/);
+      $wgt = $1 if (/Maximum weight in proof search:\s+([0-9:.]+)/);
       if (/SZS output start CNFRefutation/) {
         $proofpresent=1;
         open TSTP, ">$proofdir/$probname.tstp" or die "can't open the proof output file: $!";
@@ -97,7 +105,7 @@ foreach my $file (@ARGV) {
     }
   close Metit;
   print STDOUT "$probname " if ($outcome eq "proved" and not($stdout));
-  print "$probname; $outcome; $cputime; $qepcadtime; $maxweightUsed\n";
+  print "$probname; $outcome; $cputime; $qepcadtime; $wgt\n";
   $manager->finish;
 }
 $manager->wait_all_children; 
@@ -106,7 +114,7 @@ chomp (my $hostname=`hostname -s`);
 chomp (my $version=`$metit -v`);
 
 #Now delete the copied executable
-system "/bin/rm", $metit;
+unlink $metit;
 
 my $nproblems=0;  #total number of problems
 my $nproved=0;    #number proved
@@ -124,11 +132,13 @@ unless ($stdout) {
   open Log, "sort --ignore-case $tmpfilename |" or die "unable to open $tmpfilename: $!";
   my $maxweightUsed=0; 
   while (<Log>) {
-    my ($probname,$outcome,$cputime,$qepcadtime,$wgt) = /([^;]+); ([^;]+); ([^;]+); ([^;]+); ([^;]+)/;
+    my ($probname,$outcome,$cputime,$qepcadtime,$wgt) =
+        /([^;\s]+); ([\w\s]+); ([\d.]+); ([\d.]+); ([\d]+)/;
     next if (/ERROR/ or not (defined($probname)));
     print $probname, "; ", $outcome;
     printf $cputime_fmt, $cputime if ($outcome eq "proved");
     printf "$cputime_fmt (QEPCAD)", $qepcadtime if (defined $cputime and $qepcadtime > 1 + $cputime/3);
+    print ", max weight = $wgt" if ($outcome eq "proved" and $wgt > 500);
     print "\n";
     $nproblems++;
     if ($outcome eq "proved") {
@@ -141,7 +151,7 @@ unless ($stdout) {
   }
   close Log;
 
-  print "\nMaximum weight in proof search: $maxweightUsed";
+  print "\nMaximum weight in successful proofs: $maxweightUsed\n";
   printf "Total cputime for proofs: %7.1f; %7.1f (QEPCAD)\n", $totalTime, $totalRCFTime;
   printf "Maximum cputime: %7.1f\n", $maxTime;
   
@@ -157,7 +167,7 @@ unless ($stdout) {
   print "Elapsed time";
   printf " %d days", $day if ($day > 0);
   printf " %d:%02d:%02d\n", $hour, $min, $sec;
-  system "/bin/rm", $tmpfilename;
+  unlink $tmpfilename;
   print STDOUT "\n";
   
   # protection!
