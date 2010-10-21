@@ -155,7 +155,10 @@ end;
 (* Adding new clauses.                                                       *)
 (* ------------------------------------------------------------------------- *)
 
-val maxweight = ref 1.0e9;
+(*Limiting the weight of retained clauses reduces memory usage, which can be critical
+  when multiple jobs are executed. The maximum weight observed in a proof is 754.
+  600 should be ample even for a 10-minute run.*)
+val maxweight = ref 600.0;     
 val maxweight_used = ref 0.0;
 
 fun set_maxweight w = maxweight := Real.fromInt w;
