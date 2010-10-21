@@ -47,7 +47,8 @@ my $user = $ENV{USER};
 
 #Create a separate copy of the executable, allowing this run to proceed undisturbed
 chomp (my $metitpath=`which metit`);
-my $metit="/tmp/$user-metit$$";
+my $metitbase="$user-metit$$";
+my $metit="/tmp/$metitbase";
 system "/bin/cp", $metitpath, $metit;
 
 my $logfilename = "STATUS-Metit-$yyyymmdd-$timelim";
@@ -65,7 +66,7 @@ unless ($stdout) {
 
 $SIG{INT} = 'clean_up';        # if keyboard interrupt, kill jobs and tmp files
 sub clean_up {
-  system "killall", $metit; 
+  system "killall", $metitbase; 
   unlink $metit;
   unlink $tmpfilename;
   die ("Interrupted. Exiting...\n");
