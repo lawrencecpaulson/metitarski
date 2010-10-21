@@ -5,6 +5,9 @@
 % 04-04-2008: checked using Maple
 % 09-04-2008: made the bounds more precise, and exact at 1
 
+% This obvious fact benefits some proofs.
+cnf(sqrt_squared, axiom, X < 0 | sqrt(X)*sqrt(X) = X).
+
 %---- Sqrt Lower Bound Definitions (n=0)
 
 cnf(sqrt_lower_bound_0,axiom,
@@ -32,3 +35,4 @@ cnf(sqrt_lower_bound_2_large,axiom,
     ( ~ 1 <= X
     | ~ lgen(R, Y, 32*X*(X+16)*(X^2+96*X+256)/(X^4+448*X^3+17920*X^2+114688*X+65536))
     | lgen(R,Y,sqrt(X)) )).
+

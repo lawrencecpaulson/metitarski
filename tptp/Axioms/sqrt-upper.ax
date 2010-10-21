@@ -4,6 +4,9 @@
 % 04-04-2008: checked using Maple
 % 09-04-2008: made the bounds more precise, and exact at 1
 
+% This obvious fact benefits some proofs.
+cnf(sqrt_squared, axiom, X < 0 | sqrt(X)*sqrt(X) = X).
+
 %---- Sqrt Upper Bound (n=0)
 
 cnf(sqrt_upper_bound_0,axiom,
