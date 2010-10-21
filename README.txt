@@ -60,8 +60,8 @@ The following options are the most important.
       A proof (if found) will be produced on the standard output.
 --time <integer>
       limits the processor time used in the proof attempt (default 60 seconds)
--t or --verbose <0..10>
-      specifies the degree of verbosity for the proof search
+-t or --verbose <0..3>
+      specifies the degree of verbosity for the proof search (default 1)
 --tptp <dir>
       specifies the TPTP installation directory
 --tstp
@@ -69,7 +69,9 @@ The following options are the most important.
 --full
       includes variable instantiations in proofs
 --maxweight <positive integer>
-      sets the maximum weight of a retained clause
+      sets the maximum weight of a retained clause (default 600).
+      Smaller values save memory but may cause MetiTarski to quit prematurely.
+      The maximum weight observed in a proof is 754.
 --qlimit <positive integer>
       specifies the maximum number of variables for QEPCAD
 -q or --quiet
