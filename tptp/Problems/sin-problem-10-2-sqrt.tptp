@@ -1,0 +1,11 @@
+%---- Sine Problem
+
+fof(sin_problem_10_2,conjecture, ! [X] : ((2 <= X & X <= 3) => sin (1/sqrt(X-1)) - 2 * sin (1/sqrt(X)) + sin (1/sqrt(X+1)) > 0)).
+
+% Source: LCP. Related to sin_problem_10. Similarly holds by Jensen's inequality.
+% The function sin(1/sqrt(x)) is convex for x>=1.
+
+include('Axioms/general.ax').
+include('Axioms/sin-extended.ax').
+include('Axioms/sqrt-lower.ax').
+include('Axioms/sqrt-upper.ax').
