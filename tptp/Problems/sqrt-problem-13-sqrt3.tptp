@@ -5,8 +5,8 @@ fof(sqrt_13,conjecture, ! [X] : ((0 <= X & X < 1) => (1.414 + 1/2)*(sqrt(1+X) - 
 % Theorem 1.3 of Ling Zhu. New Inequalities of Shafer-Fink Type for Arc Hyperbolic Sine.
 % Journal of Inequalities and Applications (2008). doi:10.1155/2008/368275
 
-%SLOW, Processor time: 158.078 = 155.578 (Metis) + 2.501 (QEPCAD)
-%No proof if 1/2 is reduced
+% SLOW, Processor time: 50.4 seconds
+% No proof if the padding of 1/2 on the right-hand side is reduced
 
 include('Axioms/general.ax').
 include('Axioms/sqrt-upper.ax').
