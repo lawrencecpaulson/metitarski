@@ -9,6 +9,3 @@ include('Axioms/cos.ax').
 include('Axioms/sqrt-lower.ax').
 include('Axioms/sqrt-upper.ax').
 include('Axioms/cbrt-upper.ax').
-
-% This axiom is essential: many terms of the form sqrt(3) are multiplied together
-cnf(sqrt_squared, axiom, X < 0 | sqrt(X)*sqrt(X) = X).
