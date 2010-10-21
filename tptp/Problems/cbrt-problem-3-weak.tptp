@@ -1,6 +1,6 @@
 %---- Cube Root Problem
 
-fof(cbrt_problem_3,conjecture, ![X,Y,Z] : ((0.1 < X & X < 3 & 0.1 < Y & Y < 3 & 0.1 < Z & Z < 3) => (cbrt(X+Y+Z) < cbrt(X) + cbrt(Y) + cbrt(Z)))).
+fof(cbrt_problem_3,conjecture, ![X,Y,Z] : ((0.1 < X & X < 3 & 0.1 < Y & Y < 3 & 0.1 < Z & Z < 3) => cbrt(X+Y+Z) < cbrt(X) + cbrt(Y) + cbrt(Z))).
 
 include('Axioms/general.ax').
 include('Axioms/cbrt-lower.ax').

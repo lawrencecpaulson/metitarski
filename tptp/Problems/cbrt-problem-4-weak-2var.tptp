@@ -1,6 +1,6 @@
 %---- Cube Root Problem
 
-fof(cbrt_problem_4,conjecture, ![X,Y] : ((0.005 < X & X < 360 & 0 <= Y & Y^3 = 2*X) => (Y < 2*cbrt(X))) ).
+fof(cbrt_problem_4,conjecture, ![X,Y] : ((0.005 < X & X < 360 & 0 <= Y & Y^3 = 2*X) => Y < 2*cbrt(X)) ).
 
 % Making one of the cube roots exact extends the range of X but only a little.
 

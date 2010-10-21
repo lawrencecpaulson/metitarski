@@ -1,6 +1,6 @@
 %---- Cube Root Problem
 
-fof(cbrt_problem_4,conjecture, ![X] : ((0.007 < X & X < 75) => (cbrt(2*X) < 2*cbrt(X))) ).
+fof(cbrt_problem_4,conjecture, ![X] : ((0.007 < X & X < 75) => cbrt(2*X) < 2*cbrt(X)) ).
 
 include('Axioms/general.ax').
 include('Axioms/cbrt-lower.ax').

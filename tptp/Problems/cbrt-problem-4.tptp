@@ -1,6 +1,6 @@
 %---- Cube Root Problem
 
-fof(cbrt_problem_4,conjecture, ![X] : (0 < X => (cbrt(2*X) < 2*cbrt(X))) ).
+fof(cbrt_problem_4,conjecture, ![X] : (0 < X => cbrt(2*X) < 2*cbrt(X)) ).
 
 % Our bounds are not adequate to prove this result at either end of the interval (0,infinity)
 
