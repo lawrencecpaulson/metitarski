@@ -122,13 +122,16 @@ fun qepcad_print_term t =
   | Term.Rat r => Rat.toString r
   | Term.Fn (s,[]) => no_underscores s
   | Term.Fn("-",[tm]) => "(-" ^ qepcad_print_term tm ^ ")"
-  | Term.Fn("^",[tm1,tm2]) => qepcad_infix_term "^" tm1 tm2
-  | Term.Fn("*",[tm1,tm2]) => qepcad_infix_term " " tm1 tm2
+  | Term.Fn("^",[tm1,tm2]) => qepcad_print_term tm1 ^ "^" ^ qepcad_print_term tm2
+  | Term.Fn("*",_)         => "(" ^ qepcad_print_prod t ^ ")"
   | Term.Fn("-",[tm1,tm2]) => qepcad_infix_term "-" tm1 tm2
   | Term.Fn("+",[tm1,tm2]) => qepcad_infix_term "+" tm1 tm2
   | Term.Fn(a,_) => raise Error ("qepcad_print_term: no match for " ^ a)
 and qepcad_infix_term sym p q =
-  "(" ^ qepcad_print_term p ^ sym ^ qepcad_print_term q ^ ")";
+  "(" ^ qepcad_print_term p ^ sym ^ qepcad_print_term q ^ ")"
+and qepcad_print_prod (Term.Fn("*",[tm1,tm2])) =  (*avoiding needless parentheses*)
+      qepcad_print_prod tm1 ^ " " ^ qepcad_print_prod tm2
+  | qepcad_print_prod t = qepcad_print_term t
 
 (* ------------------------------------------------------------------------- *)
 (* Printing of RCF atoms to qepcad.                                          *)
@@ -312,7 +315,13 @@ fun call_qepcad' [] [] fm = false    (*no variables, so abandon*)
 	   TextIO.output (to_qep, s ^ "\n"); TextIO.flushOut to_qep)
      val varlist = string_tuple (xvars@uvars)
      and fml = exquant xvars ^ uquant uvars ^ toString fm ^ "."
-     val result = (respond_to_prompt "Enter an informal description  between" "[]";
+     val result = if String.size fml >= 50000 
+                  (*sin-cos-problem-3 creates an 80,000 character string, making QEPCAD hang,
+                    but strings in excess of 20,000 characters are common.*)
+                  then raise Error ("Excessive QEPCAD input, " ^ 
+                               Int.toString (String.size fml) ^ " characters \n")
+                  else 
+                  (respond_to_prompt "Enter an informal description  between" "[]";
                    respond_to_prompt "Enter a variable list" varlist;
                    respond_to_prompt "Enter the number of free variables" "0";
                    respond_to_prompt "Enter a prenex formula" fml;
@@ -333,8 +342,8 @@ fun call_qepcad' [] [] fm = false    (*no variables, so abandon*)
    handle IO.Io {name,function,...} => 
 	     (print "IO error in QEPCAD call\n"; close_qepcad false; OS.Process.exit OS.Process.failure)
 	| Error s => 
-	     (print ("Exception Error raised within QEPCAD call\n" ^ s); 
-	      close_qepcad true; raise (Error s))
+	     (print ("Exiting: Exception Error raised within QEPCAD call\n" ^ s); 
+	      close_qepcad true; OS.Process.exit OS.Process.failure)
 	| exn => 
 	     (print "Exception raised within QEPCAD call\n"; 
 	      close_qepcad true; OS.Process.exit OS.Process.failure)
