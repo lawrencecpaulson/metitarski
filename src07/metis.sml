@@ -475,6 +475,8 @@ in
       end
     handle
        IO.Io {name,function,...} => 
+         if function = "TextIO.openIn" then (print ("File " ^ name ^ " not found!\n"); false)
+	 else 
 	 fail_cleanly ("Exception IO raised: name = " ^ name ^ 
 		 " function = " ^ function ^ "  file = " ^ filename ^ "\n")
      | Parse.NoParse => fail_cleanly ("Can't parse file " ^ filename ^ "\n")
