@@ -1,3 +1,24 @@
+* Corrected a serious error in the file atan-extended.ax: the axiom atan_upper_bound_case_41 
+  does not hold when X=0!
+
+* The functions cbrt (cube roots), arcsin and arccos.
+
+* An option --time to limit the processor time used in the proof attempt.
+
+* An option --tstp to generate standard TSTP output with no infixes or minus signs.
+
+* An option --full to include variable instantiations in proofs.
+
+* New bounds for sqrt, using scaling to improve accuracy near zero and for large arguments.  
+  The old fourth-order bounds have been moved to sqrt-extended.ax.
+
+* Corrected the Nichols plot problems (using Maple) and used scaled axioms for sqrt
+  to solve some of them.
+
+* Added parallelism to the script runmetit.pl, via the option --threads.
+
+* Many more new problems.
+
 MetiTarski release 1.6 2010-09-09
 
 * Corrected a serious error in the file ln-extended.ax: the lower bounds were identical to 
