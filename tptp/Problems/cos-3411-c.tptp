@@ -1,0 +1,7 @@
+fof(cos_problem_3411,conjecture, ![A] : ((0 <= A & A < 1.5707) => 2*(cos(A) - sin(A))^2 <=  2*(cos(A) + sin(A))^2)).
+
+% Source: Analytic Inequalities, D.S.Mitrinovic (3.4.11), page 237
+
+include('Axioms/general.ax').
+include('Axioms/sin.ax').
+include('Axioms/cos.ax').
