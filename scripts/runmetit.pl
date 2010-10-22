@@ -66,10 +66,11 @@ unless ($stdout) {
 
 $SIG{INT} = 'clean_up';        # if keyboard interrupt, kill jobs and tmp files
 sub clean_up {
-  system "killall", $metitbase; 
   unlink $metit;
   unlink $tmpfilename;
-  die ("Interrupted. Exiting...\n");
+  unlink $logfilename;
+  exec "killall $metitbase 2> /dev/null" 
+  or die ("Interrupted. Look out for orphaned processes!\n");
 }
 
 my $proofdir = "Proofs-Metit-$yyyymmdd-$timelim";
