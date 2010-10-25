@@ -387,12 +387,7 @@ val tm_infixes_list =
        {token = " + ", precedence = 6, leftAssoc = true},
    {token = " - ", precedence = 6, leftAssoc = true}];
 
-val tm_infixes = Print.Infixes
-  [{token = " ^ ", precedence = 8, leftAssoc = false},
-       {token = " / ", precedence = 7, leftAssoc = true},
-       {token = " * ", precedence = 7, leftAssoc = true},
-       {token = " + ", precedence = 6, leftAssoc = true},
-   {token = " - ", precedence = 6, leftAssoc = true}];
+val tm_infixes = Print.Infixes tm_infixes_list;
 
 val infixes = Print.Infixes (tm_infixes_list @
   [(* ML symbols *)
@@ -558,6 +553,36 @@ val toString = Print.toString pp;
 
 (* Parsing *)
 
+(*This special-purpose parser is necessary because the standard handling of infixes doesn't 
+  let us assign the correct precedence unary minus. We get either -x^2 = (-x)^2 or 
+  -a-b = -(a-b)! *)
+local
+  open Parse;
+
+  infixr 9 >>++
+  infixr 8 ++
+  infixr 7 >>
+  infixr 6 ||
+in
+  fun iparser toStr basic=
+    let fun sym ss = some (fn tok => mem (toStr tok) ss)
+        fun leftify ([],u) = u
+          | leftify ([(t,a)], u) = Fn(toStr a, [t,u])
+          | leftify ((t1,a1)::(t2,a2)::ts, u) = leftify ((Fn(toStr a1, [t1,t2]), a2)::ts, u)
+        fun factor input = 
+             (sym["-"] ++ factor >> (fn (_,t) => Fn("-",[t])) || 
+              basic ++ optional (sym["^"] ++ factor) 
+              >> (fn (t1, SOME(_,t2)) => Fn("^",[t1,t2]) | (t1, NONE) => t1) 
+             ) input
+        and trm input =
+             (many (factor ++ sym["*","/"]) ++ factor >> leftify
+             ) input
+        and exp input =
+             (many (trm ++ sym["+","-"]) ++ trm >> leftify
+             ) input
+    in  exp  end;    
+end
+
 local
   open Parse;
 
@@ -619,9 +644,6 @@ local
 
         val iTokens = Print.tokensInfixes iOps
 
-        val iParser = parseInfixes (fn s=>s) iOps (fn (f,a,b) => Fn (f,[a,b]))
-		(*LCP:  modified parsing*)
-
         val specialTokens =
             StringSet.addList iTokens (neg :: quants @ ["$"] @ bTokens)
 
@@ -677,7 +699,7 @@ local
                 >> (fn (f,args) => Fn (Name.fromString f, args)) ||
              basic bv
 
-        and term bv tokens = iParser (molecule bv) tokens
+        and term bv tokens = iparser (fn s=>s) (molecule bv) tokens
       in
         term StringSet.empty
       end inputStream;

@@ -12,8 +12,6 @@ val fullProofs = ref false;     (*True = include variable instantiations in proo
 open Useful;
 
 (*LCP:  modified parsing*)
-val tm_infixes = Term.tm_infixes;
-val infixes = Term.infixes;
 (* ------------------------------------------------------------------------- *)
 (* Default TPTP function and relation name mapping.                          *)
 (* ------------------------------------------------------------------------- *)
@@ -623,7 +621,7 @@ fun atomic (Term.Var v) = true
   | atomic (Term.Fn (c,[])) = true
   | atomic (Term.Fn (_,_)) = false;
 
-val iTokens = Print.tokensInfixes infixes
+val iTokens = Print.tokensInfixes Term.infixes
 
 fun destI (Term.Fn (f,[a,b])) =
       if StringSet.member f iTokens then SOME (f,a,b) else NONE
@@ -658,7 +656,7 @@ fun ppTerm_infix mapping =
 	    if isI tm then Print.ppBracket "(" ")" term tm
 	    else basic tm
 	    
-      and term tm = Print.ppInfixes infixes destI molecule (tm,false)
+      and term tm = Print.ppInfixes Term.infixes destI molecule (tm,false)
 in Print.block Print.Inconsistent 0 o term end;
 
 fun ppFnName mapping fa = Print.addString (fnToTptp mapping fa);
@@ -1374,8 +1372,6 @@ local
   fun stringOfPunct (Punct c) = str c
     | stringOfPunct _ = "";
 
-  val iParser = Parse.parseInfixes stringOfPunct tm_infixes (fn (f,a,b) => Term.Fn (stringOfPunct f,[a,b]));
-
   local
     fun f [] = raise Bug "symbolParser"
       | f [x] = x
@@ -1472,11 +1468,10 @@ local
 	) input
   
   fun termParser mapping input =
-	iParser (basicTermParser mapping) input
+	Term.iparser stringOfPunct (basicTermParser mapping) input
 
     and basicTermParser mapping input =
-	(((punctParser #"-") ++ basicTermParser mapping >> (fn ((), t) => Term.Fn("-",[t]))) ||
-	 (functionArgumentsParser mapping >> Term.Fn) ||
+	((functionArgumentsParser mapping >> Term.Fn) ||
 	 nonFunctionArgumentsTermParser mapping
 	) input
 

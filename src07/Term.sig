@@ -164,7 +164,6 @@ val stripApp : term -> term * term list
 (* Infix symbols *)
 
 (*LCP:  modified parsing*)
-val tm_infixes : Print.infixes 
 val infixes : Print.infixes 
 
 (* The negation symbol *)
@@ -189,6 +188,9 @@ val toString : term -> string
 
 val fromString : string -> term
 
+val iparser : ('a -> string) -> ('a Stream.stream -> term * 'a Stream.stream) ->
+      'a Stream.stream -> term * 'a Stream.stream
+      
 val parse : term Parse.quotation -> term
 
 end
