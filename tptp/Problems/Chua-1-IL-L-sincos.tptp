@@ -1,4 +1,5 @@
-%Chua Circuit -- Example from the FMCAD paper
+%Chua Circuit -- Example from W Denman et al., 
+%  Formal Verification of Analog Designs using MetiTarski. FMCAD (2009), 93–100.
 
 %Ro = 0.0125, C1 = 10 F, C2 = 100F, G = 0.5355, L = 18 H, Ga=-0.7576, Gb=-0.4090 for oscillation with one path
 %Initial Conditions: VC1 = 3V, VC2 = 0V, Il= 0A.
