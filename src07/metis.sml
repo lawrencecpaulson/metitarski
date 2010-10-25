@@ -532,9 +532,7 @@ let
 
   val success = proveAll Tptp.defaultMapping work
     handle Thread.Thread.Interrupt => 
-         if Thread.Thread.isActive mcpu 
-         then fail_cleanly ""
-         else fail_cleanly "Processor time limit exceeded\n"
+      fail_cleanly "Processor time limit exceeded. Goodbye\n"
 in
   Qepcad.close_qepcad false;  
   print ("Maximum weight in proof search: " ^ Int.toString (Real.floor (!Waiting.maxweight_used)) ^ "\n");
