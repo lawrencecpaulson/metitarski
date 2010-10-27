@@ -6,6 +6,8 @@ fof(sin_problem_3425,conjecture, ! [X1,X2] : ((0 < X1 & X1 < X2 & X2 < 2.449) =>
 % S_{4n-1}(x2) / S_{4n-1}(x1) < sin(x2)/sin(x1) < S_{4n+1}(x2) / S_{4n+1}(x1)
 % where S_k(x) denotes the Taylor expansion of sin(x) of degree k.
 
+% We could introduce a third variable to designate sqrt(6).
+
 % Weak version with 1/5 added to the right-hand side.
 
 include('Axioms/general.ax').

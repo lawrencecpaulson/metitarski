@@ -4,6 +4,7 @@ fof(sin_problem_3425,conjecture, ! [X1,X2] : ((0 < X1 & X1 < X2 & X2 < 2.449) =>
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.4.25, page 244:
 % S_{4n-1}(x2) / S_{4n-1}(x1) < sin(x2)/sin(x1) < S_{4n+1}(x2) / S_{4n+1}(x1)
+%     for 0 < x1 < x2 < sqrt(6)
 % where S_k(x) denotes the Taylor expansion of sin(x) of degree k.
 
 % Weak version with 1/5 added to the right-hand side.
