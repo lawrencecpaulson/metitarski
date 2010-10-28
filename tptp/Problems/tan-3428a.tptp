@@ -1,0 +1,12 @@
+%---- Tan Problem
+
+fof(tan_problem_3428,conjecture, (0 < X & X < pi/4) => tan(X) - (tan(X)^3)/3 < X).
+
+% Source: Analytic Inequalities, D.S.Mitrinovic, 3.4.28, page 246.
+
+% It would appear that our bounds are not accurate enough to prove this.
+
+include('Axioms/general.ax').
+include('Axioms/tan-lower.ax').
+include('Axioms/tan-upper.ax').
+include('Axioms/pi.ax').

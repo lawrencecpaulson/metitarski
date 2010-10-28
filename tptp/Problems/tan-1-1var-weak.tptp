@@ -1,14 +1,17 @@
-%---- tan problem 
+%---- tan problem in two variables [simplified to one!]
 
-fof(tan_1_1v,conjecture, ! [X] : ((0 <= X & X <= 0.8) => tan(X)*tan(X) <= 1.6*tan(X*X)) ).
+fof(tan_1_1v,conjecture, ! [X] : ((0 <= X & X <= 1.25) => tan(X)*tan(X) <= 1.7*tan(X*X)) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities, page 251.
-% tan(x)tan(y) <= tan(1)tan(xy), for 0 <= x, y <= 1
+% tan(x)tan(y) <= tan(1)tan(xy), for 0 <= x, y <= 1 or 1 <= x, y < sqrt(pi/2)
+% Note: the text incorrectly says pi/2, corrected in an e-mail from Bullen 2010/09/16
+% tan(1) = 1.5574...; sqrt(pi/2) = 1.2533...
 
 % We have set y = x
 
 include('Axioms/general.ax').
+include('Axioms/pi.ax').
 include('Axioms/tan-upper.ax').
 include('Axioms/tan-lower.ax').
 
