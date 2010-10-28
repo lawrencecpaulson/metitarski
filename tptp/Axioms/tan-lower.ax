@@ -1,5 +1,4 @@
 %---- tan Lower Bounds
-% REQUIRES pi.ax
 
 cnf(tan_zero, axiom, tan(0) = 0).
 
@@ -35,9 +34,9 @@ cnf(tan_lower_bound_neg1,axiom,
      | ~ lgen(R, Y, 9.87*X/(-4*X^2+9.86))
      | lgen(R,Y,tan(X)) )).
 
-% the sixth approximant
+% based on the Taylor series expansions of sin(X) and cos(X)
 cnf(tan_lower_bound_neg2,axiom,
      ( ~ X <= 0
      | ~ -1.570795 <= X
-     | ~ lgen(R, Y, (225/4)*pi^2*(X^4-5*pi^2*X^2+4*pi^4)*X / (-64*X^6+560*pi^2*X^4-1036*pi^4*X^2+225*pi^6))
+     | ~ lgen(R, Y, -10*X*(362880-60480*X^2+3024*X^4-72*X^6+X^8) / (-3628800+1814400*X^2-151200*X^4+5040*X^6-90*X^8+X^10))
      | lgen(R,Y,tan(X)) )).
