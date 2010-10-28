@@ -1,6 +1,6 @@
 %---- tan problem in two variables [simplified to one!]
 
-fof(tan_1_1v,conjecture, ! [X] : ((0 <= X & X <= 1.25) => tan(X)*tan(X) <= 1.7*tan(X*X)) ).
+fof(tan_1_1v,conjecture, ! [X] : ((0 <= X & X <= 1.25) => tan(X)*tan(X) <= 1.56*tan(X*X)) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities, page 251.
@@ -11,7 +11,6 @@ fof(tan_1_1v,conjecture, ! [X] : ((0 <= X & X <= 1.25) => tan(X)*tan(X) <= 1.7*t
 % We have set y = x
 
 include('Axioms/general.ax').
-include('Axioms/pi.ax').
 include('Axioms/tan-upper.ax').
 include('Axioms/tan-lower.ax').
 

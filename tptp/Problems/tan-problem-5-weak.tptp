@@ -6,7 +6,6 @@ fof(tan_problem_5,conjecture, ![X] : ((0.4 <= X & X < 1.4) => tan(X/2) <= sqrt(1
 
 include('Axioms/general.ax').
 include('Axioms/cos.ax').
-include('Axioms/pi.ax').
 include('Axioms/tan-upper.ax').
 
 % include('Axioms/sqrt-lower.ax').
