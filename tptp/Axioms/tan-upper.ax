@@ -9,11 +9,12 @@ cnf(tan_zero, axiom, tan(0) = 0).
 % the second approximant
 cnf(tan_upper_bound_pos1,axiom,
      ( ~ 0 <= X
-     | ~ X <= 1.57
+     | ~ X <= 1
      | ~ lgen(R, 9.87*X/(-4*X^2+9.86), Y)
      | lgen(R,tan(X),Y) )).
 
 % based on the Taylor series expansions of sin(X) and cos(X)
+% diverges at +/- 1.570795862
 cnf(tan_upper_bound_pos2,axiom,
      ( ~ 0 <= X
      | ~ X <= 1.570795

@@ -11,6 +11,8 @@
 
 * New bounds for sqrt, using scaling to improve accuracy near zero and for large arguments.  
   The old fourth-order bounds have been moved to sqrt-extended.ax.
+  
+* Improved bounds for tan, with more problems.  
 
 * Corrected the Nichols plot problems (using Maple) and used scaled axioms for sqrt
   to solve some of them.
