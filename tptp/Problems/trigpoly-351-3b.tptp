@@ -1,0 +1,15 @@
+%---- Tan Problem
+
+fof(tan_problem_351,conjecture, (0 < X & X < 4) => 10^-5 + 1 /(2 * tan(X/4)) >= sin(X) + sin(2*X) + sin(3*X)).
+
+% Source: Analytic Inequalities, D.S.Mitrinovic, 3.5.1, page 247. (n=2)
+% -(1/2)tan(x/4) <= \sum_{k=1}^n sin(k*x) <= (1/2)cot(x/4)
+
+% Cannot be proved exactly because the inequality is sharp away from zero.
+% sin(3*X) reaches a maximum near X = 4.71, when 3*X is about 14.1.
+% Proved much more easily if simplification is modified to assume tan(x) > 0.
+
+include('Axioms/general.ax').
+include('Axioms/tan-lower.ax').
+include('Axioms/tan-upper.ax').
+include('Axioms/sin-extended2.ax').
