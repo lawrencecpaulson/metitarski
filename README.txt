@@ -28,12 +28,8 @@ to a base directory, which can be specified to MetiTarski using the --tptp
 command line option. If that option is not used, the base directory is obtained
 from the current setting of the TPTP environment variable.  However, if a
 pathname starts with the "/" character, then it is regarded as absolute and no
-base directory is used.
-
-If an included file is not found, then MetiTarski will terminate with an error
-message of the following format:
-
-  FATAL ERROR: Exception IO raised: name = yyy.ax function = TextIO.openIn  file = zzz.tptp
+base directory is used. If an included file is not found, then MetiTarski will 
+terminate with an error message.
 
 To run MetiTarski on an individual problem, use the binary executable, metit. 
 here is an example:
@@ -42,7 +38,7 @@ here is an example:
 
 Here we see three options being given. The first suppresses all prover output
 apart from the final result. The second requests the prover to display the final proof.
-The default value of "verbose" is 1, whilst 2 presents more detail. The third option
+The default value of "verbose" is 1, whilst 2 and 3 present more detail. The third option
 specifies the TPTP directory. The last item on the command line is the filename
 containing the problem; you may put a series of file names here and the problems
 will be attempted sequentially.
@@ -69,9 +65,9 @@ The following options are the most important.
 --full
       includes variable instantiations in proofs
 --maxweight <positive integer>
-      sets the maximum weight of a retained clause (default 600).
+      sets the maximum weight of a retained clause (default 750).
       Smaller values save memory but may cause MetiTarski to quit prematurely.
-      The maximum weight observed in a proof is 754.
+      The maximum weight observed in any proof is 905.
 --qlimit <positive integer>
       specifies the maximum number of variables for QEPCAD
 -q or --quiet
@@ -82,10 +78,11 @@ PERL SCRIPTS
 Directory scripts contains Perl scripts that are useful for generating and running
 problem sets: runmetit and addaxioms.
 
-MetiTarski can itself be given a list of problems to solve, each in separate files,
-but the Perl script runmetit provides more flexibility. It is especially useful when 
-many problems are to be attempted, each for a limited time. It delivers a logfile of results.
-Here, we use runmetit to run MetiTarski on a directory of problems. 
+MetiTarski can be given a list of problem files on the command line, but the
+Perl script runmetit provides more flexibility. It is especially useful when
+many problems are to be attempted, each for a limited time. It delivers a
+logfile of results. Here, we use runmetit to run MetiTarski on a directory of
+problems. 
 
 	runmetit.pl --time 10 --proofs --tptp $HOME/metit-1.2/tptp
 
@@ -145,4 +142,4 @@ MetiTarski can solve them or not.
 
 Lawrence C Paulson
 Computer Laboratory, University of Cambridge
-September 2010
+November 2010

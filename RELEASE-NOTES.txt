@@ -1,13 +1,17 @@
-* Corrected a serious error in the file atan-extended.ax: the axiom atan_upper_bound_case_41 
-  does not hold when X=0!
+MetiTarski release 1.7 2010-11-01
 
-* The functions cbrt (cube roots), arcsin and arccos.
+* Corrected a serious parsing bug, ensuring that -X^2 is parsed as -(X^2) and not as (-X)^2!
 
-* An option --time to limit the processor time used in the proof attempt.
+* Corrected a serious error in the file atan-extended.ax, where the axiom atan_upper_bound_case_41 
+  did not hold when X=0!
 
-* An option --tstp to generate standard TSTP output with no infixes or minus signs.
+* Added the functions cbrt (cube roots), arcsin and arccos.
 
-* An option --full to include variable instantiations in proofs.
+* New option --time to limit the processor time used in the proof attempt.
+
+* New option --tstp to generate standard TSTP output with no infixes or minus signs.
+
+* New option --full to include variable instantiations in proofs.
 
 * New bounds for sqrt, using scaling to improve accuracy near zero and for large arguments.  
   The old fourth-order bounds have been moved to sqrt-extended.ax.
