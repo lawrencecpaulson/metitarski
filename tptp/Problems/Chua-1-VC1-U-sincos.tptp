@@ -8,3 +8,6 @@ include('Axioms/exp-upper.ax').
 include('Axioms/exp-lower.ax').
 include('Axioms/sin.ax').
 include('Axioms/cos.ax').
+include('Axioms/sin-extended.ax').
+include('Axioms/cos-extended.ax').
+
