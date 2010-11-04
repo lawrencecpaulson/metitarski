@@ -106,7 +106,7 @@ foreach my $file (@ARGV) {
       }
     }
   close Metit;
-  print STDOUT "$probname " if ($outcome eq "proved" and not($stdout));
+  print STDOUT ($outcome eq "proved" ? "$probname " : "($probname) ") if (not($stdout));
   print "$probname; $outcome; $cputime; $qepcadtime; $wgt\n";
   $manager->finish;
 }
