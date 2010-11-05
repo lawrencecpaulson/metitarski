@@ -300,7 +300,7 @@ local
     | sz n vs (Var v :: tms) = 
         if List.exists (Name.equal v) vs then sz (n+10) vs tms
         else sz (n+450) (v::vs) tms
-    | sz n vs (Rat _ :: tms) = sz n vs tms
+    | sz n vs (Rat _ :: tms) = sz (n+1) vs tms
     | sz n vs (Fn (_,[]) :: tms) = sz n vs tms
     | sz n vs (Fn (f,args) :: tms) = 
         case f of
@@ -308,8 +308,8 @@ local
           | "-"        => sz (n+7) vs (args @ tms)
           | "*"        => sz (n+12) vs (args @ tms)
           | "^"        => sz (n+7) vs (args @ tms)
-          | "/"        => sz (n+40) vs (args @ tms)
-          | "abs"      => sz (n+900) vs (args @ tms)
+          | "/"        => sz (n+25) vs (args @ tms)
+          | "abs"      => sz (n+450) vs (args @ tms)
           | _          => sz (n+100) vs (args @ tms)
           in
   fun typedSymbols tm = sz 0 [] [tm];
@@ -551,6 +551,28 @@ fun pp inputTerm =
 
 val toString = Print.toString pp;
 
+(* ------------------------------------------------------------------------- *)
+(* Numeric evaluation, also known as constant folding.                       *)
+(* ------------------------------------------------------------------------- *)
+
+fun metisRat1 f (Rat r) = Rat (f r)
+  | metisRat1 _ _ = raise Option
+
+fun metisRat2 f (Rat r1) (Rat r2) = Rat (f (r1,r2))
+  | metisRat2 _ _ _ = raise Option
+
+fun numeric_eval_apply "*" [x,y] = metisRat2 Rat.mult x y
+  | numeric_eval_apply "/" [x,y] = metisRat2 Rat.mult x (metisRat1 Rat.inv y)
+  | numeric_eval_apply "+" [x,y] = metisRat2 Rat.add x y
+  | numeric_eval_apply "-" [x,y] = metisRat2 Rat.add x (metisRat1 Rat.neg y)
+  | numeric_eval_apply "^" [x,y] = metisRat2 Rat.exp x y
+  | numeric_eval_apply "-" [x] = metisRat1 Rat.neg x
+  | numeric_eval_apply _ _ = raise Option;
+
+fun eval_Fn (fname, args) =
+  numeric_eval_apply fname args
+  handle Option      => Fn (fname, args);
+
 (* Parsing *)
 
 (*This special-purpose parser is necessary because the standard handling of infixes doesn't 
@@ -567,7 +589,7 @@ in
   fun iparser toStr basic=
     let fun sym ss = some (fn tok => mem (toStr tok) ss)
         fun leftify ([],u) = u
-          | leftify ([(t,a)], u) = Fn(toStr a, [t,u])
+          | leftify ([(t,a)], u) = eval_Fn(toStr a, [t,u])
           | leftify ((t1,a1)::(t2,a2)::ts, u) = leftify ((Fn(toStr a1, [t1,t2]), a2)::ts, u)
         fun factor input = 
              (sym["-"] ++ factor >> (fn (_,t) => Fn("-",[t])) || 

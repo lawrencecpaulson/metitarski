@@ -166,6 +166,8 @@ val stripApp : term -> term * term list
 (*LCP:  modified parsing*)
 val infixes : Print.infixes 
 
+val eval_Fn : functionName * term list -> term
+
 (* The negation symbol *)
 
 val negation : string ref

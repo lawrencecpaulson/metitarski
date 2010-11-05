@@ -36,12 +36,6 @@ fun dest_ratquo (s,t) =
       SOME (Rat.mult (Option.valOf s, Rat.inv (Option.valOf t)))
       handle Option => NONE
 
-fun metisRat1 f (Rat r) = Term.Rat (f r)
-  | metisRat1 _ _ = raise Option
-
-fun metisRat2 f (Rat r1) (Rat r2) = Term.Rat (f (r1,r2))
-  | metisRat2 _ _ _ = raise Option
-
 fun mk_sum (s,t) = Fn("+",[s,t]);
 fun mk_prod (s,t) = Fn("*",[s,t]);
 fun mk_quo (s,t) = Fn("/",[s,t]);
@@ -55,22 +49,6 @@ fun list_prod [] = one
   | list_prod ts = 
       let val x::xs = rev ts
       in  List.foldl mk_prod x xs  end;
-
-(* ------------------------------------------------------------------------- *)
-(* Numeric evaluation, also known as constant folding.                       *)
-(* ------------------------------------------------------------------------- *)
-
-fun numeric_eval_apply "*" [x,y] = metisRat2 Rat.mult x y
-  | numeric_eval_apply "/" [x,y] = metisRat2 Rat.mult x (metisRat1 Rat.inv y)
-  | numeric_eval_apply "+" [x,y] = metisRat2 Rat.add x y
-  | numeric_eval_apply "-" [x,y] = metisRat2 Rat.add x (metisRat1 Rat.neg y)
-  | numeric_eval_apply "^" [x,y] = metisRat2 Rat.exp x y
-  | numeric_eval_apply "-" [x] = metisRat1 Rat.neg x
-  | numeric_eval_apply _ _ = raise Option;
-
-fun eval_Fn (fname, args) =
-  numeric_eval_apply fname args
-  handle Option      => Fn (fname, args);
 
 fun eval_term (Fn (f,ts)) = eval_Fn (f, map eval_term ts)
   | eval_term t = t;
@@ -91,7 +69,7 @@ fun priority_aux x y =
 (*In the Horner normal form transformation, we take quotients as greater than special functions.
   Therefore, a quotient is more likely to be the outermost "variable" to be isolated.
   The reverse orientation was intended, and the existing one introduced accidentally,
-  but empirical results indicate that this approach improves performance generally.*)
+  but this approach improves the success rate by 3%.*)
 fun priority x y = 
   case (x,y) of
       (Fn("/",_), Fn("/",_)) => priority_aux x y
@@ -119,14 +97,15 @@ fun horner_add pol1 pol2 =
 		  end)
       | (_, Fn("+",_)) => horner_cadd pol1 pol2
       | (Fn("+",_), pol2) => horner_cadd pol2 pol1
-      | _ => metisRat2 Rat.add pol1 pol2
+      | (Rat r1, Rat r2) => Term.Rat (Rat.add(r1,r2))
+      | _ => raise Bug ("horner_add: " ^ Term.toString pol1 ^ ", " ^ Term.toString pol2)
 and horner_cadd pol1 (Fn("+",[d, e])) =
       Fn("+",[horner_add pol1 d, e]);
 
 fun horner_neg (Fn("+", [c, Fn("*",[d, p])])) =
       Fn("+", [horner_neg c, Fn("*",[d, horner_neg p])])
-  | horner_neg t = (metisRat1 Rat.neg t 
-                        handle Option => mk_prod (t, minusone)); 
+  | horner_neg (Rat r) = Term.Rat (Rat.neg r)
+  | horner_neg t = raise Bug ("horner_neg: t = " ^ Term.toString t); 
 
 fun horner_sub p q = horner_add p (horner_neg q);
 
@@ -145,7 +124,8 @@ fun horner_mul pol1 pol2 =
 		| _ => horner_cmul pol1 pol2)
     | (_,Fn("+",_)) => horner_cmul pol1 pol2
     | (Fn("+",_),_) => horner_cmul pol2 pol1
-    | _ => metisRat2 Rat.mult pol1 pol2
+    | (Rat r1, Rat r2) => Term.Rat (Rat.mult(r1,r2))
+    | _ => raise Bug ("horner_mult: " ^ Term.toString pol1 ^ ", " ^ Term.toString pol2)
 and horner_cmul pol1 (Fn("+",[d, Fn("*",[y, q])])) =
       horner_add (horner_mul pol1 d)
 		 (Fn("+",[zero,
@@ -351,7 +331,7 @@ fun truthOf true =  Formula.True
 fun numeric_eval_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
   | numeric_eval_apply_lit "<" [x,y] = truthOf (Rat.lt(x,y))
   | numeric_eval_apply_lit "<=" [x,y] = truthOf (Rat.le(x,y))
-  | numeric_eval_apply_lit _ _ = raise Option;
+  | numeric_eval_apply_lit _ _ = raise Error "numeric_eval_apply_lit";
 
 (*Make an atomic expression, which can only be = or <=.  Trivial simplifications.*)
 fun make_Atom (fname, [Fn("-",[s]), Fn("-",[t])]) = make_Atom (fname, [t,s])
@@ -390,12 +370,16 @@ fun is_algebraic_literal gnd (pol, (a,ts)) =
 
 (*Trying to isolate the biggest term, t. Divide both sides by any constant coefficient it carries.*)
 fun divide_coeff (a, t, u) = 
- case arith_simplify_term t of
-     Fn("*", [t', Rat r]) => 
-         if Rat.gt0 r
-         then simplify_Atom(a, [t', simp_mk_quo (simp_mk_neg u, r)])
-         else simplify_Atom(a, [simp_mk_quo (u, Rat.neg r), t'])
-   | t => simplify_Atom(a, [t, simp_mk_neg u]);
+ (chatting 3 andalso 
+  chat ("\nEnter divide_coeff: " ^ a ^ "  t = " ^ Term.toString t ^ 
+	"  u = " ^ Term.toString u ^ "\n");
+  case arith_simplify_term t of
+      Fn("*", [t', Rat r]) => 
+	  if Rat.gt0 r
+	  then simplify_Atom(a, [t', simp_mk_quo (simp_mk_neg u, r)])
+	  else simplify_Atom(a, [simp_mk_quo (u, Rat.neg r), t'])
+    | t => simplify_Atom(a, [t, simp_mk_neg u])
+ );
 
 fun mk_relation (a, Fn ("+",[t1,t2])) = (*t2 is "biggest" term in Horner nf*)
       divide_coeff (a, t2, t1)     
