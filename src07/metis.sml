@@ -85,7 +85,7 @@ in
      {switches = ["--time"], arguments = ["positive integer"],
       description = "processor time limit (in seconds)",
       processor = intOpt (SOME 0, NONE) endOpt (fn k => cpu_limit := k)},
-     {switches = ["--maxweight"], arguments = ["positive integer"],
+     {switches = ["--maxweight","-w"], arguments = ["positive integer"],
       description = "maximum weight of a retained clause",
       processor = intOpt (SOME 0, NONE) endOpt Waiting.set_maxweight},
      {switches = ["--qlimit"], arguments = ["positive integer"],
@@ -112,7 +112,7 @@ end;
 (*LCP:  version numbering and date stamp*)
 val dateString = Date.fmt "%d %b %Y" (Date.fromTimeLocal (Time.now()));
 
-val versionString = "MetiTarski 1.7 (built "^ dateString ^")"^"\n";
+val versionString = "MetiTarski 1.8 (built "^ dateString ^")"^"\n";
 
 val programOptions =
     {name = PROGRAM,
@@ -483,7 +483,7 @@ in
      | Thread.Thread.Interrupt => raise Thread.Thread.Interrupt
      | Error s => fail_cleanly (PROGRAM^" failed:\n" ^ s ^ "  file = " ^ filename ^ "\n")
      | Bug s => fail_cleanly ("BUG found in "^PROGRAM^" program:\n" ^ s^ "  file = " ^ filename ^ "\n")
-     | _ => fail_cleanly ("Exception raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename ^ "\n")
+     | e => fail_cleanly ("Exception " ^ exnName e ^ " raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename ^ "\n  Message = " ^ exnMessage e ^ "\n")
 
   fun proveAll mapping filenames =
       List.all
@@ -539,4 +539,4 @@ in
   print (runtime_msg());
   exit {message = NONE, usage = false, success = success}
 end
-handle _ => fail_cleanly "Unknown exception raised\n";
+handle e => fail_cleanly ("Exception " ^ exnName e ^ " raised.  Message = " ^ exnMessage e ^ "\n")
