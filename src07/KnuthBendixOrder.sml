@@ -60,7 +60,10 @@ fun non_uniformWeight s =
     | NONE   => 5;
 
 
-(*LCP: Extended KBO has a subterm coefficient function.*)
+(*LCP: Extended KBO has a subterm coefficient function. From
+  M. Ludwig and U. Waldmann. An extension of the Knuth-Bendix ordering with
+  LPO-like properties. In N. Dershowitz and A. Voronkov, editors, LPAR 2007, 
+  Springer LNCS 4790, pages 348Ð362.*)
 val subterm_coeff_map =
   StringMap.fromList
    [("ln", 100),
@@ -132,8 +135,9 @@ fun compare {weight,subterm_coeff,precedence} =
         in  addCoeffs (t,0)  end
 
       fun vars_less (tm1, vars1) (tm2,vars2) =
-	    NameSet.subset vars1 vars2 andalso
-	    coeffsum (K true) tm1 <= coeffsum (fn v => NameSet.member v vars1) tm2
+	    NameSet.null vars1  orelse  (*purely for speed: worth 5-10% overall*)
+	    (NameSet.subset vars1 vars2 andalso
+	     coeffsum (K true) tm1 <= coeffsum (fn v => NameSet.member v vars1) tm2)
 
       fun weightCmp tm1 tm2 =
           let
