@@ -1,0 +1,12 @@
+%---- Trigonometric Polynomials
+
+fof(trig_poly_352,conjecture, (abs(X) < 4.4) => abs(sin(X) + sin(2*X)/2 + sin(3*X)/3) <= 1.852).
+
+% Source: Analytic Inequalities, D.S.Mitrinovic, 3.5.5, page 247. (n=3)
+% for all real x, abs (\sum_{k=1}^n sin(kx) / k) < \int_0^\pi sin(x) / x dx = 1.18519...
+
+% Naturally, we can only prove it for X confined to a small interval.
+
+include('Axioms/general.ax').
+include('Axioms/abs.ax').
+include('Axioms/sin-extended2.ax').
