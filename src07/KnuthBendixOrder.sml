@@ -66,19 +66,19 @@ fun non_uniformWeight s =
   Springer LNCS 4790, pages 348Ð362.*)
 val subterm_coeff_map =
   StringMap.fromList
-   [("ln", 50),
-    ("exp", 50),
-    ("sin", 50),
-    ("cos", 50),
-    ("tan", 50),
-    ("arcsin", 100),  (*The larger number allows for the coefficient of sqrt.*)
-    ("arccos", 100),
-    ("arctan", 50),
-    ("sinh", 50),
-    ("cosh", 50),
-    ("tanh", 50),
-    ("sqrt", 65),   (*only asin-5-weak, with 4 occs of sqrt, suffers if we reduce this to 50*)
-    ("cbrt", 50)];
+   [("ln", 100),
+    ("exp", 100),
+    ("sin", 100),
+    ("cos", 100),
+    ("tan", 100),
+    ("arcsin", 200),  (*The larger number allows for the coefficient of sqrt.*)
+    ("arccos", 200),
+    ("arctan", 100),
+    ("sinh", 100),
+    ("cosh", 100),
+    ("tanh", 100),
+    ("sqrt", 100),
+    ("cbrt", 100)];
 
 fun subterm_coeff s = 
   case StringMap.peek subterm_coeff_map s of
