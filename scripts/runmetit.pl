@@ -1,9 +1,15 @@
 #!/usr/bin/perl -w
 #Runs MetiTarski on a list of files.
 
+#Locates this script, resolving any symbolic links, allowing access to packaged modules.
+use FindBin;
+use lib "$FindBin::RealBin/lib";
+
 use strict;
 use English;
 use Getopt::Long;
+
+#Not in standard Perl distributions, and therefore packaged with this script.
 use Parallel::ForkManager;
 
 $SIG{'HUP'} = 'IGNORE';
