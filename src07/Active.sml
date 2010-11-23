@@ -1072,7 +1072,9 @@ fun new parameters {axioms,conjecture} =
       val (active,axioms) = factor active (map mk_clause axioms)
       val (active,conjecture) = factor active (map mk_clause conjecture)
     in
-      (active, {axioms = axioms, conjecture = conjecture})
+      (active, 
+       {axioms = axioms, 
+        conjecture = List.mapPartial (total Clause.arith) conjecture})
     end;
 
 (* ------------------------------------------------------------------------- *)
