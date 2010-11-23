@@ -363,11 +363,17 @@ val qepcad_fml_ht = mk_qepcad_table 7000
 fun thm_mem x = List.exists (LiteralSet.equal x);
 fun thm_subset s t = List.all (fn x => thm_mem x t) s;
 
+(*Deletes trivial equalities (constant symbol = rational number) to eliminate a
+  variable prior to calling QEPCAD. Could be generalised.*)
+fun is_constdef (Formula.Atom("=",[s,t])) = 
+	(Term.isConst s andalso Term.isRat t) orelse (Term.isConst t andalso Term.isRat s)
+  | is_constdef _ = false;
+
 (*Variables in the clause being examined are taken as fixed and are therefore
   combined with constants of the clause and quantified existentially.
   Variables in the algebraic causes are taken as universal.*)
 fun call_qepcad_conj cl ths = 
-  let val th_fms = map fmlOfClause ths
+  let val th_fms = List.filter (not o is_constdef) (map fmlOfClause ths)
       val cl_fms = map (Literal.toFormula o Literal.negate) (LiteralSet.toList cl)
                        (*qepcad_abs_fm could be inserted here*)
       val fm = simpkConj (cl_fms @ th_fms)
