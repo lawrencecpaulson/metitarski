@@ -1,0 +1,19 @@
+%----  Exp inequality
+
+cnf(a, axiom, a = 6).
+fof(exp_361,conjecture, 0 <= X => 2.2 + exp(X) >= (e*X/a) ^ a).
+
+% Source: Analytic Inequalities, D.S.Mitrinovic, 3.6.1, page 266. (a=6)
+% exp(x) >= (e*x/a)^a, for x>=0 and a>0
+% We must weaken the problem, because the inequality is exact when x=a.
+% Since exp(6) > 403, the relative error is approximately 0.005
+
+include('Axioms/general.ax').
+include('Axioms/exp-lower.ax').
+include('Axioms/exp-extended.ax').
+
+% This is an experiment in replacing ground terms by new variables in multiplicative contexts.
+cnf(e_upper_bound,axiom, e <= exp(1)).
+cnf(e_lower_bound,axiom, exp(1) <= e).
+
+% SLOW, Processor time: 47.863 = 0.231 (Metis) + 47.633 (QEPCAD)

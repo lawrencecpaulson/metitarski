@@ -1,10 +1,12 @@
 %----  Exp inequality
 
-fof(exp_361,conjecture, 0 <= X => 2.2 + exp(X) >= (exp(1)*X/6) ^ 6).
+cnf(a, axiom, a = 6).
+fof(exp_361,conjecture, 0 <= X => 2.2 + exp(X) >= (exp(1)*X/a) ^ a).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.6.1, page 266. (a=6)
 % exp(x) >= (e*x/a)^a, for x>=0 and a>0
-% We must (seriously) weaken the problem, because the inequality is exact when x=a.
+% We must weaken the problem, because the inequality is exact when x=a.
+% Since exp(6) > 403, the relative error is approximately 0.005
 
 % We get a simply enormous proof: over 1400 steps!
 
