@@ -37,7 +37,7 @@ val TEST = ref false;
 
 val TPTP : string option ref = ref NONE;
 
-val cpu_limit = ref 60;
+val cpu_limit = ref 600;
 
 val ITEMS = ["name","goal","clauses","size","category","proof","saturation"];
 
@@ -82,6 +82,9 @@ in
       description = "hide ITEM (see below for list)",
       processor =
         beginOpt (enumOpt extended_items endOpt) (fn _ => fn s => hide s)},
+     {switches = ["-p"], arguments = [],
+      description = "show proof",
+      processor = beginOpt endOpt (fn _ => show "proof")},
      {switches = ["--time"], arguments = ["positive integer"],
       description = "processor time limit (in seconds)",
       processor = intOpt (SOME 0, NONE) endOpt (fn k => cpu_limit := k)},
