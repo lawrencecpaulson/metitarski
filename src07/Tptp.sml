@@ -1639,8 +1639,8 @@ local
       in
         quantP ||
         unaryP ||
-        brackP ||
-        atomP
+        atomP ||
+        brackP
       end input
 
   and quantifiedFormulaParser mapping input =
