@@ -152,7 +152,7 @@ fun clause_is_new cl =
   let val alits = LiteralSet.filter (Poly.is_algebraic_literal (!Poly.ground_only)) (Clause.literals cl)
   in if not (LiteralSet.null alits) andalso 
         Qepcad.call_qepcad_conj alits (map Clause.literals (!algebraic_clauses)) 
-     then (chatting 1 andalso chat ("\nIGNORING [QEPCAD] clause " ^ clause_to_string cl ^ "\n");
+     then (chatting 1 andalso chat ("IGNORING [QEPCAD] clause " ^ clause_to_string cl ^ "\n");
 	   false)
      else true
   end;
@@ -187,7 +187,7 @@ fun iterate resolution =
         else
           let
 	    val _ = chatting 1 andalso 
-	            chat ("\nGIVEN CLAUSE (" ^ Int.toString (Real.round w) ^ "):\n" ^ clause_to_string cl ^ "\n")
+	            chat ("GIVEN CLAUSE (" ^ Int.toString (Real.round w) ^ "):\n" ^ clause_to_string cl ^ "\n")
             val (active,cls) = Active.add active cl
             val cls = map qepcad_arith_simplify_clause cls
             val cls = if subsumption then List.filter clause_is_new cls else cls
@@ -200,7 +200,7 @@ fun iterate resolution =
 *)
             val _ = algebraic_clauses := union_cl algebraic_cls (!algebraic_clauses);
             val _ = chatting 1 andalso not (null cls) andalso
-                    chat ("\nNEW CLAUSES\n" ^ clauses_to_string cls ^ "\n"); 
+                    chat ("NEW CLAUSES\n" ^ clauses_to_string cls ^ "\n"); 
             val cls = (case algebraic_cls of [] => cls
                 | _ => (chatting 2 andalso 
                         chat ("algebraic clauses\n" ^ clauses_to_string (!algebraic_clauses) ^ "\n");
