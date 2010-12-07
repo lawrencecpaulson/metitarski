@@ -306,7 +306,7 @@ fun call_qepcad' [] [] fm = false    (*no variables, so abandon*)
    if length xvars + length uvars > !qepcad_max_vars then false
    else
    let
-     val _ = chatting 1 andalso chat "\nCalling QEPCAD\n"
+     val _ = chatting 2 andalso chat "Calling QEPCAD\n"
      val _ = chatting 2 andalso chat (Formula.toString fm ^ "\n")
      val (proc,from_qep,to_qep) = open_qepcad();
      fun respond_to_prompt p s = 

@@ -25,6 +25,7 @@ datatype inferenceType =
   | Arith
   | Decision
   | Split
+  | Cases
 
 datatype thm = Thm of clause * (inferenceType * thm list);
 
@@ -143,6 +144,7 @@ fun inferenceTypeToString Axiom = "Axiom"
   | inferenceTypeToString Arith = "Arith"
   | inferenceTypeToString Decision = "Decision"
   | inferenceTypeToString Split = "Split"
+  | inferenceTypeToString Cases = "Cases"
   | inferenceTypeToString Assume = "Assume"
   | inferenceTypeToString Subst = "Subst"
   | inferenceTypeToString Factor = "Factor"
@@ -179,6 +181,8 @@ val toString = Print.toString pp;
 fun axiom cl = Thm (cl,(Axiom,[]));
 
 fun split cl ths = Thm (cl,(Split,ths));
+
+fun cases cl ths = Thm (cl,(Cases,ths));
 
 (* ------------------------------------------------------------------------- *)
 (*                                                                           *)

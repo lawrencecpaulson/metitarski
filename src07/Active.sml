@@ -66,7 +66,7 @@ fun delFirstLit (x,[]) =  raise Error "delFirstLit"
 
 fun make_split (cl, (pol,atm), lits) =
   let val _ = chatting 1 andalso 
-              chat ("\nSPLITTING " ^ Print.toString Clause.pp cl ^ 
+              chat ("PRODUCT SPLITTING " ^ Print.toString Clause.pp cl ^ 
                     "\n...at literal " ^ Print.toString Literal.pp (pol,atm) ^ "\n")
       val lits = delFirstLit ((pol,atm),lits)
       val ("<=",[(Term.Fn("*", [t,u])), v]) = orient_split atm
@@ -179,7 +179,7 @@ fun square_split_clauses ((true, ("<=",[t,u])), lits) =
 
 fun split_square_lit (cl, (pol,atm), lits) =
   let val _ = chatting 1 andalso 
-              chat ("\nSQUARE RULE " ^ Print.toString Clause.pp cl ^ 
+              chat ("SQUARE RULE " ^ Print.toString Clause.pp cl ^ 
                     "\n...at literal " ^ Print.toString Literal.pp (pol,atm) ^ "\n")
       val lits = delFirstLit ((pol,atm),lits)
   in 
@@ -195,6 +195,60 @@ fun square_split_clause cl acc =
       | SOME (pol,atm) => split_square_lit (cl, (pol,atm), lits) @ acc
   end; 
 
+(* ------------------------------------------------------------------------- *)
+(* Case Splitting of ground clauses.                                         *)
+(* ------------------------------------------------------------------------- *)
+
+(*Resolution.sml?????*)
+fun is_ground_lit (pol, (a,ts)) = List.all Poly.is_ground ts;
+
+fun has_special_function (Term.Fn(f,ts)) = 
+	(not (null ts) andalso Poly.is_special_function f)
+	orelse List.exists has_special_function ts
+  | has_special_function _               = false;
+
+(*Only inequalities involving special functions are interesting.*)
+fun has_special_lit (pol, (a,ts)) = 
+  (a = "<=" andalso List.exists has_special_function ts);
+
+fun is_splittable lit = is_ground_lit lit andalso has_special_lit lit;
+
+fun new_pred () = (Name.newName (), []);
+
+fun new_cases cl lits =
+  let val {parameters,thm,...} = Clause.dest cl
+  in 
+      (Clause.mk {parameters = parameters, 
+	          id = Clause.newId(), 
+	          thm = Thm.cases (LiteralSet.fromList lits) [thm]})
+  end;
+		   
+fun spl _ _ [] = raise Bug "case split: empty"
+  | spl cl acc [c] = rev (new_cases cl c :: acc)
+  | spl cl acc (c1 :: c2 :: cs) =
+     if List.exists has_special_lit c1 then
+       let val p = new_pred ()
+       in spl cl (new_cases cl (c1 @ [(true,p)]) :: acc) (((false,p) :: c2) :: cs)
+       end
+     else spl cl acc ((c1@c2) :: cs);
+     
+fun make_cases (cl, slits) =
+  let val _ = chatting 1 andalso 
+              chat ("CASE SPLITTING " ^ Print.toString Clause.pp cl ^ "\n")
+  in  spl cl [] (map (fn l => [l]) slits)
+  end;
+
+val nr = ref 50;   (*???????????*)
+
+fun cases_split_clause cl acc =
+  if !nr = 0 then acc else
+  let val lits = (LiteralSet.toList o Clause.literals) cl
+      val slits = List.filter has_special_lit lits
+      val _ = nr := !nr - 1
+  in 
+    if length slits < 2 orelse not (List.all is_ground_lit lits) then acc 
+    else make_cases (cl, lits) @ acc
+  end; 
 
 (* ------------------------------------------------------------------------- *)
 (* Helper functions.                                                         *)
@@ -783,6 +837,7 @@ fun deduce active cl =
       val acc = foldl (deduceParamodulationInto equations cl) acc subtms
       val acc = quotient_split_clause cl acc
       val acc = square_split_clause cl acc
+      val acc = cases_split_clause cl acc
       val acc = rev acc
 
 (*MetisTrace5

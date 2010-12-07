@@ -29,6 +29,7 @@ datatype inferenceType =
   | Arith
   | Decision
   | Split
+  | Cases
 
 type inference = inferenceType * thm list
 
@@ -102,6 +103,7 @@ val toString : thm -> string
 
 val axiom : clause -> thm
 val split : clause -> thm list -> thm
+val cases : clause -> thm list -> thm
 
 (* ------------------------------------------------------------------------- *)
 (*                                                                           *)

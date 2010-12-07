@@ -17,6 +17,7 @@ datatype inference =
   | Arith of LiteralSet.set * Thm.thm
   | Decision of LiteralSet.set * Thm.thm list
   | Split of LiteralSet.set * Thm.thm list
+  | Cases of LiteralSet.set * Thm.thm list
   | Assume of Atom.atom
   | Subst of Subst.subst * Thm.thm
   | Resolve of Atom.atom * Thm.thm * Thm.thm
@@ -33,6 +34,7 @@ fun inferenceType (Axiom _) = Thm.Axiom
   | inferenceType (Arith _) = Thm.Arith
   | inferenceType (Decision _) = Thm.Decision
   | inferenceType (Split _) = Thm.Split
+  | inferenceType (Cases _) = Thm.Cases
   | inferenceType (Assume _) = Thm.Assume
   | inferenceType (Subst _) = Thm.Subst
   | inferenceType (Resolve _) = Thm.Resolve
@@ -113,6 +115,7 @@ local
 	      | Arith x => ppArith ppThm x
 	      | Decision x => ppRCF ppThm x
 	      | Split x => ppMagic ppThm x
+	      | Cases x => ppMagic ppThm x
               | Assume x => ppAssume x
               | Subst x => ppSubst ppThm x
               | Resolve x => ppResolve ppThm x
@@ -184,6 +187,7 @@ fun parents (Axiom _) = []
   | parents (Arith (_,th)) = [th]
   | parents (Decision (_,ths)) = ths
   | parents (Split (_,ths)) = ths
+  | parents (Cases (_,ths)) = ths
   | parents (Assume _) = []
   | parents (Subst (_,th)) = [th]
   | parents (Resolve (_,th,th')) = [th,th']
@@ -194,6 +198,7 @@ fun inferenceToThm (Axiom cl) = Thm.axiom cl
   | inferenceToThm (Arith (cl,th)) = Thm.arith th
   | inferenceToThm (Decision (cl,ths)) = Thm.decision cl ths
   | inferenceToThm (Split (cl,ths)) = Thm.split cl ths
+  | inferenceToThm (Cases (cl,ths)) = Thm.cases cl ths
   | inferenceToThm (Assume atm) = Thm.assume (true,atm)
   | inferenceToThm (Subst (sub,th)) = Thm.subst sub th
   | inferenceToThm (Resolve (atm,th,th')) = Thm.resolve (true,atm) th th'
@@ -322,6 +327,7 @@ local
     | reconstruct cl (Thm.Arith,[th]) = Arith (cl,th)
     | reconstruct cl (Thm.Decision,ths) = Decision (cl,ths)
     | reconstruct cl (Thm.Split,ths) = Split (cl,ths)
+    | reconstruct cl (Thm.Cases,ths) = Cases (cl,ths)
     | reconstruct cl (Thm.Assume,[]) =
       (case LiteralSet.findl Literal.positive cl of
          SOME (_,atm) => Assume atm
@@ -465,6 +471,7 @@ fun freeIn v =
           | (_, Arith (lits,_)) => LiteralSet.freeIn v lits
           | (_, Decision (lits,_)) => LiteralSet.freeIn v lits
           | (_, Split (lits,_)) => LiteralSet.freeIn v lits
+          | (_, Cases (lits,_)) => LiteralSet.freeIn v lits
           | (_, Assume atm) => Atom.freeIn v atm
           | (th, Subst _) => Thm.freeIn v th
           | (_, Resolve _) => false
@@ -484,6 +491,7 @@ val freeVars =
            | (_, Arith (lits,_)) => LiteralSet.freeVars lits
            | (_, Decision (lits,_)) => LiteralSet.freeVars lits
            | (_, Split (lits,_)) => LiteralSet.freeVars lits
+           | (_, Cases (lits,_)) => LiteralSet.freeVars lits
            | (_, Assume atm) => Atom.freeVars atm
            | (th, Subst _) => Thm.freeVars th
            | (_, Resolve _) => NameSet.empty
