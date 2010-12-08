@@ -81,10 +81,10 @@ fun new parameters {axioms,conjecture} =
             Active.new activeParm {axioms = axioms, conjecture = conjecture}
       val waiting = Waiting.new waitingParm {axioms = ax_cls, conjecture = conj_cls}
     in
-      chatting 1 andalso chat ("\nAxiom clauses:\n" ^ clauses_to_string ax_cls ^ "\n"); 
-      chatting 1 andalso chat ("\nConjecture clauses:\n" ^ clauses_to_string conj_cls ^ "\n"); 
+      chatting 1 andalso chat ("Axiom clauses:\n" ^ clauses_to_string ax_cls ^ "\n"); 
+      chatting 1 andalso chat ("Conjecture clauses:\n" ^ clauses_to_string conj_cls ^ "\n"); 
       Poly.ground_only := List.all (all_clause_lits is_ground_lit) conj_cls;
-      chatting 1 andalso chat ("\nConjecture is " ^ (if !Poly.ground_only then "" else "NOT ") ^ "ground.\n"); 
+      chatting 1 andalso chat ("Conjecture is " ^ (if !Poly.ground_only then "" else "NOT ") ^ "ground.\n"); 
       algebraic_clauses := List.filter (is_algebraic_clause (!Poly.ground_only)) (ax_cls @ conj_cls);
       chatting 2 andalso not (null (!algebraic_clauses)) andalso
                   chat ("algebraic clauses\n" ^ clauses_to_string (!algebraic_clauses) ^ "\n");

@@ -387,7 +387,7 @@ fun call_qepcad_conj cl ths =
   in 
       case Polyhash.peek qepcad_full_ht (cl::ths) of
       	  SOME b => (chatting 2 andalso 
-      	               chat ("\nCached QEPCAD result for\n" ^ Formula.toString fm ^ "\n"); 
+      	               chat ("Cached QEPCAD result for\n" ^ Formula.toString fm ^ "\n"); 
       	             b)
       	| NONE =>
            case Polyhash.peek qepcad_fml_ht [cl] of
