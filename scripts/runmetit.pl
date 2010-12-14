@@ -84,6 +84,9 @@ $proofdir .= "-$suffix" if (defined($suffix));
 mkdir $proofdir, 0755 or die "Cannot make proof directory $proofdir$: $!" if ($proofs);
 my $proofpresent=0;
 
+#We use the fork manager to achieve parallelism, but there is a race condition
+#  on the temporary file used to log the results. Lines can get lost or garbled.
+#  Ideally, each thread should write to a separate log file.
 my $manager = new Parallel::ForkManager( $maxthreads );
 
 foreach my $file (@ARGV) {
@@ -113,8 +116,12 @@ foreach my $file (@ARGV) {
       }
     }
   close Metit;
-  print STDOUT ($outcome eq "proved" ? "$probname " : "($probname) ") if (not($stdout));
-  print "$probname; $outcome; $cputime; $qepcadtime; $wgt\n";
+  if ($stdout) {
+    print STDOUT "$probname; $outcome; $cputime\n";
+} else {
+    print STDOUT ($outcome eq "proved" ? "$probname " : "($probname) ");
+    print "$probname&$outcome&$cputime&$qepcadtime&$wgt\n";
+}    
   $manager->finish;
 }
 $manager->wait_all_children; 
@@ -138,12 +145,12 @@ unless ($stdout) {
   print "$version run on host $hostname ($current_date) with $switches\n";
   print "Session ", $suffix, "\n" if (defined($suffix));
   
-  open Log, "sort --ignore-case --ignore-nonprinting $tmpfilename |" 
+  open TmpLog, "sort --ignore-case --ignore-nonprinting $tmpfilename |" 
        or die "unable to open $tmpfilename: $!";
   my $maxweightUsed=0; 
-  while (<Log>) {
+  while (<TmpLog>) {
     my ($probname,$outcome,$cputime,$qepcadtime,$wgt) =
-        /^([-+$%\w]+); ([\w\s]+); ([\d.]+); ([\d.]+); ([\d]+)/;
+        /([^&\s]+)&([\w\s]+)&([\d.]+)&([\d.]+)&([\d]+)/;
     next if (/ERROR/ or not (defined($probname)));
     print $probname, "; ", $outcome;
     printf $cputime_fmt, $cputime if ($outcome eq "proved");
@@ -159,7 +166,8 @@ unless ($stdout) {
       $maxTime = $cputime if (defined $cputime and $cputime > $maxTime);
     }
   }
-  close Log;
+  close TmpLog;
+  unlink $tmpfilename;
 
   print "\nMaximum weight in successful proofs: $maxweightUsed\n";
   printf "Total cputime for proofs: %7.1f; %7.1f (QEPCAD)\n", $totalTime, $totalRCFTime;
@@ -177,7 +185,6 @@ unless ($stdout) {
   print "Elapsed time";
   printf " %d days", $day if ($day > 0);
   printf " %d:%02d:%02d\n", $hour, $min, $sec;
-  unlink $tmpfilename;
   print STDOUT "\n";
   
   # protection!
