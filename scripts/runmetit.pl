@@ -93,7 +93,8 @@ foreach my $file (@ARGV) {
   my $outcome = "timed out";  my $cputime=0;  my $qepcadtime=0;  my $wgt=0;
   open Metit, "ulimit -S -t $timelim; $metit $switches $file |" or die "unable to launch metit: $!";
     while (<Metit>) {
-      print if ($verbose || /ERROR/);
+      print STDOUT if ($verbose || /ERROR/);
+      unless ($probname =~ /^[-+$%\w]+/) { die "Invalid problem name: $probname" }
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
       $outcome = "gave up" if (/status GaveUp/);
       $outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
@@ -137,11 +138,12 @@ unless ($stdout) {
   print "$version run on host $hostname ($current_date) with $switches\n";
   print "Session ", $suffix, "\n" if (defined($suffix));
   
-  open Log, "sort --ignore-case $tmpfilename |" or die "unable to open $tmpfilename: $!";
+  open Log, "sort --ignore-case --ignore-nonprinting $tmpfilename |" 
+       or die "unable to open $tmpfilename: $!";
   my $maxweightUsed=0; 
   while (<Log>) {
     my ($probname,$outcome,$cputime,$qepcadtime,$wgt) =
-        /([^;\s]+); ([\w\s]+); ([\d.]+); ([\d.]+); ([\d]+)/;
+        /^([-+$%\w]+); ([\w\s]+); ([\d.]+); ([\d.]+); ([\d]+)/;
     next if (/ERROR/ or not (defined($probname)));
     print $probname, "; ", $outcome;
     printf $cputime_fmt, $cputime if ($outcome eq "proved");
