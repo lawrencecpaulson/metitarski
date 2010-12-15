@@ -9,6 +9,9 @@ use strict;
 use English;
 use Getopt::Long;
 
+use Fcntl qw(:flock); # import LOCK_* constants
+  
+#Package allowing the use of multiple threads, for parallel execution.
 #Not in standard Perl distributions, and therefore packaged with this script.
 use Parallel::ForkManager;
 
@@ -65,9 +68,10 @@ if (defined($suffix)) {
 };   
 my $tmpfilename = "/tmp/$user-runmetit$$";
 unless ($stdout) {
-  open LOGFILE, ">$logfilename" or die "can't open the log file: $!";
-  open TMPFILE, ">$tmpfilename" or die "can't create the tmp file: $!";
+  open (LOGFILE, ">$logfilename") or die "can't open the log file: $!";
+  open (TMPFILE, ">:unix", $tmpfilename),  or die "can't create the tmp file: $!";
   select TMPFILE;
+  $| = 1;  #forces a flush after every print on the currently selected output channel
 }
 
 $SIG{INT} = 'clean_up';        # if keyboard interrupt, kill jobs and tmp files
@@ -120,7 +124,9 @@ foreach my $file (@ARGV) {
     print STDOUT "$probname; $outcome; $cputime\n";
 } else {
     print STDOUT ($outcome eq "proved" ? "$probname " : "($probname) ");
-    print "$probname&$outcome&$cputime&$qepcadtime&$wgt\n";
+    flock(TMPFILE, LOCK_EX) or die "Cannot lock tmpfile - $!\n";
+    print TMPFILE "$probname&$outcome&$cputime&$qepcadtime&$wgt\n"; 
+    flock(TMPFILE, LOCK_UN) or die "Cannot unlock tmpfile - $!\n";
 }    
   $manager->finish;
 }
