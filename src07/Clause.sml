@@ -101,6 +101,9 @@ fun isLargerTerm ({ordering,orderTerms,...} : parameters) l_r =
     not orderTerms orelse not (strictlyLess ordering l_r);
 
 local
+  fun is_negated_atom (false,(_,[])) = true  (*LCP: for case splitting*)
+    | is_negated_atom _ = false
+
   fun atomToTerms atm =
       case total Atom.destEq atm of
         NONE => [Term.Fn atm]
@@ -122,7 +125,10 @@ in
 
           val tms = LiteralSet.foldl addLit [] lits
         in
-          fn (_,atm') => notStrictlyLess ordering (atomToTerms atm', tms)
+          fn (false,(_,[])) => true   (*force selection of negated variables*)
+                          (*Our objective is to simulate true case splitting*)
+           | (_,atm') => if LiteralSet.exists is_negated_atom lits then false
+                         else notStrictlyLess ordering (atomToTerms atm', tms)
         end
       | PositiveLiteralOrder =>
         case LiteralSet.findl (K true) lits of
