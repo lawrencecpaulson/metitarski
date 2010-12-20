@@ -26,12 +26,12 @@ my $qlimit = 0;
 my $maxweight = 0;
 my $decimals=1;   #number of decimal places for runtimes
 my $maxthreads = 2;
-my ($suffix, $tptp);
+my ($cases, $suffix, $tptp);
 GetOptions ('time=i' => \$timelim, 'threads=i' => \$maxthreads, 'decimals=i' => \$decimals, 'tptp=s' => \$tptp, 
-            'qlimit=i' => \$qlimit, 'maxweight=i' => \$maxweight, 
+            'qlimit=i' => \$qlimit, 'maxweight=i' => \$maxweight, 'cases=s' => \$cases, 
             'stdout' => \$stdout, 'tstp' => \$tstp, 'proofs' => \$proofs, 
             'verbose=i' => \$verbose, 'suffix=s' => \$suffix)
-  or die "usage: [--time=i] [--threads=i] [--decimals=i] [--tptp=s] [--maxweight=i] [--stdout] [--tstp] [--proofs] [--verbose=i] [--suffix=s] <files>\n";
+  or die "usage: [--time=i] [--threads=i] [--decimals=i] [--tptp=s] [--maxweight=i] [--cases=s] [--stdout] [--tstp] [--proofs] [--verbose=i] [--suffix=s] <files>\n";
 
 my $current_date = localtime;
 my ($sec,$min,$hour,$mday,$mon,$year) = localtime; 
@@ -48,6 +48,7 @@ if (defined($tptp)) {
 };   
 
 $switches .= " --maxweight $maxweight" if ($maxweight);
+$switches .= " --cases $cases" if (defined($cases));
 
 @ARGV = glob "*.tptp" if (@ARGV == 0); #no filenames given?  Default is all .tptp files
 @ARGV = sort {lc $a cmp lc $b} @ARGV;  #ignore case
@@ -125,7 +126,7 @@ foreach my $file (@ARGV) {
 } else {
     print STDOUT ($outcome eq "proved" ? "$probname " : "($probname) ");
     flock(TMPFILE, LOCK_EX) or die "Cannot lock tmpfile - $!\n";
-    print TMPFILE "$probname&$outcome&$cputime&$qepcadtime&$wgt\n"; 
+    print TMPFILE "$probname;$outcome;$cputime;$qepcadtime;$wgt\n"; 
     flock(TMPFILE, LOCK_UN) or die "Cannot unlock tmpfile - $!\n";
 }    
   $manager->finish;
@@ -156,7 +157,7 @@ unless ($stdout) {
   my $maxweightUsed=0; 
   while (<TmpLog>) {
     my ($probname,$outcome,$cputime,$qepcadtime,$wgt) =
-        /([^&\s]+)&([\w\s]+)&([\d.]+)&([\d.]+)&([\d]+)/;
+        /([^;\s]+);([\w\s]+);([\d.]+);([\d.]+);([\d]+)/;
     next if (/ERROR/ or not (defined($probname)));
     print $probname, "; ", $outcome;
     printf $cputime_fmt, $cputime if ($outcome eq "proved");
