@@ -52,4 +52,6 @@ val add : active -> Clause.clause -> active * Clause.clause list
 
 val pp : active Print.pp
 
+val max_splits_r : int ref  (*LCP: for case splitting*)
+
 end

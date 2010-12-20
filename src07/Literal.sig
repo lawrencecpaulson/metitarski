@@ -162,4 +162,6 @@ val fromString : string -> literal
 
 val parse : Term.term Parse.quotation -> literal
 
+val atom_weight_r : int ref
+
 end

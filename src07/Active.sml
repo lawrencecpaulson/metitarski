@@ -208,10 +208,10 @@ fun has_special_function (Term.Fn(f,ts)) =
   | has_special_function _               = false;
 
 (*Only inequalities involving special functions are interesting.*)
-fun has_special_lit (pol, (a,ts)) = 
+fun is_special_lit (pol, (a,ts)) = 
   (a = "<=" andalso List.exists has_special_function ts);
 
-fun is_splittable lit = is_ground_lit lit andalso has_special_lit lit;
+fun is_splittable lit = is_ground_lit lit andalso is_special_lit lit;
 
 fun new_pred () = (Name.newName (), []);
 
@@ -226,7 +226,7 @@ fun new_cases cl lits =
 fun spl _ _ [] = raise Bug "case split: empty"
   | spl cl acc [c] = rev (new_cases cl c :: acc)
   | spl cl acc (c1 :: c2 :: cs) =
-     if List.exists has_special_lit c1 then
+     if List.exists is_special_lit c1 andalso List.exists is_special_lit c2 then
        let val p = new_pred ()
        in spl cl (new_cases cl (c1 @ [(true,p)]) :: acc) (((false,p) :: c2) :: cs)
        end
@@ -238,16 +238,16 @@ fun make_cases (cl, slits) =
   in  spl cl [] (map (fn l => [l]) slits)
   end;
 
-val nr = ref 50;   (*???????????*)
+val max_splits_r = ref 0;   (*LCP: for case splitting*)
 
-fun cases_split_clause cl acc =
-  if !nr = 0 then acc else
+fun cases_split_clause cl =
+  if !max_splits_r = 0 then NONE else
   let val lits = (LiteralSet.toList o Clause.literals) cl
-      val slits = List.filter has_special_lit lits
-      val _ = nr := !nr - 1
+      val slits = List.filter is_special_lit lits
+      val _ = max_splits_r := !max_splits_r - 1
   in 
-    if length slits < 2 orelse not (List.all is_ground_lit lits) then acc 
-    else make_cases (cl, lits) @ acc
+    if length slits < 2 orelse not (List.all is_ground_lit lits) then NONE 
+    else SOME (make_cases (cl, lits))
   end; 
 
 (* ------------------------------------------------------------------------- *)
@@ -832,12 +832,13 @@ fun deduce active cl =
 *)
 
       val acc = []
-      val acc = LiteralSet.foldl (deduceResolution literals cl) acc lits
+      val acc = (case cases_split_clause cl of
+      		  NONE => LiteralSet.foldl (deduceResolution literals cl) acc lits
+      		| SOME cls => cls)
       val acc = foldl (deduceParamodulationWith subterms cl) acc eqns
       val acc = foldl (deduceParamodulationInto equations cl) acc subtms
       val acc = quotient_split_clause cl acc
       val acc = square_split_clause cl acc
-      val acc = cases_split_clause cl acc
       val acc = rev acc
 
 (*MetisTrace5

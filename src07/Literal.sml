@@ -172,10 +172,13 @@ fun rhs ((_,atm) : literal) = Atom.rhs atm;
 (* Special support for terms with type annotations.                          *)
 (* ------------------------------------------------------------------------- *)
 
+val atom_weight_r = ref 500;
+
 (*LCP: Special status for equality*)
 fun typedSymbols ((pol, atm as (rel,ts)) : literal) = 
   if pol andalso rel = "=" then 1000 + Atom.typedSymbols atm
-  else if null ts andalso String.isPrefix "_" rel then 500
+  else if null ts andalso String.isPrefix "_" rel 
+  then !atom_weight_r (*LCP: for case splitting*)
   else Atom.typedSymbols atm;
 
 fun nonVarTypedSubterms ((_,atm) : literal) = Atom.nonVarTypedSubterms atm;
