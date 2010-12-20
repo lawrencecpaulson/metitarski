@@ -70,6 +70,19 @@ fun hide "all" = show_set false
 (* Process command line arguments and environment variables.                 *)
 (* ------------------------------------------------------------------------- *)
 
+val max_splits_r = ref 0
+and atom_weight_r = ref 0;
+
+fun parse_cases_params s =
+  case map Int.fromString (String.tokens (fn c => c = #"/") s) of
+      [SOME ms]          => (ms, 500)
+    | [SOME ms, SOME aw] => (ms, aw) 
+    | _ => die "case split parameters have the form INT/INT, or simply INT"
+
+fun set_cases_params s =
+  let val (ms, aw) = parse_cases_params s
+  in  max_splits_r := ms; atom_weight_r := aw  end;
+
 local
   open Useful Options;
 in
@@ -101,6 +114,10 @@ in
      {switches = ["--tstp"], arguments = [],
       description = "generate standard TSTP: no infixes, etc.",
       processor = beginOpt endOpt (fn _ => Tptp.standardTSTP := true)},
+     {switches = ["--cases"], arguments = ["#cases/weight"],
+      description = "maximum permitted case splits/weight of a 'case' variable",
+      processor =
+        beginOpt (stringOpt endOpt) (fn _ => fn s => set_cases_params s)},
      {switches = ["--full"], arguments = [],
       description = "include variable instantiations in proofs",
       processor = beginOpt endOpt (fn _ => Tptp.fullProofs := true)},
@@ -416,6 +433,8 @@ local
         val problem = {axioms = axioms, conjecture = conjecture}
         val resolution = Resolution.new Resolution.default problem
       in
+	Literal.atom_weight_r := !atom_weight_r;  (*LCP: for case splitting*)
+	Active.max_splits_r   := !max_splits_r;
         Resolution.loop resolution
       end;
 
