@@ -122,11 +122,13 @@ in
       | UnsignedLiteralOrder =>
         let
           fun addLit ((_,atm),acc) = atomToTerms atm @ acc
-
           val tms = LiteralSet.foldl addLit [] lits
+          fun addLabel ((false,(lbl,[])), acc) = Term.Fn(lbl,[]) :: acc
+            | addLabel (_, acc) = acc
+          val labels = LiteralSet.foldl addLabel [] lits
         in
-          fn (false,(_,[])) => true   (*force selection of negated variables*)
-                          (*Our objective is to simulate true case splitting*)
+          fn (false, atm' as (_,[])) => notStrictlyLess ordering ([Term.Fn atm'], labels)   
+             (*force selection of maximal negated label, to simulate true case splitting*)
            | (_,atm') => if LiteralSet.exists is_negated_atom lits then false
                          else notStrictlyLess ordering (atomToTerms atm', tms)
         end
