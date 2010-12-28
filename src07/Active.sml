@@ -241,13 +241,14 @@ fun make_cases (cl, slits) =
 val max_splits_r = ref 0;   (*LCP: for case splitting*)
 
 fun cases_split_clause cl =
-  if !max_splits_r = 0 then NONE else
+  if !max_splits_r = 0 then NONE 
+  else
   let val lits = (LiteralSet.toList o Clause.literals) cl
-      val slits = List.filter is_special_lit lits
-      val _ = max_splits_r := !max_splits_r - 1
   in 
-    if length slits < 2 orelse not (List.all is_ground_lit lits) then NONE 
-    else SOME (make_cases (cl, lits))
+    if length (List.filter is_special_lit lits) < 2 orelse 
+       not (List.all is_ground_lit lits) then NONE 
+    else (max_splits_r := !max_splits_r - 1;
+          SOME (make_cases (cl, lits)))
   end; 
 
 (* ------------------------------------------------------------------------- *)
