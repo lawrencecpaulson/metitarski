@@ -89,6 +89,8 @@ $proofdir .= "-$suffix" if (defined($suffix));
 mkdir $proofdir, 0755 or die "Cannot make proof directory $proofdir$: $!" if ($proofs);
 my $proofpresent=0;
 
+##RUNNING THE PROOFS (IN PARALLEL)
+
 #We use the fork manager to achieve parallelism, but there is a race condition
 #  on the temporary file used to log the results. Lines can get lost or garbled.
 #  Ideally, each thread should write to a separate log file.
@@ -125,6 +127,7 @@ foreach my $file (@ARGV) {
     print STDOUT "$probname; $outcome; $cputime\n";
 } else {
     print STDOUT ($outcome eq "proved" ? "$probname " : "($probname) ");
+    #trying to prevent a race condition, but it doesn't always work!
     flock(TMPFILE, LOCK_EX) or die "Cannot lock tmpfile - $!\n";
     print TMPFILE "$probname;$outcome;$cputime;$qepcadtime;$wgt\n"; 
     flock(TMPFILE, LOCK_UN) or die "Cannot unlock tmpfile - $!\n";
@@ -138,6 +141,8 @@ chomp (my $version=`$metit -v`);
 
 #Now delete the copied executable
 unlink $metit;
+
+##GENERATING THE OUTPUT LOG
 
 my $nproblems=0;  #total number of problems
 my $nproved=0;    #number proved
@@ -182,6 +187,7 @@ unless ($stdout) {
   
   printf "Proved %g problems out of %g or %2.0f percent\n", 
     $nproved, $nproblems, 100 * $nproved / $nproblems;
+  print STDOUT "\nProved $nproved problems out of $nproblems\n";
   
   $sec = time - $BASETIME;
   use integer;
@@ -192,7 +198,6 @@ unless ($stdout) {
   print "Elapsed time";
   printf " %d days", $day if ($day > 0);
   printf " %d:%02d:%02d\n", $hour, $min, $sec;
-  print STDOUT "\n";
   
   # protection!
   system "/bin/chmod", "444", $logfilename;
