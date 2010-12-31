@@ -348,7 +348,9 @@ fun call_qepcad' [] [] fm = false    (*no variables, so abandon*)
 	     (print "Exception raised within QEPCAD call\n"; 
 	      close_qepcad true; OS.Process.exit OS.Process.failure)
 
-val fmlOfClause = Formula.listMkDisj o map Literal.toFormula o LiteralSet.toList;
+fun non_label (_, (_,ts)) = not (null ts);
+
+val fmlOfClause = Formula.listMkDisj o map Literal.toFormula o List.filter non_label o LiteralSet.toList;
 
 (*Eliminate occurrences of true or false: QEPCAD does not like them!*)
 fun simpkConj fms = 
@@ -374,7 +376,8 @@ fun is_constdef (Formula.Atom("=",[s,t])) =
   Variables in the algebraic causes are taken as universal.*)
 fun call_qepcad_conj cl ths = 
   let val th_fms = List.filter (not o is_constdef) (map fmlOfClause ths)
-      val cl_fms = map (Literal.toFormula o Literal.negate) (LiteralSet.toList cl)
+      val cl_fms = map (Literal.toFormula o Literal.negate) 
+                       (List.filter non_label (LiteralSet.toList cl))
                        (*qepcad_abs_fm could be inserted here*)
       val fm = simpkConj (cl_fms @ th_fms)
       fun doit() = 
