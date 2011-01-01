@@ -178,7 +178,7 @@ val atom_weight_r = ref 500;
 fun typedSymbols ((pol, atm as (rel,ts)) : literal) = 
   if pol andalso rel = "=" then 1000 + Atom.typedSymbols atm
   else if null ts andalso String.isPrefix "_" rel 
-  then !atom_weight_r (*LCP: for case splitting*)
+  then if pol then !atom_weight_r else 0 (*LCP: for case splitting*)
   else Atom.typedSymbols atm;
 
 fun nonVarTypedSubterms ((_,atm) : literal) = Atom.nonVarTypedSubterms atm;
@@ -194,6 +194,13 @@ val toString = Print.toString pp;
 fun fromString s = fromFormula (Formula.fromString s);
 
 val parse = Parse.parseQuotation Term.toString fromString;
+
+(* ------------------------------------------------------------------------- *)
+(* Hashing.                                                                  *)
+(* ------------------------------------------------------------------------- *)
+
+fun hash (true, atm)  = Atom.hashw (atm, 0w0) 
+  | hash (false, atm) = Atom.hashw (atm, 0w1);
 
 end
 
@@ -289,6 +296,8 @@ struct
       Print.ppMap
         toList
         (Print.ppBracket "{" "}" (Print.ppOpList "," Literal.pp));
+
+  val hash = foldl (fn (lit,w) => Word.xorb (Literal.hash lit, w)) 0w0;
 
 end
 

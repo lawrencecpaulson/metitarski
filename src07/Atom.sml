@@ -237,6 +237,12 @@ fun fromString s = Term.destFn (Term.fromString s);
 
 val parse = Parse.parseQuotation Term.toString fromString;
 
+(* ------------------------------------------------------------------------- *)
+(* Hashing.                                                                  *)
+(* ------------------------------------------------------------------------- *)
+
+fun hashw ((f,args), w) = Polyhash.hashw_string (f, (Term.hashwList (args, w)));
+
 end
 
 structure AtomOrdered =

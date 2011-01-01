@@ -552,6 +552,16 @@ fun pp inputTerm =
 val toString = Print.toString pp;
 
 (* ------------------------------------------------------------------------- *)
+(* Hashing.                                                                  *)
+(* ------------------------------------------------------------------------- *)
+
+fun hashw (Var v, w) = Polyhash.hashw_string (v,w)
+  | hashw (Rat r, w) = Rat.hashw (r,w)
+  | hashw (Fn (f,args), w) = Polyhash.hashw_string (f, (hashwList (args, w)))
+and hashwList ([], w) = w
+  | hashwList (t::ts, w) = hashw (t, (hashwList (ts, w)));
+
+(* ------------------------------------------------------------------------- *)
 (* Numeric evaluation, also known as constant folding.                       *)
 (* ------------------------------------------------------------------------- *)
 

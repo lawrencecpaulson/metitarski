@@ -71,42 +71,6 @@ val qepcad_abs_fm =
 
 
 (* ---------------------------------------------------------------------- *)
-(* Hashing for terms and literals.                                        *)
-(* ---------------------------------------------------------------------- *)
-
-val xor_words = List.foldl Word.xorb 0w0;
-
-fun hashw_rat (r, w) =
-  let val (n,d) = Rat.quotient_of_rat r 
-  in  Polyhash.hashw_int (n, Polyhash.hashw_int (d, w))  end;
-
-fun hashw_term (Term.Var v, w) = Polyhash.hashw_string (v,w)
-  | hashw_term (Term.Rat r, w) = hashw_rat (r,w)
-  | hashw_term (Term.Fn (f,args), w) = Polyhash.hashw_string (f, (hashw_terms (args, w)))
-and hashw_terms ([], w) = w
-  | hashw_terms (t::ts, w) = hashw_term (t, (hashw_terms (ts, w)));
-
-fun hashw_atom ((f,args), w) = Polyhash.hashw_string (f, (hashw_terms (args, w)));
-
-fun hash_literal (true, atm) = hashw_atom (atm, 0w0) 
-  | hash_literal (false, atm) = hashw_atom (atm, 0w1);
-
-fun hash_literal_set lits = xor_words (map hash_literal (LiteralSet.toList lits));
-
-fun hash_literal_set_list [] = 0w0
-  | hash_literal_set_list (x::xs) =
-      Polyhash.hashw (hash_literal_set x, hash_literal_set_list xs);
-
-val equal_literal_set_list = ListPair.all (uncurry LiteralSet.equal)
-
-exception HASH_QEPCAD;
-
-(*Create a hash table for clauses, of the given size*)
-fun mk_qepcad_table n =
-      Polyhash.mkTable (Word.toInt o hash_literal_set_list, equal_literal_set_list)
-                       (n, HASH_QEPCAD);
-
-(* ---------------------------------------------------------------------- *)
 (* Generate the Textual Formula for qepcad.                               *)
 (* ---------------------------------------------------------------------- *)
 
@@ -357,8 +321,23 @@ fun simpkConj fms =
       if List.exists (fn Formula.False => true | _ => false) fms then Formula.False 
       else Formula.listMkConj (List.filter (fn Formula.True => false | _ => true) fms)
 
+(* ---------------------------------------------------------------------- *)
+(* Use Hashing to Detect Duplicates.                                      *)
+(* ---------------------------------------------------------------------- *)
 
-(*Use a hash table to detect duplicates.*)
+fun hash_literal_set_list [] = 0w0
+  | hash_literal_set_list (x::xs) =
+      Polyhash.hashw (LiteralSet.hash x, hash_literal_set_list xs);
+
+val equal_literal_set_list = ListPair.all (uncurry LiteralSet.equal)
+
+exception HASH_QEPCAD;
+
+(*Create a hash table for clauses, of the given size*)
+fun mk_qepcad_table n =
+      Polyhash.mkTable (Word.toInt o hash_literal_set_list, equal_literal_set_list)
+                       (n, HASH_QEPCAD);
+
 val qepcad_full_ht = mk_qepcad_table 7000
 val qepcad_fml_ht = mk_qepcad_table 7000
 

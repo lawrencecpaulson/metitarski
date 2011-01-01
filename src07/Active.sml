@@ -223,19 +223,33 @@ fun new_cases cl lits =
 	          thm = Thm.cases (LiteralSet.fromList lits) [thm]})
   end;
 		   
-fun spl _ _ [] = raise Bug "case split: empty"
-  | spl cl acc [c] = rev (new_cases cl c :: acc)
-  | spl cl acc (c1 :: c2 :: cs) =
-     if List.exists is_special_lit c1 andalso List.exists is_special_lit c2 then
-       let val p = new_pred ()
-       in spl cl (new_cases cl (c1 @ [(true,p)]) :: acc) (((false,p) :: c2) :: cs)
-       end
-     else spl cl acc ((c1@c2) :: cs);
+exception HASH;
+
+(*Create a hash table for literals, of the given size*)
+fun mk_lit_table n =
+      Polyhash.mkTable (Word.toInt o Literal.hash, uncurry Literal.equal)
+                       (n, HASH);
+
+val cases_ht = mk_lit_table 7000;
+
+fun spl (_, [], _) = raise Bug "case split: empty"
+  | spl (cl, [slit], olits) = [new_cases cl (slit::olits)]
+  | spl (cl, slit1::slit2::slits, olits) =
+      case Polyhash.peek cases_ht slit1 of
+        SOME p => (chatting 2 andalso
+                   chat ("Cached case for\n" ^ Literal.toString slit1 ^ "\n");
+                   spl (cl, slit2::slits, (false,p) :: olits))
+      | NONE =>
+          let val p = new_pred ()
+	  in 
+	     Polyhash.insert cases_ht (slit1, p); 
+	     new_cases cl [slit1,(true,p)] :: spl (cl, slit2::slits, (false,p) :: olits)
+	  end;
      
-fun make_cases (cl, slits) =
+fun make_cases (cl, slits, olits) =
   let val _ = chatting 1 andalso 
               chat ("CASE SPLITTING " ^ Print.toString Clause.pp cl ^ "\n")
-  in  spl cl [] (map (fn l => [l]) slits)
+  in  spl (cl, slits, olits)
   end;
 
 val max_splits_r = ref 0;   (*LCP: for case splitting*)
@@ -244,11 +258,12 @@ fun cases_split_clause cl =
   if !max_splits_r = 0 then NONE 
   else
   let val lits = (LiteralSet.toList o Clause.literals) cl
+      val (slits,olits) = List.partition is_special_lit lits
   in 
-    if length (List.filter is_special_lit lits) < 2 orelse 
+    if length (List.filter is_special_lit slits) < 2 orelse 
        not (List.all is_ground_lit lits) then NONE 
     else (max_splits_r := !max_splits_r - 1;
-          SOME (make_cases (cl, lits)))
+          SOME (make_cases (cl, slits, olits)))
   end; 
 
 (* ------------------------------------------------------------------------- *)

@@ -9,6 +9,7 @@ sig
   val quotient_of_rat: rat -> IntInf.int * IntInf.int
   val dest_integer: rat -> IntInf.int option
   val toString: rat -> string
+  val hashw: rat * word -> word
   val compare: rat * rat -> order
   val eq: rat * rat -> bool
   val le: rat * rat -> bool
@@ -81,6 +82,10 @@ fun string_of_rat_aux (p,1) = string_of_int p
      else "(" ^ IntInf.toString p ^ "/" ^ IntInf.toString q ^ ")";
 
 fun toString r = string_of_rat_aux (quotient_of_rat r);
+
+fun hashw (r, w) =
+  let val (n,d) = quotient_of_rat r 
+  in  Polyhash.hashw_int (n, Polyhash.hashw_int (d, w))  end;
 
 fun compare (Rat (false, _, _), Rat (true, _, _)) = LESS
   | compare (Rat (true, _, _), Rat (false, _, _)) = GREATER

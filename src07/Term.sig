@@ -195,4 +195,12 @@ val iparser : ('a -> string) -> ('a Stream.stream -> term * 'a Stream.stream) ->
       
 val parse : term Parse.quotation -> term
 
+(* ------------------------------------------------------------------------- *)
+(* Hashing.                                                                  *)
+(* ------------------------------------------------------------------------- *)
+
+val hashw : term * word -> word
+
+val hashwList : term list * word -> word
+
 end

@@ -164,4 +164,10 @@ val parse : Term.term Parse.quotation -> literal
 
 val atom_weight_r : int ref
 
+(* ------------------------------------------------------------------------- *)
+(* Hashing.                                                                  *)
+(* ------------------------------------------------------------------------- *)
+
+val hash : literal -> word
+
 end

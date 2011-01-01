@@ -138,4 +138,10 @@ val fromString : string -> atom
 
 val parse : Term.term Parse.quotation -> atom
 
+(* ------------------------------------------------------------------------- *)
+(* Hashing.                                                                  *)
+(* ------------------------------------------------------------------------- *)
+
+val hashw : atom * word -> word
+
 end
