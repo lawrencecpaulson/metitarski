@@ -827,7 +827,7 @@ fun deduce active cl =
       val _ = chatting 2 andalso 
               (Thm.isUnit (Clause.thm cl) orelse
 	       chat ("Largest literals (" ^ Int.toString (LiteralSet.size lits) ^ "):\n" ^
-		     join ", " (map Literal.toString (LiteralSet.toList lits))))
+		     join ", " (map Literal.toString (LiteralSet.toList lits)) ^ "\n"))
       val eqns = Clause.largestEquations cl
       val subtms =
           if TermNet.null equations then [] else Clause.largestSubterms cl
