@@ -1,3 +1,11 @@
+* Constant folding, to ensure that 1.01, 1 + 10^-2 and 101/100 produce identical terms. 
+
+* Various small bugfixes and refinements.
+
+* Complicated new exp, sine and cosine problems.
+
+* Experimental case-splitting heuristics.
+
 MetiTarski release 1.7 2010-11-01
 
 * Corrected a serious parsing bug, ensuring that -X^2 is parsed as -(X^2) and not as (-X)^2!

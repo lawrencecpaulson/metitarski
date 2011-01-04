@@ -52,10 +52,10 @@ COMMAND LINE OPTIONS
 
 The following options are the most important.
 
---show proof
+-p or --show proof
       A proof (if found) will be produced on the standard output.
 --time <integer>
-      limits the processor time used in the proof attempt (default 60 seconds)
+      limits the processor time used in the proof attempt (default 600 seconds)
 -t or --verbose <0..3>
       specifies the degree of verbosity for the proof search (default 1)
 --tptp <dir>
