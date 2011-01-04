@@ -211,16 +211,14 @@ fun has_special_function (Term.Fn(f,ts)) =
 fun is_special_lit (pol, (a,ts)) = 
   (a = "<=" andalso List.exists has_special_function ts);
 
-fun is_splittable lit = is_ground_lit lit andalso is_special_lit lit;
-
 fun new_pred () = (Name.newName (), []);
 
 fun new_cases cl lits =
   let val {parameters,thm,...} = Clause.dest cl
   in 
-      (Clause.mk {parameters = parameters, 
-	          id = Clause.newId(), 
-	          thm = Thm.cases (LiteralSet.fromList lits) [thm]})
+      Clause.mk {parameters = parameters, 
+	         id = Clause.newId(), 
+	         thm = Thm.cases (LiteralSet.fromList lits) [thm]}
   end;
 		   
 exception HASH;
@@ -230,7 +228,7 @@ fun mk_lit_table n =
       Polyhash.mkTable (Word.toInt o Literal.hash, uncurry Literal.equal)
                        (n, HASH);
 
-val cases_ht = mk_lit_table 7000;
+val cases_ht = mk_lit_table 500;
 
 fun spl (_, [], _) = raise Bug "case split: empty"
   | spl (cl, [slit], olits) = [new_cases cl (slit::olits)]
@@ -249,10 +247,9 @@ fun spl (_, [], _) = raise Bug "case split: empty"
 fun make_cases (cl, slits, olits) =
   let val _ = chatting 1 andalso 
               chat ("CASE SPLITTING " ^ Print.toString Clause.pp cl ^ "\n")
-  in  spl (cl, slits, olits)
-  end;
+  in  spl (cl, slits, olits)  end;
 
-val max_splits_r = ref 0;   (*LCP: for case splitting*)
+val max_splits_r = ref 0;   (*LCP: upper limit for case splitting*)
 
 fun cases_split_clause cl =
   if !max_splits_r = 0 then NONE 
