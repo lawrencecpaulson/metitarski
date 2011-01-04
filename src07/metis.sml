@@ -74,10 +74,10 @@ val max_splits_r = ref 0
 and atom_weight_r = ref 0;
 
 fun parse_cases_params s =
-  case map Int.fromString (String.tokens (fn c => c = #"/") s) of
+  case map Int.fromString (String.tokens (fn c => c = #"+") s) of
       [SOME ms]          => (ms, 500)
     | [SOME ms, SOME aw] => (ms, aw) 
-    | _ => die "case split parameters have the form INT/INT, or simply INT"
+    | _ => die "case split parameters have the form INT+INT, or simply INT"
 
 fun set_cases_params s =
   let val (ms, aw) = parse_cases_params s
@@ -114,7 +114,7 @@ in
      {switches = ["--tstp"], arguments = [],
       description = "generate standard TSTP: no infixes, etc.",
       processor = beginOpt endOpt (fn _ => Tptp.standardTSTP := true)},
-     {switches = ["--cases"], arguments = ["#cases/weight"],
+     {switches = ["--cases"], arguments = ["#cases+weight"],
       description = "maximum permitted case splits/weight of a 'case' variable",
       processor =
         beginOpt (stringOpt endOpt) (fn _ => fn s => set_cases_params s)},

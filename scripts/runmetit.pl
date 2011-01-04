@@ -62,11 +62,10 @@ my $metit="/tmp/$metitbase";
 system "/bin/cp", $metitpath, $metit;
 
 my $logfilename = "STATUS-Metit-$yyyymmdd-$timelim";
-if (defined($suffix)) {
-  $logfilename .= "-$suffix.log"
-} else {
-  $logfilename .= ".log"
-};   
+$logfilename .= "-$suffix" if (defined($suffix));
+$logfilename .= "+$cases" if (defined($cases));
+$logfilename .= ".log";
+
 my $tmpfilename = "/tmp/$user-runmetit$$";
 unless ($stdout) {
   open (LOGFILE, ">$logfilename") or die "can't open the log file: $!";
