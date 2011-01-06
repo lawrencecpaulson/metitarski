@@ -1,11 +1,13 @@
 %---- Atan Upper Bound Definitions (very high accuracy)
 % Source: F. Backeljauw, A. Cuyt, A Continued Fractions Package for Special Functions
+% Bounds for |x|>1 are based on the formula   arctan x = pi/2 - arctan (1/x)
+% Bounds for x < 0 are based on the formula   arctan x = - arctan (-x)
 
 % the ninth approximant (reciprocal)
 % valid for all X<0, but relaxing the first literal harms performance
 cnf(atan_upper_bound_case_51,axiom,
      ( ~ X < -1
-     | ~ lgen(R, -pi/2 - (1/315)*(16384+638055*X^2+3738735*X^4+6831825*X^6+3828825*X^8)/(X*(315+4620*X^2+18018*X^4+25740*X^6+12155*X^8)), Y)
+     | ~ lgen(R, -1.570796326 - (1/315)*(16384+638055*X^2+3738735*X^4+6831825*X^6+3828825*X^8)/(X*(315+4620*X^2+18018*X^4+25740*X^6+12155*X^8)), Y)
      | lgen(R,arctan(X),Y) )).
 
 % the tenth approximant
@@ -24,7 +26,7 @@ cnf(atan_upper_bound_case_53,axiom,
 % valid for all X, but omitting the first literal harms performance
 cnf(atan_upper_bound_case_54,axiom,
      ( ~ 1 < X
-     | ~ lgen(R, pi/2 - (11/315)*(27985+437580*X^2+1800162*X^4+2691780*X^6+1322685*X^8)*X/(63+3465*X^2+30030*X^4+90090*X^6+109395*X^8+46189*X^10), Y)
+     | ~ lgen(R, 1.570796327 - (11/315)*(27985+437580*X^2+1800162*X^4+2691780*X^6+1322685*X^8)*X/(63+3465*X^2+30030*X^4+90090*X^6+109395*X^8+46189*X^10), Y)
      | lgen(R,arctan(X),Y) )).
 
 %---- Atan Lower Bound Definitions
@@ -34,7 +36,7 @@ cnf(atan_upper_bound_case_54,axiom,
 % valid for all X, but omitting the first literal harms performance
 cnf(atan_lower_bound_case_51,axiom,
      ( ~ X < -1
-     | ~ lgen(R, Y, -pi/2 - (11/315)*(27985+437580*X^2+1800162*X^4+2691780*X^6+1322685*X^8)*X/(63+3465*X^2+30030*X^4+90090*X^6+109395*X^8+46189*X^10))
+     | ~ lgen(R, Y, -1.5707963267 - (11/315)*(27985+437580*X^2+1800162*X^4+2691780*X^6+1322685*X^8)*X/(63+3465*X^2+30030*X^4+90090*X^6+109395*X^8+46189*X^10))
      | lgen(R,Y,arctan(X)) )).
 
 % the ninth approximant
@@ -53,7 +55,7 @@ cnf(atan_lower_bound_case_53,axiom,
 % valid for all X<0, but relaxing the first literal harms performance
 cnf(atan_lower_bound_case_54,axiom,
      ( ~ 1 < X
-     | ~ lgen(R, Y, pi/2 - (1/315)*(16384+638055*X^2+3738735*X^4+6831825*X^6+3828825*X^8)/(X*(315+4620*X^2+18018*X^4+25740*X^6+12155*X^8)))
+     | ~ lgen(R, Y, 1.570796326 - (1/315)*(16384+638055*X^2+3738735*X^4+6831825*X^6+3828825*X^8)/(X*(315+4620*X^2+18018*X^4+25740*X^6+12155*X^8)))
      | lgen(R,Y,arctan(X)) )).
 
 

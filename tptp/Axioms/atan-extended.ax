@@ -1,11 +1,13 @@
 %---- Atan Upper Bound Definitions (high accuracy)
 % Source: F. Backeljauw, A. Cuyt, A Continued Fractions Package for Special Functions
+% Bounds for |x|>1 are based on the formula   arctan x = pi/2 - arctan (1/x)
+% Bounds for x < 0 are based on the formula   arctan x = - arctan (-x)
 
 % the seventh approximant (reciprocal)
 % valid for all X<0, but relaxing the first literal harms performance
 cnf(atan_upper_bound_case_41,axiom,
      ( ~ X < -1
-     | ~ lgen(R, -(pi/2)-(1/35)*(256+5943*X^2+19250*X^4+15015*X^6)/(X*(35+315*X^2+693*X^4+429*X^6)), Y)
+     | ~ lgen(R, -1.57079632-(1/35)*(256+5943*X^2+19250*X^4+15015*X^6)/(X*(35+315*X^2+693*X^4+429*X^6)), Y)
      | lgen(R,arctan(X),Y) )).
 
 % the eighth approximant
@@ -24,7 +26,7 @@ cnf(atan_upper_bound_case_43,axiom,
 % valid for all X, but omitting the first literal harms performance
 cnf(atan_upper_bound_case_44,axiom,
      ( ~ 1 < X
-     | ~ lgen(R, pi/2-(1/35)*(15159+147455*X^2+345345*X^4+225225*X^6)*X/(35+1260*X^2+6930*X^4+12012*X^6+6435*X^8), Y)
+     | ~ lgen(R, 1.57079633-(1/35)*(15159+147455*X^2+345345*X^4+225225*X^6)*X/(35+1260*X^2+6930*X^4+12012*X^6+6435*X^8), Y)
      | lgen(R,arctan(X),Y) )).
 
 %---- Atan Lower Bound Definitions
@@ -34,7 +36,7 @@ cnf(atan_upper_bound_case_44,axiom,
 % valid for all X, but omitting the first literal harms performance
 cnf(atan_lower_bound_case_41,axiom,
      ( ~ X < -1
-     | ~ lgen(R, Y, -(pi/2)-(1/35)*(15159+147455*X^2+345345*X^4+225225*X^6)*X/(35+1260*X^2+6930*X^4+12012*X^6+6435*X^8))
+     | ~ lgen(R, Y, -1.57079633-(1/35)*(15159+147455*X^2+345345*X^4+225225*X^6)*X/(35+1260*X^2+6930*X^4+12012*X^6+6435*X^8))
      | lgen(R,Y,arctan(X)) )).
 
 % the seventh approximant
@@ -53,7 +55,7 @@ cnf(atan_lower_bound_case_43,axiom,
 % valid for all X<0, but relaxing the first literal harms performance
 cnf(atan_lower_bound_case_44,axiom,
      ( ~ 1 < X
-     | ~ lgen(R, Y, pi/2-(1/35)*(256+5943*X^2+19250*X^4+15015*X^6)/(X*(35+315*X^2+693*X^4+429*X^6)))
+     | ~ lgen(R, Y, 1.57079632-(1/35)*(256+5943*X^2+19250*X^4+15015*X^6)/(X*(35+315*X^2+693*X^4+429*X^6)))
      | lgen(R,Y,arctan(X)) )).
 
 
