@@ -153,7 +153,7 @@ my $totalRCFTime=0;
 unless ($stdout) {
   close TMPFILE;
   select LOGFILE;
-  print "$version run on host $hostname ($current_date) with $switches\n";
+  print "$version run on host $hostname ($current_date) with $switches; $maxthreads threads\n";
   print "Session ", $suffix, "\n" if (defined($suffix));
   
   open TmpLog, "sort --ignore-case --ignore-nonprinting $tmpfilename |" 
