@@ -76,15 +76,10 @@ fun make_split (cl, (pol,atm), lits) =
       open Poly
   in 
       if is_special_function_term t then
-	(*The first clause below simply expresses trichotomy; it will be deleted automatically 
-	  by the algebraic redundancy criterion if the term u is algebraic.*)
 	List.mapPartial (new_split cl)
-	  [[(true, ("=",[u,zero])),
-	    (false, ("<=",[zero,u])), 
-	    (false, ("<=",[u,zero]))],
-	   ((pol, ("<=",[t, mk_quo(v,u)])) :: leLit(u,zero) :: lits),
+	  [((pol, ("<=",[t, mk_quo(v,u)])) :: leLit(u,zero) :: lits),
 	   ((pol, ("<=",[mk_quo(v,u), t])) :: leLit(zero,u) :: lits),
-	   ((pol, ("<=",[zero,v])) :: Literal.negate (eq0Lit u)  :: lits)]
+	   ((pol, ("<=",[zero,v])) :: Literal.negate (leLit(u,zero)) :: Literal.negate (leLit(zero,u)) :: lits)]
       else raise Bug "make_split: not elementary function"
   end;
 		   
@@ -95,6 +90,32 @@ fun quotient_split_clause cl acc =
     case find_max (List.filter has_split largelits) of
         NONE => acc
       | SOME (pol,atm) => make_split (cl, (pol,atm), lits) @ acc
+  end; 
+
+(* ------------------------------------------------------------------------- *)
+(* Splitting of equalities.                                                  *)
+(* ------------------------------------------------------------------------- *)
+
+fun is_equality (true, ("=",[t,u])) = true
+  | is_equality _                   = false;
+
+fun make_eq_split (cl, lit as (true, ("=",[t,u])), lits) =
+  let val _ = chatting 1 andalso 
+              chat ("EQUALITY SPLITTING " ^ Print.toString Clause.pp cl ^ "\n")
+      val lits = delFirstLit (lit,lits)
+  in 
+      chatting 2 andalso 
+      chat ("t = " ^ Print.toString Term.pp t ^ ";  u = " ^ Print.toString Term.pp u ^ "\n");
+      List.mapPartial (new_split cl) [(leLit(u,t) :: lits), (leLit(t,u) :: lits)]
+  end;
+		   
+fun equals_split_clause cl acc =
+  let val lits = (LiteralSet.toList o Clause.literals) cl
+      val largelits = (LiteralSet.toList o Clause.largestLiterals) cl
+  in 
+    case find_max (List.filter is_equality largelits) of
+        NONE => acc
+      | SOME (pol,atm) => make_eq_split (cl, (pol,atm), lits) @ acc
   end; 
 
 (* ------------------------------------------------------------------------- *)
@@ -851,6 +872,7 @@ fun deduce active cl =
       val acc = foldl (deduceParamodulationWith subterms cl) acc eqns
       val acc = foldl (deduceParamodulationInto equations cl) acc subtms
       val acc = quotient_split_clause cl acc
+      val acc = equals_split_clause cl acc
       val acc = square_split_clause cl acc
       val acc = rev acc
 
