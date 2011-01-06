@@ -16,4 +16,3 @@ fof(nichols_plot_2,conjecture, ! [X] : ((X = 0.776) => 55 + 8 * arctan((797*X^6 
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
-include('Axioms/pi.ax').

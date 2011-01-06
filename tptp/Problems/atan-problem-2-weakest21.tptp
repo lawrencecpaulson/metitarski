@@ -12,6 +12,5 @@ fof(atan_problem_2,conjecture, ! [T,S] : ((T != 0 & 0 <= S & S^2 = (4+T^2)*(1+T^
 % SUPER SLOW, Processor time: 489.811 = 7.882 (Metis) + 481.929 (QEPCAD)
 
 include('Axioms/general.ax').
-include('Axioms/pi.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').

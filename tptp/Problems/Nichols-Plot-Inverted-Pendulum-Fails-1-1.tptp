@@ -21,5 +21,3 @@ fof(Nichols_Plot_Inverted_Pendulum_Fails_1_1,conjecture,(! [X] : ((517/128 <= X)
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
-include('Axioms/pi.ax').
-

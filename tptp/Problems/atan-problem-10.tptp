@@ -8,5 +8,4 @@ fof(atan_problem_10,conjecture, ! [X,Y] : ((X > 0 & 0 <= Y & Y^2 = 1+X^2) => arc
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
-include('Axioms/pi.ax').
 

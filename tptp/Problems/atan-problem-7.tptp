@@ -1,6 +1,7 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_7,conjecture, ! [X] : abs(arctan(X)) <= pi/2 ).
+fof(atan_problem_7,conjecture, ! [X] : abs(arctan(X)) <= pi/2 + 10^-5).
+% 2011-01-06: Weakened slightly to compensate for removal of pi from the atan axioms
 
 include('Axioms/general.ax').
 include('Axioms/atan-upper.ax').

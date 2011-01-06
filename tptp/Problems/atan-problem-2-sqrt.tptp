@@ -12,5 +12,4 @@ fof(atan_problem_2,conjecture, ! [A,B,T] : ((A < B & T != 0) => (arctan(B/T) - a
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
-include('Axioms/pi.ax').
 include('Axioms/sqrt-lower.ax').

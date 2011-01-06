@@ -1,6 +1,7 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_2,conjecture, ! [A,S] : ((0 < A & 0 <= S & S^2 = (A^2+1)*(4*A^2+1)) => arctan(2*A) - arctan(A) > A/S) ).
+fof(atan_problem_2,conjecture, ! [A,S] : ((0 < A & 0 <= S & S^2 = (A^2+1)*(4*A^2+1)) => 10^-5 + arctan(2*A) - arctan(A) > A/S) ).
+% 2011-01-06: Weakened slightly to compensate for removal of pi from the atan axioms
 
 % The American Mathematical Monthly, Vol. 73, No. 4 (Apr., 1966), p. 424
 % via P. S. Bullen [The version in his Dictionary of Inequalities contains many errors]
@@ -11,6 +12,5 @@ fof(atan_problem_2,conjecture, ! [A,S] : ((0 < A & 0 <= S & S^2 = (A^2+1)*(4*A^2
 % Here, B = 2A and T = 1
 
 include('Axioms/general.ax').
-include('Axioms/pi.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').

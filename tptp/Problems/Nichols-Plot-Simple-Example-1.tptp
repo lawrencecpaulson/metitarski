@@ -16,4 +16,3 @@ fof(nichols_plot_1,conjecture, ! [X] : ((0.423 <= X & X <= 0.766) =>
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
-include('Axioms/pi.ax').
