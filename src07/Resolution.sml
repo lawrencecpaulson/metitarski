@@ -195,7 +195,7 @@ fun iterate resolution =
       | SOME ((w,(d,cl)),waiting) =>
         if Clause.isContradiction cl then
           Decided (Contradiction (Clause.thm cl))
-        else
+        else 
           let
 	    val _ = chatting 1 andalso 
 	            chat ("GIVEN CLAUSE (" ^ Int.toString (Real.round w) ^ "):\n" ^ clause_to_string cl ^ "\n")
@@ -215,7 +215,7 @@ fun iterate resolution =
             val cls = (case algebraic_cls of [] => cls
                 | _ => (chatting 2 andalso 
                         chat ("algebraic clauses\n" ^ clauses_to_string (!algebraic_clauses) ^ "\n");
-                        chatting 1 andalso 
+                        chatting 1 andalso not (null algebraic_cls) andalso
                         chat ("new algebraic clauses\n" ^ clauses_to_string algebraic_cls ^ "\n"); 
                         if !Poly.ground_only then cls
                         else
