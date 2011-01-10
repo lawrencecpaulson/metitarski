@@ -1,7 +1,5 @@
 %---- tanh Upper Bounds
 
-cnf(tanh_zero, axiom, tanh(0) = 0).
-
 %---- tanh Continued Fractions
 % Source: F. Backeljauw, A. Cuyt, A Continued Fractions Package for Special Functions
 

@@ -2,9 +2,6 @@
 % Bounds for |x|>1 are based on the formula   arctan x = pi/2 - arctan (1/x)
 % Bounds for x < 0 are based on the formula   arctan x = - arctan (-x)
 
-% This axiom slows down many proofs slightly, but speeds up a couple dramatically.
-cnf(atan_zero, axiom, arctan(0) = 0).
-
 %---- Atan Continued Fractions
 % Source: F. Backeljauw, A. Cuyt, A Continued Fractions Package for Special Functions
 

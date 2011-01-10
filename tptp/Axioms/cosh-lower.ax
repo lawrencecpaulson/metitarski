@@ -1,8 +1,5 @@
 %---- cosh Lower Bounds
 
-% Consider removing
-cnf(cosh_zero, axiom, cosh(0) = 1).
-
 % Based on Taylor series bound for exponentials: exp_lower_taylor_5_cubed, 
 %  along with the third continued fraction bound.
 % Needed because the continued fraction bounds converge to small values for positive X.

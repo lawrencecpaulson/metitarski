@@ -1,8 +1,5 @@
 %---- sinh Lower Bounds
 
-% Strangely, this axiom greatly harms runtimes
-% cnf(sinh_zero, axiom, sinh(0) = 0).
-
 % Based on Taylor series bounds for exponentials: exp_lower_taylor_5_cubed and exp_upper_bound_case_3
 % Needed because the continued fraction bounds converge to small values for positive X.
 

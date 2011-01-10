@@ -1,8 +1,6 @@
 %---- Arcsin Lower Bound Definitions
 % Source: F. Backeljauw, A. Cuyt, A Continued Fractions Package for Special Functions
 
-cnf(arcsin_zero, axiom, arcsin(0) = 0).
-
 %---- The Maclaurin series for the inverse sine, for positive X
 
 % the first term

@@ -1,7 +1,5 @@
 %---- tan Upper Bounds
 
-cnf(tan_zero, axiom, tan(0) = 0).
-
 %---- tan Continued Fractions
 % Source: F. Backeljauw, A. Cuyt, A Continued Fractions Package for Special Functions
 
