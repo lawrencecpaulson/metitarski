@@ -115,6 +115,10 @@ val freeVars : term -> NameSet.set
 
 val freeVarsList : term list -> NameSet.set
 
+val freeSkos : term -> NameSet.set
+
+val freeSkosList : term list -> NameSet.set
+
 (* ------------------------------------------------------------------------- *)
 (* Fresh variables.                                                          *)
 (* ------------------------------------------------------------------------- *)

@@ -369,6 +369,14 @@ in
   fun freeVarsList fms = List.foldl add NameSet.empty fms;
 end;
 
+fun freeSkos False = NameSet.empty
+  | freeSkos True = NameSet.empty
+  | freeSkos (Atom (p,args)) = Term.freeSkosList args
+  | freeSkos (Not p) = freeSkos p
+  | freeSkos (And(p,q)) = NameSet.union (freeSkos p) (freeSkos q)
+  | freeSkos (Or(p,q)) = NameSet.union (freeSkos p) (freeSkos q)
+  | freeSkos fm = raise Error "Formula.freeSkos";
+
 fun specialize fm = snd (stripForall fm);
 
 fun generalize fm = listMkForall (NameSet.toList (freeVars fm), fm);

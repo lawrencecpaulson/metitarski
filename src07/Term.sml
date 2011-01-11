@@ -248,6 +248,18 @@ in
   fun freeVars tm = freeVarsList [tm];
 end;
 
+local
+  fun free vs [] = vs
+    | free vs (Var _ :: tms) = free vs tms
+    | free vs (Rat _ :: tms) = free vs tms
+    | free vs (Fn (v,[]) :: tms) = free (NameSet.add vs v) tms
+    | free vs (Fn (_,args) :: tms) = free vs (args @ tms);
+in
+  val freeSkosList = free NameSet.empty;
+
+  fun freeSkos tm = freeSkosList [tm];
+end;
+
 (* ------------------------------------------------------------------------- *)
 (* Fresh variables.                                                          *)
 (* ------------------------------------------------------------------------- *)
@@ -596,7 +608,7 @@ local
   infixr 7 >>
   infixr 6 ||
 in
-  fun iparser toStr basic=
+  fun iparser toStr basic =
     let fun sym ss = some (fn tok => mem (toStr tok) ss)
         fun leftify ([],u) = u
           | leftify ([(t,a)], u) = eval_Fn(toStr a, [t,u])

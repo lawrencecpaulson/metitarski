@@ -136,41 +136,7 @@ end;
 fun string_tuple [] = "()"
   | string_tuple ss = "(" ^ String.concatWith "," ss ^ ")";
 
-fun frees_in_term (Term.Var _) = []
-  | frees_in_term (Term.Rat _) = []
-  | frees_in_term (Term.Fn (s,[])) = [s]
-  | frees_in_term (Term.Fn (f,args)) = frees_in_terms args
-and frees_in_terms [] = []
-  | frees_in_terms (t::ts) = Useful.union (frees_in_term t) (frees_in_terms ts);
-
-fun vars_in_term (Term.Var x) = [varname x]
-  | vars_in_term (Term.Rat _) = []
-  | vars_in_term (Term.Fn (f,args)) = vars_in_terms args
-and vars_in_terms [] = []
-  | vars_in_terms (t::ts) = Useful.union (vars_in_term t) (vars_in_terms ts);
-
-local open Formula
-in
-fun frees_in_fm False = []
-  | frees_in_fm True = []
-  | frees_in_fm (Atom (p,args)) = frees_in_terms args
-  | frees_in_fm (Not p) = frees_in_fm p
-  | frees_in_fm (And(p,q)) = Useful.union (frees_in_fm p) (frees_in_fm q)
-  | frees_in_fm (Or(p,q)) = Useful.union (frees_in_fm p) (frees_in_fm q)
-  | frees_in_fm fm = raise Error ("frees_in_fm: unexpected formula " ^ toString fm)
-
-fun vars_in_fm False = []
-  | vars_in_fm True = []
-  | vars_in_fm (Atom (p,args)) = vars_in_terms args
-  | vars_in_fm (Not p) = vars_in_fm p
-  | vars_in_fm (And(p,q)) = Useful.union (vars_in_fm p) (vars_in_fm q)
-  | vars_in_fm (Or(p,q)) = Useful.union (vars_in_fm p) (vars_in_fm q)
-  | vars_in_fm fm = raise Error ("vars_in_fm: unexpected formula " ^ toString fm)
-
-fun vars_in_fms [] = []
-  | vars_in_fms (p::ps) = Useful.union (vars_in_fm p) (vars_in_fms ps);
-end;
-
+fun vars_in_fms fms = map varname (NameSet.toList (Formula.freeVarsList fms));
 
 (* ---------------------------------------------------------------------- *)
 (* Calling qepcad from ML.                                                *)
@@ -270,15 +236,15 @@ fun call_qepcad' [] [] fm = false    (*no variables, so abandon*)
    if length xvars + length uvars > !qepcad_max_vars then false
    else
    let
-     val _ = chatting 2 andalso chat "Calling QEPCAD\n"
-     val _ = chatting 2 andalso chat (Formula.toString fm ^ "\n")
+     val varlist = string_tuple (xvars@uvars)
+     and fml = exquant xvars ^ uquant uvars ^ toString fm ^ "."
+     val _ = chatting 2 andalso chat ("Calling QEPCAD\n" ^ varlist ^ ". " ^ 
+                                      Formula.toString fm ^ "\n")
      val (proc,from_qep,to_qep) = open_qepcad();
      fun respond_to_prompt p s = 
 	  (chatting 3 andalso chat ("Prompt: " ^ p ^ "\n  sending to QEPCAD: " ^ s ^ "\n");
 	   await_string_in_stream p from_qep;
 	   TextIO.output (to_qep, s ^ "\n"); TextIO.flushOut to_qep)
-     val varlist = string_tuple (xvars@uvars)
-     and fml = exquant xvars ^ uquant uvars ^ toString fm ^ "."
      val result = if String.size fml >= 50000 
                   (*sin-cos-problem-3 creates an 80,000 character string, making QEPCAD hang,
                     but strings in excess of 20,000 characters are common.*)
@@ -360,7 +326,7 @@ fun call_qepcad_conj cl ths =
                        (*qepcad_abs_fm could be inserted here*)
       val fm = simpkConj (cl_fms @ th_fms)
       fun doit() = 
-	let val b = call_qepcad' (frees_in_fm fm @ vars_in_fms cl_fms) 
+	let val b = call_qepcad' (rev (NameSet.toList (Formula.freeSkos fm)) @ vars_in_fms cl_fms) 
 				 (vars_in_fms th_fms) fm
 	in  Polyhash.insert qepcad_full_ht (cl::ths, b); 
 	    if b then Polyhash.insert qepcad_fml_ht ([cl], ths) else (); 
