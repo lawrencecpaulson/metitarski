@@ -6,7 +6,8 @@ fof(sin_problem_3426,conjecture, ! [X] : ((0 < X & X < pi/2) => 1/sin(X)^2 - 1/9
 % cosec^2(x) - 1/(2n+1) < \sum_{k=-n}^n 1/(x - k pi)^2 < cosec^2(x)   (|x| < pi/2)
 
 % This problem involves enormous terms; the proof requires a weight above 600!
+% SLOW, 151.250 = 7.348 (Metis) + 143.903 (QEPCAD)
 
 include('Axioms/general.ax').
 include('Axioms/pi.ax').
-include('Axioms/sin.ax').
+include('Axioms/sin-extended.ax').

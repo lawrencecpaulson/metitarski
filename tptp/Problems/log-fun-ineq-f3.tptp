@@ -7,7 +7,7 @@
 
 % Here, a = 3 and exp(3) = 20.086... 
 
-fof(lfi_f,conjecture, ! [X,Y] : ((0 < X & X < 100 & Y^3 = X) => ln(X) <= 0.01 + Y * 3/exp(1))).
+fof(lfi_f,conjecture, ! [X,R] : ((0 < X & X < 100 & R^3 = X) => ln(X) <= 0.01 + R * 3/exp(1))).
 
 include('Axioms/general.ax').
 include('Axioms/exp-extended.ax').

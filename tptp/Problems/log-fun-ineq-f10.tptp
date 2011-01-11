@@ -7,7 +7,7 @@
 
 % Here, a = 10 and exp(10) is approximately 22026
 
-fof(lfi_f,conjecture, ! [X,Y] : ((0 < X & 0 <= Y & Y^10 = X) => ln(X) <= Y * 10/exp(1))).
+fof(lfi_f,conjecture, ! [X,R] : ((0 < X & 0 <= R & R^10 = X) => ln(X) <= R * 10/exp(1))).
 
 include('Axioms/general.ax').
 include('Axioms/exp-extended.ax').

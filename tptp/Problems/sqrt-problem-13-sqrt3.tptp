@@ -7,6 +7,7 @@ fof(sqrt_13,conjecture, ! [X] : ((0 <= X & X < 1) => (1.414 + 1/2)*(sqrt(1+X) - 
 
 % SLOW, Processor time: 50.4 seconds
 % No proof if the padding of 1/2 on the right-hand side is reduced
+% Needs only 1.1 secs if the divides-by-zero check is suppressed. Interval arithmetic?
 
 include('Axioms/general.ax').
 include('Axioms/sqrt-upper.ax').

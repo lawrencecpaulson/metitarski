@@ -7,7 +7,7 @@
 
 % Here, a = 2 and exp(2) = 7.389 ...
 
-fof(lfi_f,conjecture, ! [X,Y] : ((0 < X & X < 1600 & 0 <= Y & Y^2 = X) => ln(X) <= 10^-4 + Y * 2/exp(1))).
+fof(lfi_f,conjecture, ! [X,SX] : ((0 < X & X < 1600 & 0 <= SX & SX^2 = X) => ln(X) <= 10^-4 + SX * 2/exp(1))).
 
 include('Axioms/general.ax').
 include('Axioms/exp-extended.ax').
