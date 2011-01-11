@@ -160,6 +160,7 @@ unless ($stdout) {
        or die "unable to open $tmpfilename: $!";
   my $maxweightUsed=0; 
   while (<TmpLog>) {
+    tr/\x00\x80-\xFF//d;  #delete any non-printing characters! (caused by file corruption)
     my ($probname,$outcome,$cputime,$qepcadtime,$wgt) =
         /([^;\s]+);([\w\s]+);([\d.]+);([\d.]+);([\d]+)/;
     next if (/ERROR/ or not (defined($probname)));
