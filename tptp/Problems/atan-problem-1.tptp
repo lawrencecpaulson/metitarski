@@ -6,6 +6,7 @@ fof(atan_problem_1,conjecture, ! [X,S3,SX] : ((0 < X & 0 < S3 & S3^2 = 3 & 0 < S
 % Trigonometric Function Inequalities.
 
 % The large number of variables makes this form of problem difficult.
+% Needs only 5.7 secs if the divides-by-zero check is suppressed. 
 
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').

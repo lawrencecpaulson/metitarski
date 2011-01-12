@@ -6,8 +6,8 @@ fof(sqrt_problem_12,conjecture, ! [X] : ((0 < X & X <= 1) => 3*X/(2+sqrt(1-X^2))
 % Ling Zhu. New Inequalities of Shafer-Fink Type for Arc Hyperbolic Sine.
 % Journal of Inequalities and Applications (2008). doi:10.1155/2008/368275
 
-% Very hard to prove, even if we add something to the right hand side.
-% Needs only 0.6 secs if the divides-by-zero check is suppressed. Interval arithmetic?
+% Very hard to prove, although we have added something to the right hand side.
+% Needs only 8 secs if the divides-by-zero check is suppressed. Interval arithmetic?
 
 include('Axioms/general.ax').
 include('Axioms/sqrt-lower.ax').

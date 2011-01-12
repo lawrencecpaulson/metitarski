@@ -7,9 +7,10 @@ fof(atan_problem_2,conjecture, ! [X,S] : ((0 < X & 0 <= S & S^2 = (X^2+1)*(4*X^2
 % via P. S. Bullen [The version in his Dictionary of Inequalities contains many errors]
 
 % If a<b and t<>0 then arctan(b/t)-arctan(a/t))/t > (b-a)/sqrt((a^2+t^2)*(b^2+t^2))
+% Here, B = 2A and T = 1
 
 % The large number of variables makes this problem difficult.
-% Here, B = 2A and T = 1
+% Needs only 41 secs if the divides-by-zero check is suppressed.
 
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').
