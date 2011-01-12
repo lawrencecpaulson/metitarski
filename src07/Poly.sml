@@ -341,13 +341,16 @@ fun make_Atom (fname, [Fn("-",[s]), Fn("-",[t])]) = make_Atom (fname, [t,s])
 
 fun make_eqzero_literal t = make_Atom ("=", [t, zero]);
 
+val unsafe_divisors = ref false;
+
 (*Invoke a predicate, flattening each arithmetic expression to a single rational function*)
 fun simplify_Atom (fname, args) = 
   let val _ = chatting 3 andalso 
               chat ("\nEnter simplify_Atom: " ^ Atom.toString (fname, args) ^ "\n")
       val (rats,divs) = map_accum simp_rational args
   in  (make_Atom (fname, rats), 
-       map (make_eqzero_literal o arith_simplify_term) divs)  
+       if !unsafe_divisors then []
+       else map (make_eqzero_literal o arith_simplify_term) divs)  
   end;
 
 val algebraic_ops = ["*","+","-"];

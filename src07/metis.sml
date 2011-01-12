@@ -118,6 +118,9 @@ in
       description = "maximum permitted case splits/weight of a 'case' variable",
       processor =
         beginOpt (stringOpt endOpt) (fn _ => fn s => set_cases_params s)},
+     {switches = ["--unsafe_divisors"], arguments = [],
+      description = "omit the check for nonzero divisors",
+      processor = beginOpt endOpt (fn _ => Poly.unsafe_divisors := true)},
      {switches = ["--full"], arguments = [],
       description = "include variable instantiations in proofs",
       processor = beginOpt endOpt (fn _ => Tptp.fullProofs := true)},
