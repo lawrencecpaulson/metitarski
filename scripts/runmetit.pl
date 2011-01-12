@@ -19,36 +19,30 @@ $SIG{'HUP'} = 'IGNORE';
 
 my $timelim=60;  #processor time limit
 my $stdout = 0;
-my $verbose = 0;
-my $tstp = 0;
 my $proofs = 0;
-my $qlimit = 0;
-my $maxweight = 0;
 my $decimals=1;   #number of decimal places for runtimes
 my $maxthreads = 2;
-my ($cases, $suffix, $tptp);
+my $options = "";
+my ($suffix, $tptp);
 GetOptions ('time=i' => \$timelim, 'threads=i' => \$maxthreads, 'decimals=i' => \$decimals, 'tptp=s' => \$tptp, 
-            'qlimit=i' => \$qlimit, 'maxweight=i' => \$maxweight, 'cases=s' => \$cases, 
-            'stdout' => \$stdout, 'tstp' => \$tstp, 'proofs' => \$proofs, 
-            'verbose=i' => \$verbose, 'suffix=s' => \$suffix)
-  or die "usage: [--time=i] [--threads=i] [--decimals=i] [--tptp=s] [--maxweight=i] [--cases=s] [--stdout] [--tstp] [--proofs] [--verbose=i] [--suffix=s] <files>\n";
+            'options=s' => \$options, 'stdout' => \$stdout, 'proofs' => \$proofs, 'suffix=s' => \$suffix)
+  or die "usage: [--time=i] [--threads=i] [--decimals=i] [--tptp=s] [--options=s] [--stdout] [--proofs] [--suffix=s] <files>\n";
 
 my $current_date = localtime;
 my ($sec,$min,$hour,$mday,$mon,$year) = localtime; 
 my $yyyymmdd = sprintf "%4d-%02d-%02d", $year+1900, $mon+1, $mday;
 
-my $switches = " --verbose $verbose --time $timelim";
-$switches .= $tstp == 1 ? " --tstp" : "";
-$switches .= $tstp + $proofs >= 1 ? " --show proof" : "";
-$switches .= $qlimit == 0 ? "" : " --qlimit $qlimit";
+my $switches = "$options --verbose 0 --time $timelim";
+$proofs = 1 if ($options =~ /--tstp/);           #an implicit request for proofs
+$switches .= $proofs ? " --show proof" : "";
+
+#default maxweight should equal that in Waiting.sml
+my $maxweight = ($options =~ /--maxweight +(\d+)/) ? $1 : 750; 
 
 if (defined($tptp)) {
   unless (-d $tptp) { die "Invalid TPTP directory $tptp\n" }
   $switches .= " --tptp $tptp";
 };   
-
-$switches .= " --maxweight $maxweight" if ($maxweight);
-$switches .= " --cases $cases" if (defined($cases));
 
 @ARGV = glob "*.tptp" if (@ARGV == 0); #no filenames given?  Default is all .tptp files
 @ARGV = sort {lc $a cmp lc $b} @ARGV;  #ignore case
@@ -61,9 +55,8 @@ my $metitbase="$user-metit$$";
 my $metit="/tmp/$metitbase";
 system "/bin/cp", $metitpath, $metit;
 
-my $logfilename = "STATUS-Metit-$yyyymmdd-$timelim";
+my $logfilename = "STATUS-Metit-$yyyymmdd-$timelim$options";
 $logfilename .= "-$suffix" if (defined($suffix));
-$logfilename .= "+$cases" if (defined($cases));
 $logfilename .= ".log";
 
 my $tmpfilename = "/tmp/$user-runmetit$$";
@@ -102,7 +95,7 @@ foreach my $file (@ARGV) {
   my $outcome = "timed out";  my $cputime=0;  my $qepcadtime=0;  my $wgt=0;
   open Metit, "ulimit -S -t $timelim; $metit $switches $file |" or die "unable to launch metit: $!";
     while (<Metit>) {
-      print STDOUT if ($verbose || /ERROR/);
+      print STDOUT if (/ERROR/);
       unless ($probname =~ /^[-+$%\w]+/) { die "Invalid problem name: $probname" }
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
       $outcome = "gave up" if (/status GaveUp/);
@@ -112,7 +105,8 @@ foreach my $file (@ARGV) {
       $wgt = $1 if (/Maximum weight in proof search:\s+([0-9:.]+)/);
       if (/SZS output start CNFRefutation/) {
         $proofpresent=1;
-        open TSTP, ">$proofdir/$probname.tstp" or die "can't open the proof output file: $!";
+        open TSTP, ">$proofdir/$probname.tstp" 
+          or die "can't open the proof output file [$proofdir/$probname.tstp]: $!";
       }
       print TSTP "% " if (/SZS output/);   #Status lines must be commented out
       print TSTP if ($proofpresent);
@@ -167,7 +161,7 @@ unless ($stdout) {
     print $probname, "; ", $outcome;
     printf $cputime_fmt, $cputime if ($outcome eq "proved");
     printf "$cputime_fmt (QEPCAD)", $qepcadtime if (defined $cputime and $qepcadtime > 1 + $cputime/3);
-    print ", max weight = $wgt" if ($outcome eq "proved" and $wgt > 500);
+    print ", max weight = $wgt" if ($outcome eq "proved" and $wgt > $maxweight * 0.8);
     print "\n";
     $nproblems++;
     if ($outcome eq "proved") {
