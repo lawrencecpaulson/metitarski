@@ -15,7 +15,7 @@ open Useful;
 fun chatting l = tracing {module = "Active", level = l};
 
 (* ------------------------------------------------------------------------- *)
-(* Splitting of literals.                                                    *)
+(* Splitting of products within literals.                                    *)
 (* ------------------------------------------------------------------------- *)
 
 fun is_special_function_term (Term.Fn(f,_::_)) = Poly.is_special_function f
@@ -93,10 +93,10 @@ fun quotient_split_clause cl acc =
   end; 
 
 (* ------------------------------------------------------------------------- *)
-(* Splitting of equalities.                                                  *)
+(* Splitting of positive equalities: t = u  ===>  u <= t & t <= u            *)
 (* ------------------------------------------------------------------------- *)
 
-fun is_equality (true, ("=",[t,u])) = true
+fun is_equality (true, ("=",[t,u])) = not (NameSet.null (Term.freeSkosList [t,u]))
   | is_equality _                   = false;
 
 fun make_eq_split (cl, lit as (true, ("=",[t,u])), lits) =
@@ -272,6 +272,8 @@ fun make_cases (cl, slits, olits) =
 
 val max_splits_r = ref 0;   (*LCP: upper limit for case splitting*)
 
+fun lit_order ((pos1,(a1,ts1)),(pos2,(a2,ts2))) = Option.getOpt(kboCmp (Term.Fn(a1,ts1),Term.Fn(a2,ts2)), EQUAL);
+
 fun cases_split_clause cl =
   if !max_splits_r = 0 then NONE 
   else
@@ -281,7 +283,7 @@ fun cases_split_clause cl =
     if length (List.filter is_special_lit slits) < 2 orelse 
        not (List.all is_ground_lit lits) then NONE 
     else (max_splits_r := !max_splits_r - 1;
-          SOME (make_cases (cl, slits, olits)))
+          SOME (make_cases (cl, sort lit_order slits, olits)))
   end; 
 
 (* ------------------------------------------------------------------------- *)
