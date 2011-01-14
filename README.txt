@@ -96,6 +96,8 @@ Here is a summary of the most common options. Others are documented in the scrip
 
 --threads (default 2) specifies the maximum number of threads to be used in parallel.
   (Too many threads may crash your machine!)
+
+--options "..." passes the given option string to MetiTarski.
   
 A log file summarising the outcomes for all the problems will be stored in a file entitled
 STATUS-Metit-yyyy-mm-dd.  
