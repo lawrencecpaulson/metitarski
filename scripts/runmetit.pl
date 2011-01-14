@@ -58,6 +58,7 @@ system "/bin/cp", $metitpath, $metit;
 my $logfilename = "STATUS-Metit-$yyyymmdd-$timelim$options";
 $logfilename .= "-$suffix" if (defined($suffix));
 $logfilename .= ".log";
+$logfilename =~ tr/ /_/; 
 
 my $tmpfilename = "/tmp/$user-runmetit$$";
 unless ($stdout) {
