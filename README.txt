@@ -147,4 +147,4 @@ MetiTarski can solve them or not.
 
 Lawrence C Paulson
 Computer Laboratory, University of Cambridge
-November 2010
+January 2011
