@@ -70,14 +70,16 @@ fun hide "all" = show_set false
 (* Process command line arguments and environment variables.                 *)
 (* ------------------------------------------------------------------------- *)
 
-val max_splits_r = ref 0
+val max_splits_r = ref 3000
 and atom_weight_r = ref 0;
 
 fun parse_cases_params s =
+  if s = "off" then (0, 0)
+  else
   case map Int.fromString (String.tokens (fn c => c = #"+") s) of
-      [SOME ms]          => (ms, 500)
+      [SOME ms]          => (ms, 0)
     | [SOME ms, SOME aw] => (ms, aw) 
-    | _ => die "case split parameters have the form INT+INT, or simply INT"
+    | _ => die "case split parameters have the form INT+INT, INT, or \"off\""
 
 fun set_cases_params s =
   let val (ms, aw) = parse_cases_params s
