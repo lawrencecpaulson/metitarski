@@ -1,7 +1,6 @@
 %----  Exp inequality
 
 fof(exp_problem_9,conjecture, ! [X] : ((0 < X & X < 20) => (1 - exp(-2*X)) / (2*X*(1-exp(-X))^2) - 1/(X^2) <= 1/12 + 0.01)).
-%SUPER SLOW, Processor time: 957.817 = 951.480 (Metis) + 6.337 (QEPCAD)
 
 %0 fof(exp_problem_9,conjecture, ! [X] : ((0 < X & X < 20) => (1 - exp(-2*X)) / (2*X*(1-exp(-X))^2) - 1/(X^2) <= 1/12 + 2.5*10^-3)).
 

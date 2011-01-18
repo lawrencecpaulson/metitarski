@@ -4,9 +4,6 @@ fof(tan_problem_3428,conjecture, (0 < X & X < pi/4) => X < tan(X) - (tan(X)^3)/3
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.4.28, page 246.
 
-% Proved in 65 seconds if simplification is modified to assume tan(x) > 0.
-% Otherwise apparently impossible. So, a test case for interval arithmetic.
-
 include('Axioms/general.ax').
 include('Axioms/tan-lower.ax').
 include('Axioms/tan-upper.ax').

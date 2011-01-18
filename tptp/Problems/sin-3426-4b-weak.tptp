@@ -7,7 +7,7 @@ fof(sin_problem_3426,conjecture, ! [X] : ((1.5 < X & X < pi/2) => 1/(X+4*pi)^2 +
 
 % This problem involves enormous terms; the proof requires a weight above 600!
 % 2011-01-11: simplified the RHS, making the proof easier (while strengthening the statement)
-% SLOW, 96.965 = 7.911 (Metis) + 89.054 (QEPCAD); 58s without the divides-by-zero check
+% SLOW, 63.3 seconds;   58.5 seconds (QEPCAD)
 
 include('Axioms/general.ax').
 include('Axioms/pi.ax').

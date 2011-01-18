@@ -2,7 +2,7 @@
 % http://www.lemma-one.com/papers/75s.pdf
 % K = M = 1
 
-% Never proved for the interval shown, only for shorter intervals.
+% Hard to prove for the full interval shown. 2011-01-13, first proof using case splitting
 
 fof(Rob_Arthan_problem_1,conjecture, ! [S] : ((0 <= S & S <= 3) => (1 + S + S^2 + sin(S))*((1 + S)*(2 - sin(S)) + 2 + 4*S + 2*cos(S)) - (2*(1 + S))*(1 + 2*S + cos(S))^2 < 0)).
 

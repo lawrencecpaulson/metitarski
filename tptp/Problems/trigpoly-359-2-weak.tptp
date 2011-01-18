@@ -1,6 +1,6 @@
 %---- Trigonometric Polynomials
 
-fof(trig_poly_359,conjecture, (0 < X & X < 3) => abs(sin(X) + sin(2*X)/2) < 1 / sin(X/2)).
+fof(trig_poly_359,conjecture, (0 < X & X < 6) => abs(sin(X) + sin(2*X)/2) < 1 / sin(X/2)).
 % Processor time: 259.075 = 205.179 (Metis) + 53.896 (QEPCAD)
 % It runs faster if we replace sin-extended.ax by sin-extended2.ax:
 %	 Processor time: 168.243 = 120.529 (Metis) + 47.713 (QEPCAD)
