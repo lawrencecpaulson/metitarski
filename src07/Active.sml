@@ -867,17 +867,18 @@ fun deduce active cl =
                  "Active.deduce: subtms" subtms
 *)
 
-      val acc = []
-      val acc = (case cases_split_clause cl of
-      		  NONE => LiteralSet.foldl (deduceResolution literals cl) acc lits
-      		| SOME cls => cls)
-      val acc = foldl (deduceParamodulationWith subterms cl) acc eqns
-      val acc = foldl (deduceParamodulationInto equations cl) acc subtms
-      val acc = quotient_split_clause cl acc
-      val acc = equals_split_clause cl acc
-      val acc = square_split_clause cl acc
-      val acc = rev acc
-
+      val acc = 
+        (case cases_split_clause cl of
+	    SOME cls => cls
+	  | NONE => 
+	     let val acc = []
+		 val acc = LiteralSet.foldl (deduceResolution literals cl) acc lits
+		 val acc = foldl (deduceParamodulationWith subterms cl) acc eqns
+		 val acc = foldl (deduceParamodulationInto equations cl) acc subtms
+		 val acc = quotient_split_clause cl acc
+		 val acc = equals_split_clause cl acc
+		 val acc = square_split_clause cl acc
+             in rev acc end)
 (*MetisTrace5
       val () = Print.trace (Print.ppList Clause.pp) "Active.deduce: acc" acc
 *)
