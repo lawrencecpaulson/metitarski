@@ -58,6 +58,9 @@ The following options are the most important.
       limits the processor time used in the proof attempt (default 600 seconds)
 -t or --verbose <0..3>
       specifies the degree of verbosity for the proof search (default 1)
+--cases off
+      switches off case splitting. (Numerical parameters to control case splitting
+      can also be given, but this feature is not generally useful.)
 --tptp <dir>
       specifies the TPTP installation directory
 --tstp
