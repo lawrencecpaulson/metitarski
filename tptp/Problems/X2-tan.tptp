@@ -1,9 +1,7 @@
 %---- Exists Problem
-% Proved once?? Should NOT be provable with existing bounds.
+% Should NOT be provable with existing bounds.
 
 fof(exists2_tan,conjecture, ! [Y] : ? [X] : tan(X) > Y).
-
-% Difficult. First proved 2011-01-18; maxweight = 791
 
 include('Axioms/general.ax').
 include('Axioms/tan-lower.ax').
