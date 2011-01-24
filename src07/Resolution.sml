@@ -51,13 +51,9 @@ val formulasOfClause = map Literal.toFormula o LiteralSet.toList o Clause.litera
 
 fun all_clause_lits pred cl = LiteralSet.all pred (Clause.literals cl); 
 
-fun is_label (_, (_,ts)) = null ts;
-
 fun orf p q x = p x orelse q x;
 
-fun is_algebraic_clause gnd = all_clause_lits (orf is_label (Poly.is_algebraic_literal gnd)); 
-
-fun is_ground_lit (pol, (a,ts)) = List.all Poly.is_ground ts;
+fun is_algebraic_clause gnd = all_clause_lits (orf Literal.is_label (Poly.is_algebraic_literal gnd)); 
 
 fun litsOfFormulas lits = LiteralSet.fromList (map Literal.fromFormula lits);
 
@@ -87,7 +83,7 @@ fun new parameters {axioms,conjecture} =
     in
       chatting 1 andalso chat ("Axiom clauses:\n" ^ clauses_to_string ax_cls ^ "\n"); 
       chatting 1 andalso chat ("Conjecture clauses:\n" ^ clauses_to_string conj_cls ^ "\n"); 
-      Poly.ground_only := List.all (all_clause_lits is_ground_lit) conj_cls;
+      Poly.ground_only := List.all (all_clause_lits Literal.isGround) conj_cls;
       chatting 1 andalso chat ("Conjecture is " ^ (if !Poly.ground_only then "" else "NOT ") ^ "ground.\n"); 
       algebraic_clauses := List.filter (is_algebraic_clause (!Poly.ground_only)) (ax_cls @ conj_cls);
       chatting 2 andalso not (null (!algebraic_clauses)) andalso
@@ -132,11 +128,11 @@ fun new_clause thm = Clause.mk {parameters = Clause.default, id = Clause.newId()
 (*The largest literals are deleted first. This heuristic yields uniform and sometimes spectacular benefits.*)
 fun decreasingLitSize (t1,t2) = Int.compare (Literal.symbols t2, Literal.symbols t1)
 
-fun labels_among labels cl = LiteralSet.subset (LiteralSet.filter is_label (Clause.literals cl)) labels;
+fun labels_among labels cl = LiteralSet.subset (LiteralSet.filter Literal.is_label (Clause.literals cl)) labels;
 
 fun qepcad_arith_simplify_clause cl =
   let val lits = LiteralSet.toList (Clause.literals cl)
-      val labels = LiteralSet.filter is_label (Clause.literals cl)
+      val labels = LiteralSet.filter Literal.is_label (Clause.literals cl)
       val ths = map Clause.thm (List.filter (labels_among labels)
                                 (!algebraic_clauses))
       fun decide e lits =
@@ -158,7 +154,7 @@ fun qepcad_arith_simplify_clause cl =
   clauses is a logical consequence of them and is therefore redundant.*)
 fun clause_is_new cl =
   let val alits = LiteralSet.filter (Poly.is_algebraic_literal (!Poly.ground_only)) (Clause.literals cl)
-      val labels = LiteralSet.filter is_label (Clause.literals cl)
+      val labels = LiteralSet.filter Literal.is_label (Clause.literals cl)
   in if not (LiteralSet.null alits) andalso 
         Qepcad.call_qepcad_conj alits 
            (map Clause.literals (List.filter (labels_among labels)

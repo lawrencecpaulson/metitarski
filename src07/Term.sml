@@ -29,6 +29,10 @@ datatype term =
 (* Constructors and destructors.                                             *)
 (* ------------------------------------------------------------------------- *)
 
+fun isGround (Fn (_,args)) = List.all isGround args
+  | isGround (Rat _) = true
+  | isGround (Var _) = false;
+
 (* Variables *)
 
 fun destVar (Var v) = v

@@ -364,10 +364,6 @@ fun is_algebraic gnd =
 	| algeb (Fn (f,args)) = mem f algebraic_ops andalso List.all algeb args
   in algeb end;
   
-fun is_ground (Fn (_,args)) = List.all is_ground args
-  | is_ground (Rat _) = true
-  | is_ground (Term.Var _) = false;
-
 fun is_algebraic_literal gnd (pol, (a,ts)) = 
       mem a ["=","<=","<"] andalso List.all (is_algebraic gnd) ts; 
 
@@ -486,7 +482,7 @@ fun metis_poly_lit (pol, ("lgen",[Rat r, s, t])) =
       if Rat.eq (r, Rat.one) then metis_poly_lit (not pol, ("<=",[t,s]))
       else raise Bug ("metis_poly_lit: bad rational in lgen : " ^ Rat.toString r)
   | metis_poly_lit (pol, (a,ts)) = 
-      if not (!ground_only) orelse List.all is_ground ts 
+      if not (!ground_only) orelse List.all isGround ts 
       then metis_poly_lit_aux (pol, (a,ts)) 
       else (affix_sign pol ## I) (simp_rel_zero ((make_Atom (a, map (arith_simplify_term o metis_poly_term) ts)), []));
 

@@ -27,6 +27,8 @@ datatype term =
 (* Constructors and destructors.                                             *)
 (* ------------------------------------------------------------------------- *)
 
+val isGround : term -> bool
+
 (* Variables *)
 
 val destVar : term -> var

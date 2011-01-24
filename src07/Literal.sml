@@ -34,6 +34,8 @@ fun positive lit = polarity lit;
 
 fun negative lit = not (polarity lit);
 
+fun isGround (pol, (a,ts)) = List.all Term.isGround ts;
+
 fun negate (pol,atm) : literal = (not pol, atm)
 
 fun relation lit = Atom.relation (atom lit);
@@ -172,14 +174,16 @@ fun rhs ((_,atm) : literal) = Atom.rhs atm;
 (* Special support for terms with type annotations.                          *)
 (* ------------------------------------------------------------------------- *)
 
+fun is_label ((_, (rel,ts)) : literal) = null ts andalso String.isPrefix "_" rel;
+
 val atom_weight_r = ref 500;
 
 (*LCP: Special status for equality*)
-fun typedSymbols ((pol, atm as (rel,ts)) : literal) = 
+fun typedSymbols (lit as (pol, atm as (rel,ts)) : literal) = 
   if pol andalso rel = "=" then 1000 + Atom.typedSymbols atm
-  else if null ts andalso String.isPrefix "_" rel 
-  then if pol then !atom_weight_r else 0 (*LCP: for case splitting*)
-  else Atom.typedSymbols atm;
+  else if is_label lit 
+       then if pol then !atom_weight_r else 0 (*LCP: for case splitting*)
+       else Atom.typedSymbols atm;
 
 fun nonVarTypedSubterms ((_,atm) : literal) = Atom.nonVarTypedSubterms atm;
 

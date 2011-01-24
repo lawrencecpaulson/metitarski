@@ -21,7 +21,7 @@ fun chatting l = tracing {module = "Active", level = l};
 fun is_special_function_term (Term.Fn(f,_::_)) = Poly.is_special_function f
   | is_special_function_term _                 = false;
 
-(*It seems natural to include the further condition Poly.is_ground u or Poly.is_ground t. However, 
+(*It seems natural to include the further condition Term.isGround u or Term.isGround t. However, 
   it appears to make no difference.*)
 fun is_elem_prod (Term.Fn("*", [t, Term.Rat r])) = false
   | is_elem_prod (Term.Fn("*", [t,u]))           = is_special_function_term t
@@ -220,9 +220,6 @@ fun square_split_clause cl acc =
 (* Case Splitting of ground clauses.                                         *)
 (* ------------------------------------------------------------------------- *)
 
-(*Resolution.sml?????*)
-fun is_ground_lit (pol, (a,ts)) = List.all Poly.is_ground ts;
-
 fun has_special_function (Term.Fn(f,ts)) = 
 	(not (null ts) andalso Poly.is_special_function f)
 	orelse List.exists has_special_function ts
@@ -255,8 +252,9 @@ fun spl (_, [], _) = raise Bug "case split: empty"
   | spl (cl, [slit], olits) = [new_cases cl (slit::olits)]
   | spl (cl, slit1::slit2::slits, olits) =
       case Polyhash.peek cases_ht slit1 of
-        SOME p => (chatting 2 andalso
-                   chat ("Cached case for\n" ^ Literal.toString slit1 ^ "\n");
+        SOME p => (chatting 1 andalso
+                   chat ("Cached case " ^ Atom.toString p ^ " for\n" ^ 
+                         Literal.toString slit1 ^ "\n");
                    spl (cl, slit2::slits, (false,p) :: olits))
       | NONE =>
           let val p = new_pred ()
@@ -281,7 +279,7 @@ fun cases_split_clause cl =
       val (slits,olits) = List.partition is_special_lit lits
   in 
     if length (List.filter is_special_lit slits) < 2 orelse 
-       not (List.all is_ground_lit lits) then NONE 
+       not (List.all Literal.isGround lits) then NONE 
     else (max_splits_r := !max_splits_r - 1;
           SOME (make_cases (cl, sort lit_order slits, olits)))
   end; 

@@ -292,9 +292,12 @@ fun arith (th as Thm (cl,_)) =
 (*                                                                           *)
 (* ------------------------------------------------------------------------- *)
 
+fun addLabels (th, lits) = 
+      LiteralSet.union lits (LiteralSet.filter Literal.is_label (clause th));
+
 fun decision cl ths = 
   if Qepcad.call_qepcad_conj cl (map clause ths) 
-  then Thm (cl,(Decision,ths))
+  then Thm (foldl addLabels cl ths, (Decision,ths))
   else raise Error "Thm.decision";
 
 end

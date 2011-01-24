@@ -3,7 +3,7 @@
 
 fof(exists2_tan,conjecture, ! [Y] : ? [X] : tan(X) > Y).
 
-% Apparently very difficult and never proved (10/2010).
+% Difficult. First proved 2011-01-18; maxweight = 791
 
 include('Axioms/general.ax').
 include('Axioms/tan-lower.ax').

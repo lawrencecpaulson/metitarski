@@ -32,6 +32,8 @@ val positive : literal -> bool
 
 val negative : literal -> bool
 
+val isGround : literal -> bool
+
 val negate : literal -> literal
 
 val relation : literal -> Atom.relation
@@ -149,6 +151,8 @@ val rhs : literal -> Term.term
 val typedSymbols : literal -> int
 
 val nonVarTypedSubterms : literal -> (Term.path * Term.term) list
+
+val is_label : literal -> bool
 
 (* ------------------------------------------------------------------------- *)
 (* Parsing and pretty-printing.                                              *)

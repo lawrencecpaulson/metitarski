@@ -1,3 +1,6 @@
+* Corrected a soundness bug involving the decision procedure and labels. 
+  (Only one false theorem was proved as a result of this bug, namely X2-tan.tptp.)
+
 MetiTarski release 1.8 2011-01-18
 
 * Constant folding, to ensure that 1.01, 1 + 10^-2 and 101/100 produce identical terms. 
