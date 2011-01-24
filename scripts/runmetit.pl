@@ -55,10 +55,11 @@ my $metitbase="$user-metit$$";
 my $metit="/tmp/$metitbase";
 system "/bin/cp", $metitpath, $metit;
 
-my $logfilename = "STATUS-Metit-$yyyymmdd-$timelim$options";
-$logfilename .= "-$suffix" if (defined($suffix));
-$logfilename .= ".log";
-$logfilename =~ tr/ /_/; 
+my $file_labels = "-Metit-$yyyymmdd-$timelim$options";
+$file_labels .= "-$suffix" if (defined($suffix));
+$file_labels =~ tr/ /_/; 
+
+my $logfilename = "STATUS$file_labels.log";
 
 my $tmpfilename = "/tmp/$user-runmetit$$";
 unless ($stdout) {
@@ -77,8 +78,7 @@ sub clean_up {
   or die ("Interrupted. Look out for orphaned processes!\n");
 }
 
-my $proofdir = "Proofs-Metit-$yyyymmdd-$timelim";
-$proofdir .= "-$suffix" if (defined($suffix));   
+my $proofdir = "Proofs$file_labels";
 mkdir $proofdir, 0755 or die "Cannot make proof directory $proofdir$: $!" if ($proofs);
 my $proofpresent=0;
 
