@@ -23,10 +23,11 @@ my $proofs = 0;
 my $decimals=1;   #number of decimal places for runtimes
 my $maxthreads = 2;
 my $options = "";
-my ($suffix, $tptp);
+my ($suffix, $tptp, $oldtmpfile);
 GetOptions ('time=i' => \$timelim, 'threads=i' => \$maxthreads, 'decimals=i' => \$decimals, 'tptp=s' => \$tptp, 
-            'options=s' => \$options, 'stdout' => \$stdout, 'proofs' => \$proofs, 'suffix=s' => \$suffix)
-  or die "usage: [--time=i] [--threads=i] [--decimals=i] [--tptp=s] [--options=s] [--stdout] [--proofs] [--suffix=s] <files>\n";
+            'options=s' => \$options, 'oldtmpfile=s' => \$oldtmpfile, 'stdout' => \$stdout, 
+            'proofs' => \$proofs, 'suffix=s' => \$suffix)
+  or die "usage: [--time=i] [--threads=i] [--decimals=i] [--tptp=s] [--options=s] [--oldtmpfile=s] [--stdout] [--proofs] [--suffix=s] <files>\n";
 
 my $current_date = localtime;
 my ($sec,$min,$hour,$mday,$mon,$year) = localtime; 
@@ -90,43 +91,50 @@ my $proofpresent=0;
 my $manager = new Parallel::ForkManager( $maxthreads );
 
 foreach my $file (@ARGV) {
-  $manager->start and next;
   my (@pathcomps)=split(/\//, $file);   #components of pathname: last is filename
   my ($probname)=split(/\./, $pathcomps[-1]);   #problem name is filename minus extension
   my $outcome = "timed out";  my $cputime=0;  my $qepcadtime=0;  my $wgt=0;
-  open Metit, "ulimit -S -t $timelim; $metit $switches $file |" or die "unable to launch metit: $!";
-    while (<Metit>) {
-      print STDOUT if (/ERROR/);
-      unless ($probname =~ /^[-+$%\w]+/) { die "Invalid problem name: $probname" }
-      $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
-      $outcome = "gave up" if (/status GaveUp/);
-      $outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
-      $cputime = "$1" if (/Processor time:\s+([0-9:.]+)/);
-      $qepcadtime = "$1" if (/\s+([0-9:.]+) \(QEPCAD\)/);
-      $wgt = $1 if (/Maximum weight in proof search:\s+([0-9:.]+)/);
-      if (/SZS output start CNFRefutation/) {
-        $proofpresent=1;
-        open TSTP, ">$proofdir/$probname.tstp" 
-          or die "can't open the proof output file [$proofdir/$probname.tstp]: $!";
-      }
-      print TSTP "% " if (/SZS output/);   #Status lines must be commented out
-      print TSTP if ($proofpresent);
-      if (/SZS output end CNFRefutation/) {
-        $proofpresent=0;
-        close TSTP;
-      }
-    }
-  close Metit;
-  if ($stdout) {
-    print STDOUT "$probname; $outcome; $cputime\n";
-} else {
-    print STDOUT ($outcome eq "proved" ? "$probname " : "($probname) ");
-    #trying to prevent a race condition, but it doesn't always work!
-    flock(TMPFILE, LOCK_EX) or die "Cannot lock tmpfile - $!\n";
-    print TMPFILE "$probname;$outcome;$cputime;$qepcadtime;$wgt\n"; 
-    flock(TMPFILE, LOCK_UN) or die "Cannot unlock tmpfile - $!\n";
-}    
-  $manager->finish;
+  #Re-use of an old temporary file from an aborted run
+  my $entry = defined($oldtmpfile) ? `grep '^$probname;' $oldtmpfile` : "";
+  if ($entry =~ /[^;\s]+;[\w\s]+;[\d.]+;[\d.]+;[\d]+/) {
+    #If a matching line was found of the right format, simply copy it to the new file.
+    print TMPFILE "$entry"; 
+  } else {
+	$manager->start and next;
+	open Metit, "ulimit -S -t $timelim; $metit $switches $file |" or die "unable to launch metit: $!";
+	  while (<Metit>) {
+		print STDOUT if (/ERROR/);
+		unless ($probname =~ /^[-+$%\w]+/) { die "Invalid problem name: $probname" }
+		$outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
+		$outcome = "gave up" if (/status GaveUp/);
+		$outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
+		$cputime = "$1" if (/Processor time:\s+([0-9:.]+)/);
+		$qepcadtime = "$1" if (/\s+([0-9:.]+) \(QEPCAD\)/);
+		$wgt = $1 if (/Maximum weight in proof search:\s+([0-9:.]+)/);
+		if (/SZS output start CNFRefutation/) {
+		  $proofpresent=1;
+		  open TSTP, ">$proofdir/$probname.tstp" 
+			or die "can't open the proof output file [$proofdir/$probname.tstp]: $!";
+		}
+		print TSTP "% " if (/SZS output/);   #Status lines must be commented out
+		print TSTP if ($proofpresent);
+		if (/SZS output end CNFRefutation/) {
+		  $proofpresent=0;
+		  close TSTP;
+		}
+	  }
+	  close Metit;
+	  if ($stdout) {
+		print STDOUT "$probname; $outcome; $cputime\n";
+ 	  } else {
+		print STDOUT ($outcome eq "proved" ? "$probname " : "($probname) ");
+		#trying to prevent a race condition, but it doesn't always work!
+		flock(TMPFILE, LOCK_EX) or die "Cannot lock tmpfile - $!\n";
+		print TMPFILE "$probname;$outcome;$cputime;$qepcadtime;$wgt\n"; 
+		flock(TMPFILE, LOCK_UN) or die "Cannot unlock tmpfile - $!\n";
+	}    
+	$manager->finish;
+  }
 }
 $manager->wait_all_children; 
 
