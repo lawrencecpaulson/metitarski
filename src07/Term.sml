@@ -712,7 +712,9 @@ local
               val var = varName bv >> (Var o Name.fromString)
 
               val const =
-                  functionName bv >> (fn f => Fn (Name.fromString f, []))
+                  functionName bv >> 
+                   (fn f => Rat (Rat.rat_of_intinf (Option.valOf (IntInf.fromString f)))
+                        handle Option => Fn (Name.fromString f, []))
 
               val unary_minus =
                   (some (Useful.equal "-") ++ basic bv) >> (fn (_,s) => Fn ("-", [s]))
@@ -742,12 +744,7 @@ local
               first (map quantifier quants)
             end tokens
 
-        and molecule bv = 
-             (functionName bv ++ many (basic bv)) 
-                >> (fn (f,args) => Fn (Name.fromString f, args)) ||
-             basic bv
-
-        and term bv tokens = iparser (fn s=>s) (molecule bv) tokens
+        and term bv tokens = iparser (fn s=>s) (basic bv) tokens
       in
         term StringSet.empty
       end inputStream;
