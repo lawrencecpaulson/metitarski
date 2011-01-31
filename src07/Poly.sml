@@ -152,7 +152,7 @@ fun metis_poly_term tm =
 	    SOME n => horner_pow (metis_poly_term s) n
 	  | NONE => horner_atom (Fn("^",[s,t']))
       end 
-  | Fn("/",[s,t]) => horner_div (eval_term s) (eval_term t)
+  | Fn("/",[s,t]) => horner_div (metis_poly_term s) (metis_poly_term t)
   | Fn("*",[s,t]) => horner_mul (metis_poly_term s) (metis_poly_term t)
   | Fn("+",[s,t]) => horner_add (metis_poly_term s) (metis_poly_term t)
   | Fn("-",[s,t]) => horner_sub (metis_poly_term s) (metis_poly_term t)
