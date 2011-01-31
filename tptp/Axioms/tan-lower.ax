@@ -24,6 +24,9 @@ cnf(tan_lower_bound_pos2,axiom,
      | ~ lgen(R, Y, -(21*(X^4-60*X^2+495))*X/(X^6-210*X^4+4725*X^2-10395))
      | lgen(R,Y,tan(X)) )).
 
+% Bounds for negative arguments
+%   Using the logical complement (0 <= X) would be less general and yields no benefits.
+
 % Tricky: uses the Thiele interpolating fraction EF.tan.thiele.02 with approximations for pi^2
 % the second approximant
 cnf(tan_lower_bound_neg1,axiom,

@@ -19,6 +19,9 @@ cnf(tan_upper_bound_pos2,axiom,
      | ~ lgen(R, -10*X*(362880-60480*X^2+3024*X^4-72*X^6+X^8) / (-3628800+1814400*X^2-151200*X^4+5040*X^6-90*X^8+X^10), Y)
      | lgen(R,tan(X),Y) )).
 
+% Bounds for negative arguments
+%   Using the logical complement (0 <= X) would be less general and yields no benefits.
+
 % the first approximant
 cnf(tan_upper_bound_neg0,axiom,
      ( ~ X <= 0
