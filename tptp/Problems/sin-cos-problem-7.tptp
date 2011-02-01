@@ -3,6 +3,7 @@
 fof(sin_cos_problem_7,conjecture, ![X] : ((0 < X & X < 1.57) => -ln(cos(X)) < (4/5)*sin(X)^2 / cos(X))).
 
 % SLOW, 70.6 seconds; 36.2 seconds (QEPCAD)
+% The filenames are misleading: each version of this problem is somehow weakened.
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities. [Corrected, with the help of Maple!]
@@ -14,8 +15,3 @@ include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/sin.ax').
 include('Axioms/cos.ax').
-
-cnf(log_lower_bound_cf3,axiom,
-    ( ~ 0 < X
-    | ~ lgen(R, Y, (1/2)*(1+5*X)*(X-1)/(X*(2+X)))
-    | lgen(R,Y,ln(X)) )).
