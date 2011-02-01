@@ -85,18 +85,8 @@ fun new parameters {axioms,conjecture} =
       chatting 1 andalso chat ("Conjecture clauses:\n" ^ clauses_to_string conj_cls ^ "\n"); 
       Poly.ground_only := List.all (all_clause_lits Literal.isGround) conj_cls;
       chatting 1 andalso chat ("Conjecture is " ^ (if !Poly.ground_only then "" else "NOT ") ^ "ground.\n"); 
-      algebraic_clauses := List.filter (is_algebraic_clause (!Poly.ground_only)) (ax_cls @ conj_cls);
-      chatting 2 andalso not (null (!algebraic_clauses)) andalso
-                  chat ("algebraic clauses\n" ^ clauses_to_string (!algebraic_clauses) ^ "\n");
-      case decision LiteralSet.empty (map Clause.thm (!algebraic_clauses)) of
-      	  NONE => Resolution {parameters = parameters, active = active, waiting = waiting}
-      	| SOME fth => 
-      	    let val (active, {axioms = ax_cls, conjecture = conj_cls}) =
-            	    Active.new activeParm {axioms = axioms, conjecture = fth::conjecture}
-                val waiting = Waiting.new waitingParm {axioms = ax_cls, conjecture = conj_cls}
-  	    in  chatting 1 andalso chat "\nAlgebraic Clauses are inconsistent!!\n"; 
-      		Resolution {parameters = parameters, active = active, waiting = waiting} 
-	    end
+      algebraic_clauses := [];
+      Resolution {parameters = parameters, active = active, waiting = waiting}
     end;
 
 fun active (Resolution {active = a, ...}) = a;
@@ -191,35 +181,34 @@ fun iterate resolution =
       | SOME ((w,(d,cl)),waiting) =>
         if Clause.isContradiction cl then
           Decided (Contradiction (Clause.thm cl))
-        else 
+        else if not (clause_is_new cl) then 
+          Undecided
+              (Resolution
+                 {parameters = parameters, active = active, waiting = waiting})
+        else
           let
 	    val _ = chatting 1 andalso 
 	            chat ("GIVEN CLAUSE (" ^ Int.toString (Real.round w) ^ "):\n" ^ clause_to_string cl ^ "\n")
-            val (active,cls) = Active.add active cl
-            val cls = map qepcad_arith_simplify_clause cls
-            val cls = if subsumption then List.filter clause_is_new cls else cls
-            val algebraic_cls = List.filter (is_algebraic_clause (!Poly.ground_only)) cls
-(*The alternative to the two lines above is to leave "cls" as-is and to restrict
-  algebraic_cls to "new" clauses:
-            val algebraic_cls = List.filter (is_algebraic_clause (!Poly.ground_only)) (List.filter clause_is_new cls)
-  This option seems to yield slightly worse performance, e.g. for log-upper-21-weak, 
-  sqrt-problem-3, abs-problem-8, but faster runtimes for a few other problems.
-*)
+            val algebraic_cls = List.filter (is_algebraic_clause (!Poly.ground_only)) [cl]
             val _ = algebraic_clauses := union_cl algebraic_cls (!algebraic_clauses);
+            val _ = (null algebraic_cls orelse
+		     chatting 1 andalso 
+		     chat ("new algebraic clauses\n" ^ clauses_to_string algebraic_cls ^ "\n")
+		     andalso 
+                     chatting 2 andalso 
+                     chat ("algebraic clauses\n" ^ clauses_to_string (!algebraic_clauses) ^ "\n"))
+            val (active,cls) = 
+              (if null algebraic_cls orelse !Poly.ground_only then Active.add active cl
+	       else
+	       case decision LiteralSet.empty (map Clause.thm (List.filter (labels_among LiteralSet.empty)
+		       (!algebraic_clauses))) of
+		  SOME cl => (chatting 1 andalso 
+			      chat "\nAlgebraic Clauses are inconsistent!!\n";
+			      (active, [new_clause cl]))
+		| NONE => Active.add active cl)
+            val cls = map qepcad_arith_simplify_clause cls
             val _ = chatting 1 andalso not (null cls) andalso
                     chat ("NEW CLAUSES\n" ^ clauses_to_string cls ^ "\n"); 
-            val cls = (case algebraic_cls of [] => cls
-                | _ => (chatting 2 andalso 
-                        chat ("algebraic clauses\n" ^ clauses_to_string (!algebraic_clauses) ^ "\n");
-                        chatting 1 andalso not (null algebraic_cls) andalso
-                        chat ("new algebraic clauses\n" ^ clauses_to_string algebraic_cls ^ "\n"); 
-                        if !Poly.ground_only then cls
-                        else
-                        case decision LiteralSet.empty (map Clause.thm (!algebraic_clauses)) of
-            		   SOME cl => (chatting 1 andalso 
-            		               chat "\nAlgebraic Clauses are inconsistent!!\n";
-                                       new_clause cl :: cls)
-            		 | NONE => cls))
             val waiting = Waiting.add waiting (d,cls)
           in
             Undecided
