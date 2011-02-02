@@ -174,6 +174,7 @@ fun rhs ((_,atm) : literal) = Atom.rhs atm;
 (* Special support for terms with type annotations.                          *)
 (* ------------------------------------------------------------------------- *)
 
+(*Simulated case splitting: to be deleted once the real thing is available.*)
 fun is_label ((_, (rel,ts)) : literal) = null ts andalso String.isPrefix "_" rel;
 
 val atom_weight_r = ref 500;

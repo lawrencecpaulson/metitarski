@@ -123,6 +123,7 @@ in
         let
           fun addLit ((_,atm),acc) = atomToTerms atm @ acc
           val tms = LiteralSet.foldl addLit [] lits
+          (*Simulated case splitting: to be deleted once the real thing is available.*)
           fun addLabel ((false,(lbl,[])), acc) = Term.Fn(lbl,[]) :: acc
             | addLabel (_, acc) = acc
           val labels = LiteralSet.foldl addLabel [] lits

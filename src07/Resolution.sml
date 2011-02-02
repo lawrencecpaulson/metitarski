@@ -118,6 +118,7 @@ fun new_clause thm = Clause.mk {parameters = Clause.default, id = Clause.newId()
 (*The largest literals are deleted first. This heuristic yields uniform and sometimes spectacular benefits.*)
 fun decreasingLitSize (t1,t2) = Int.compare (Literal.symbols t2, Literal.symbols t1)
 
+(*Simulated case splitting: to be deleted once the real thing is available.*)
 fun labels_among labels cl = LiteralSet.subset (LiteralSet.filter Literal.is_label (Clause.literals cl)) labels;
 
 fun qepcad_arith_simplify_clause cl =

@@ -292,6 +292,8 @@ fun arith (th as Thm (cl,_)) =
 (*                                                                           *)
 (* ------------------------------------------------------------------------- *)
 
+(*Simulated case splitting: to be deleted once the real thing is available.
+  This function ensures that case labels used in the derivation are retained.*)
 fun addLabels (th, lits) = 
       LiteralSet.union lits (LiteralSet.filter Literal.is_label (clause th));
 
