@@ -92,7 +92,9 @@ fun qepcad_print_term t =
   | Term.Fn("+",[tm1,tm2]) => qepcad_infix_term "+" tm1 tm2
   | Term.Fn(a,_) => raise Error ("qepcad_print_term: no match for " ^ a)
 and qepcad_infix_term sym p q =
-  "(" ^ qepcad_print_term p ^ sym ^ qepcad_print_term q ^ ")"
+  if Term.symbols p > 20 then
+       "(" ^ qepcad_print_term p ^ sym ^ "\n" ^ qepcad_print_term q ^ ")"
+  else "(" ^ qepcad_print_term p ^ sym ^ qepcad_print_term q ^ ")"
 and qepcad_print_prod (Term.Fn("*",[tm1,tm2])) =  (*avoiding needless parentheses*)
       qepcad_print_prod tm1 ^ " " ^ qepcad_print_prod tm2
   | qepcad_print_prod t = qepcad_print_term t
@@ -102,7 +104,7 @@ and qepcad_print_prod (Term.Fn("*",[tm1,tm2])) =  (*avoiding needless parenthese
 (* ------------------------------------------------------------------------- *)
 
 fun qepcad_print_infix_atom sym p q =
-  "[" ^ qepcad_print_term p ^ sym ^ qepcad_print_term q ^ "]";
+  "[" ^ qepcad_print_term p ^ sym ^ "\n" ^ qepcad_print_term q ^ "]";
 
 fun qepcad_print_atom (p,[x,y]) =
       if mem p ["=", "<", "<=", ">", ">="] then qepcad_print_infix_atom p x y
@@ -245,13 +247,7 @@ fun call_qepcad' [] [] fm = false    (*no variables, so abandon*)
 	  (chatting 3 andalso chat ("Prompt: " ^ p ^ "\n  sending to QEPCAD: " ^ s ^ "\n");
 	   await_string_in_stream p from_qep;
 	   TextIO.output (to_qep, s ^ "\n"); TextIO.flushOut to_qep)
-     val result = if String.size fml >= 50000 
-                  (*sin-cos-problem-3 creates an 80,000 character string, making QEPCAD hang,
-                    but strings in excess of 20,000 characters are common.*)
-                  then raise Error ("Excessive QEPCAD input, " ^ 
-                               Int.toString (String.size fml) ^ " characters \n")
-                  else 
-                  (respond_to_prompt "Enter an informal description  between" "[]";
+     val result = (respond_to_prompt "Enter an informal description  between" "[]";
                    respond_to_prompt "Enter a variable list" varlist;
                    respond_to_prompt "Enter the number of free variables" "0";
                    respond_to_prompt "Enter a prenex formula" fml;
