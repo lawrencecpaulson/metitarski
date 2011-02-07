@@ -6,8 +6,5 @@ fof(Chua,conjecture, ! [X] : ((0 <= X & X <= 289) => 2.84 - 0.063*exp(-0.019*X) 
 include('Axioms/general.ax').
 include('Axioms/exp-upper.ax').
 include('Axioms/exp-lower.ax').
-include('Axioms/sin.ax').
-include('Axioms/cos.ax').
 include('Axioms/sin-extended.ax').
 include('Axioms/cos-extended.ax').
-
