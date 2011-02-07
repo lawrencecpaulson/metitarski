@@ -54,7 +54,7 @@ foreach my $file (readdir INDIR) {
   my @localaxioms = ();
   foreach (<INFILE>) {
     last if /%%%%AXIOMS/;  #removes any existing axioms added by this script
-    if (/^include *\( *'([^'()]*)' *\) *\.$/) {
+    if (/^include\s*\(\s*'([^'()]*)' *\)\s*\.\s*$/) {
       print "INCLUDE directive: $1\n";
       open AXFILE, "$tptp/$1" or die "\nFATAL ERROR:\nUnable to open the input file $tptp/$1: $!";
       @localaxioms = (@localaxioms,"%%%%AXIOMS INCLUDED FROM $tptp/$1\n",<AXFILE>, "\n");   
