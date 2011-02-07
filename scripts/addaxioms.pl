@@ -47,15 +47,15 @@ foreach my $file (readdir INDIR) {
   my $filepath = "$indir/$file";
   next unless (-f $filepath and ($file =~ /\.p/ or $file =~ /\.tptp/));
   next if (substr($file,0,1) eq ".");   #ignore invisible files
-  print "Processing problem file $filepath\n";
+  print "$filepath:";
   open INFILE, "$filepath" or die "unable to open the input file $filepath: $!";
   open OUTFILE, ">$outdir/$file";
   print OUTFILE $command, "\n";
   my @localaxioms = ();
   foreach (<INFILE>) {
     last if /%%%%AXIOMS/;  #removes any existing axioms added by this script
-    if (/^include\s*\(\s*'([^'()]*)' *\)\s*\.\s*$/) {
-      print "INCLUDE directive: $1\n";
+    if (/^\s*include\s*\(\s*'([^'()]*)' *\)\s*\.\s*$/) {
+      print " $1";
       open AXFILE, "$tptp/$1" or die "\nFATAL ERROR:\nUnable to open the input file $tptp/$1: $!";
       @localaxioms = (@localaxioms,"%%%%AXIOMS INCLUDED FROM $tptp/$1\n",<AXFILE>, "\n");   
       close AXFILE;
@@ -66,5 +66,7 @@ foreach my $file (readdir INDIR) {
   close INFILE;
   print OUTFILE "\n", @axioms, @localaxioms;
   close OUTFILE;
+  print "*** NO AXIOMS INSERTED***" if (@localaxioms == 0);
+  print "\n";
 }
 
