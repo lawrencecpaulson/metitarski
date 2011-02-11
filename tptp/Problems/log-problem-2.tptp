@@ -2,8 +2,6 @@
 
 fof(log_problem_2,conjecture, ! [X] : (1 < X => ln(X) > 2*ln(ln(X))) ).
 
-% SUPER SLOW: 671 seconds
-
 % Actually, ln(x)-2*ln(ln(x)) > 0.6137, reaching this minimum at x = 7.389
 
 % Source: LCP.

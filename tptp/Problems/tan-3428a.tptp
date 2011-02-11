@@ -4,8 +4,6 @@ fof(tan_problem_3428,conjecture, (0 < X & X < pi/4) => tan(X) - (tan(X)^3)/3 < X
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.4.28, page 246.
 
-% SLOW, Processor time: 130 = 124 (Metis) + 6 (QEPCAD)
-
 include('Axioms/general.ax').
 include('Axioms/tan-lower.ax').
 include('Axioms/tan-upper.ax').

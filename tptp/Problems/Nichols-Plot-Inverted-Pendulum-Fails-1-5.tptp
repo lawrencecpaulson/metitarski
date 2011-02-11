@@ -8,8 +8,6 @@ fof(Nichols_Plot_Inverted_Pendulum_Fails_1_5,conjecture, ! [X] : ((X = 79/64) =>
 % The lhs above evaluates (in Maple) to -5.9154 and the rhs to -6.004.
 % 14-Oct-2010: Corrected an error in the original problem, which had lhs < rhs.
 
-% SLOW, Processor time: 60.328 = 60.145 (Metis) + 0.183 (QEPCAD)
-
 % The denominator goes to zero when u = +/- 0.202... (and two imaginary roots).
 
 % Source: Formal Methods for Control Engineering: A Validated Decision Procedure for Nichols Plot Analysis

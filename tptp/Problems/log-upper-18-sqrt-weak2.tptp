@@ -10,7 +10,7 @@ fof(log_upper_bound_problem_18,conjecture, ! [X] : ((0 < X & X <= 150) => ln(1+X
 % However, this term passes through zero at approximately the point u = 1/12.
 % With our use of bounds, we cannot undertake the required case analysis precisely.
 % The problem can be solved if we assume 1/8 <= u, which ensures that the divisor is positive.
-% It can be solved (slowly) now that the splitting role includes an instance of trichotomy.
+% It can be solved now that the splitting rule uses complementary inequality literals.
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.

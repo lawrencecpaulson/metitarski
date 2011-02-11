@@ -6,7 +6,6 @@ fof(cosec_problem_3a,conjecture, ! [X] : ((0 < X & X < pi/2) => 1/sin(X)^2 - 1/7
 % Trigonometric Function Inequalities. 
 % (p) cosec^2(x) - 1/(2n+1) < \sum_{i=-n}^{n} 1/(x-i\pi)^2
 % n = 3
-% SLOW: 100.5 seconds; 86.9 seconds (QEPCAD)
 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').

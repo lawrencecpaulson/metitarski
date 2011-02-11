@@ -15,5 +15,3 @@ include('Axioms/exp-extended.ax').
 % This is an experiment in replacing ground terms by new variables in multiplicative contexts.
 cnf(e_upper_bound,axiom, e <= exp(1)).
 cnf(e_lower_bound,axiom, exp(1) <= e).
-
-% SLOW, Processor time: 47.863 = 0.231 (Metis) + 47.633 (QEPCAD)

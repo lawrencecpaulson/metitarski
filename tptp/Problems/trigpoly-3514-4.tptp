@@ -5,7 +5,7 @@ fof(trig_poly_3514,conjecture, (-1 < X & X < 1) => 4*abs(sin(X)) + 3*abs(sin(2*X
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.5.14, page 252. (n=4)
 % for all real x, \sum_{k=1}^n (n-k+1)*abs(sin(kx)) <= (n+1)^2 / pi
 
-% SUPER SLOW: Processor time: 505.304 = 149.097 (Metis) + 356.207 (QEPCAD)
+% SLOW: 52.7 seconds; 42.1 seconds (QEPCAD)
 
 include('Axioms/general.ax').
 include('Axioms/abs.ax').

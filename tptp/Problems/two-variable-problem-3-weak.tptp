@@ -1,7 +1,6 @@
 %---- Two Variable Problem
 
 fof(two_variable_problem_3,conjecture, ! [X,Y] : ((0.7 < X & 0.7 < Y & X < 50 & Y < 50) => (1-exp(-X-Y)) / ((X+Y)*(1-exp(-X))*(1-exp(-Y))) - 1/(X*Y) <= 0.8)).
-% SLOW, Processor time: 62.076 = 20.921 (Metis) + 41.155 (QEPCAD)
 
 %0 fof(two_variable_problem_3,conjecture, ! [X,Y] : ((0.7 < X & 0.7 < Y & X < 50 & Y < 50) => (1-exp(-X-Y)) / ((X+Y)*(1-exp(-X))*(1-exp(-Y))) - 1/(X*Y) <= 0.75)).
 

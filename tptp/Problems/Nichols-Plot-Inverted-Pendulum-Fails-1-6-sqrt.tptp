@@ -5,8 +5,6 @@ fof(Nichols_Plot_Inverted_Pendulum_Fails_1_6,conjecture, ! [X] : ((X = 265/128) 
 % This problem formulation is difficult because the argument of sqrt is around 4.5*10^12
 %	 and our bounds become extremely inaccurate. It requires scaling.
 
-% SLOW, Processor time: 60.577 = 60.390 (Metis) + 0.188 (QEPCAD)
-
 % THE ORIGINAL PROBLEM IS INCORRECT.  
 % The expression (20/ln(10) * ln (4250*sqrt(...) / ...) is supposed to lie within
 % (12/pi)*(-pi - arctan(...)) +/- 18, but these evaluate to +/- 4.66; the expr is -5.89!!

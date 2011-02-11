@@ -8,6 +8,7 @@ include('Axioms/general.ax').
 include('Axioms/abs.ax').
 
 % MUCH SLOWER with Axioms/{cos,sin}-extended.ax
+% SLOW, Processor time: 62.626 = 23.304 (Metis) + 39.321 (QEPCAD)
 
 %-- Cos Upper Bound Definitions
 
