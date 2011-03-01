@@ -509,11 +509,7 @@ fun pp inputTerm =
       fun isBrack tm = Option.isSome (destBrack tm)
 
       fun functionArgument bv tm =
-          Print.sequence
-            (Print.addBreak 1)
-            (if isBrack tm then customBracket bv tm
-             else if isVar tm orelse isRat tm orelse isConst tm then basic bv tm
-             else bracket bv tm)
+          (if isBrack tm then customBracket bv tm else bracket bv tm)
 
       and basic bv (Var v) = varName bv v
         | basic bv (Rat r) = Print.ppString (Rat.toString r)
@@ -711,7 +707,7 @@ local
             let
               val var = varName bv >> (Var o Name.fromString)
 
-              val const =
+              val const = (*parse a rational or a constant*)
                   functionName bv >> 
                    (fn f => Rat (Rat.rat_of_intinf (Option.valOf (IntInf.fromString f)))
                         handle Option => Fn (Name.fromString f, []))
