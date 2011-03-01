@@ -170,11 +170,6 @@ and horner_div s (Fn("-",[t])) = horner_div (Fn("-",[s])) t
 (* Do likewise for Metis atom so the RHS is zero.                            *)
 (* ------------------------------------------------------------------------- *)
 
-fun simp_Not Formula.True = Formula.False
-  | simp_Not Formula.False = Formula.True
-  | simp_Not (Formula.Not p) = p
-  | simp_Not p = Formula.Not p;
-
 fun simp_mk_neg (Fn ("+",[s,t])) = eval_Fn ("+",[simp_mk_neg s, simp_mk_neg t])
   | simp_mk_neg (Fn ("*",[s,t])) = eval_Fn ("*",[s, simp_mk_neg t])  (*coeff is in t*)
   | simp_mk_neg t = eval_Fn ("-",[t])   
@@ -324,8 +319,8 @@ fun simp_rational t =
       val u = arith_simplify_term (if resimp then metis_poly_term u else u)
   in  (u, divs)  end;
 
-fun truthOf true =  Formula.True
-  | truthOf false = Formula.False;
+fun truthOf true =  ("True",[])
+  | truthOf false = ("False",[]);
 
 fun numeric_eval_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
   | numeric_eval_apply_lit "<" [x,y] = truthOf (Rat.lt(x,y))
@@ -336,7 +331,7 @@ fun numeric_eval_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
 fun make_Atom (fname, [Fn("-",[s]), Fn("-",[t])]) = make_Atom (fname, [t,s])
   | make_Atom (fname, args) =
       numeric_eval_apply_lit fname (map destRat args) 
-      handle Error _ => Formula.Atom (fname, args);
+      handle Error _ => (fname, args);
 
 fun make_eqzero_literal t = make_Atom ("=", [t, zero]);
 
@@ -383,9 +378,6 @@ fun mk_relation (a, Fn ("+",[t1,t2])) = (*t2 is "biggest" term in Horner nf*)
       divide_coeff (a, t2, t1)     
   | mk_relation (a,t) = simplify_Atom(a, [t, zero]);     
 
-fun affix_sign true  fm = fm
-  | affix_sign false fm = simp_Not fm;
-     
 (** It seems obvious that "abs" should be included in the simplifications below, 
     but tests on 100 problems demonstrate that if anything, it is harmful. **)
 
@@ -396,7 +388,7 @@ fun simp_eq_zero (Fn("abs",[t]), lits) =
       (make_Atom("=",[t, zero]), lits)
   | simp_eq_zero (Fn("arctan",[t]), lits) = 
       (make_Atom("=",[t, zero]), lits)
-  | simp_eq_zero (Fn("exp",[t]), lits) = (Formula.False, lits)
+  | simp_eq_zero (Fn("exp",[t]), lits) = (truthOf false, lits)
   | simp_eq_zero (Fn("ln",[t]), lits) = 
       (make_Atom("=",[t, one]), 
        (make_Atom("<=",[t, zero])) :: lits)
@@ -415,11 +407,11 @@ fun simp_le_zero (Fn("arcsin",[t]), lits) =
       (make_Atom("<=",[t, zero]), lits)
   | simp_le_zero (Fn("arctan",[t]), lits) = 
       (make_Atom("<=",[t, zero]), lits)
-  | simp_le_zero (Fn("exp",[t]), lits) = (Formula.False, lits)
+  | simp_le_zero (Fn("exp",[t]), lits) = (truthOf false, lits)
   | simp_le_zero (Fn("ln",[t]), lits) = 
       (make_Atom("<=",[t, one]), 
        (make_Atom("<=",[t, zero])) :: lits)
-  | simp_le_zero (Fn("cosh",[t]), lits) = (Formula.False, lits)
+  | simp_le_zero (Fn("cosh",[t]), lits) = (truthOf false, lits)
   | simp_le_zero (Fn("sinh",[t]), lits) = 
       (make_Atom("<=",[t, zero]), lits)
   | simp_le_zero (Fn("tanh",[t]), lits) = 
@@ -441,16 +433,16 @@ fun simp_ge_zero (Fn("arcsin",[t]), lits) =
       (make_Atom("<=",[zero, t]), lits)
   | simp_ge_zero (Fn("arctan",[t]), lits) =
       (make_Atom("<=",[zero, t]), lits)
-  | simp_ge_zero (Fn("exp",[t]), lits) = (Formula.True, lits)
+  | simp_ge_zero (Fn("exp",[t]), lits) = (truthOf true, lits)
   | simp_ge_zero (Fn("ln",[t]), lits) =
       (make_Atom("<=",[one, t]), 
        (make_Atom("<=",[t, zero]) :: lits))
-  | simp_ge_zero (Fn("cosh",[t]), lits) = (Formula.True, lits)
+  | simp_ge_zero (Fn("cosh",[t]), lits) = (truthOf true, lits)
   | simp_ge_zero (Fn("sinh",[t]), lits) =
       (make_Atom("<=",[zero, t]), lits)
   | simp_ge_zero (Fn("tanh",[t]), lits) =
       (make_Atom("<=",[zero, t]), lits)
-  | simp_ge_zero (Fn("sqrt",[t]), lits) = (Formula.True, lits)
+  | simp_ge_zero (Fn("sqrt",[t]), lits) = (truthOf true, lits)
   | simp_ge_zero (Fn("cbrt",[t]), lits) =
       (make_Atom("<=",[zero, t]), lits)
   | simp_ge_zero (Fn("*",[t, Rat r]), lits) =
@@ -460,11 +452,11 @@ fun simp_ge_zero (Fn("arcsin",[t]), lits) =
       	 | EQUAL => raise Bug "simp_ge_zero")
   | simp_ge_zero (t, lits) = (make_Atom("<=",[zero, t]), lits);
 
-fun simp_rel_zero (lit as Formula.Atom("<=",[s,t]), lits) = 
+fun simp_rel_zero (lit as ("<=",[s,t]), lits) = 
       if isInt 0 s then simp_ge_zero (t, lits)
       else if isInt 0 t then simp_le_zero (s, lits)
       else (lit, lits)
-  | simp_rel_zero (lit as Formula.Atom("=",[s,t]), lits) = 
+  | simp_rel_zero (lit as ("=",[s,t]), lits) = 
       if isInt 0 s then simp_eq_zero (t, lits)
       else if isInt 0 t then simp_eq_zero (s, lits)
       else (lit, lits)
@@ -472,10 +464,12 @@ fun simp_rel_zero (lit as Formula.Atom("<=",[s,t]), lits) =
 
 infix ##;
 
-fun metis_poly_lit_aux (pol, (a,[s,t])) = 
-      (affix_sign pol ## I) (simp_rel_zero (mk_relation (a, metis_poly_term (Fn("-",[s,t])))))
-  | metis_poly_lit_aux (pol, (a,ts)) = 
-      (affix_sign pol ## I) (simplify_Atom (a, map metis_poly_term ts))  (*SOME OTHER PREDICATE?*);
+fun metis_poly_lit_aux (a,[s,t]) = 
+      simp_rel_zero (mk_relation (a, metis_poly_term (Fn("-",[s,t]))))
+  | metis_poly_lit_aux (a,ts) = 
+      simplify_Atom (a, map metis_poly_term ts)  (*SOME OTHER PREDICATE?*);
+
+fun affix_sign pol (atm, lits) = ((pol,atm), lits);
 
 (*Ground literals are fully simplified, other literals only for existential problems.
   Otherwise just basic simplification is performed.
@@ -488,13 +482,19 @@ fun metis_poly_lit (pol, ("lgen",[Rat r, s, t])) =
       else raise Bug ("metis_poly_lit: bad rational in lgen : " ^ Rat.toString r)
   | metis_poly_lit (pol, (a,ts)) = 
       if not (!ground_only) orelse List.all isGround ts 
-      then metis_poly_lit_aux (pol, (a,ts)) 
-      else (affix_sign pol ## I) (simp_rel_zero ((make_Atom (a, map (arith_simplify_term o metis_poly_term) ts)), []));
+      then affix_sign pol (metis_poly_lit_aux (a,ts))
+      else affix_sign pol (simp_rel_zero ((make_Atom (a, map (arith_simplify_term o metis_poly_term) ts)), []));
 
-fun simp_divs divs = List.filter (not o Formula.equal Formula.False) divs
+fun lit_is_bool b (false, atm) = lit_is_bool (not b) (true, atm)
+  | lit_is_bool false (true, (a,ts)) = (a = "False" andalso null ts)
+  | lit_is_bool true (true, (a,ts)) = (a = "True" andalso null ts);
 
 fun metis_poly_lits cl_lits =
-  let val (lits,zlits) = map_accum metis_poly_lit cl_lits
-  in  lits @ simp_divs zlits  end;
+  let val (clits,zlits) = map_accum metis_poly_lit cl_lits
+      val lits = clits @ map (pair true) zlits
+  in  if List.exists (lit_is_bool true) lits 
+      then raise Error "Thm.arith" (*Tautology, therefore reject*)
+      else List.filter (not o lit_is_bool false) lits
+  end;
 
 end;

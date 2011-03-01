@@ -272,16 +272,8 @@ fun equality lit path t =
 (*                                                                           *)
 (* ------------------------------------------------------------------------- *)
 
-fun fromFormula (Formula.Atom atm) = SOME (true,atm)
-  | fromFormula (Formula.Not (Formula.Atom atm)) = SOME (false,atm)
-  | fromFormula Formula.False = NONE
-  | fromFormula _ = raise Error "Thm.fromFormula";
-
 fun arith (th as Thm (cl,_)) =
-  let val lits = Poly.metis_poly_lits (LiteralSet.toList cl)
-      val cl' = if List.exists (Formula.equal Formula.True) lits 
-                then raise Error "Thm.arith" (*Tautology, therefore reject*)
-                else LiteralSet.fromList (List.mapPartial fromFormula lits)
+  let val cl' = LiteralSet.fromList (Poly.metis_poly_lits (LiteralSet.toList cl))
   in
     if LiteralSet.equal cl cl' then th else Thm (cl',(Arith,[th]))
   end; 

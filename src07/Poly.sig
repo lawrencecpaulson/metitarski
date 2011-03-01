@@ -14,11 +14,10 @@ val mk_quo : Term.term * Term.term -> Term.term
 val list_prod : Term.term list -> Term.term
 val simp_mk_neg : Term.term -> Term.term
 val metis_poly_term : Term.term -> Term.term
-val metis_poly_lits : Literal.literal list -> Formula.formula list
+val metis_poly_lits : Literal.literal list -> Literal.literal list
 
 val ground_only : bool ref
 val unsafe_divisors : bool ref
-val truthOf : bool -> Formula.formula
 val arith_simplify_term : Term.term -> Term.term
 val is_algebraic : bool -> Term.term -> bool
 val is_algebraic_literal : bool -> Literal.literal -> bool
