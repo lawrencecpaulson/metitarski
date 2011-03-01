@@ -62,7 +62,7 @@ $file_labels =~ tr/ /_/;
 
 my $logfilename = "STATUS$file_labels.log";
 
-my $tmpfilename = "/tmp/$user-runmetit$$";
+my $tmpfilename = ".runmetit$$";
 unless ($stdout) {
   open (LOGFILE, ">$logfilename") or die "can't open the log file: $!";
   open (TMPFILE, ">:unix", $tmpfilename),  or die "can't create the tmp file: $!";
