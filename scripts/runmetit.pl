@@ -108,6 +108,7 @@ foreach my $file (@ARGV) {
 		$outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
 		$outcome = "gave up" if (/status GaveUp/);
 		$outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
+		$outcome = "syntax error" if (/parse error/);
 		$cputime = "$1" if (/Processor time:\s+([0-9:.]+)/);
 		$qepcadtime = "$1" if (/\s+([0-9:.]+) \(QEPCAD\)/);
 		$wgt = $1 if (/Maximum weight in proof search:\s+([0-9:.]+)/);
