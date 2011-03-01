@@ -313,17 +313,16 @@ fun cancel_common (nu,de,divs) =
   let val nus = addfacts [] nu
       and des = addfacts [] de
       val cans = TermSet.intersect (TermSet.fromList nus) (TermSet.fromList des)
-  in  if TermSet.null cans then (nu,de,divs) 
-      else (delfact nus cans, delfact des cans, TermSet.toList cans @ divs) 
+  in  if TermSet.null cans then (nu,de,divs,false) 
+      else (delfact nus cans, delfact des cans, TermSet.toList cans @ divs, true) 
   end;
 
 (*Simplify a rational function when the denominator is a rational number.*)
 fun simp_rational t =
-  let val (nu, de, divs) = cancel_common (rational_fn t)
-      val u = (case de of
-                   Rat r => simp_mk_quo (nu,r)
-                 | _ => Fn ("/",[nu,de]))
-  in  (arith_simplify_term u, divs)  end;
+  let val (nu, de, divs, resimp) = cancel_common (rational_fn t)
+      val u = (case de of Rat r => simp_mk_quo (nu,r) | _ => Fn ("/",[nu,de]))
+      val u = arith_simplify_term (if resimp then metis_poly_term u else u)
+  in  (u, divs)  end;
 
 fun truthOf true =  Formula.True
   | truthOf false = Formula.False;
