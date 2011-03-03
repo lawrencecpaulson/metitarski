@@ -308,16 +308,17 @@ fun cancel_common (nu,de,divs) =
   let val nus = addfacts [] nu
       and des = addfacts [] de
       val cans = TermSet.intersect (TermSet.fromList nus) (TermSet.fromList des)
-  in  if TermSet.null cans then (nu,de,divs,false) 
-      else (delfact nus cans, delfact des cans, TermSet.toList cans @ divs, true) 
+  in  if TermSet.null cans then (nu,de,divs) 
+      else (delfact nus cans, delfact des cans, TermSet.toList cans @ divs) 
   end;
 
 (*Simplify a rational function when the denominator is a rational number.*)
 fun simp_rational t =
-  let val (nu, de, divs, resimp) = cancel_common (rational_fn t)
-      val u = (case de of Rat r => simp_mk_quo (nu,r) | _ => Fn ("/",[nu,de]))
-      val u = arith_simplify_term (if resimp then metis_poly_term u else u)
-  in  (u, divs)  end;
+  let val (nu, de, divs) = cancel_common (rational_fn t)
+      val u = (case de of
+                   Rat r => simp_mk_quo (nu,r)
+                 | _ => Fn ("/",[nu,de]))
+  in  (arith_simplify_term u, divs)  end;
 
 fun truthOf true =  ("True",[])
   | truthOf false = ("False",[]);
@@ -485,12 +486,20 @@ fun metis_poly_lit (pol, ("lgen",[Rat r, s, t])) =
       then affix_sign pol (metis_poly_lit_aux (a,ts))
       else affix_sign pol (simp_rel_zero ((make_Atom (a, map (arith_simplify_term o metis_poly_term) ts)), []));
 
+fun metis_poly_lit_repeat lit =
+  let val (lit',zlits) = metis_poly_lit lit
+  in if lit = lit' then (lit',zlits)
+  else let val (lit'', zlits') = metis_poly_lit_repeat lit'
+       in (lit'', zlits' @ zlits)
+       end
+  end;
+
 fun lit_is_bool b (false, atm) = lit_is_bool (not b) (true, atm)
   | lit_is_bool false (true, (a,ts)) = (a = "False" andalso null ts)
   | lit_is_bool true (true, (a,ts)) = (a = "True" andalso null ts);
 
 fun metis_poly_lits cl_lits =
-  let val (clits,zlits) = map_accum metis_poly_lit cl_lits
+  let val (clits,zlits) = map_accum metis_poly_lit_repeat cl_lits
       val lits = clits @ map (pair true) zlits
   in  if List.exists (lit_is_bool true) lits 
       then raise Error "Thm.arith" (*Tautology, therefore reject*)
