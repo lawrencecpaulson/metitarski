@@ -74,12 +74,12 @@ fun dest_integer (Rat (a, p, q)) =
   else NONE;
 
 fun string_of_int n = 
-  if n<0 then "(-" ^ IntInf.toString (~n) ^ ")" else IntInf.toString n;
+  if n<0 then "-" ^ IntInf.toString (~n) else IntInf.toString n;
 
 fun string_of_rat_aux (p,1) = string_of_int p
   | string_of_rat_aux (p,q) = 
-     if p<0 then "(-" ^ IntInf.toString (~p) ^ "/" ^ IntInf.toString q ^ ")"
-     else "(" ^ IntInf.toString p ^ "/" ^ IntInf.toString q ^ ")";
+     if p<0 then "-" ^ IntInf.toString (~p) ^ "/" ^ IntInf.toString q
+     else IntInf.toString p ^ "/" ^ IntInf.toString q;
 
 fun toString r = string_of_rat_aux (quotient_of_rat r);
 
