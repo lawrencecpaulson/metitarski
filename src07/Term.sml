@@ -415,8 +415,8 @@ val infixes = Print.Infixes (tm_infixes_list @
        {token = " > ", precedence = 4, leftAssoc = true},
 
        (* Logical connectives *)
-       {token = " /\\ ", precedence = ~1, leftAssoc = false},
-       {token = " \\/ ", precedence = ~2, leftAssoc = false},
+       {token = " & ", precedence = ~1, leftAssoc = false},
+       {token = " | ", precedence = ~2, leftAssoc = false},
        {token = " ==> ", precedence = ~3, leftAssoc = false},
    {token = " <=> ", precedence = ~4, leftAssoc = false}]);
 

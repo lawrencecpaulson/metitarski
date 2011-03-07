@@ -489,8 +489,8 @@ type quotation = formula Parse.quotation;
 
 val truthName = Name.fromString "T"
 and falsityName = Name.fromString "F"
-and conjunctionName = Name.fromString "/\\"
-and disjunctionName = Name.fromString "\\/"
+and conjunctionName = Name.fromString "&"
+and disjunctionName = Name.fromString "|"
 and implicationName = Name.fromString "==>"
 and equivalenceName = Name.fromString "<=>"
 and universalName = Name.fromString "!"
