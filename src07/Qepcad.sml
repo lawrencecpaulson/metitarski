@@ -83,7 +83,7 @@ fun varname x = "V" ^ no_underscores (Name.toString x);
 fun qepcad_print_term t =
   case t of
     Term.Var x => varname x
-  | Term.Rat r => "(" ^ Rat.toString r ^ ")"  (*e.g. x (-1), not x -1 !!*)
+  | Term.Rat r => Rat.toString r
   | Term.Fn (s,[]) => no_underscores s
   | Term.Fn("-",[tm]) => "(-" ^ qepcad_print_term tm ^ ")"
   | Term.Fn("^",[tm1,tm2]) => qepcad_print_term tm1 ^ "^" ^ qepcad_print_term tm2
@@ -97,6 +97,7 @@ and qepcad_infix_term sym p q =
   else "(" ^ qepcad_print_term p ^ sym ^ qepcad_print_term q ^ ")"
 and qepcad_print_prod (Term.Fn("*",[tm1,tm2])) =  (*avoiding needless parentheses*)
       qepcad_print_prod tm1 ^ " " ^ qepcad_print_prod tm2
+  | qepcad_print_prod (Term.Rat r) = "(" ^ Rat.toString r ^ ")"  (*e.g. x (-1), not x -1 !!*)
   | qepcad_print_prod t = qepcad_print_term t
 
 (* ------------------------------------------------------------------------- *)
