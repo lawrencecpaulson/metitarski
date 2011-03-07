@@ -21,8 +21,8 @@ fun chatting l = tracing {module = "Active", level = l};
 fun is_special_function_term (Term.Fn(f,_::_)) = Poly.is_special_function f
   | is_special_function_term _                 = false;
 
-(*It seems natural to include the further condition Term.isGround u or Term.isGround t. However, 
-  it appears to make no difference.*)
+(*Should we include the further condition Term.isGround u or Term.isGround t?
+  It makes NO DIFFERENCE WHATEVER (tested again 2011-02-28).*)
 fun is_elem_prod (Term.Fn("*", [t, Term.Rat r])) = false
   | is_elem_prod (Term.Fn("*", [t,u]))           = is_special_function_term t
   | is_elem_prod _ = false;
@@ -864,19 +864,14 @@ fun deduce active cl =
                     (Print.ppTriple Literal.pp Term.ppPath Term.pp))
                  "Active.deduce: subtms" subtms
 *)
-
-      val acc = 
-        (case cases_split_clause cl of
-	    SOME cls => cls
-	  | NONE => 
-	     let val acc = []
-		 val acc = LiteralSet.foldl (deduceResolution literals cl) acc lits
-		 val acc = foldl (deduceParamodulationWith subterms cl) acc eqns
-		 val acc = foldl (deduceParamodulationInto equations cl) acc subtms
-		 val acc = quotient_split_clause cl acc
-		 val acc = equals_split_clause cl acc
-		 val acc = square_split_clause cl acc
-             in rev acc end)
+      val acc = []
+      val acc = LiteralSet.foldl (deduceResolution literals cl) acc lits
+      val acc = foldl (deduceParamodulationWith subterms cl) acc eqns
+      val acc = foldl (deduceParamodulationInto equations cl) acc subtms
+      val acc = quotient_split_clause cl acc
+      val acc = equals_split_clause cl acc
+      val acc = square_split_clause cl acc
+      val acc = rev acc
 (*MetisTrace5
       val () = Print.trace (Print.ppList Clause.pp) "Active.deduce: acc" acc
 *)
@@ -1174,6 +1169,9 @@ fun new parameters {axioms,conjecture} =
 (* ------------------------------------------------------------------------- *)
 
 fun add active cl =
+  case cases_split_clause cl of
+    SOME cls => (active, cls)
+  | NONE => 
     case simplifyActive maxSimplify active cl of
       NONE => (active,[])
     | SOME cl' =>
