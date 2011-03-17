@@ -46,6 +46,8 @@ val equalThms : clause -> clause -> bool
 
 val literals : clause -> Thm.clause
 
+val isGround : clause -> bool
+
 val isTautology : clause -> bool
 
 val isContradiction : clause -> bool

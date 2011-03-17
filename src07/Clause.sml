@@ -84,6 +84,8 @@ fun new parameters thm =
 
 fun literals cl = Thm.clause (thm cl);
 
+fun isGround cl = LiteralSet.all Literal.isGround (literals cl);
+
 fun isTautology (Clause {thm,...}) = Thm.isTautology thm;
 
 fun isContradiction (Clause {thm,...}) = Thm.isContradiction thm;
