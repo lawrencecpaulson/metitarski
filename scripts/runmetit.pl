@@ -23,11 +23,11 @@ my $proofs = 0;
 my $decimals=1;   #number of decimal places for runtimes
 my $maxthreads = 2;
 my $options = "";
-my ($suffix, $tptp, $oldtmpfile);
+my ($metitpath,$suffix, $tptp, $oldtmpfile);
 GetOptions ('time=i' => \$timelim, 'threads=i' => \$maxthreads, 'decimals=i' => \$decimals, 'tptp=s' => \$tptp, 
             'options=s' => \$options, 'oldtmpfile=s' => \$oldtmpfile, 'stdout' => \$stdout, 
-            'proofs' => \$proofs, 'suffix=s' => \$suffix)
-  or die "usage: [--time=i] [--threads=i] [--decimals=i] [--tptp=s] [--options=s] [--oldtmpfile=s] [--stdout] [--proofs] [--suffix=s] <files>\n";
+            'proofs' => \$proofs, 'suffix=s' => \$suffix, 'metitpath=s' => \$metitpath)
+  or die "usage: [--time=i] [--threads=i] [--decimals=i] [--tptp=s] [--options=s] [--oldtmpfile=s] [--stdout] [--proofs] [--suffix=s] [--metitpath=s] <files>\n";
 
 my $current_date = localtime;
 my ($sec,$min,$hour,$mday,$mon,$year) = localtime; 
@@ -51,11 +51,12 @@ if (defined($tptp)) {
 my $user = $ENV{USER};
 
 #Create a separate copy of the executable, allowing this run to proceed undisturbed
-chomp (my $metitpath=`which metit`);
+chomp ($metitpath=`which metit`) unless (defined($metitpath));
 my $metitbase="$user-metit$$";
 my $metit="/tmp/$metitbase";
-system "/bin/cp", $metitpath, $metit;
-
+system "/bin/cp", $metitpath, $metit and die "can't find the MT executable!";
+  #                                  ^^^ system returns false on success, true on failure
+  
 my $file_labels = "-Metit-$yyyymmdd-$timelim$options";
 $file_labels .= "-$suffix" if (defined($suffix));
 $file_labels =~ tr/ /_/; 
