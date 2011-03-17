@@ -199,14 +199,13 @@ fun iterate resolution =
                      chatting 2 andalso 
                      chat ("algebraic clauses\n" ^ clauses_to_string (!algebraic_clauses) ^ "\n"))
             val (active,cls) = 
-              (if null algebraic_cls orelse !Poly.ground_only then Active.add active cl
-	       else
-	       case decision LiteralSet.empty (map Clause.thm (List.filter (labels_among LiteralSet.empty)
+              case decision LiteralSet.empty 
+                     (map Clause.thm (List.filter (labels_among LiteralSet.empty)
 		       (!algebraic_clauses))) of
 		  SOME cl => (chatting 1 andalso 
 			      chat "\nAlgebraic Clauses are inconsistent!!\n";
 			      (active, [new_clause cl]))
-		| NONE => Active.add active cl)
+		| NONE => Active.add active cl
             val cls = map qepcad_arith_simplify_clause cls
             val _ = chatting 1 andalso not (null cls) andalso
                     chat ("NEW CLAUSES\n" ^ clauses_to_string cls ^ "\n"); 
