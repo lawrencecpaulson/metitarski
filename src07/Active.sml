@@ -96,7 +96,8 @@ fun quotient_split_clause cl acc =
 (* Splitting of positive equalities: t = u  ===>  u <= t & t <= u            *)
 (* ------------------------------------------------------------------------- *)
 
-fun is_equality (true, ("=",[t,u])) = not (NameSet.null (Term.freeSkosList [t,u]))
+(*Inequalities must contain at least one Skolem constant and not be algebraic.*)
+fun is_equality (true, ("=",[t,u])) = not (NameSet.null (Term.freeSkosList [t,u]) orelse List.all (Poly.is_algebraic false) [t,u])
   | is_equality _                   = false;
 
 fun make_eq_split (cl, lit as (true, ("=",[t,u])), lits) =
