@@ -3,6 +3,10 @@
   
 * Refinement and corrections to the internal QEPCAD interface.  
 
+* Improved communication with QEPCAD, eliminating overlong lines.
+
+* The addaxioms script now works with Windows line breaks and spaces at the start of lines.
+
 MetiTarski release 1.8 2011-01-18
 
 * Constant folding, to ensure that 1.01, 1 + 10^-2 and 101/100 produce identical terms. 
