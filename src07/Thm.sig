@@ -157,6 +157,7 @@ val equality : Literal.literal -> Term.path -> Term.term -> thm
 (*                                                                           *)
 (* ------------------------------------------------------------------------- *)
 
+val arith_with_flag : thm -> thm * bool
 val arith : thm -> thm
 
 (* ------------------------------------------------------------------------- *)

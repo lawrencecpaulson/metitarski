@@ -272,11 +272,13 @@ fun equality lit path t =
 (*                                                                           *)
 (* ------------------------------------------------------------------------- *)
 
-fun arith (th as Thm (cl,_)) =
+fun arith_with_flag (th as Thm (cl,_)) =
   let val cl' = LiteralSet.fromList (Poly.metis_poly_lits (LiteralSet.toList cl))
   in
-    if LiteralSet.equal cl cl' then th else Thm (cl',(Arith,[th]))
+    if LiteralSet.equal cl cl' then (th,false) else (Thm(cl',(Arith,[th])),true)
   end; 
+
+fun arith th = #1 (arith_with_flag th); 
 
 (* ------------------------------------------------------------------------- *)
 (*                                                                           *)
