@@ -259,15 +259,16 @@ fun rewrite rewr (cl as Clause {parameters,id,thm}) =
     handle Error err => raise Error ("Clause.rewrite:\n" ^ err);
 *)
 
-
 fun arith cl = (*LCP*)
   let val Clause {parameters, thm = th, ...} = cl
-      val th' = Thm.arith th
+      val (th',changed) = Thm.arith_with_flag th
       val _ = chatting 2 andalso 
-              (Thm.equal th' th orelse
+              (changed orelse
                chat ("\nNormalized " ^ Thm.toString th ^ 
                      "\n  Result:  " ^ Thm.toString th' ^ "\n"))
-  in  Clause {parameters = parameters, id = newId (), thm = th'}  end;
+  in  if changed then Clause {parameters = parameters, id = newId (), thm = th'} 
+                else cl   
+  end;
 
 
 (* ------------------------------------------------------------------------- *)
