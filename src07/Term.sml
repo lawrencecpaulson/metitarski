@@ -513,7 +513,6 @@ fun pp inputTerm =
 
       and basic bv (Var v) = varName bv v
         | basic bv (Rat r) = Print.ppString (Rat.toString r)
-
         | basic bv (Fn (f,args)) =
           Print.blockProgram Print.Inconsistent 2
             (functionName bv f :: map (functionArgument bv) args)
