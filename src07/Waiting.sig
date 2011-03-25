@@ -45,7 +45,7 @@ type parameters =
 
 type waiting
 
-type distance
+type distance = real
 
 (* ------------------------------------------------------------------------- *)
 (* Basic operations.                                                         *)
