@@ -96,6 +96,8 @@ fun quotient_split_clause cl acc =
 (* Splitting of positive equalities: t = u  ===>  u <= t & t <= u            *)
 (* ------------------------------------------------------------------------- *)
 
+(* Only two problems benefit from this heuristic: cot-error-analysis-Intel-1, sin-cos-problem-7*)
+
 (*Inequalities must contain at least one Skolem constant and not be algebraic.*)
 fun is_equality (true, ("=",[t,u])) = not (NameSet.null (Term.freeSkosList [t,u]) orelse List.all (Poly.is_algebraic false) [t,u])
   | is_equality _                   = false;
@@ -122,6 +124,10 @@ fun equals_split_clause cl acc =
 (* ------------------------------------------------------------------------- *)
 (* Squares.                                                                  *)
 (* ------------------------------------------------------------------------- *)
+
+(*We simplify non-algebraic comparisons involving zero, for example, t^2*u >= 0 or t*u=0.
+  The literal t^2*u <= 0 is replaced by u <= 0 | t=0.
+  But only two problems benefit from this heuristic: cosh-369, sin-index-2*)
 
 fun dest_prod0 (Term.Fn("*",[s,t])) = SOME (s,t)
   | dest_prod0 _                    = NONE;
@@ -664,7 +670,9 @@ fun simplify simp units rewr subs =
              let
                val cl = if r then Clause.reduce units cl else cl
              in
-               if s andalso Clause.subsumes subs cl then NONE else SOME cl
+               if s andalso Clause.subsumes subs cl 
+               then (chatting 1 andalso chat ("SUBSUMED:\n" ^ Print.toString Clause.pp cl ^ "\n"); NONE)
+               else SOME cl
              end
     end;
 
@@ -1170,12 +1178,12 @@ fun new parameters {axioms,conjecture} =
 (* ------------------------------------------------------------------------- *)
 
 fun add active cl =
-  case cases_split_clause cl of
+  case simplifyActive maxSimplify active cl of
+    NONE => (active,[])
+  | SOME cl' =>
+  case cases_split_clause cl' of
     SOME cls => (active, cls)
   | NONE => 
-    case simplifyActive maxSimplify active cl of
-      NONE => (active,[])
-    | SOME cl' =>
       if Clause.isContradiction cl' then (active,[cl'])
       else if not (Clause.equalThms cl cl') then factor active [cl']
       else
