@@ -6,8 +6,6 @@ fof(abs_problem_3,conjecture, ! [X] : ((0 < X & X <= 1/2) => abs(ln(1-X)) <= 3*X
 % 4.1.35 |ln (1-x)| <= 3 x / 2 (0 < x <= 0.5828)
 
 % Special cases include problems log-lower-{4,8,12} and log-upper-{4,8,12}.
-% Graphs for that problem suggest that we need a lower bound with n=4.
-% NOT PROVED. But provable with u <= 48/100 instead of u <= 1/2.
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
