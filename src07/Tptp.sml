@@ -540,6 +540,10 @@ datatype status =
   | SatisfiableStatus
   | UnknownStatus
   | GaveUpStatus
+  | SyntaxErrorStatus
+  | TimeoutStatus
+  | ErrorStatus
+  | UserStatus
   | UnsatisfiableStatus;
 
 fun toStringStatus status =
@@ -549,6 +553,10 @@ fun toStringStatus status =
     | SatisfiableStatus => "Satisfiable"
     | UnknownStatus => "Unknown"
     | GaveUpStatus => "GaveUp"
+    | SyntaxErrorStatus => "SyntaxError"
+    | TimeoutStatus => "Timeout"
+    | ErrorStatus => "Error"
+    | UserStatus => "User"
     | UnsatisfiableStatus => "Unsatisfiable";
 
 val ppStatus = Print.ppMap toStringStatus Print.ppString;

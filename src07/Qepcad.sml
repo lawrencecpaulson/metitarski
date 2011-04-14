@@ -216,8 +216,7 @@ fun first_substring [] line = NONE
 (*Return the first matched string in QEPCAD's output*)
 fun strings_in_stream ss is =
    case TextIO.inputLine is of
-       NONE => (print "QEPCAD has terminated\n"; 
-                close_qepcad false; OS.Process.exit OS.Process.failure)
+       NONE => raise (Error "QEPCAD has unexpectedly terminated")
      | SOME line => 
         (chatting 3 andalso chat ("QEPCAD: " ^ line);
          if String.isSubstring "Error" line then print ("QEPCAD ERROR MSG: " ^ line) else ();
@@ -265,15 +264,7 @@ fun call_qepcad' xvars uvars Formula.False = true
 			"\nRESULT = " ^ result ^ "\n")
       else ();
       respond_to_prompt "Before Solution" "continue";  result = "FALSE"
-   end
-   handle IO.Io {name,function,...} => 
-	     (print "IO error in QEPCAD call\n"; close_qepcad false; OS.Process.exit OS.Process.failure)
-	| Error s => 
-	     (print ("Exiting: Exception Error raised within QEPCAD call\n" ^ s); 
-	      close_qepcad true; OS.Process.exit OS.Process.failure)
-	| exn => 
-	     (print "Exception raised within QEPCAD call\n"; 
-	      close_qepcad true; OS.Process.exit OS.Process.failure)
+   end;
 
 fun non_label (_, (_,ts)) = not (null ts);
 

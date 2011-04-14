@@ -71,6 +71,10 @@ datatype status =
   | SatisfiableStatus
   | UnknownStatus
   | GaveUpStatus
+  | SyntaxErrorStatus
+  | TimeoutStatus
+  | ErrorStatus
+  | UserStatus
   | UnsatisfiableStatus;
 
 val toStringStatus : status -> string

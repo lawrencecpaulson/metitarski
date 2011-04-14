@@ -182,8 +182,8 @@ fun runtime_msg () =
 
 (*Close, print runtime, quit.*)
 fun fail_cleanly msg =
-  (print msg; 
-   Qepcad.close_qepcad true;  
+  (Qepcad.close_qepcad true;  
+   print msg; 
    print (runtime_msg());
    OS.Process.exit OS.Process.failure);
 
@@ -504,13 +504,23 @@ in
        IO.Io {name,function,...} => 
          if function = "TextIO.openIn" then (print ("File " ^ name ^ " not found!\n"); false)
 	 else 
-	 fail_cleanly ("Exception IO raised: name = " ^ name ^ 
-		 " function = " ^ function ^ "  file = " ^ filename ^ "\n")
-     | Parse.NoParse => fail_cleanly ("Can't parse file " ^ filename ^ "\n")
-     | Thread.Thread.Interrupt => raise Thread.Thread.Interrupt
-     | Error s => fail_cleanly (PROGRAM^" failed:\n" ^ s ^ "  file = " ^ filename ^ "\n")
-     | Bug s => fail_cleanly ("BUG found in "^PROGRAM^" program:\n" ^ s^ "  file = " ^ filename ^ "\n")
-     | e => fail_cleanly ("Exception " ^ exnName e ^ " raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename ^ "\n  Message = " ^ exnMessage e ^ "\n")
+	 (display_status filename Tptp.ErrorStatus;
+	  fail_cleanly ("Exception IO raised: name = " ^ name ^ 
+		 " function = " ^ function ^ "  file = " ^ filename ^ "\n"))
+     | Parse.NoParse => 
+         (display_status filename Tptp.SyntaxErrorStatus;
+	  fail_cleanly ("Can't parse file " ^ filename ^ "\n"))
+     | Thread.Thread.Interrupt => 
+         (display_status filename Tptp.TimeoutStatus;
+	  fail_cleanly "Processor time limit exceeded. Goodbye\n")
+     | Error s => 
+         (display_status filename Tptp.ErrorStatus;
+	  fail_cleanly (PROGRAM^" failed: " ^ s ^ ", file = " ^ filename ^ "\n"))
+     | Bug s => 
+         (display_status filename Tptp.ErrorStatus;
+          fail_cleanly ("BUG found in "^PROGRAM^" program:\n" ^ s^ "  file = " ^ filename ^ "\n"))
+     | e => (display_status filename Tptp.ErrorStatus;
+             fail_cleanly ("Exception " ^ exnName e ^ " raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename ^ "\n  Message = " ^ exnMessage e ^ "\n"))
 
   fun proveAll mapping filenames =
       List.all
@@ -558,8 +568,6 @@ let
           else monitor_cpu (Time.fromSeconds (!cpu_limit));
 
   val success = proveAll Tptp.defaultMapping work
-    handle Thread.Thread.Interrupt => 
-      fail_cleanly "Processor time limit exceeded. Goodbye\n"
 in
   Qepcad.close_qepcad false;  
   print ("Maximum weight in proof search: " ^ Int.toString (Real.floor (!Waiting.maxweight_used)) ^ "\n");
