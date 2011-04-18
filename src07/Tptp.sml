@@ -1480,30 +1480,30 @@ local
 	(numberParser ++ optional ((punctParser #".") ++ numberParser) >> makeDecimal
 	) input
   
-  fun termParser mapping input =
-	Term.iparser stringOfPunct (basicTermParser mapping) input
+    fun termParser mapping input =
+	  Term.iparser stringOfPunct (basicTermParser mapping) input
 
     and basicTermParser mapping input =
 	((functionArgumentsParser mapping >> Term.Fn) ||
 	 nonFunctionArgumentsTermParser mapping
 	) input
 
-  and functionArgumentsParser mapping input =
-      let
-        val commaTmP = (punctParser #"," ++ termParser mapping) >> snd
-      in
-        (functionParser ++ punctParser #"(" ++ termParser mapping ++
-         many commaTmP ++ punctParser #")") >>
-        (fn (f,((),(t,(ts,())))) => (f, t :: ts))
-      end input
-
-  and nonFunctionArgumentsTermParser mapping input =
-	(varParser >> mkVar mapping ||
-	 (decimalParser >> Term.Rat) ||
-	 (constantParser >> mkConst mapping) ||
-	 ((punctParser #"(" ++ termParser mapping ++ punctParser #")") 
-	  >> (fn ((),(t,())) => t)) ) input
-
+    and functionArgumentsParser mapping input =
+	let
+	  val commaTmP = (punctParser #"," ++ termParser mapping) >> snd
+	in
+	  (functionParser ++ punctParser #"(" ++ termParser mapping ++
+	   many commaTmP ++ punctParser #")") >>
+	  (fn (f,((),(t,(ts,())))) => (f, t :: ts))
+	end input
+  
+    and nonFunctionArgumentsTermParser mapping input =
+	  (varParser >> mkVar mapping ||
+	   (decimalParser >> Term.Rat) ||
+	   (constantParser >> mkConst mapping) ||
+	   ((punctParser #"(" ++ termParser mapping ++ punctParser #")") 
+	    >> (fn ((),(t,())) => t)) ) input
+  
     fun binaryAtomParser mapping =
 	((punctParser #"=" ++ termParser mapping) >>
 	 (fn ((),r) => fn l => Literal.mkEq (l,r))) ||
@@ -2178,7 +2178,7 @@ in
 
         val {chars,parseErrorLocation} = Parse.initialize {lines = lines}
       in
-        (let
+        let
            (* The character stream *)
 
            val (comments,chars) = stripLineComments [] chars
@@ -2198,10 +2198,9 @@ in
               includes = includes,
               formulas = formulas}
          end
-         handle Parse.NoParse => raise Error "parse error")
         handle Error err =>
-          raise Error ("error in TPTP file \"" ^ filename ^ "\" " ^
-                       parseErrorLocation () ^ "\n" ^ err)
+          (print ("error in TPTP file: " ^ parseErrorLocation () ^ "\n" ^ err);
+           raise Parse.NoParse)
       end;
 end;
 

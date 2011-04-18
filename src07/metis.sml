@@ -509,7 +509,7 @@ in
 		 " function = " ^ function ^ "  file = " ^ filename ^ "\n"))
      | Parse.NoParse => 
          (display_status filename Tptp.SyntaxErrorStatus;
-	  fail_cleanly ("Can't parse file " ^ filename ^ "\n"))
+	  fail_cleanly ("Syntax error in file " ^ filename ^ "\n"))
      | Thread.Thread.Interrupt => 
          (display_status filename Tptp.TimeoutStatus;
 	  fail_cleanly "Processor time limit exceeded. Goodbye\n")
