@@ -609,19 +609,18 @@ local
 in
   fun iparser toStr basic =
     let fun sym ss = some (fn tok => mem (toStr tok) ss)
-        fun leftify ([],u) = u
-          | leftify ([(t,a)], u) = eval_Fn(toStr a, [t,u])
-          | leftify ((t1,a1)::(t2,a2)::ts, u) = leftify ((Fn(toStr a1, [t1,t2]), a2)::ts, u)
+        fun leftify (u,[]) = u
+          | leftify (u, (a,t)::ts) = leftify(eval_Fn(toStr a, [u,t]), ts)
         fun factor input = 
              (sym["-"] ++ factor >> (fn (_,t) => Fn("-",[t])) || 
               basic ++ optional (sym["^"] ++ factor) 
               >> (fn (t1, SOME(_,t2)) => Fn("^",[t1,t2]) | (t1, NONE) => t1) 
              ) input
         and trm input =
-             (many (factor ++ sym["*","/"]) ++ factor >> leftify
+             (factor ++ many (sym["*","/"] ++ factor) >> leftify
              ) input
         and exp input =
-             (many (trm ++ sym["+","-"]) ++ trm >> leftify
+             (trm ++ many (sym["+","-"] ++ trm) >> leftify
              ) input
     in  exp  end;    
 end

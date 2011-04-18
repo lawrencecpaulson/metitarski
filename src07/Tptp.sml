@@ -1484,7 +1484,7 @@ local
 	  Term.iparser stringOfPunct (basicTermParser mapping) input
 
     and basicTermParser mapping input =
-	((functionArgumentsParser mapping >> Term.Fn) ||
+	(functionArgumentsParser mapping ||
 	 nonFunctionArgumentsTermParser mapping
 	) input
 
@@ -1494,7 +1494,7 @@ local
 	in
 	  (functionParser ++ punctParser #"(" ++ termParser mapping ++
 	   many commaTmP ++ punctParser #")") >>
-	  (fn (f,((),(t,(ts,())))) => (f, t :: ts))
+	  (fn (f,((),(t,(ts,())))) => Term.Fn (f, t :: ts))
 	end input
   
     and nonFunctionArgumentsTermParser mapping input =
@@ -1520,16 +1520,11 @@ local
 
     fun maybeBinaryAtomParser mapping =
 	optional (binaryAtomParser mapping) >>
-	(fn SOME f => (fn a => f (Term.Fn a))
-	  | NONE => (fn a => (true,a)));
+	(fn SOME f => (fn a => f a)
+	  | NONE => (fn a => (true, Term.destFn a)));
 
     fun literalAtomParser mapping =
-	((termParser mapping ++ binaryAtomParser mapping) >>
-	 (fn (a,f) => f a)) ||
-	((functionArgumentsParser mapping ++ maybeBinaryAtomParser mapping) >>
-	 (fn (a,f) => f a)) ||
-	(propositionParser >>
-	 (fn n => (true,(n,[]))));
+	(termParser mapping ++ maybeBinaryAtomParser mapping) >> (fn (a,f) => f a);
 
   fun atomParser mapping input =
       let
