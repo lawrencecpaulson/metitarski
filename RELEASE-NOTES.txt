@@ -1,11 +1,13 @@
 * Corrected a soundness bug involving decision procedure calls and labels. 
   (Only one false theorem was proved as a result of this bug, namely X2-tan.tptp.)
   
+* Slightly improved documentation in the README file.
+
 * Refinement and corrections to the internal QEPCAD interface.  
 
-* Improved communication with QEPCAD, eliminating overlong lines.
-
 * The addaxioms script now works with Windows line breaks and spaces at the start of lines.
+
+* Additional problems.
 
 MetiTarski release 1.8 2011-01-18
 
