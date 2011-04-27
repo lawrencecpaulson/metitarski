@@ -137,11 +137,37 @@ different argument of those functions.
 
 Unfortunately, the decision procedure is hyper-exponential in the number of
 variables, and MetiTarski is unlikely to be useful for problems containing more
-than five variables. Also, please note that MetiTarski can only prove
-inequalities, not equalities.
+than five variables. Note in particular the MetiTarski can seldom prove
+equalities; even inequalities can only be exact at the point around which the
+power series of the relevant function has been expanded, typically 0 or 1.
 
-You will naturally want to try it on your own problems. You have to convert them
-to MetiTarski syntax and insert the relevant "include" directives. Use the
+INTERPRETING THE OUTPUT
+
+By default, MetiTarski generates a lot of tracing output. This can give you an
+idea what it is doing, although only an expert can really follow it. You can
+suppress the tracing output (or request further detail) using the --verbose
+option mentioned above.
+
+When it terminates, MetiTarski prints a few statistics, including the processor
+time used. The proof is displayed if you requested this. There should also be a
+status line summarising the outcome. Naturally you want status Theorem, but
+other possibilities are Timeout and GaveUp, the latter meaning that MetiTarski
+ran out of clauses to process. Because MetiTarski is incomplete, we cannot
+conclude anything from its failure to prove a theorem. This can happen because
+you have not included necessary axioms, because the theorem is too difficult to
+prove, or because it is simply not amenable to the methods used by MetiTarski.
+
+You can improve MetiTarski's performance by including only necessary axiom files
+(for example, don't include upper bounds if they aren't needed, which often is
+clear by inspection). Also, if you are trying to solve an engineering problem,
+writing decimal numbers to 10 significant figures will create extra work for
+MetiTarski to deliver an accuracy that can have no practical use. The necessary
+tolerances should be determined by your application, and in most cases you
+should not need more than three significant figures. (Note that a standard
+resistor is only accurate to 10%.)
+
+You will naturally want to try MetiTarski on your own problems, after converting them
+to MetiTarski syntax and inserting the necessary "include" directives. Use the
 supplied problems as examples. Please is share any new problems, whether
 MetiTarski can solve them or not.
 
