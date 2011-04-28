@@ -1,0 +1,7 @@
+%fof(exp,conjecture, ![X] : ((X > 0 & X <= 0.4549770923) => exp(-1/X^2) < 5*X^8)).
+%fof(exp,conjecture, ![X] : (X > 0.3174521366 => exp(-1/X^2) < 5*X^8)).
+fof(exp,conjecture, ![X] : ((X != 0) => exp(-1/X^2) < 5*X^8)).
+
+include('Axioms/general.ax').
+include('Axioms/exp-upper.ax').
+include('Axioms/exp-extended.ax').
