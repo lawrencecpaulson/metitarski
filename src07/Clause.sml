@@ -123,6 +123,9 @@ in
         NoLiteralOrder => K true
       | UnsignedLiteralOrder =>
         let
+          val is_alg = Poly.is_algebraic_literal (!Poly.ground_only)
+	  val lits = if LiteralSet.all (orf is_alg Literal.is_label) lits then lits
+		     else LiteralSet.filter (orf (not o is_alg) Literal.is_label) lits
           fun addLit ((_,atm),acc) = atomToTerms atm @ acc
           val tms = LiteralSet.foldl addLit [] lits
           (*Simulated case splitting: to be deleted once the real thing is available.*)
@@ -262,10 +265,8 @@ fun rewrite rewr (cl as Clause {parameters,id,thm}) =
 fun arith cl = (*LCP*)
   let val Clause {parameters, thm = th, ...} = cl
       val (th',changed) = Thm.arith_with_flag th
-      val _ = chatting 2 andalso 
-              (changed orelse
-               chat ("\nNormalized " ^ Thm.toString th ^ 
-                     "\n  Result:  " ^ Thm.toString th' ^ "\n"))
+      val _ = chatting 2 andalso changed andalso
+              chat ("Simplified " ^ Thm.toString th ^ "\n  to       " ^ Thm.toString th' ^ "\n")
   in  if changed then Clause {parameters = parameters, id = newId (), thm = th'} 
                 else cl   
   end;
