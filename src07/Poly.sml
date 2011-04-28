@@ -487,23 +487,29 @@ fun metis_poly_lit (pol, ("lgen",[Rat r, s, t])) =
       else affix_sign pol (simp_rel_zero ((make_Atom (a, map (arith_simplify_term o metis_poly_term) ts)), []));
 
 fun metis_poly_lit_repeat lit =
-  let val (lit',zlits) = metis_poly_lit lit
-  in if lit = lit' then (lit',zlits)
-  else let val (lit'', zlits') = metis_poly_lit_repeat lit'
-       in (lit'', zlits' @ zlits)
-       end
+  let val _ = chatting 2 andalso chat ("Simplifying: " ^ Literal.toString lit ^ "\n")
+      val (lit',zatoms) = metis_poly_lit lit
+      val _ = chatting 2 andalso 
+              chat ("Side literals: " ^ Print.toString (Print.ppList Atom.pp) zatoms ^ "\n")
+  in  if lit = lit' then (lit',zatoms)
+      else let val _ = chatting 2 andalso chat "And again..."
+               val (lit'', zatoms') = metis_poly_lit_repeat lit'
+      in (lit'', zatoms' @ zatoms) end
   end;
 
 fun lit_is_bool b (false, atm) = lit_is_bool (not b) (true, atm)
   | lit_is_bool false (true, (a,ts)) = (a = "False" andalso null ts)
   | lit_is_bool true (true, (a,ts)) = (a = "True" andalso null ts);
 
-fun metis_poly_lits cl_lits =
-  let val (clits,zlits) = map_accum metis_poly_lit_repeat cl_lits
-      val lits = clits @ map (pair true) zlits
-  in  if List.exists (lit_is_bool true) lits 
-      then raise Error "Thm.arith" (*Tautology, therefore reject*)
-      else List.filter (not o lit_is_bool false) lits
-  end;
+(*The explicit base case is necessary to prevent looping because of the recursive call, 
+  which ensures that side conditions are also simplified.*)
+fun metis_poly_lits [] = []
+  | metis_poly_lits cl_lits =
+     let val (clits,zatoms) = map_accum metis_poly_lit_repeat cl_lits
+	 val lits = clits @ metis_poly_lits (map (pair true) zatoms)
+     in  if List.exists (lit_is_bool true) lits 
+	 then raise Error "Thm.arith" (*Tautology, therefore reject*)
+	 else List.filter (not o lit_is_bool false) lits
+     end;
 
 end;
