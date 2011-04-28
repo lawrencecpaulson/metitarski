@@ -51,8 +51,6 @@ val formulasOfClause = map Literal.toFormula o LiteralSet.toList o Clause.litera
 
 fun all_clause_lits pred cl = LiteralSet.all pred (Clause.literals cl); 
 
-fun orf p q x = p x orelse q x;
-
 fun is_algebraic_clause gnd = all_clause_lits (orf Literal.is_label (Poly.is_algebraic_literal gnd)); 
 
 fun litsOfFormulas lits = LiteralSet.fromList (map Literal.fromFormula lits);
@@ -174,13 +172,7 @@ fun iterate resolution =
     in
       case Waiting.remove waiting of
         NONE =>
-	(case decision LiteralSet.empty 
-		(map Clause.thm (List.filter (labels_among LiteralSet.empty)
-		  (!algebraic_clauses))) of
-	     SOME cl => 
-	       (chatting 1 andalso chat "\nAlgebraic Clauses are inconsistent!!\n";
-		Undecided (Resolution {parameters = parameters, active = active, waiting = Waiting.add waiting (5.0,[new_clause cl])}))
-	   | NONE => Decided (Satisfiable (map Clause.thm (Active.saturation active))))
+        Decided (Satisfiable (map Clause.thm (Active.saturation active)))
       | SOME ((w,(d,cl)),waiting) =>
         if Clause.isContradiction cl then
           Decided (Contradiction (Clause.thm cl))
@@ -192,7 +184,6 @@ fun iterate resolution =
           let
 	    val _ = chatting 1 andalso 
 	            chat ("GIVEN CLAUSE (" ^ Int.toString (Real.round w) ^ "):\n" ^ clause_to_string cl ^ "\n")
-            val (active,cls) = Active.add active cl
             val algebraic_cls = List.filter (is_algebraic_clause (!Poly.ground_only)) [cl]
             val algebraic_cls = difference_cl algebraic_cls (!algebraic_clauses)
             val _ = algebraic_clauses := algebraic_cls @ (!algebraic_clauses);
@@ -202,6 +193,14 @@ fun iterate resolution =
 		     andalso 
                      chatting 2 andalso 
                      chat ("algebraic clauses\n" ^ clauses_to_string (!algebraic_clauses) ^ "\n"))
+            val (active,cls) = 
+              case decision LiteralSet.empty 
+                     (map Clause.thm (List.filter (labels_among LiteralSet.empty)
+		       (!algebraic_clauses))) of
+		  SOME cl => (chatting 1 andalso 
+			      chat "\nAlgebraic Clauses are inconsistent!!\n";
+			      (active, [new_clause cl]))
+		| NONE => Active.add active cl
             val cls = map qepcad_arith_simplify_clause cls
             val _ = chatting 1 andalso not (null cls) andalso
                     chat ("NEW CLAUSES\n" ^ clauses_to_string cls ^ "\n"); 
