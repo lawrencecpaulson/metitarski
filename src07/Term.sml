@@ -439,11 +439,6 @@ fun pp inputTerm =
       val quants = !binders
         and iOps = infixes
       and neg = !negation
-      and bracks = !brackets
-
-      val bracks = map (fn (b1,b2) => (b1 ^ b2, b1, b2)) bracks
-
-      val bTokens = map #2 bracks @ map #3 bracks
 
       val iTokens = Print.tokensInfixes iOps
 
@@ -456,7 +451,7 @@ fun pp inputTerm =
       val iPrinter = Print.ppInfixes iOps destI
 
       val specialTokens =
-          StringSet.addList iTokens (neg :: quants @ ["$","(",")"] @ bTokens)
+          StringSet.addList iTokens (neg :: quants @ ["$","(",")"])
 
       fun vName bv s = StringSet.member s bv
 
@@ -468,13 +463,6 @@ fun pp inputTerm =
           end
 
       fun varName bv = Print.ppMap (checkVarName bv) Print.ppString
-
-        fun checkFunctionName bv s = s
-           (*LCP: deleted because it displays -x as (-) x. Only useful for HOL anyway.
-            if mem s specialTokens orelse vName bv s then "(" ^ s ^ ")" else s
-           *)
-
-      fun functionName bv = Print.ppMap (checkFunctionName bv) Print.ppString
 
       fun isI tm = Option.isSome (destI tm)
 
@@ -500,27 +488,12 @@ fun pp inputTerm =
 
       fun isQuant tm = Option.isSome (destQuant tm)
 
-      fun destBrack (Fn (s,[tm])) =
-           (case List.find (fn (n,_,_) => n = s) bracks of
-              NONE => NONE
-            | SOME (_,b1,b2) => SOME (b1,tm,b2))
-        | destBrack _ = NONE
-
-      fun isBrack tm = Option.isSome (destBrack tm)
-
-      fun functionArgument bv tm =
-          (if isBrack tm then customBracket bv tm else bracket bv tm)
-
       and basic bv (Var v) = varName bv v
         | basic bv (Rat r) = Print.ppString (Rat.toString r)
+        | basic bv (Fn (f,[])) = Print.ppString f
         | basic bv (Fn (f,args)) =
           Print.blockProgram Print.Inconsistent 2
-            (functionName bv f :: map (functionArgument bv) args)
-
-      and customBracket bv tm =
-          case destBrack tm of
-            SOME (b1,tm,b2) => Print.ppBracket b1 b2 (term bv) tm
-          | NONE => basic bv tm
+            [Print.ppString f, Print.ppBracket "(" ")" (Print.ppOpList "," (term bv)) args]
 
       and innerQuant bv tm =
           case destQuant tm of
@@ -540,7 +513,7 @@ fun pp inputTerm =
             end
 
       and quantifier bv tm =
-          if not (isQuant tm) then customBracket bv tm
+          if not (isQuant tm) then basic bv tm
           else Print.block Print.Inconsistent 2 (innerQuant bv tm)
 
       and molecule bv (tm,r) =
