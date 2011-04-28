@@ -182,10 +182,6 @@ val negation : string ref
 
 val binders : string list ref
 
-(* Bracket symbols *)
-
-val brackets : (string * string) list ref
-
 (* Pretty printing *)
 
 val pp : term Print.pp
