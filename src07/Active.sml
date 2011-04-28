@@ -1194,6 +1194,8 @@ fun add active cl =
           val active = addClause active cl
           val cl = Clause.freshVars cl
           val cls = deduce active cl
+          val _ = chatting 2 andalso 
+                  chat ("deduce active clauses: " ^ Int.toString (length cls) ^ "\n")
           val (active,cls) = factor active cls
 (*MetisTrace2
           val ppCls = Print.ppList Clause.pp
