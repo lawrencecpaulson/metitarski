@@ -198,6 +198,7 @@ fun open_qepcad() = case !qe_proc of
 fun close_qepcad ignore_outcome = case !qe_proc of
     SOME (proc,instr,outstr) =>
       let
+        val _ = qe_proc := NONE
 	val _ = Unix.kill (proc, Posix.Signal.kill)
 	val status = Unix.fromStatus (Unix.reap proc)
       in 
