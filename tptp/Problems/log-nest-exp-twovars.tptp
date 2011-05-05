@@ -1,6 +1,6 @@
 fof(log_nest_exp_twovars,conjecture, ! [X,Y] : ((0 < X & -10 < Y & Y <= 2) => Y <= ln(X + exp(Y)))).
 
-% Source: LCP.
+% Source: LCP. NOT PROVABLE because exp(Y) is not known exactly.
 
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').
