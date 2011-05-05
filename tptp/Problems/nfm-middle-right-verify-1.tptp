@@ -1,0 +1,25 @@
+%---- Rudder input and response  ---  Middle Right Bound of Exclusion Region
+
+% W. Denman, M. H. Zaki, S. Tahar and L. Rodrigues. 
+% Towards Flight Control Verification using Automated Theorem Proving. 
+% In M. Bobaruet al., editors, Nasa Formal Methods, Springer LNCS 6617 (2011), pages 89-100.
+
+% Gain : -3db to 3db == Frequency domain : 0.7138217925 to 1.888144792
+% Re(TF) has 2 zeroes within this range
+% Therefore we must check three different regions 
+% 0.71 to 0.748, 0.748 to 1.08841, 1.088 to 1.888
+
+fof(aeronautical,conjecture,! [X] : ((X > 21361/19616  & X < 75843/40168) => -3*pi/4 < -pi+arctan(0.2*(0.49*10^28*X^8+0.60*10^29*X^6-0.10*10^30*X^4+0.239*10^30*X^2-0.161*10^12+0.53*10^13*X^10)/(X*(0.37*10^27*X^8+0.45*10^28*X^6-0.89*10^28*X^4+0.369*10^28*X^2-0.96*10^26))))).
+
+%X > 21361/19616 (1.088957993) & X < 75843/40168 (1.888144792)
+%Maximum weight in proof search: 160
+%Processor time: 0.239 = 0.097 (Metis) + 0.142 (QEPCAD)
+	
+include('Axioms/general.ax').
+include('Axioms/atan-lower.ax').
+include('Axioms/atan-upper.ax').
+include('Axioms/atan-extended.ax').
+include('Axioms/pi.ax').
+
+
+

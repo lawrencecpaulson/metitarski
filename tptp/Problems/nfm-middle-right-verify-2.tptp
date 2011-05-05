@@ -1,0 +1,31 @@
+%---- Rudder input and response  ---  Lower right bound of exclusion region
+
+% W. Denman, M. H. Zaki, S. Tahar and L. Rodrigues. 
+% Towards Flight Control Verification using Automated Theorem Proving. 
+% In M. Bobaruet al., editors, Nasa Formal Methods, Springer LNCS 6617 (2011), pages 89-100.
+
+fof(aeronautical,conjecture,! [X] : ((X < 1.0889 & X > 0.7506) => -3*pi/4 < arctan(0.2*(0.49*10^28*X^8+0.60*10^29*X^6-0.10*10^30*X^4+0.239*10^30*X^2-0.161*10^12+0.53*10^13*X^10)/(X*(0.37*10^27*X^8+0.45*10^28*X^6-0.89*10^28*X^4+0.369*10^28*X^2-0.96*10^26))))).
+
+%X < 21361/19616 (1.088957993) & X > 9717/12946 (0.75057932297)
+	
+% X < 1.08 & X > 0.76
+% Maximum weight in proof search: 202
+% Processor time: 1.728 = 1.360 (Metis) + 0.368 (QEPCAD)
+
+% X < 1.088 & X > 0.751
+% Maximum weight in proof search: 202
+% Processor time: 0.992 = 0.624 (Metis) + 0.368 (QEPCAD)
+
+% X < 1.0889 & X > 0.7506
+% Maximum weight in proof search: 202
+% Processor time: 0.995 = 0.625 (Metis) + 0.370 (QEPCAD)
+
+include('Axioms/general.ax').
+include('Axioms/atan-lower.ax').
+include('Axioms/atan-upper.ax').
+include('Axioms/atan-extended.ax').
+include('Axioms/atan-extended2.ax').
+include('Axioms/pi.ax').
+
+
+
