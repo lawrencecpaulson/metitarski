@@ -1188,21 +1188,21 @@ fun add active cl =
       else if not (Clause.equalThms cl cl') then factor active [cl']
       else
         let
-(*MetisTrace2
-          val () = Print.trace Clause.pp "Active.add: cl" cl
-*)
-          val active = addClause active cl
-          val cl = Clause.freshVars cl
-          val cls = deduce active cl
-          val _ = chatting 2 andalso 
-                  chat ("deduce active clauses: " ^ Int.toString (length cls) ^ "\n")
-          val (active,cls) = factor active cls
-(*MetisTrace2
-          val ppCls = Print.ppList Clause.pp
-          val () = Print.trace ppCls "Active.add: cls" cls
-*)
-        in
-          (active, List.mapPartial (total Clause.arith) cls)
+  (*MetisTrace2
+	    val () = Print.trace Clause.pp "Active.add: cl" cl
+  *)
+	    val active = addClause active cl
+	    val cl = Clause.freshVars cl
+	    val cls = deduce active cl
+	    val _ = chatting 2 andalso 
+		    chat ("deduce active clauses: " ^ Int.toString (length cls) ^ "\n")
+	    val (active,cls) = factor active cls
+  (*MetisTrace2
+	    val ppCls = Print.ppList Clause.pp
+	    val () = Print.trace ppCls "Active.add: cls" cls
+  *)
+	  in
+	    (active, List.mapPartial (total Clause.arith) cls)
         end;
 
 end
