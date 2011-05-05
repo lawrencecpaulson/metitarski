@@ -34,7 +34,8 @@ type kbo =
 
 val uniformWeight : string -> int = K 1;
 
-(*LCP: Metis-RCF requires high weights for some functions.*)
+(*LCP: Metis-RCF requires high weights for some functions.
+  No benefits seem to accrue from giving weights to lgen or <=. *)
 val non_uniformWeight_map =
   StringMap.fromList
    [("ln", 2500),
@@ -123,7 +124,7 @@ fun compare {weight,subterm_coeff,precedence} =
     let
 
       fun addWt (Term.Var _, w) = w+1
-        | addWt (Term.Rat _, w) = w+3
+        | addWt (Term.Rat _, w) = w+1
         | addWt (Term.Fn (f,ts), w) = w + weight f + (subterm_coeff f * foldl addWt 0 ts)
 
       fun wt t = addWt (t,0)
