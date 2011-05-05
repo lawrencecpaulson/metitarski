@@ -172,6 +172,8 @@ fun processOptions () =
 (* Top level. LCP:  reporting runtime and killing child processes            *)
 (* ------------------------------------------------------------------------- *)
 
+exception Timeout;
+
 fun runtime_msg () =
   let val {utime,cutime, ...} = Posix.ProcEnv.times()
       val tot_utime = Time.+(utime,cutime);
@@ -186,6 +188,9 @@ fun fail_cleanly msg =
    print msg; 
    print (runtime_msg());
    OS.Process.exit OS.Process.failure);
+
+fun string_of_exn (OS.SysErr (msg,_)) = "Operating System error: " ^ msg
+  | string_of_exn e = exnMessage e;
 
 (* ------------------------------------------------------------------------- *)
 (* The core application.                                                     *)
@@ -501,18 +506,22 @@ in
         refuteAll filename tptp problems []
       end
     handle
-       IO.Io {name,function,...} => 
+       IO.Io {name,function,cause} => 
          if function = "TextIO.openIn" then (print ("File " ^ name ^ " not found!\n"); false)
 	 else 
 	 (display_status filename Tptp.ErrorStatus;
-	  fail_cleanly ("Exception IO raised: name = " ^ name ^ 
-		 " function = " ^ function ^ "  file = " ^ filename ^ "\n"))
+	  fail_cleanly ("Exception IO raised for file " ^ filename ^ "\n" ^ 
+	                "  name = " ^ name ^  ", function = " ^ function ^ 
+		        ", cause = " ^ string_of_exn cause ^ "\n"))
      | Parse.NoParse => 
          (display_status filename Tptp.SyntaxErrorStatus;
 	  fail_cleanly ("Syntax error in file " ^ filename ^ "\n"))
+     | Timeout => 
+         (display_status filename Tptp.TimeoutStatus;
+	  fail_cleanly "Processor time limit exceeded.\n")
      | Thread.Thread.Interrupt => 
          (display_status filename Tptp.TimeoutStatus;
-	  fail_cleanly "Processor time limit exceeded. Goodbye\n")
+	  fail_cleanly "Interrupt signal received.\n")
      | Error s => 
          (display_status filename Tptp.ErrorStatus;
 	  fail_cleanly (PROGRAM^" failed: " ^ s ^ ", file = " ^ filename ^ "\n"))
@@ -534,23 +543,27 @@ end;
 (* ------------------------------------------------------------------------- *)
 
 (*For the Poly/ML signal structure, not the SML/NJ one. It will run AS A SEPARATE THREAD*)
-fun sig_xcpu_handler i = (print ("Processor time limit exceeded...\n"); Thread.Thread.broadcastInterrupt());
-fun sig_int_handler i = (print ("Interrupt signal received...\n"); Thread.Thread.broadcastInterrupt());
-fun sig_alrm_handler i = (print ("Alarm signal received...\n"); Thread.Thread.broadcastInterrupt());
+fun sig_xcpu_handler i = fail_cleanly "Processor time limit exceeded.\n"; 
+fun sig_int_handler i  = fail_cleanly "Interrupt signal received.\n";
+fun sig_alrm_handler i = fail_cleanly "Alarm signal received.\n";
 
-(*creates a new thread that monitors the cpu usage and sends an interrupt to every thread
-  within a second of detecting that the total usage has exceeded the limit.--DCJM*)
-fun monitor_cpu t =
-  let fun poll cpuT =
+(*Creates a new thread that monitors the cpu usage quits within a second of detecting that
+  the total usage has exceeded the limit. Also checks wall clock time (with twice the limit)
+  because sometimes QEPCAD gets stuck. Thanks to DCJM for help.*)
+fun monitor_cpu secs =
+  let val t = Time.fromSeconds secs and tw = Time.fromSeconds (2*secs)
+      fun poll (cpuT,realT) =
         let val {usr, sys} = Timer.checkCPUTimer cpuT
+            and wall       = Timer.checkRealTimer realT
         in
-	  if usr > t   (*or, usr+sys to include system kernel time*)
-	  then Thread.Thread.broadcastInterrupt()
-	  else sleeping (cpuT, Time.fromSeconds 1)
+	  if wall > tw orelse usr > t   (*or, usr+sys to include system kernel time*)
+	  then fail_cleanly ("SZS status Timeout\nProcessor time limit exceeded.\n")
+	  else sleeping (cpuT, realT, Time.fromSeconds 1)
         end
-      and sleeping (cpuT,w) = (OS.Process.sleep w; poll cpuT)
+      and sleeping (cpuT,realT,w) = (OS.Process.sleep w; poll (cpuT,realT))
   in
-     Thread.Thread.fork(fn () => sleeping(Timer.startCPUTimer(), t), [])
+     (*The initial sleep is for the full t seconds, further ones are one second part.*)
+     Thread.Thread.fork(fn () => sleeping(Timer.startCPUTimer(), Timer.startRealTimer(), t), [])
   end;
 
 (*LCP: export from Poly/ML requires these declarations to be made within a function!
@@ -565,7 +578,7 @@ let
   val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
   val _ = Signal.signal (Posix.Signal.alrm, Signal.SIG_HANDLE sig_alrm_handler);
   val mcpu = if null work then usage "no input problem files" 
-          else monitor_cpu (Time.fromSeconds (!cpu_limit));
+          else monitor_cpu (!cpu_limit);
 
   val success = proveAll Tptp.defaultMapping work
 in
