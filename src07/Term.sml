@@ -105,7 +105,7 @@ fun isBinop f = can (destBinop f);
 (* ------------------------------------------------------------------------- *)
 
 val VAR_SYMBOLS = 1;
-val RAT_SYMBOLS = 1;
+val RAT_SYMBOLS = 5;
 val FN_SYMBOLS = 1;
 
 local

@@ -128,7 +128,7 @@ in
     | toString (Iff(p,q)) = qinfix "<=> " p q
     | toString (Forall(x,p)) = qquant "A" (x,p)
     | toString (Exists(x,p)) = qquant "E" (x,p)
-  and qinfix sym p q = "[" ^ toString p ^ " "^sym ^ toString q ^ "]"
+  and qinfix sym p q = "[" ^ toString p ^ "\n "^sym ^ toString q ^ "]"
   and qquant qname (x,p) = "(" ^ qname ^ " " ^ Name.toString x ^ ") " ^ toString p;
 end;
 

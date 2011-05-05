@@ -79,6 +79,7 @@ sub clean_up {
 my $proofdir = "Proofs$file_labels";
 mkdir $proofdir, 0755 or die "Cannot make proof directory $proofdir$: $!" if ($proofs);
 my $proofpresent=0;
+my $timelim2 = 2*$timelim;
 
 ##RUNNING THE PROOFS (IN PARALLEL)
 
@@ -98,7 +99,7 @@ foreach my $file (@ARGV) {
     syswrite TMPFILE, "$entry"; 
   } else {
 	$manager->start and next;
-	open Metit, "ulimit -S -t $timelim; $metit $switches $file |" or die "unable to launch metit: $!";
+	open Metit, "ulimit -S -t $timelim; gtimeout $timelim2 $metit $switches $file |" or die "unable to launch metit: $!";
 	  while (<Metit>) {
 		print STDOUT if (/ERROR/);
 		unless ($probname =~ /^[-+$%\w]+/) { die "Invalid problem name: $probname" }
