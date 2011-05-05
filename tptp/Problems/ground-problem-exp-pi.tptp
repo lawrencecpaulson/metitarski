@@ -1,0 +1,19 @@
+%---- Ground Problem
+
+fof(ground_problem_ep,conjecture, exp(pi) > pow(pi, exp(1)) ).
+
+% Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
+% 2.5.16 (a) e^pi > pi^e
+
+% Not trivial: the lhs is 23.14069263, the rhs is 22.45915772, the difference
+%    is only 0.6815349144.
+% Proof uses monotonicity of exp.
+
+include('Axioms/general.ax').
+include('Axioms/pow.ax').
+include('Axioms/pi.ax').
+include('Axioms/exp-general.ax').
+include('Axioms/exp-upper.ax').
+include('Axioms/exp-lower.ax').
+include('Axioms/ln-upper.ax').
+include('Axioms/ln-lower.ax').
