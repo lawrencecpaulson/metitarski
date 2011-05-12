@@ -80,37 +80,36 @@ val qepcad_abs_fm =
 
 fun varname x = "V" ^ no_underscores (Name.toString x);
 
-fun qepcad_print_term t =
+fun cons s lns = s :: lns;
+
+fun qepcad_print_term (t, lns) =
   case t of
-    Term.Var x => varname x
-  | Term.Rat r => Rat.toString r
-  | Term.Fn (s,[]) => no_underscores s
-  | Term.Fn("-",[tm]) => "(-" ^ qepcad_print_term tm ^ ")"
-  | Term.Fn("^",[tm1,tm2]) => qepcad_print_term tm1 ^ "^" ^ qepcad_print_term tm2
-  | Term.Fn("*",_)         => "(" ^ qepcad_print_prod t ^ ")"
-  | Term.Fn("-",[tm1,tm2]) => qepcad_infix_term "-" tm1 tm2
-  | Term.Fn("+",[tm1,tm2]) => qepcad_infix_term "+" tm1 tm2
+    Term.Var x => cons (varname x) lns
+  | Term.Rat r => cons (Rat.toString r) lns
+  | Term.Fn (s,[]) => cons (no_underscores s) lns
+  | Term.Fn("-",[tm]) => cons "(-" (qepcad_print_term (tm, cons ")" lns))
+  | Term.Fn("^",[tm1,tm2]) => qepcad_print_term (tm1, cons "^" (qepcad_print_term (tm2, lns)))
+  | Term.Fn("*",_)         => cons "(" (qepcad_print_prod (t, cons ")" lns))
+  | Term.Fn("-",[tm1,tm2]) => qepcad_infix_term "-" tm1 tm2 lns
+  | Term.Fn("+",[tm1,tm2]) => qepcad_infix_term "+" tm1 tm2 lns
   | Term.Fn(a,_) => raise Error ("qepcad_print_term: no match for " ^ a)
-and qepcad_infix_term sym p q =
-  if Term.symbols p > 20 then
-       "(" ^ qepcad_print_term p ^ sym ^ "\n" ^ qepcad_print_term q ^ ")"
-  else "(" ^ qepcad_print_term p ^ sym ^ qepcad_print_term q ^ ")"
-and qepcad_print_prod (Term.Fn("*",[tm1,tm2])) =  (*avoiding needless parentheses*)
-      qepcad_print_prod tm1 ^ " " ^ qepcad_print_prod tm2
-  | qepcad_print_prod (Term.Rat r) = "(" ^ Rat.toString r ^ ")"  (*e.g. x (-1), not x -1 !!*)
-  | qepcad_print_prod t = qepcad_print_term t
+and qepcad_infix_term sym x y lns =
+       "(" :: qepcad_print_term (x, sym :: qepcad_print_term (y, cons ")" lns))
+and qepcad_print_prod (Term.Fn("*",[tm1,tm2]), lns) =  (*avoiding needless parentheses*)
+      qepcad_print_prod (tm1, cons " " (qepcad_print_prod (tm2,lns)))
+  | qepcad_print_prod (Term.Rat r, lns) = cons ("(" ^ Rat.toString r ^ ")") lns
+      (*e.g. x (-1), not x -1 !!*)
+  | qepcad_print_prod tlns = qepcad_print_term tlns
 
 (* ------------------------------------------------------------------------- *)
 (* Printing of RCF atoms to qepcad.                                          *)
 (* ------------------------------------------------------------------------- *)
 
-fun qepcad_print_infix_atom sym p q =
-  "[" ^ qepcad_print_term p ^ sym ^ "\n" ^ qepcad_print_term q ^ "]";
-
-fun qepcad_print_atom (p,[x,y]) =
-      if mem p ["=", "<", "<=", ">", ">="] then qepcad_print_infix_atom p x y
-      else raise Error ("qepcad_print_atom1: " ^ p)
-  | qepcad_print_atom (p,_) = raise Error ("qepcad_print_atom2: " ^ p);
+fun qepcad_print_atom (rel, [x,y], lns) =
+      if mem rel ["=", "<", "<=", ">", ">="] then 
+        cons "[" (qepcad_print_term (x, rel :: qepcad_print_term (y, cons "]" lns)))
+      else raise Error ("Unexpected relation in qepcad_print_atom: " ^ rel)
+  | qepcad_print_atom (p,_, _) = raise Error ("qepcad_print_atom2: " ^ p);
 
 (* ------------------------------------------------------------------------- *)
 (* Printing of RCF fol formulas to qepcad.                                   *)
@@ -118,18 +117,18 @@ fun qepcad_print_atom (p,[x,y]) =
 
 local open Formula
 in
-  fun toString False = "FALSE"
-    | toString True = "TRUE"
-    | toString (Atom (p,args)) = qepcad_print_atom (p,args)
-    | toString (Not p) = "[" ^ "~" ^ toString p ^ "]"
-    | toString (And(p,q)) = qinfix "/\\ " p q
-    | toString (Or(p,q)) = qinfix "\\/ " p q
-    | toString (Imp(p,q)) = qinfix "==> " p q
-    | toString (Iff(p,q)) = qinfix "<=> " p q
-    | toString (Forall(x,p)) = qquant "A" (x,p)
-    | toString (Exists(x,p)) = qquant "E" (x,p)
-  and qinfix sym p q = "[" ^ toString p ^ "\n "^sym ^ toString q ^ "]"
-  and qquant qname (x,p) = "(" ^ qname ^ " " ^ Name.toString x ^ ") " ^ toString p;
+  fun fml_lines (False,lns) = cons "FALSE" lns
+    | fml_lines (True,lns)  = cons "TRUE" lns
+    | fml_lines (Atom (p,args), lns) = qepcad_print_atom (p, args, lns)
+    | fml_lines (Not p, lns)   = "[~" :: fml_lines (p, cons "]" lns)
+    | fml_lines (And(p,q), lns)    = qinfix "/\\ " p q lns
+    | fml_lines (Or(p,q), lns)     = qinfix "\\/ " p q lns
+    | fml_lines (Imp(p,q), lns)    = qinfix "==> " p q lns
+    | fml_lines (Iff(p,q), lns)    = qinfix "<=> " p q lns
+    | fml_lines (Forall(x,p), lns) = qquant "A" (x,p) lns
+    | fml_lines (Exists(x,p), lns) = qquant "E" (x,p) lns 
+  and qinfix sym p q (lns) = cons "[" (fml_lines (p, sym :: fml_lines (q, cons "]" lns)))
+  and qquant qname (x,p) lns = cons ("(" ^ qname ^ Name.toString x ^ ") ") (fml_lines(p,lns));
 end;
 
 (* ------------------------------------------------------------------------- *)
@@ -231,6 +230,11 @@ fun exquant vars = String.concat (map (fn v => "(E " ^ v ^ ") ") vars);
 
 fun uquant vars = String.concat (map (fn v => "(A " ^ v ^ ") ") vars);
 
+fun out_lines (ost,[]) = ()
+  | out_lines (ost,[s]) = (TextIO.output (ost, s ^ "\n"))
+  | out_lines (ost,s::ss) = 
+      (chatting 3 andalso chat s; TextIO.output (ost, s); out_lines (ost,ss));
+
 (*Returns true (for success) iff QEPCAD returns FALSE*)
 fun call_qepcad' xvars uvars Formula.False = true
   | call_qepcad' xvars uvars Formula.True = false
@@ -240,23 +244,23 @@ fun call_qepcad' xvars uvars Formula.False = true
    else
    let
      val varlist = string_tuple (xvars@uvars)
-     and fml = exquant xvars ^ uquant uvars ^ toString fm ^ "."
+     and fml = (exquant xvars ^ uquant uvars) :: fml_lines (fm, ["."])
      val _ = chatting 2 andalso chat ("Calling QEPCAD\n" ^ varlist ^ ". " ^ 
                                       Formula.toString fm ^ "\n")
      val (proc,from_qep,to_qep) = open_qepcad();
-     fun respond_to_prompt p s = 
-	  (chatting 3 andalso chat ("Prompt: " ^ p ^ "\n  sending to QEPCAD: " ^ s ^ "\n");
+     fun respond_to_prompt p ss = 
+	  (chatting 3 andalso chat ("Prompt: " ^ p ^ "\n");
 	   await_string_in_stream p from_qep;
-	   TextIO.output (to_qep, s ^ "\n"); TextIO.flushOut to_qep)
-     val result = (respond_to_prompt "Enter an informal description  between" "[]";
-                   respond_to_prompt "Enter a variable list" varlist;
-                   respond_to_prompt "Enter the number of free variables" "0";
+	   out_lines (to_qep,ss))
+     val result = (respond_to_prompt "Enter an informal description  between" ["[]"];
+                   respond_to_prompt "Enter a variable list" [varlist];
+                   respond_to_prompt "Enter the number of free variables" ["0"];
                    respond_to_prompt "Enter a prenex formula" fml;
-                   respond_to_prompt "Before Normalization" "go";
-                   respond_to_prompt "rojection" "go";
+                   respond_to_prompt "Before Normalization" ["go"];
+                   respond_to_prompt "rojection" ["go"];
                    	(*covers "At the end of projection phase" and "Before Projection"*)
-                   respond_to_prompt "Before Choice" "go";
-                   respond_to_prompt "Before Solution" "solution T";
+                   respond_to_prompt "Before Choice" ["go"];
+                   respond_to_prompt "Before Solution" ["solution T"];
                    strings_in_stream ["FALSE","TRUE"] from_qep)
    in
       if write_trace_file then
@@ -264,7 +268,7 @@ fun call_qepcad' xvars uvars Formula.False = true
 			Formula.toString (Formula.listMkExists(map Name.fromString xvars,fm)) ^ 
 			"\nRESULT = " ^ result ^ "\n")
       else ();
-      respond_to_prompt "Before Solution" "continue";  result = "FALSE"
+      respond_to_prompt "Before Solution" ["continue"];  result = "FALSE"
    end;
 
 fun non_label (_, (_,ts)) = not (null ts);
