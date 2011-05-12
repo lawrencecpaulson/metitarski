@@ -52,17 +52,23 @@ MSRC = src07/Portable.sig  src07/PortablePolyml.sml  src07/PortableSmlNJ.sml	\
        src07/Tptp.sig src07/Tptp.sml	\
        src07/metis.sml load07.ML
 
-ifeq ($(shell hostname),epicure.cl.cam.ac.uk)
-  POLYDIR=
+ifeq ($(shell uname),Darwin)
+  #For Mac, we must restore execute permission to the code segment.
+  SEGPROT=-segprot POLY rwx rwx
 else
-  #Location of Poly/ML on a Lab-managed Linux machine
-  POLYDIR=-L/usr/groups/theory/isabelle/polyml/x86-linux
+  #But for Linux, no such command is even available.
+  SEGPROT=
 endif
+
+#This is correct if Poly/ML is installed centrally, with its libraries in /usr/local/lib
+POLYDIR=
+#Otherwise, you need a line such as the following, to locate those libraries:
+#POLYDIR=-L/usr/groups/theory/isabelle/polyml/x86-linux
 
 #Note that "poly" must be on the search path!!
 build: $(MSRC)
 	echo 'use"load07.ML"; cd".."; PolyML.export("metit",metis);' | poly
-	cc -o metit metit.o $(POLYDIR) -lpolymain -lpolyml -segprot POLY rwx rwx
+	cc -o metit metit.o $(POLYDIR) -lpolymain -lpolyml $(SEGPROT)
 	mv metit $(HOME)/bin; date
 
 clean:
