@@ -529,7 +529,7 @@ in
          (display_status filename Tptp.ErrorStatus;
           fail_cleanly ("BUG found in "^PROGRAM^" program:\n" ^ s^ "  file = " ^ filename ^ "\n"))
      | e => (display_status filename Tptp.ErrorStatus;
-             fail_cleanly ("Exception " ^ exnName e ^ " raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename ^ "\n  Message = " ^ exnMessage e ^ "\n"))
+             fail_cleanly ("Exception " ^ exnName e ^ " raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename ^ "\n  " ^ string_of_exn e ^ "\n"))
 
   fun proveAll mapping filenames =
       List.all
@@ -587,4 +587,4 @@ in
   print (runtime_msg());
   exit {message = NONE, usage = false, success = success}
 end
-handle e => fail_cleanly ("Exception " ^ exnName e ^ " raised.  Message = " ^ exnMessage e ^ "\n")
+handle e => fail_cleanly ("Exception " ^ exnName e ^ " raised: " ^ string_of_exn e ^ "\n")

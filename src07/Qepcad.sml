@@ -246,10 +246,10 @@ fun call_qepcad' xvars uvars Formula.False = true
      val varlist = string_tuple (xvars@uvars)
      and fml = (exquant xvars ^ uquant uvars) :: fml_lines (fm, ["."])
      val _ = chatting 2 andalso chat ("Calling QEPCAD\n" ^ varlist ^ ". " ^ 
-                                      Formula.toString fm ^ "\n")
+                                      Formula.toString fm)
      val (proc,from_qep,to_qep) = open_qepcad();
      fun respond_to_prompt p ss = 
-	  (chatting 3 andalso chat ("Prompt: " ^ p ^ "\n");
+	  (chatting 3 andalso chat ("Prompt: " ^ p);
 	   await_string_in_stream p from_qep;
 	   out_lines (to_qep,ss))
      val result = (respond_to_prompt "Enter an informal description  between" ["[]"];
@@ -328,15 +328,15 @@ fun call_qepcad_conj cl ths =
   in 
       case Polyhash.peek qepcad_full_ht (cl::ths) of
       	  SOME b => (chatting 2 andalso 
-      	               chat ("Cached QEPCAD result for\n" ^ Formula.toString fm ^ "\n"); 
+      	               chat ("Cached QEPCAD result for\n" ^ Formula.toString fm); 
       	             b)
       	| NONE =>
            case Polyhash.peek qepcad_fml_ht [cl] of
       	      SOME ths0 =>
                 if thm_subset ths0 ths then
       	            (chatting 2 andalso 
-      	             chat ("\nCached QEPCAD formula:\n" ^ 
-      	                   Formula.toString (simpkConj cl_fms) ^ "\n"); 
+      	             chat ("Cached QEPCAD formula:\n" ^ 
+      	                   Formula.toString (simpkConj cl_fms)); 
       	             true)
       	        else doit()
         | NONE => doit()

@@ -10,7 +10,7 @@ sig
 (* ---------------------------------------------------------------------- *)
 
 val sigxcpu : Posix.Process.signal
-val set_qlimit : int -> unit  (*LCP*)
+val set_qlimit : int -> unit
 val call_qepcad_conj : LiteralSet.set -> LiteralSet.set list -> bool
 val close_qepcad : bool -> unit
 

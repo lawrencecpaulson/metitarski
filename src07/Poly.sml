@@ -334,18 +334,19 @@ fun make_Atom (fname, [Fn("-",[s]), Fn("-",[t])]) = make_Atom (fname, [t,s])
       numeric_eval_apply_lit fname (map destRat args) 
       handle Error _ => (fname, args);
 
-fun make_eqzero_literal t = make_Atom ("=", [t, zero]);
+fun make_eqzero_atom t = make_Atom ("=", [t, zero]);
 
 val unsafe_divisors = ref false;
 
-(*Invoke a predicate, flattening each arithmetic expression to a single rational function*)
+(*Invoke a predicate, flattening each arithmetic expression to a single rational function
+  Also returns side-conditions necessary to show the absence of division by zero.*)
 fun simplify_Atom (fname, args) = 
   let val _ = chatting 3 andalso 
-              chat ("\nEnter simplify_Atom: " ^ Atom.toString (fname, args) ^ "\n")
+              chat ("Enter simplify_Atom: " ^ Atom.toString (fname, args))
       val (rats,divs) = map_accum simp_rational args
   in  (make_Atom (fname, rats), 
        if !unsafe_divisors then []
-       else map (make_eqzero_literal o arith_simplify_term) divs)  
+       else map (make_eqzero_atom o arith_simplify_term) divs)  
   end;
 
 val algebraic_ops = ["*","+","-"];
@@ -365,8 +366,8 @@ fun is_algebraic_literal gnd (pol, (a,ts)) =
 (*Trying to isolate the biggest term, t. Divide both sides by any constant coefficient it carries.*)
 fun divide_coeff (a, t, u) = 
  (chatting 3 andalso 
-  chat ("\nEnter divide_coeff: " ^ a ^ "  t = " ^ Term.toString t ^ 
-	"  u = " ^ Term.toString u ^ "\n");
+  chat ("Enter divide_coeff: " ^ a ^ "  t = " ^ Term.toString t ^ 
+	"  u = " ^ Term.toString u);
   case arith_simplify_term t of
       Fn("*", [t', Rat r]) => 
 	  if Rat.gt0 r
@@ -375,6 +376,7 @@ fun divide_coeff (a, t, u) =
     | t => simplify_Atom(a, [t, simp_mk_neg u])
  );
 
+(*Simplification of predicates: the main case covers the arithmetic relations (=, <=).*)
 fun mk_relation (a, Fn ("+",[t1,t2])) = (*t2 is "biggest" term in Horner nf*)
       divide_coeff (a, t2, t1)     
   | mk_relation (a,t) = simplify_Atom(a, [t, zero]);     
@@ -484,13 +486,17 @@ fun metis_poly_lit (pol, ("lgen",[Rat r, s, t])) =
   | metis_poly_lit (pol, (a,ts)) = 
       if not (!ground_only) orelse List.all isGround ts 
       then affix_sign pol (metis_poly_lit_aux (a,ts))
-      else affix_sign pol (simp_rel_zero ((make_Atom (a, map (arith_simplify_term o metis_poly_term) ts)), []));
+      else affix_sign pol (simp_rel_zero ((make_Atom (a, map (arith_simplify_term o metis_poly_term) ts)), []));  (* Non-ground case: limited simplification *)
+
+fun nonFalse ("False",[]) = false
+  | nonFalse _            = true;
 
 fun metis_poly_lit_repeat lit =
-  let val _ = chatting 2 andalso chat ("Simplifying: " ^ Literal.toString lit ^ "\n")
+  let val _ = chatting 2 andalso chat ("Simplifying: " ^ Literal.toString lit)
       val (lit',zatoms) = metis_poly_lit lit
-      val _ = chatting 2 andalso 
-              chat ("Side literals: " ^ Print.toString (Print.ppList Atom.pp) zatoms ^ "\n")
+      val zatoms = List.filter nonFalse zatoms
+      val _ = chatting 2 andalso not (null zatoms) andalso
+              chat ("Side atoms: " ^ Print.toString (Print.ppList Atom.pp) zatoms)
   in  if lit = lit' then (lit',zatoms)
       else let val _ = chatting 2 andalso chat "And again..."
                val (lit'', zatoms') = metis_poly_lit_repeat lit'

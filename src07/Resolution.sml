@@ -144,7 +144,7 @@ fun clause_is_new cl =
         Qepcad.call_qepcad_conj alits 
            (map Clause.literals (List.filter (labels_among labels)
                                  (!algebraic_clauses))) 
-     then (chatting 1 andalso chat ("IGNORING [QEPCAD] clause " ^ clause_to_string cl ^ "\n");
+     then (chatting 1 andalso chat ("IGNORING [QEPCAD] clause " ^ clause_to_string cl);
 	   false)
      else true
   end;

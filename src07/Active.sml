@@ -67,12 +67,12 @@ fun delFirstLit (x,[]) =  raise Error "delFirstLit"
 fun make_split (cl, (pol,atm), lits) =
   let val _ = chatting 1 andalso 
               chat ("PRODUCT SPLITTING " ^ Print.toString Clause.pp cl ^ 
-                    "\n...at literal " ^ Print.toString Literal.pp (pol,atm) ^ "\n")
+                    "\n...at literal " ^ Print.toString Literal.pp (pol,atm))
       val lits = delFirstLit ((pol,atm),lits)
       val ("<=",[(Term.Fn("*", [t,u])), v]) = orient_split atm
       val _ = chatting 2 andalso 
-              chat ("\n  t = " ^ Print.toString Term.pp t ^ ";  u = " ^ Print.toString Term.pp u ^ 
-                    "\n  v = " ^ Print.toString Term.pp v ^ "\n")
+              chat ("  t = " ^ Print.toString Term.pp t ^ ";  u = " ^ Print.toString Term.pp u ^ 
+                    "\n  v = " ^ Print.toString Term.pp v)
       open Poly
   in 
       if is_special_function_term t then
@@ -104,11 +104,11 @@ fun is_equality (true, ("=",[t,u])) = not (NameSet.null (Term.freeSkosList [t,u]
 
 fun make_eq_split (cl, lit as (true, ("=",[t,u])), lits) =
   let val _ = chatting 1 andalso 
-              chat ("EQUALITY SPLITTING " ^ Print.toString Clause.pp cl ^ "\n")
+              chat ("EQUALITY SPLITTING " ^ Print.toString Clause.pp cl)
       val lits = delFirstLit (lit,lits)
   in 
       chatting 2 andalso 
-      chat ("t = " ^ Print.toString Term.pp t ^ ";  u = " ^ Print.toString Term.pp u ^ "\n");
+      chat ("t = " ^ Print.toString Term.pp t ^ ";  u = " ^ Print.toString Term.pp u);
       List.mapPartial (new_split cl) [(leLit(u,t) :: lits), (leLit(t,u) :: lits)]
   end;
 		   
@@ -208,7 +208,7 @@ fun square_split_clauses ((true, ("<=",[t,u])), lits) =
 fun split_square_lit (cl, (pol,atm), lits) =
   let val _ = chatting 1 andalso 
               chat ("SQUARE RULE " ^ Print.toString Clause.pp cl ^ 
-                    "\n...at literal " ^ Print.toString Literal.pp (pol,atm) ^ "\n")
+                    "\n...at literal " ^ Print.toString Literal.pp (pol,atm))
       val lits = delFirstLit ((pol,atm),lits)
   in 
       List.mapPartial (new_split cl) (square_split_clauses ((pol,atm), lits))
@@ -261,7 +261,7 @@ fun spl (_, [], _) = raise Bug "case split: empty"
       case Polyhash.peek cases_ht slit1 of
         SOME p => (chatting 1 andalso
                    chat ("Cached case " ^ Atom.toString p ^ " for\n" ^ 
-                         Literal.toString slit1 ^ "\n");
+                         Literal.toString slit1);
                    spl (cl, slit2::slits, (false,p) :: olits))
       | NONE =>
           let val p = new_pred ()
@@ -272,7 +272,7 @@ fun spl (_, [], _) = raise Bug "case split: empty"
      
 fun make_cases (cl, slits, olits) =
   let val _ = chatting 1 andalso 
-              chat ("CASE SPLITTING " ^ Print.toString Clause.pp cl ^ "\n")
+              chat ("CASE SPLITTING " ^ Print.toString Clause.pp cl)
   in  spl (cl, slits, olits)  end;
 
 val max_splits_r = ref 0;   (*LCP: upper limit for case splitting*)
@@ -671,7 +671,7 @@ fun simplify simp units rewr subs =
                val cl = if r then Clause.reduce units cl else cl
              in
                if s andalso Clause.subsumes subs cl 
-               then (chatting 1 andalso chat ("SUBSUMED:\n" ^ Print.toString Clause.pp cl ^ "\n"); NONE)
+               then (chatting 1 andalso chat ("SUBSUMED:\n" ^ Print.toString Clause.pp cl); NONE)
                else SOME cl
              end
     end;
@@ -857,7 +857,7 @@ fun deduce active cl =
       val _ = chatting 2 andalso 
               (Thm.isUnit (Clause.thm cl) orelse
 	       chat ("Largest literals (" ^ Int.toString (LiteralSet.size lits) ^ "):\n" ^
-		     join ", " (map Literal.toString (LiteralSet.toList lits)) ^ "\n"))
+		     join ", " (map Literal.toString (LiteralSet.toList lits))))
       val eqns = Clause.largestEquations cl
       val subtms =
           if TermNet.null equations then [] else Clause.largestSubterms cl
@@ -1195,7 +1195,7 @@ fun add active cl =
 	    val cl = Clause.freshVars cl
 	    val cls = deduce active cl
 	    val _ = chatting 2 andalso 
-		    chat ("deduce active clauses: " ^ Int.toString (length cls) ^ "\n")
+		    chat ("deduce active clauses: " ^ Int.toString (length cls))
 	    val (active,cls) = factor active cls
   (*MetisTrace2
 	    val ppCls = Print.ppList Clause.pp
