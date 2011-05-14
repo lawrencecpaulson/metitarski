@@ -72,8 +72,9 @@ sub clean_up {
   unlink $metit;
   unlink $tmpfilename;
   unlink $logfilename;
-  exec "killall $metitbase 2> /dev/null" 
-  or die ("Interrupted. Look out for orphaned processes!\n");
+  system "killall -INT $metitbase";  
+    # exec leaves qepcad running [due to multiple threads?]
+  exit;
 }
 
 my $proofdir = "Proofs$file_labels";
