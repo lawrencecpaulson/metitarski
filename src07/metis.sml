@@ -588,7 +588,6 @@ let
 in
   Qepcad.close_qepcad false;  
   print ("Maximum weight in proof search: " ^ Int.toString (Real.floor (!Waiting.maxweight_used)) ^ "\n");
-  print (runtime_msg());
   exit {message = NONE, usage = false, success = success}
 end
 handle e => fail_cleanly ("Exception " ^ exnName e ^ " raised: " ^ string_of_exn e ^ "\n")
