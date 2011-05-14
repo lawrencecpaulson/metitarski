@@ -182,12 +182,14 @@ fun runtime_msg () =
       Time.toString utime ^ " (Metis) + " ^ Time.toString cutime ^ " (QEPCAD)\n"
   end;
 
+(*Prevents the printing of multiple exit messages, caused by exceptions raised
+  by the killing of the subprocess. Oddly, exception handlers don't catch these.*)
+val exitr = ref false;
+
 (*Close, print runtime, quit.*)
 fun fail_cleanly msg =
-  (Qepcad.close_qepcad true;  
-   print msg; 
-   print (runtime_msg());
-   OS.Process.exit OS.Process.failure);
+ (if !exitr then () else (exitr := true; print msg); 
+  OS.Process.exit OS.Process.failure);
 
 fun string_of_exn (OS.SysErr (msg,_)) = "Operating System error: " ^ msg
   | string_of_exn e = exnMessage e;
@@ -340,7 +342,7 @@ local
         end;
 
   fun display_status filename status =
-      if notshowing "status" then ()
+      if notshowing "status" orelse !exitr then ()
       else print ("SZS status " ^ Tptp.toStringStatus status ^
                   " for " ^ filename ^ "\n");
 
@@ -577,6 +579,8 @@ let
   val _ = Signal.signal (Qepcad.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
   val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
   val _ = Signal.signal (Posix.Signal.alrm, Signal.SIG_HANDLE sig_alrm_handler);
+  val _ = OS.Process.atExit (fn _ => (print (runtime_msg()); Qepcad.close_qepcad true)); 
+
   val mcpu = if null work then usage "no input problem files" 
           else monitor_cpu (!cpu_limit);
 
