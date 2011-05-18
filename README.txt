@@ -10,10 +10,10 @@ Instructions for building QEPCAD are available from the website above.
 
 To build MetiTarski, you need Poly/ML version 5.3 or later. The Makefile
 probably will require modification to work on your system. The variable POLYDIR
-is used to locate Poly/ML and its libraries; it can be left undefined if they
+is used to locate Poly/ML and its libraries; it can be left null if they
 have been installed centrally (which is usually the case). The switch -segprot
-is required on Darwin/MacOS X but should be commented out on Linux systems. Tips
-on how to make the Makefile portable are requested!
+is required on Darwin/MacOS X but not on Linux systems. Tips on how to make the 
+Makefile portable are requested!
 
 AXIOM AND PROBLEM FILES
 
@@ -104,6 +104,10 @@ Here is a summary of the most common options. Others are documented in the scrip
   
 A log file summarising the outcomes for all the problems will be stored in a file entitled
 STATUS-Metit-yyyy-mm-dd.  
+
+The script runmetit.pl uses the command gtimeout (from the package GNU
+coreutils) to kill jobs that have not terminated after a reasonable amount of
+elapsed time. This only happens if gtimeout Is installed on your system.
 
 The addaxioms script expands "include" directives at the source level in a set
 of problem files, creating a directory of problem files in which each occurrence
