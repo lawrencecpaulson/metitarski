@@ -174,6 +174,8 @@ fun processOptions () =
 
 exception Timeout;
 
+(*The QEPCAD process must be closed prior to calling this function, 
+  otherwise its runtime will appear to be zero.*)
 fun runtime_msg () =
   let val {utime,cutime, ...} = Posix.ProcEnv.times()
       val tot_utime = Time.+(utime,cutime);
@@ -189,6 +191,7 @@ val exitr = ref false;
 (*Close, print runtime, quit.*)
 fun fail_cleanly msg =
  (if !exitr then () else (exitr := true; print msg); 
+  Qepcad.close_qepcad true; print (runtime_msg()); 
   OS.Process.exit OS.Process.failure);
 
 fun string_of_exn (OS.SysErr (msg,_)) = "Operating System error: " ^ msg
@@ -579,7 +582,6 @@ let
   val _ = Signal.signal (Qepcad.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
   val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
   val _ = Signal.signal (Posix.Signal.alrm, Signal.SIG_HANDLE sig_alrm_handler);
-  val _ = OS.Process.atExit (fn _ => (print (runtime_msg()); Qepcad.close_qepcad true)); 
 
   val mcpu = if null work then usage "no input problem files" 
           else monitor_cpu (!cpu_limit);
@@ -587,6 +589,7 @@ let
   val success = proveAll Tptp.defaultMapping work
 in
   Qepcad.close_qepcad false;  
+  print (runtime_msg());
   print ("Maximum weight in proof search: " ^ Int.toString (Real.floor (!Waiting.maxweight_used)) ^ "\n");
   exit {message = NONE, usage = false, success = success}
 end
