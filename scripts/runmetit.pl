@@ -82,6 +82,14 @@ mkdir $proofdir, 0755 or die "Cannot make proof directory $proofdir$: $!" if ($p
 my $proofpresent=0;
 my $timelim2 = 2*$timelim;
 
+#Insert a call to gtimeout provided that utility can be found
+chomp (my $gtimeout = `which gtimeout`);
+if ($gtimeout) {
+  $gtimeout .= " $timelim2" ;
+} else { 
+  print "[Unable to find the gtimeout program. Consider installing GNU coreutils.]\n";
+}
+
 ##RUNNING THE PROOFS (IN PARALLEL)
 
 #We use the fork manager to achieve parallelism, but there is a race condition
@@ -100,7 +108,7 @@ foreach my $file (@ARGV) {
     syswrite TMPFILE, "$entry"; 
   } else {
 	$manager->start and next;
-	open Metit, "ulimit -S -t $timelim; gtimeout $timelim2 $metit $switches $file |" or die "unable to launch metit: $!";
+	open Metit, "ulimit -S -t $timelim; $gtimeout $metit $switches $file |" or die "unable to launch metit: $!";
 	  while (<Metit>) {
 		print STDOUT if (/ERROR/);
 		unless ($probname =~ /^[-+$%\w]+/) { die "Invalid problem name: $probname" }
