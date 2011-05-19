@@ -1,0 +1,9 @@
+%---- Derived from sin-problem-5
+
+fof(sqrt_1mcosq_5,conjecture, ! [X] : ((0 < X & X < 0.9) => sqrt(1 - cos(pi*X)^2) / (X*(1-X)) <= 4.1)).
+
+include('Axioms/general.ax').
+include('Axioms/sqrt-general.ax').
+include('Axioms/cos.ax').
+include('Axioms/cos-extended.ax').
+include('Axioms/pi.ax').
