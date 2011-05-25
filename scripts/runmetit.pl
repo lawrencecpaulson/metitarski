@@ -13,8 +13,6 @@ use Getopt::Long;
 #Not in standard Perl distributions, and therefore packaged with this script.
 use Parallel::ForkManager;
 
-$SIG{'HUP'} = 'IGNORE';
-
 my $timelim=60;  #processor time limit
 my $stdout = 0;
 my $proofs = 0;
@@ -67,7 +65,14 @@ unless ($stdout) {
   open (TMPFILE, ">:unix", $tmpfilename),  or die "can't create the tmp file: $!";
 }
 
-$SIG{INT} = 'clean_up';        # if keyboard interrupt, kill jobs and tmp files
+my $proofdir = "Proofs$file_labels";
+mkdir $proofdir, 0755 or die "Cannot make proof directory $proofdir$: $!" if ($proofs);
+my $proofpresent=0;
+my $timelim2 = 2*$timelim;
+
+#Signal handling
+$SIG{'HUP'} = 'IGNORE';
+$SIG{'INT'} = 'clean_up';        # if keyboard interrupt, kill jobs and tmp files
 sub clean_up {
   unlink $metit;
   unlink $tmpfilename;
@@ -76,11 +81,6 @@ sub clean_up {
     # exec leaves qepcad running [due to multiple threads?]
   exit;
 }
-
-my $proofdir = "Proofs$file_labels";
-mkdir $proofdir, 0755 or die "Cannot make proof directory $proofdir$: $!" if ($proofs);
-my $proofpresent=0;
-my $timelim2 = 2*$timelim;
 
 #Insert a call to gtimeout provided that utility can be found
 chomp (my $gtimeout = `which gtimeout`);
