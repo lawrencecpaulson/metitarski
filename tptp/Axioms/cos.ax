@@ -1,26 +1,25 @@
-%---- Cos Upper and Lower Bounds
+%---- Cos Upper and Lower Bounds (Taylor Series Approximants)
 
-%---- Cos Upper Bound Definitions (n=0)
+%---- Upper bound (n=0)
 
 cnf(cos_upper_bound_0,axiom,
     (~ lgen(R, 1 - (X^2)/2 + (X^4)/24, Y) 
     | lgen(R, cos(X), Y) )).
 
-%---- Cos Upper Bound Definitions (n=2)
+%---- Upper bound (n=2)
 
 cnf(cos_upper_bound_2,axiom,
     (~ lgen(R, 1 - (X^2)/2 + (X^4)/24 - X^6/720 + X^8/40320 - X^10/3628800 + X^12/479001600, Y) 
     | lgen(R, cos(X), Y) )).
 
-%---- Cos Lower Bound Definitions (n=0)
+%---- Lower bound (n=0)
 
 cnf(cos_lower_bound_0,axiom,
     (~ lgen(R, Y, 1 - (X^2)/2) 
     | lgen(R, Y, cos(X)) )).
 
-%---- Cos Lower Bound Definitions (n=2)
+%---- Lower bound (n=2)
 
 cnf(cos_lower_bound_2,axiom,
     (~ lgen(R, Y, 1 - (X^2)/2 + (X^4)/24 - X^6/720 + X^8/40320 - X^10/3628800 )
     | lgen(R, Y, cos(X)) )).
-

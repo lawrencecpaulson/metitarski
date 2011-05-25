@@ -1,38 +1,39 @@
-%---- Cos Upper Bounds Definitions (Extended)
+%---- Cos Upper and Lower Bounds (Taylor Series Approximants, Extended)
 
-%-- Cos Upper Bound Definitions (n=1)
+%-- Upper bound (n=1)
 
 cnf(cos_upper_bound_1,axiom,
     (~ lgen(R, 1 - (X^2)/2 + (X^4)/24 - X^6/720 + X^8/40320, Y) 
     | lgen(R, cos(X), Y) )).
 
-%-- Cos Upper Bound Definitions (n=3)
+%-- Upper bound (n=3)
 
 cnf(cos_upper_bound_3,axiom,
     (~ lgen(R, 1 - (X^2)/2 + (X^4)/24 - X^6/720 + X^8/40320 - X^10/3628800 + X^12/479001600 - X^14/87178291200 + X^16/20922789888000, Y) 
     | lgen(R, cos(X), Y) )).
 
-%-- Cos Upper Bound Definitions (n=5)
+%-- Upper bound (n=5)
 
 cnf(cos_upper_bound_5,axiom,
     (~ lgen(R, 1 - (1/2)*X^2 + (1/24)*X^4 - (1/720)*X^6 + (1/40320)*X^8 - (1/3628800)*X^10 + (1/479001600)*X^12 - (1/87178291200)*X^14 + (1/20922789888000)*X^16 - (1/6402373705728000)*X^18 + (1/2432902008176640000)*X^20 - (1/1124000727777607680000)*X^22 + (1/620448401733239439360000)*X^24, Y) 
     | lgen(R, cos(X), Y) )).
 
 
-%-- Cos Lower Bound Definitions (n=1)
+%-- Lower bound (n=1)
 
 cnf(cos_lower_bound_1,axiom,
     (~ lgen(R, Y, 1 - (X^2)/2 + (X^4)/24 - (X^6)/720)
     | lgen(R, Y, cos(X)) )).
 
-%-- Cos Lower Bound Definitions (n=3)
+%-- Lower bound (n=3)
 
 cnf(cos_lower_bound_3,axiom,
     (~ lgen(R, Y, 1 - (X^2)/2 + (X^4)/24 - X^6/720 + X^8/40320 - X^10/3628800 + X^12/479001600 - X^14/87178291200)
     | lgen(R, Y, cos(X)) )).
 
-%-- Cos Lower Bound Definitions (n=5)
+%-- Lower bound (n=5)
 
 cnf(cos_lower_bound_5,axiom,
     (~ lgen(R, Y, 1 - (1/2)*X^2 + (1/24)*X^4 - (1/720)*X^6 + (1/40320)*X^8 - (1/3628800)*X^10 + (1/479001600)*X^12 - (1/87178291200)*X^14 + (1/20922789888000)*X^16 - (1/6402373705728000)*X^18 + (1/2432902008176640000)*X^20 - (1/1124000727777607680000)*X^22)
     | lgen(R, Y, cos(X)) )).
+
