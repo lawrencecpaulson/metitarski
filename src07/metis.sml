@@ -190,7 +190,7 @@ val exitr = ref false;
 
 (*Close, print runtime, quit.*)
 fun fail_cleanly msg =
- (if !exitr then () else (exitr := true; print msg); 
+ (if !exitr then () else (exitr := true; TextIO.closeOut TextIO.stdErr; print msg); 
   Qepcad.close_qepcad true; print (runtime_msg()); 
   OS.Process.exit OS.Process.failure);
 
