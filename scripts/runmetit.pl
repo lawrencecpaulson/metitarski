@@ -62,8 +62,8 @@ my $logfilename = "STATUS$file_labels.log";
 my $tmpfilename = ".runmetit$$";
 unless ($stdout) {
   open (LOGFILE, ">$logfilename") or die "can't open the log file: $!";
-  open (TMPFILE, ">:unix", $tmpfilename),  or die "can't create the tmp file: $!";
 }
+open (TMPFILE, ">:unix", $tmpfilename),  or die "can't create the tmp file: $!";
 
 my $proofdir = "Proofs$file_labels";
 mkdir $proofdir, 0755 or die "Cannot make proof directory $proofdir$: $!" if ($proofs);
@@ -76,7 +76,7 @@ $SIG{'INT'} = 'clean_up';        # if keyboard interrupt, kill jobs and tmp file
 sub clean_up {
   unlink $metit;
   unlink $tmpfilename;
-  unlink $logfilename;
+  unlink $logfilename unless ($stdout);
   system "killall -INT $metitbase";  
     # exec leaves qepcad running [due to multiple threads?]
   exit;
@@ -107,39 +107,35 @@ foreach my $file (@ARGV) {
     #If a matching line was found of the right format, simply copy it to the new file.
     syswrite TMPFILE, "$entry"; 
   } else {
-	$manager->start and next;
-	open Metit, "ulimit -S -t $timelim; $gtimeout $metit $switches $file |" or die "unable to launch metit: $!";
-	  while (<Metit>) {
-		print STDOUT if (/ERROR/);
-		unless ($probname =~ /^[-+$%\w]+/) { die "Invalid problem name: $probname" }
-		$outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
-		$outcome = "gave up" if (/status GaveUp/);
-		$outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
-		$outcome = "syntax error" if (/parse error/);
-		$cputime = "$1" if (/Processor time:\s+([0-9.]+)/);
-		$qepcadtime = "$1" if (/\s+([0-9.]+) \(QEPCAD\)/);
-		$wgt = $1 if (/Maximum weight in proof search:\s+([0-9]+)/);
-		if (/SZS output start CNFRefutation/) {
-		  $proofpresent=1;
-		  open TSTP, ">$proofdir/$probname.tstp" 
-			or die "can't open the proof output file [$proofdir/$probname.tstp]: $!";
-		}
-		print TSTP "% " if (/SZS output/);   #Status lines must be commented out
-		print TSTP if ($proofpresent);
-		if (/SZS output end CNFRefutation/) {
-		  $proofpresent=0;
-		  close TSTP;
-		}
-	  }
-	  close Metit;
-	  if ($stdout) {
-		print STDOUT "$probname; $outcome; $cputime\n";
- 	  } else {
-		print STDOUT ($outcome eq "proved" ? "$probname " : "($probname) ");
-		#syswrite: trying to prevent a race condition
-		syswrite TMPFILE, "$probname;$outcome;$cputime;$qepcadtime;$wgt\n"; 
-	}    
-	$manager->finish;
+    $manager->start and next;
+    open Metit, "ulimit -S -t $timelim; $gtimeout $metit $switches $file |" or die "unable to launch metit: $!";
+    while (<Metit>) {
+      print STDOUT if (/ERROR/);
+      unless ($probname =~ /^[-+$%\w]+/) { die "Invalid problem name: $probname" }
+      $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
+      $outcome = "gave up" if (/status GaveUp/);
+      $outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
+      $outcome = "syntax error" if (/parse error/);
+      $cputime = "$1" if (/Processor time:\s+([0-9.]+)/);
+      $qepcadtime = "$1" if (/\s+([0-9.]+) \(QEPCAD\)/);
+      $wgt = $1 if (/Maximum weight in proof search:\s+([0-9]+)/);
+      if (/SZS output start CNFRefutation/) {
+	$proofpresent=1;
+	open TSTP, ">$proofdir/$probname.tstp" 
+	      or die "can't open the proof output file [$proofdir/$probname.tstp]: $!";
+      }
+      print TSTP "% " if (/SZS output/);   #Status lines must be commented out
+      print TSTP if ($proofpresent);
+      if (/SZS output end CNFRefutation/) {
+	$proofpresent=0;
+	close TSTP;
+      }
+    }
+    close Metit;
+    print STDOUT ($outcome eq "proved" ? "$probname " : "($probname) ");
+    #syswrite: trying to prevent a race condition
+    syswrite TMPFILE, "$probname;$outcome;$cputime;$qepcadtime;$wgt\n"; 
+    $manager->finish;
   }
 }
 $manager->wait_all_children; 
@@ -159,37 +155,52 @@ my $maxTime=0;
 my $totalTime=0;
 my $totalRCFTime=0;
 
-unless ($stdout) {
-  close TMPFILE;
+close TMPFILE;
+if ($stdout) {
+  print "\n";
+} else {
   select LOGFILE;
   print "$version run on host $hostname ($current_date) with $switches; $maxthreads threads\n";
   print "Session ", $suffix, "\n" if (defined($suffix));
-  
-  open TmpLog, "sort --ignore-case --ignore-nonprinting $tmpfilename |" 
-       or die "unable to open $tmpfilename: $!";
-  my $maxweightUsed=0; 
-  while (<TmpLog>) {
-    tr/\x00\x80-\xFF//d;  #delete any non-printing characters! (caused by file corruption)
-    my ($probname,$outcome,$cputime,$qepcadtime,$wgt) =
-        /([^;\s]+);([\w\s]+);([\d.]+);([\d.]+);([\d]+)/;
-    next if (/ERROR/ or not (defined($probname)));
-    print $probname, "; ", $outcome;
-    printf $cputime_fmt, $cputime if ($outcome eq "proved");
-    printf "$cputime_fmt (QEPCAD)", $qepcadtime if (defined $cputime and $qepcadtime > 1 + $cputime/3);
-    print ", max weight = $wgt" if ($outcome eq "proved" and $wgt > $maxweight * 0.8);
-    print "\n";
-    $nproblems++;
-    if ($outcome eq "proved") {
-      $nproved++;
-      $totalTime+=$cputime;
-      $totalRCFTime+=$qepcadtime;
-      $maxweightUsed = $wgt if ($wgt > $maxweightUsed);
-      $maxTime = $cputime if (defined $cputime and $cputime > $maxTime);
-    }
-  }
-  close TmpLog;
-  unlink $tmpfilename;
+}
 
+open TmpLog, "sort --ignore-case --ignore-nonprinting $tmpfilename |" 
+     or die "unable to open $tmpfilename: $!";
+my $maxweightUsed=0; 
+while (<TmpLog>) {
+  tr/\x00\x80-\xFF//d;  #delete any non-printing characters! (caused by file corruption)
+  my ($probname,$outcome,$cputime,$qepcadtime,$wgt) =
+      /([^;\s]+);([\w\s]+);([\d.]+);([\d.]+);([\d]+)/;
+  next if (/ERROR/ or not (defined($probname)));
+  print $probname, "; ", $outcome;
+  printf $cputime_fmt, $cputime if ($outcome eq "proved");
+  printf "$cputime_fmt (QEPCAD)", $qepcadtime if (defined $cputime and $qepcadtime > 1 + $cputime/3);
+  print ", max weight = $wgt" if ($outcome eq "proved" and $wgt > $maxweight * 0.8);
+  print "\n";
+  $nproblems++;
+  if ($outcome eq "proved") {
+    $nproved++;
+    $totalTime+=$cputime;
+    $totalRCFTime+=$qepcadtime;
+    $maxweightUsed = $wgt if ($wgt > $maxweightUsed);
+    $maxTime = $cputime if (defined $cputime and $cputime > $maxTime);
+  }
+}
+close TmpLog;
+unlink $tmpfilename;
+
+##FINAL SUMMARY STATISTICS
+
+if ($stdout) {
+  printf "Proved %g problems out of %g or %2.0f percent\n", 
+    $nproved, $nproblems, 100 * $nproved / $nproblems;
+} else {
+  $sec = time - $BASETIME;
+  use integer;
+  $min  = $sec / 60;  $sec = $sec % 60;
+  $hour = $min / 60;  $min   = $min   % 60;
+  my $day  = $hour / 24; $hour  = $hour  % 24;
+  
   print "\nMaximum weight in successful proofs: $maxweightUsed\n";
   printf "Total cputime for proofs: %7.1f; %7.1f (QEPCAD)\n", $totalTime, $totalRCFTime;
   printf "Maximum cputime: %7.1f\n", $maxTime;
@@ -197,12 +208,6 @@ unless ($stdout) {
   printf "Proved %g problems out of %g or %2.0f percent\n", 
     $nproved, $nproblems, 100 * $nproved / $nproblems;
   print STDOUT "\nProved $nproved problems out of $nproblems\n";
-  
-  $sec = time - $BASETIME;
-  use integer;
-  $min  = $sec / 60;  $sec = $sec % 60;
-  $hour = $min / 60;  $min   = $min   % 60;
-  my $day  = $hour / 24; $hour  = $hour  % 24;
   
   print "Elapsed time";
   printf " %d days", $day if ($day > 0);
