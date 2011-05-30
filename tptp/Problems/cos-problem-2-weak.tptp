@@ -2,7 +2,7 @@
 
 fof(cos_problem_2,conjecture, ! [X] : ((1/2 + 2.5*10^-8 < X & X < 1 - 10^-8) => cos(pi*X) < 1 - 2*X) ).
 
-% Slightly reducing the interval makes it trivial.
+% Slightly reducing the interval allows a short but SLOW prooF (72 secs in QEPCAD)
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, page 237
 % 3.4.9 If 1/2 < r < 1, then cos (pi r) < 1 - 2r
