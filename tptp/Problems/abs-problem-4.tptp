@@ -8,8 +8,6 @@ fof(abs_problem_4,conjecture, ! [X] : (-1 < X => 2*abs(X)/(2+X) <= abs(ln(1+X)))
 
 % Related to log-lower-16 and log-upper-14; needs upper bound for ln(Y) for 0 < Y <= 1.
 
-% Provable, but needs around 400 seconds (2008-02-01)
-
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
