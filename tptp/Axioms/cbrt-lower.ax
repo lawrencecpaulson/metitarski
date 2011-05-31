@@ -5,14 +5,14 @@
 
 % Needed: scaling. Negative arguments are not handled; are they necessary
 
-%---- Cube Root Lower Bound Definitions (n=1)
+%---- Cube Root Lower Bound (n=1)
 
 cnf(cbrt_lower_bound_1,axiom,
     ( ~ 0 <= X
     | ~ lgen(R, Y, 3*X/(1+2*X))
     | lgen(R,Y,cbrt(X)) )).
 
-%---- Cube Root Lower Bound Definitions (n=2)
+%---- Cube Root Lower Bounds (n=2)
 
 %Argument scaled by a factor of 8: good near zero
 cnf(cbrt_lower_bound_2_small,axiom,
@@ -30,4 +30,12 @@ cnf(cbrt_lower_bound_2,axiom,
 cnf(cbrt_lower_bound_2_large,axiom,
     ( ~ 1 <= X
     | ~ lgen(R, Y, 24*X*(10+X)/(128+160*X+5*X^2))
+    | lgen(R,Y,cbrt(X)) )).
+
+%---- Cube Root Lower Bound (n=3)
+% NOTE: this is highly accurate around 1, but is not the best for large X
+
+cnf(cbrt_lower_bound_3,axiom,
+    ( ~ 0 <= X
+    | ~ lgen(R, Y, 9*X*(10+28*X+7*X^2) / (20*X^3+7+210*X^2+168*X))
     | lgen(R,Y,cbrt(X)) )).
