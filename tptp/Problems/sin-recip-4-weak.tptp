@@ -1,9 +1,0 @@
-%---- Sine Problem with Reciprocal
-
-fof(sin_recip_4,conjecture, ! [X] : (X>0 => 0 < 0.016 + X^4*sin(1/X))).
-
-% Source: composed to investigate division by zero and range reduction 
-
-include('Axioms/general.ax').
-include('Axioms/sin.ax').
-include('Axioms/sin-extended.ax').

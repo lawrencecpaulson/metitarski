@@ -1,6 +1,0 @@
-%---- Log Lower Bound Problem
-
-fof(log_lower_bound_problem_16,conjecture, ! [X] : (0 <= X => (2*X)/(3+X) <= ln(1+X))).
-
-include('Axioms/general.ax').
-include('Axioms/ln-lower.ax').

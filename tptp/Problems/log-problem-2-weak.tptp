@@ -1,6 +1,7 @@
 %---- Log Problem
 
-fof(log_problem_2,conjecture, ! [X] : ((1 < X & X<=20) => ln(X) > 0.45 + 2*ln(ln(X))) ).
+fof(log_problem_2,conjecture, ! [X] : (1 < X => ln(X) > 0.45 + 2*ln(ln(X))) ).
+% 2011-05-30: More difficult version, removing the upper limit on X.
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').

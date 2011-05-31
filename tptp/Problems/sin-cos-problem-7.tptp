@@ -3,6 +3,8 @@
 fof(sin_cos_problem_7,conjecture, ![X] : ((0 < X & X < 1.57) => -ln(cos(X)) < (4/5)*sin(X)^2 / cos(X))).
 
 % SLOW, 64.9 seconds; 34.6 seconds (QEPCAD)
+%       15.7 seconds; 27.7 seconds (QEPCAD) on 2011-05-31 
+
 % The filenames are misleading: each version of this problem is somehow weakened.
 % Here we have (4/5) instead of (1/2)
 

@@ -6,4 +6,6 @@ fof(cos_problem_3410a,conjecture, ![X,Y,Z] : ((-1.5 <= X & X <= 1.5 & -1.5 <= Y 
 
 include('Axioms/general.ax').
 include('Axioms/cos.ax').
-include('Axioms/cos-constant.ax').  %2011-05-20: first proof, using these axioms
+
+include('Axioms/cos-constant.ax').  
+%2011-05-20: first proof, using these axioms

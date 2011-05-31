@@ -1,11 +1,15 @@
 %---- Sine Problem
 
-fof(sin_problem_8,conjecture, ! [X,Y] : ((0 <= X & X < Y & Y <= pi/2 - 0.1) => sin(X) / sin(Y) <= pi/2 * X/Y)).
+fof(sin_problem_8,conjecture, ! [X,Y] : ((0 <= X & X < Y & Y <= pi/2 - 0.0005) => sin(X) / sin(Y) <= pi/2 * X/Y)).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.4.1: If 0 <= a < b <= pi/2, then a/b <= sin a / sin b <= pi/2 a/b
 
+% 2011-05-31:  increased the precision and the difficulty
+% SLOW: 69.7s = 0.1 (Metis) + 69.6 (QEPCAD)
+
 include('Axioms/general.ax').
 include('Axioms/sin.ax').
+include('Axioms/sin-extended.ax').
 include('Axioms/pi.ax').
 
