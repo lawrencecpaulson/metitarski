@@ -50,7 +50,7 @@ my $user = $ENV{USER};
 chomp ($metitpath=`which metit`) unless (defined($metitpath));
 my $metitbase="$user-metit$$";
 my $metit="/tmp/$metitbase";
-system "/bin/cp", $metitpath, $metit and die "can't find the MT executable!";
+system "/bin/cp", $metitpath, $metit and die "Can't find the MT executable!";
   #                                  ^^^ system returns false on success, true on failure
   
 my $file_labels = "-Metit-$yyyymmdd-$timelim$options";
@@ -61,12 +61,12 @@ my $logfilename = "STATUS$file_labels.log";
 
 my $tmpfilename = ".runmetit$$";
 unless ($stdout) {
-  open (LOGFILE, ">$logfilename") or die "can't open the log file: $!";
+  open (LOGFILE, ">$logfilename") or die "Can't open the log file, $logfilename: $!";
 }
-open (TMPFILE, ">:unix", $tmpfilename),  or die "can't create the tmp file: $!";
+open (TMPFILE, ">:unix", $tmpfilename) or die "Can't create the tmp file: $!";
 
 my $proofdir = "Proofs$file_labels";
-mkdir $proofdir, 0755 or die "Cannot make proof directory $proofdir$: $!" if ($proofs);
+mkdir $proofdir, 0755 or die "Can't make the proof directory, $proofdir$: $!" if ($proofs);
 my $proofpresent=0;
 my $timelim2 = 2*$timelim;
 
@@ -108,21 +108,20 @@ foreach my $file (@ARGV) {
     syswrite TMPFILE, "$entry"; 
   } else {
     $manager->start and next;
-    open Metit, "ulimit -S -t $timelim; $gtimeout $metit $switches $file |" or die "unable to launch metit: $!";
+    open Metit, "ulimit -S -t $timelim; $gtimeout $metit $switches $file |" or die "Can't launch metit: $!";
     while (<Metit>) {
-      print STDOUT if (/ERROR/);
       unless ($probname =~ /^[-+$%\w]+/) { die "Invalid problem name: $probname" }
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
       $outcome = "gave up" if (/status GaveUp/);
       $outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
-      $outcome = "syntax error" if (/parse error/);
+      $outcome = "error" if (/status SyntaxError/ || /ERROR/);
       $cputime = "$1" if (/Processor time:\s+([0-9.]+)/);
       $qepcadtime = "$1" if (/\s+([0-9.]+) \(QEPCAD\)/);
       $wgt = $1 if (/Maximum weight in proof search:\s+([0-9]+)/);
       if (/SZS output start CNFRefutation/) {
 	$proofpresent=1;
 	open TSTP, ">$proofdir/$probname.tstp" 
-	      or die "can't open the proof output file [$proofdir/$probname.tstp]: $!";
+	      or die "Can't open the proof output file, $proofdir/$probname.tstp: $!";
       }
       print TSTP "% " if (/SZS output/);   #Status lines must be commented out
       print TSTP if ($proofpresent);
@@ -165,7 +164,7 @@ if ($stdout) {
 }
 
 open TmpLog, "sort --ignore-case --ignore-nonprinting $tmpfilename |" 
-     or die "unable to open $tmpfilename: $!";
+  or die "Can't open $tmpfilename: $!";
 my $maxweightUsed=0; 
 while (<TmpLog>) {
   tr/\x00\x80-\xFF//d;  #delete any non-printing characters! (caused by file corruption)
