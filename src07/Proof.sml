@@ -2,6 +2,8 @@
 (* PROOFS IN FIRST ORDER LOGIC                                               *)
 (* Copyright (c) 2001-2006 Joe Hurd, distributed under the GNU GPL version 2 *)
 (* ========================================================================= *)
+(* Modified 9.5.11 to reinstate hidden lits that arise from case splitting.  *)
+(* ------------------------------------------------------------------------- *)
 
 structure Proof :> Proof =
 struct
@@ -18,6 +20,7 @@ datatype inference =
   | Decision of LiteralSet.set * Thm.thm list
   | Split of LiteralSet.set * Thm.thm list
   | Cases of LiteralSet.set * Thm.thm list
+  | CaseSplit of LiteralSet.set * Thm.thm list
   | Assume of Atom.atom
   | Subst of Subst.subst * Thm.thm
   | Resolve of Atom.atom * Thm.thm * Thm.thm
@@ -35,6 +38,7 @@ fun inferenceType (Axiom _) = Thm.Axiom
   | inferenceType (Decision _) = Thm.Decision
   | inferenceType (Split _) = Thm.Split
   | inferenceType (Cases _) = Thm.Cases
+  | inferenceType (CaseSplit _) = Thm.CaseSplit
   | inferenceType (Assume _) = Thm.Assume
   | inferenceType (Subst _) = Thm.Subst
   | inferenceType (Resolve _) = Thm.Resolve
@@ -64,6 +68,14 @@ local
            [Print.addString "{",
             Print.ppOp2 " =" Print.ppString (Print.ppList Thm.pp) ("split",thms),
             Print.addString "}"]);
+
+  fun ppCaseSplit ppThm (_,thms) =
+      Print.sequence (Print.addBreak 1)
+        (Print.blockProgram Print.Inconsistent 1
+           [Print.addString "{",
+            Print.ppOp2 " =" Print.ppString (Print.ppList Thm.pp) ("case split",thms),
+            Print.addString "}"]);
+
 
   fun ppSubst ppThm (sub,thm) =
       Print.sequence (Print.addBreak 1)
@@ -116,6 +128,7 @@ local
 	      | Decision x => ppRCF ppThm x
 	      | Split x => ppMagic ppThm x
 	      | Cases x => ppMagic ppThm x
+              | CaseSplit x => ppCaseSplit ppThm x
               | Assume x => ppAssume x
               | Subst x => ppSubst ppThm x
               | Resolve x => ppResolve ppThm x
@@ -188,6 +201,7 @@ fun parents (Axiom _) = []
   | parents (Decision (_,ths)) = ths
   | parents (Split (_,ths)) = ths
   | parents (Cases (_,ths)) = ths
+  | parents (CaseSplit (_,ths)) = ths
   | parents (Assume _) = []
   | parents (Subst (_,th)) = [th]
   | parents (Resolve (_,th,th')) = [th,th']
@@ -199,6 +213,7 @@ fun inferenceToThm (Axiom cl) = Thm.axiom cl
   | inferenceToThm (Decision (cl,ths)) = Thm.decision cl ths
   | inferenceToThm (Split (cl,ths)) = Thm.split cl ths
   | inferenceToThm (Cases (cl,ths)) = Thm.cases cl ths
+  | inferenceToThm (CaseSplit (cl,ths)) = Thm.caseSplit cl ths
   | inferenceToThm (Assume atm) = Thm.assume (true,atm)
   | inferenceToThm (Subst (sub,th)) = Thm.subst sub th
   | inferenceToThm (Resolve (atm,th,th')) = Thm.resolve (true,atm) th th'
@@ -328,6 +343,7 @@ local
     | reconstruct cl (Thm.Decision,ths) = Decision (cl,ths)
     | reconstruct cl (Thm.Split,ths) = Split (cl,ths)
     | reconstruct cl (Thm.Cases,ths) = Cases (cl,ths)
+    | reconstruct cl (Thm.CaseSplit,ths) = CaseSplit (cl,ths)
     | reconstruct cl (Thm.Assume,[]) =
       (case LiteralSet.findl Literal.positive cl of
          SOME (_,atm) => Assume atm
@@ -472,6 +488,7 @@ fun freeIn v =
           | (_, Decision (lits,_)) => LiteralSet.freeIn v lits
           | (_, Split (lits,_)) => LiteralSet.freeIn v lits
           | (_, Cases (lits,_)) => LiteralSet.freeIn v lits
+          | (_, CaseSplit (lits,_)) => LiteralSet.freeIn v lits
           | (_, Assume atm) => Atom.freeIn v atm
           | (th, Subst _) => Thm.freeIn v th
           | (_, Resolve _) => false
@@ -492,6 +509,7 @@ val freeVars =
            | (_, Decision (lits,_)) => LiteralSet.freeVars lits
            | (_, Split (lits,_)) => LiteralSet.freeVars lits
            | (_, Cases (lits,_)) => LiteralSet.freeVars lits
+           | (_, CaseSplit (lits,_)) => LiteralSet.freeVars lits
            | (_, Assume atm) => Atom.freeVars atm
            | (th, Subst _) => Thm.freeVars th
            | (_, Resolve _) => NameSet.empty

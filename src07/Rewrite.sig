@@ -32,6 +32,10 @@ type equation = Rule.equation
 
 type rewrite
 
+(* Useful functions for getting at innards *)
+val getKnown : rewrite -> (equation * orient option) IntMap.map
+val getOrder : rewrite -> reductionOrder
+
 (* ------------------------------------------------------------------------- *)
 (* Basic operations.                                                         *)
 (* ------------------------------------------------------------------------- *)

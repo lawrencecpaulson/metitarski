@@ -49,6 +49,9 @@ fun add (units as Units net) (uTh as (lit,th)) =
 
 val addList = foldl (fn (th,u) => add u th);
 
+fun filter (units as Units net) pred =
+  Units (LiteralNet.filter pred net)
+
 (* ------------------------------------------------------------------------- *)
 (* Matching.                                                                 *)
 (* ------------------------------------------------------------------------- *)

@@ -16,6 +16,8 @@ type parameters =
 
 type resolution
 
+val maxStackDepth : int ref (* maximum depth for the case splitting stack *)
+
 (* ------------------------------------------------------------------------- *)
 (* Basic operations.                                                         *)
 (* ------------------------------------------------------------------------- *)

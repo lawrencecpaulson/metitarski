@@ -2,6 +2,8 @@
 (* CLAUSE = ID + THEOREM                                                     *)
 (* Copyright (c) 2002-2006 Joe Hurd, distributed under the GNU GPL version 2 *)
 (* ========================================================================= *)
+(* Extra function subsumesAtSplitLevel added by JPB 31/1/11                  *)
+(* ========================================================================= *)
 
 signature Clause =
 sig
@@ -52,6 +54,26 @@ val isTautology : clause -> bool
 
 val isContradiction : clause -> bool
 
+val clauseDistance : clause -> Thm.clauseDistance
+
+val setClauseDistance : Thm.clauseDistance -> clause -> clause
+
+val setClauseListDistance : Thm.clauseDistance -> clause list -> clause list
+
+val clauseLabel : clause -> Thm.clauseLabel
+
+val clauseLabelLength : clause -> int
+
+val updateLabel : clause -> Thm.clauseLabel -> clause
+
+val getLevel : clause -> int
+
+val addLevelToLabel : int -> clause -> clause
+
+val labelsDifferent : clause -> clause -> bool
+
+val rightCaseSplit : clause -> Thm.thm -> Thm.thm -> clause
+
 (* ------------------------------------------------------------------------- *)
 (* The term ordering is used to cut down inferences.                         *)
 (* ------------------------------------------------------------------------- *)
@@ -70,7 +92,7 @@ val allSubterms : clause -> (Literal.literal * Term.path * Term.term) list
 (* Subsumption.                                                              *)
 (* ------------------------------------------------------------------------- *)
 
-val subsumes : clause Subsume.subsume -> clause -> bool
+val subsumes : clause Subsume.subsume -> clause -> (bool * clause Subsume.subsume)
 
 (* ------------------------------------------------------------------------- *)
 (* Simplifying rules: these preserve the clause id.                          *)
@@ -97,6 +119,9 @@ val resolve : clause * Literal.literal -> clause * Literal.literal -> clause
 val paramodulate :
     clause * Literal.literal * Rewrite.orient * Term.term ->
     clause * Literal.literal * Term.path * Term.term -> clause
+
+val negateClauseIfGround : clause -> Thm.thm -> (clause list) option
+
 
 (* ------------------------------------------------------------------------- *)
 (* Pretty printing.                                                          *)

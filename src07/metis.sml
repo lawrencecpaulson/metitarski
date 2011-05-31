@@ -70,8 +70,12 @@ fun hide "all" = show_set false
 (* Process command line arguments and environment variables.                 *)
 (* ------------------------------------------------------------------------- *)
 
-val max_splits_r = ref 3000
+(* needs to be off by default val max_splits_r = ref 3000 *)
+val max_splits_r = ref 0
 and atom_weight_r = ref 0;
+
+(* off by default whilst there are two splitting methods val maxStackDepth = ref 100*) (* maximum split stack depth allowed *)
+val maxStackDepth = ref 0;
 
 fun parse_cases_params s =
   if s = "off" then (0, 0)
@@ -84,6 +88,20 @@ fun parse_cases_params s =
 fun set_cases_params s =
   let val (ms, aw) = parse_cases_params s
   in  max_splits_r := ms; atom_weight_r := aw  end;
+
+fun parseCaseSplitParams s =
+  if s = "off" then 0
+  else
+  case Int.fromString s  of
+      SOME md          => md
+     | _ => die "CaseSplit (with backtracking) has a single parameter of the form  INT or \"off\""
+
+fun setCaseSplitParams s =
+  let
+     val md = parseCaseSplitParams s
+  in
+    maxStackDepth := md 
+  end
 
 local
   open Useful Options;
@@ -120,6 +138,12 @@ in
       description = "maximum permitted case splits/weight of a 'case' variable",
       processor =
         beginOpt (stringOpt endOpt) (fn _ => fn s => set_cases_params s)},
+(* ---------------- This is case splitting with backtracking -------------- *)
+     {switches = ["--caseSplit"], arguments = ["maxStackDepth"],
+      description = "maximum allowed split stack depth",
+      processor =
+        beginOpt (stringOpt endOpt) (fn _ => fn s => setCaseSplitParams s)},
+(* ------------------------------------------------------------------------ *)
      {switches = ["--unsafe_divisors"], arguments = [],
       description = "omit the check for nonzero divisors",
       processor = beginOpt endOpt (fn _ => Poly.unsafe_divisors := true)},
@@ -450,6 +474,7 @@ local
       in
 	Literal.atom_weight_r := !atom_weight_r;  (*LCP: for case splitting*)
 	Active.max_splits_r   := !max_splits_r;
+        Resolution.maxStackDepth := !maxStackDepth;
         Resolution.loop resolution
       end;
 
@@ -579,6 +604,12 @@ let
   (*MetisDebug val () = print "Running in metis DEBUG mode.\n" *)
 
   val work = processOptions ()
+  (* check that both types of case splitting haven't been invoked at the same time *)
+  val _ = if (!max_splits_r) > 0 andalso (!maxStackDepth) > 0 then fail_cleanly ("SZS status ClashingSplittingMethods\n" ^
+              "Cannot invoke both non-backtracking splitting (with --cases) AND " ^
+              "backtracking splitting (with --caseSplit) in the same run!!\n") else ()
+  val _ = if !max_splits_r > 0 then print ("\nnon-backtracking splitting with max splits set at " ^ Int.toString (!max_splits_r) ^ "\n") else ()
+  val _ = if !maxStackDepth > 0 then print ("\nbacktracking splitting with max stack depth at " ^ Int.toString (!maxStackDepth) ^ "\n") else ()
   val _ = Signal.signal (Qepcad.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
   val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
   val _ = Signal.signal (Posix.Signal.alrm, Signal.SIG_HANDLE sig_alrm_handler);

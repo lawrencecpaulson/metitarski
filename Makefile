@@ -1,4 +1,4 @@
-###############################################################################
+#############################################################################
 # MAKEFILE FOR THE METIS FIRST-ORDER PROVER
 # Copyright (c) 2001-2004 Joe Hurd, distributed under the GNU GPL version 2
 ###############################################################################
@@ -48,9 +48,11 @@ MSRC = src07/Portable.sig  src07/PortablePolyml.sml  src07/PortableSmlNJ.sml	\
        src07/Clause.sig src07/Clause.sml	\
        src07/Active.sig src07/Active.sml	\
        src07/Waiting.sig src07/Waiting.sml	\
+       src07/SplitStack.sig src07/SplitStack.sml \
        src07/Resolution.sig src07/Resolution.sml	\
        src07/Tptp.sig src07/Tptp.sml	\
-       src07/metis.sml load07.ML
+       src07/metis.sml
+
 
 ifeq ($(shell uname),Darwin)
   #For Mac, we must restore execute permission to the code segment.
@@ -69,9 +71,10 @@ POLYDIR=
 build: $(MSRC)
 	echo 'use"load07.ML"; cd".."; PolyML.export("metit",metis);' | poly
 	cc -o metit metit.o $(POLYDIR) -lpolymain -lpolyml $(SEGPROT)
-	mv metit $(HOME)/bin; date
+	mv metit $(HOME)/bin/metit; date
 
 clean:
 	rm *.o
 
 test:
+

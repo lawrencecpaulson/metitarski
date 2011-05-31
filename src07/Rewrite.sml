@@ -79,6 +79,15 @@ fun equations (Rewrite {known,...}) =
 
 val pp = Print.ppMap equations (Print.ppList Rule.ppEquation);
 
+(* Useful functions for getting at internals *)
+
+fun getKnown (Rewrite {known,...} ) = known;
+
+fun getOrder (Rewrite {order,...} ) = order;
+
+
+
+
 (*MetisTrace1
 local
   fun ppEq ((x_y,_),ort) =

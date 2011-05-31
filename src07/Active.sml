@@ -2,6 +2,10 @@
 (* THE ACTIVE SET OF CLAUSES                                                 *)
 (* Copyright (c) 2002-2006 Joe Hurd, distributed under the GNU GPL version 2 *)
 (* ========================================================================= *)
+(* Modified to add splitting with backtracking and to include a split stack  *)
+(* in the active data structure.                                JPB 31/1/11  *)
+(* ========================================================================= *)
+(* this version 18.5.11 *)
 
 structure Active :> Active =
 struct
@@ -31,6 +35,15 @@ fun has_split (pol, ("<=",[t,u])) = is_elem_prod t orelse is_elem_prod u
   | has_split _                   = false;
 
 val kboCmp = KnuthBendixOrder.compare KnuthBendixOrder.default;
+
+(* reverse kboCmp to allow the easy reversing of ordering in case splitting *)
+fun revOrder x =
+   case x of NONE => NONE
+    | SOME EQUAL => SOME EQUAL
+    | SOME LESS => SOME GREATER
+    | SOME GREATER => SOME LESS;
+
+val revKboCmp = revOrder o kboCmp;
 
 (*We prefer to split on a maximal term.*)
 fun find_max [] = NONE
@@ -292,6 +305,64 @@ fun cases_split_clause cl =
   end; 
 
 (* ------------------------------------------------------------------------- *)
+(* Version of splitting code for use with backtracking i.e. no new variables *)
+(* and splits are into two parts, left split is the minimum literal and the  *)
+(* rest goes into the right split (though it may then be split further in a  *)
+(* later split)                                                              *)
+(* ------------------------------------------------------------------------- *)
+
+
+(* identical to has_special_function but copied here to keep all code together *)
+fun hasSpecialFunction (Term.Fn(f,ts)) = 
+	(not (null ts) andalso Poly.is_special_function f)
+	orelse List.exists hasSpecialFunction ts
+  | hasSpecialFunction _               = false;
+
+(*Only inequalities involving special functions are interesting.*)
+(* identical to is_special_lit *)
+fun isSpecialLit (pol, (a,ts)) = 
+  (a = "<=" andalso List.exists hasSpecialFunction ts);
+
+(* litsLeft will, in general, be just one literal but to make future changes *)
+(* easier, is passed as a list in the same manner as litsRight               *)
+fun newCases cl litsLeft litsRight =
+  let val {parameters,thm,...} = Clause.dest cl
+      val clLeft = Clause.mk {parameters = parameters, 
+	           id = Clause.newId(), 
+	           thm = Thm.leftCaseSplit (LiteralSet.fromList litsLeft) [thm]}
+      val clRight = Clause.mk {parameters = parameters, 
+	           id = Clause.newId(), 
+	           thm = Thm.caseSplit (LiteralSet.fromList litsRight) [thm]}
+  in
+      (clLeft,clRight)
+  end;
+
+fun splClause (_, [], _) = raise Bug "case split: empty"
+  | splClause (cl,(slit::slits), olits) = (newCases cl [slit] (slits @ olits));
+     
+fun makeCases (cl, slits, olits) =
+  let val _ = chatting 1 andalso 
+              chat ("CASE SPLITTING (Backtracking version) " ^ Print.toString Clause.pp cl ^ "\n")
+  in  splClause (cl, slits, olits)  end;
+
+
+(* identical to lit_order *)
+fun litOrder ((pos1,(a1,ts1)),(pos2,(a2,ts2))) = Option.getOpt(kboCmp (Term.Fn(a1,ts1),Term.Fn(a2,ts2)), EQUAL);
+(* reverse ordering to lit_order *)
+(*fun litOrder ((pos1,(a1,ts1)),(pos2,(a2,ts2))) = Option.getOpt(revKboCmp (Term.Fn(a1,ts1),Term.Fn(a2,ts2)), EQUAL); slower version 16.3.11 *)
+
+
+fun caseSplitClause cl =
+  let val lits = (LiteralSet.toList o Clause.literals) cl
+      val (slits,olits) = List.partition isSpecialLit lits
+  in 
+    if length (List.filter isSpecialLit slits) < 2 orelse 
+       not (List.all Literal.isGround lits) then NONE 
+    else 
+          SOME (makeCases (cl, sort litOrder slits, olits))
+  end; 
+
+(* ------------------------------------------------------------------------- *)
 (* Helper functions.                                                         *)
 (* ------------------------------------------------------------------------- *)
 
@@ -516,6 +587,22 @@ datatype active =
 
 fun getSubsume (Active {subsume = s, ...}) = s;
 
+fun updateSubsume (Active {parameters,clauses,units,rewrite,subsume,literals,equations,subterms,allSubterms}) s =
+    Active{parameters = parameters, clauses = clauses, units = units, rewrite = rewrite,
+           subsume = s,
+           literals = literals, equations = equations, subterms = subterms, allSubterms = allSubterms};
+
+fun extractDeleted active =
+  let
+     val s = getSubsume active
+     val (s,deletedClauses) = Subsume.extractDeleted (s,[])
+     val active = updateSubsume active s
+  in
+     (active,deletedClauses)
+  end;
+
+
+
 fun setRewrite active rewrite =
     let
       val Active
@@ -570,15 +657,15 @@ fun saturation active =
       fun remove (cl,(cls,subs)) =
           let
             val lits = Clause.literals cl
+            val th = Clause.thm cl
+            val (sflag,subs) = Subsume.isStrictlySubsumed subs th cl
           in
-            if Subsume.isStrictlySubsumed subs lits then (cls,subs)
-            else (cl :: cls, Subsume.insert subs (lits,()))
+            if sflag then (cls,subs)
+            else (cl :: cls, Subsume.insert subs (lits,(cl))) (* NB earlier versions had (lits,()) but this now leads to type errors ??? JPB 23.2.11 *)
           end
-
       val cls = clauses active
       val (cls,_) = foldl remove ([], Subsume.new ()) cls
       val (cls,subs) = foldl remove ([], Subsume.new ()) cls
-
 (*MetisDebug
       val Active {parameters,...} = active
       val {clause,...} = parameters
@@ -588,6 +675,32 @@ fun saturation active =
     in
       cls
     end;
+
+(* ------------------------------------------------------------------------------ *)
+(* function, based on saturation above, to return a list of clauses in active     *)
+(* that are redundant in the sense of being subsumed - this is for debug purposes *)
+(* ------------------------------------------------------------------------------ *)
+fun redundant active =
+    let
+      fun remove (cl,(cls,subs)) =
+          let
+            val lits = Clause.literals cl
+            val th = Clause.thm cl
+            val (sflag,subs) = Subsume.isStrictlySubsumed subs th cl
+          in
+            if sflag then (cl::cls,subs)
+            else (cls, Subsume.insert subs (lits,(cl)))
+          end
+      val cls = clauses active
+      val (cls,_) = foldl remove ([], Subsume.new ()) cls
+      val (cls,subs) = foldl remove (cls, Subsume.new ()) cls
+    in
+      cls
+    end;
+
+
+
+
 
 (* ------------------------------------------------------------------------- *)
 (* Pretty printing.                                                          *)
@@ -662,17 +775,19 @@ fun simplify simp units rewr subs =
     in
       fn cl =>
          case Clause.simplify cl of
-           NONE => NONE
+           NONE => (NONE, subs)
          | SOME cl =>
            case (if w then rewrite cl else SOME cl) of
-             NONE => NONE
+             NONE => (NONE, subs)
            | SOME cl =>
              let
                val cl = if r then Clause.reduce units cl else cl
+               val (sflag,subs) = if s then Clause.subsumes subs cl
+                                  else (false,subs)
              in
-               if s andalso Clause.subsumes subs cl 
-               then (chatting 1 andalso chat ("SUBSUMED:\n" ^ Print.toString Clause.pp cl); NONE)
-               else SOME cl
+               if sflag 
+               then (chatting 1 andalso chat ("SUBSUMED:\n" ^ Print.toString Clause.pp cl); (NONE,subs))
+               else (SOME cl,subs)
              end
     end;
 
@@ -811,6 +926,56 @@ fun addFactorClause active cl =
          equations = equations, subterms = subterms, allSubterms = allSubterms}
     end;
 
+(* Add Negated Left Split to the active set (a bit naughty as saturation *)
+(* won't be guaranteed.                                                  *)
+(* At present just add it to everything, but can experiment by adding it *)
+(* to only unit for instance.                                            *)
+(*fun addNegatedLeftSplitClause active cl = addFactorClause active cl;*)
+(*fun addNegatedLeftSplitClause active cl = active *) (* Don't add it at all as an experiment - it is added as an algebraic clause *)
+ (*   let
+      val Active
+            {parameters,clauses,units,rewrite,subsume,literals,
+             equations,subterms,allSubterms} = active
+      val clauses = IntMap.insert clauses (Clause.id cl, cl)
+      and subsume = addSubsume subsume cl
+      and literals = addLiterals literals cl
+      and equations = addEquations equations cl
+      and subterms = addSubterms subterms cl
+      and allSubterms = addAllSubterms allSubterms cl
+    in
+      Active
+        {parameters = parameters, clauses = clauses, units = units,
+         rewrite = rewrite, subsume = subsume, literals = literals,
+         equations = equations, subterms = subterms,
+         allSubterms = allSubterms}
+    end;
+*)
+
+fun addNegatedLeftSplitClause active cl =
+let
+    val active = addFactorClause active cl
+    val Active
+       {parameters,clauses,units,rewrite,subsume,literals,
+        equations,subterms,allSubterms} = active
+    val subsume = addSubsume subsume cl
+in
+      Active
+        {parameters = parameters, clauses = clauses, units = units,
+         rewrite = rewrite, subsume = subsume, literals = literals,
+         equations = equations, subterms = subterms,
+         allSubterms = allSubterms}
+end;
+
+
+fun addNegatedLeftSplit active [] = active
+ |  addNegatedLeftSplit active (cl::rest) =
+    let
+       val active = addNegatedLeftSplitClause active cl
+    in
+       addNegatedLeftSplit active rest
+    end;
+
+
 (* ------------------------------------------------------------------------- *)
 (* Derive (unfactored) consequences of a clause.                             *)
 (* ------------------------------------------------------------------------- *)
@@ -877,9 +1042,10 @@ fun deduce active cl =
       val acc = LiteralSet.foldl (deduceResolution literals cl) acc lits
       val acc = foldl (deduceParamodulationWith subterms cl) acc eqns
       val acc = foldl (deduceParamodulationInto equations cl) acc subtms
-      val acc = quotient_split_clause cl acc
+(* moved to separate function below
+      val acc = quotient_split_clause cl acc 
       val acc = equals_split_clause cl acc
-      val acc = square_split_clause cl acc
+      val acc = square_split_clause cl acc *)
       val acc = rev acc
 (*MetisTrace5
       val () = Print.trace (Print.ppList Clause.pp) "Active.deduce: acc" acc
@@ -887,6 +1053,16 @@ fun deduce active cl =
     in
       acc
     end;
+
+(* 2.5.11 Separate out the non-case splitting deductions *)
+fun check_for_splits cl acc  =
+      let
+      val acc = quotient_split_clause cl acc
+      val acc = equals_split_clause cl acc
+      val acc = square_split_clause cl acc
+      in
+        rev acc
+      end;
 
 (* ------------------------------------------------------------------------- *)
 (* Extract clauses from the active set that can be simplified.               *)
@@ -1106,8 +1282,11 @@ local
       end;
 
   fun factor_add (cl, active_subsume_acc as (active,subsume,acc)) =
-      case postfactor_simplify active subsume cl of
-        NONE => active_subsume_acc
+    let
+      val (scl,subsume) = postfactor_simplify active subsume cl
+    in
+      case  scl of
+        NONE => (active,subsume,acc)
       | SOME cl =>
         let
           val active = addFactorClause active cl
@@ -1115,24 +1294,50 @@ local
           and acc = cl :: acc
         in
           (active,subsume,acc)
-        end;
+        end
+     end;
 
-  fun factor1 (cl, active_subsume_acc as (active,subsume,_)) =
-      case prefactor_simplify active subsume cl of
-        NONE => active_subsume_acc
+  fun factor1 (cl, active_subsume_acc as (active,subsume,acc)) =
+    let
+      val (scl,subsume) = prefactor_simplify active subsume cl
+    in
+      case scl of
+        NONE => (active,subsume,acc)
       | SOME cl =>
         let
           val cls = sort_utilitywise (cl :: Clause.factor cl)
         in
           foldl factor_add active_subsume_acc cls
-        end;
+        end
+     end;
 
   fun factor' active acc [] = (active, rev acc)
     | factor' active acc cls =
       let
         val cls = sort_utilitywise cls
         val subsume = getSubsume active
-        val (active,_,acc) = foldl factor1 (active,subsume,acc) cls
+        val (active,subsume,acc) = foldl factor1 (active,subsume,acc) cls
+        (* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! *)
+        (* 24.2.11 Need to be very carefull here - only transfer the deleted clauses NOT the rest of the *)
+        (* subsume structure.                                                                            *)
+        (* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! *)
+        val (_,dc) = Subsume.extractDeleted (subsume,[])
+        (* filter out those clauses subsumed by top level clauses or subsumed by clauses *)
+        (* on the same level.                                                            *)
+        fun filter [] fdc = ([],fdc)
+         |  filter ((scl,cl)::rest) fdc =
+               let
+                  val level_scl = Clause.getLevel scl
+                  val level_cl = Clause.getLevel cl
+                  val discard = level_scl = 0 orelse level_scl = level_cl
+                in
+                  if discard then filter rest fdc else filter rest ((scl,cl)::fdc)
+                end
+        val (_,dc) = filter dc []
+        val subsume = getSubsume active
+        val subsume = Subsume.addDeleted (subsume,dc)
+        val active = updateSubsume active subsume
+        (* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! *)
         val (active,cls) = extract_rewritables active
       in
         factor' active acc cls
@@ -1173,36 +1378,124 @@ fun new parameters {axioms,conjecture} =
         conjecture = List.mapPartial (total Clause.arith) conjecture})
     end;
 
+
+
+
+
+(* DEBUG *)
+fun printSubsumedClauses active=
+   let
+       fun printSub (scl,cl) =
+          "Subsuming clause : \n" ^ Print.toString Clause.pp scl ^ "\nSubsumed Clause : \n" ^ Print.toString Clause.pp cl ^ "\n"
+       fun printAllSub [] = "\n++++++++++++++++++++++++++\n"
+        |  printAllSub (sp::sps) =
+              printSub sp ^ printAllSub sps
+       val (_,dc) = extractDeleted active
+       val s = "\nSubsuming and Subsumed clauses : \n+++++++++++++++++++++++++++\n" ^ printAllSub dc
+    in
+       print s
+    end    
+(* END DEBUG *)    
+
 (* ------------------------------------------------------------------------- *)
 (* Add a clause into the active set and deduce all consequences.             *)
 (* ------------------------------------------------------------------------- *)
 
 fun add active cl =
-  case simplifyActive maxSimplify active cl of
-    NONE => (active,[])
-  | SOME cl' =>
-  case cases_split_clause cl' of
-    SOME cls => (active, cls)
-  | NONE => 
+  let
+    val (scl,subs) = simplifyActive maxSimplify active cl
+    (* add the pair of scl and cl to the deleted clauses in subs - the labels should *)
+    (* be correct because both units and rewrite call Thm.resolve.                   *)
+    (* NB this code is redundant in add because add is only called when backtrack    *)
+    (* case splitting is NOT used - the separated out parts of add in the functions  *)
+    (* below are used instead, but I've left the code here incase add is reinstated. *)
+    val subs = case scl of
+                     NONE => subs
+                 |   SOME cl' => if (Clause.equalThms cl cl') then subs
+                                 else
+                                     Subsume.addDeleted (subs,[(cl',cl)])
+    val active = updateSubsume active subs
+  in
+    case scl of
+      NONE => (active,[])
+    | SOME cl' =>
+      (* Apply LP splitting if it is set *)
+      case cases_split_clause cl' of
+          SOME cls => (active, cls)
+        | NONE => 
       if Clause.isContradiction cl' then (active,[cl'])
       else if not (Clause.equalThms cl cl') then factor active [cl']
       else
         let
   (*MetisTrace2
-	    val () = Print.trace Clause.pp "Active.add: cl" cl
+           val () = Print.trace Clause.pp "Active.add: cl" cl
   *)
-	    val active = addClause active cl
-	    val cl = Clause.freshVars cl
-	    val cls = deduce active cl
-	    val _ = chatting 2 andalso 
-		    chat ("deduce active clauses: " ^ Int.toString (length cls))
-	    val (active,cls) = factor active cls
+           val active = addClause active cl
+           val cl = Clause.freshVars cl
+           val cls = deduce active cl
+          (* need to actively check for splits as this code has been moved  *)
+          (* within deduce. Unfortunately rev is called twice but the lists *)
+          (* should be short so the overhead is trivial.                    *)
+           val cls = check_for_splits cl (rev cls)
+           val _ = chatting 2 andalso 
+	           chat ("deduce active clauses: " ^ Int.toString (length cls))
+           val (active,cls) = factor active cls
   (*MetisTrace2
 	    val ppCls = Print.ppList Clause.pp
 	    val () = Print.trace ppCls "Active.add: cls" cls
   *)
-	  in
-	    (active, List.mapPartial (total Clause.arith) cls)
-        end;
+       in
+          (active, List.mapPartial (total Clause.arith) cls)
+       end
+    end;
 
+(* -------------------------------------------------------------------------*)
+(* Code to separate simplification/factoring from adding/deducing/factoring *)
+(* to allow clause splitting to take place only if simplification hasn't    *)
+(* happened. Messy but not as messy as other solutions such as adding the   *)
+(* split stack etc to the Active structure.                     JPB 25.3.11 *)
+(* -------------------------------------------------------------------------*)
+(* 26.4.11 further split to allow simplification to be separate from the    *)
+(* factoring stage.  This makes more sense, and in particular allows the    *)
+(* splitting of a simplified clause.                                        *)
+fun simplify active cl =
+let
+    val (scl,subs) = simplifyActive maxSimplify active cl
+
+    (* add the pair of scl and cl to the deleted clauses in subs - the labels should *)
+    (* be correct because both units and rewrite call Thm.resolve.                   *)
+    val subs = case scl of
+                     NONE => subs
+                 |   SOME cl' => if (Clause.equalThms cl cl') then subs
+                                 else
+                                     Subsume.addDeleted (subs,[(cl',cl)])
+    val active = updateSubsume active subs
+in
+   (active,scl)
 end
+
+fun factorOnly active cl =
+      if Clause.isContradiction cl then (active,[cl]) else factor active [cl];
+
+
+(* The following should only be called for clauses that don't simplify. *)
+fun addAndFactor active cl =
+  let
+    val cls = check_for_splits cl []
+  in
+    if not (null cls) then
+        (active, List.mapPartial (total Clause.arith) cls)
+    else
+        let  
+             val active = addClause active cl
+             val cl = Clause.freshVars cl
+             val cls = deduce active cl
+             val (active,cls) = factor active cls
+        in
+              (active, List.mapPartial (total Clause.arith) cls)
+        end
+  end
+
+
+
+end (* of module Active.sml *)

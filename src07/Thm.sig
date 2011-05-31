@@ -2,6 +2,7 @@
 (* A LOGICAL KERNEL FOR FIRST ORDER CLAUSAL THEOREMS                         *)
 (* Copyright (c) 2001 Joe Hurd, distributed under the GNU GPL version 2      *)
 (* ========================================================================= *)
+(* Added functions for use with clause labels JPB *)
 
 signature Thm =
 sig
@@ -18,6 +19,10 @@ type thm
 
 type clause = LiteralSet.set
 
+type clauseDistance = real
+
+type clauseLabel = int list
+
 datatype inferenceType =
     Axiom
   | Assume
@@ -30,12 +35,28 @@ datatype inferenceType =
   | Decision
   | Split
   | Cases
+  | CaseSplit (* JPB *)
 
 type inference = inferenceType * thm list
+
+
+val clauseDistance : thm -> clauseDistance
+
+val setClauseDistance : clauseDistance -> thm -> thm
+
+val clauseLabel : thm -> clauseLabel
 
 val clause : thm -> clause
 
 val inference : thm -> inference
+
+val parents : thm -> thm list
+
+val setParents : thm -> thm list -> thm
+
+(* hidden lits from case splitting *)
+
+val restoreHiddenLits : thm -> (Literal.literal IntMap.map) -> thm
 
 (* Tautologies *)
 
@@ -91,6 +112,12 @@ val pp : thm Print.pp
 
 val toString : thm -> string
 
+val inferenceToString : (inferenceType * thm list) -> string
+
+val familyTree : thm -> unit
+
+val labelToString : clauseLabel -> string
+
 (* ------------------------------------------------------------------------- *)
 (* Primitive rules of inference.                                             *)
 (* ------------------------------------------------------------------------- *)
@@ -104,6 +131,12 @@ val toString : thm -> string
 val axiom : clause -> thm
 val split : clause -> thm list -> thm
 val cases : clause -> thm list -> thm
+val caseSplit : clause -> thm list -> thm
+val leftCaseSplit : clause -> thm list -> thm
+val rightCaseSplit : thm -> thm -> thm -> thm
+val mergeCaseSplit : thm -> thm -> thm
+val negCaseSplit : clause -> thm -> thm
+
 
 (* ------------------------------------------------------------------------- *)
 (*                                                                           *)
@@ -168,4 +201,23 @@ val arith : thm -> thm
 
 val decision : clause -> thm list -> thm
 
+(* ------------------------------------------------------------------------- *)
+(*                                                                           *)
+(* Merging clauseLabels - these should be ordered int lists (sets with       *)
+(* no repeated elements).                                                    *)
+(*                                                                           *)
+(* ------------------------------------------------------------------------- *)
+
+val mergeLabels : clauseLabel -> clauseLabel -> clauseLabel
+
+val mergeTheoremListLabels : thm list -> clauseLabel
+
+val updateLabel : clauseLabel -> thm -> thm
+
+val getLevel : thm -> int
+
+val addLevelToLabel : int -> thm -> thm
+val removeTopLevelFromLabel : thm -> thm
+
+val labelsDifferent : thm -> thm -> bool
 end

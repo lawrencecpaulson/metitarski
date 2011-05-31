@@ -2,6 +2,9 @@
 (* SUBSUMPTION CHECKING FOR FIRST ORDER LOGIC CLAUSES                        *)
 (* Copyright (c) 2002-2006 Joe Hurd, distributed under the GNU GPL version 2 *)
 (* ========================================================================= *)
+(* Extended by JPB 22.2.11 to record subsumed clauses - this is needed with  *)
+(* splitting where backtracking may lead to clauses being restored.          *)
+(* ------------------------------------------------------------------------- *)
 
 structure Subsume :> Subsume =
 struct
@@ -77,7 +80,9 @@ end;
 
 datatype 'a subsume =
     Subsume of
-      {empty : (Thm.clause * Subst.subst * 'a) list,
+      {added : 'a list, (* For debug, a list of all clauses added *)
+       deleted : ('a * 'a) list, (* the first 'a is the subsuming clause and the second is the subsumed clause *)
+       empty : (Thm.clause * Subst.subst * 'a) list,
        unit : (Literal.literal * Thm.clause * 'a)  LiteralNet.literalNet,
        nonunit :
          {nextId : clauseId,
@@ -85,9 +90,12 @@ datatype 'a subsume =
           fstLits : (clauseId * clauseLength) LiteralNet.literalNet,
           sndLits : (clauseId * clauseLength) LiteralNet.literalNet}};
 
+
 fun new () =
     Subsume
-      {empty = [],
+      {added = [],
+       deleted = [],
+       empty = [],
        unit = LiteralNet.new {fifo = false},
        nonunit =
          {nextId = 0,
@@ -95,22 +103,27 @@ fun new () =
           fstLits = LiteralNet.new {fifo = false},
           sndLits = LiteralNet.new {fifo = false}}};
 
-fun size (Subsume {empty, unit, nonunit = {clauses,...}}) =
+fun added (Subsume{added,...}) = added;
+
+fun size (Subsume {added,deleted, empty, unit, nonunit = {clauses,...}}) =  (* for the time being deleted does not contribute to size *)
     length empty + LiteralNet.size unit + IntMap.size clauses;
       
-fun insert (Subsume {empty,unit,nonunit}) (cl',a) =
+fun insert (Subsume {added,deleted,empty,unit,nonunit}) (cl',a) =
+  let
+    (* val added = a::added *) val added = added
+  in
     case sortClause cl' of
       [] =>
       let
         val empty = (cl',Subst.empty,a) :: empty
       in
-        Subsume {empty = empty, unit = unit, nonunit = nonunit}
+        Subsume {added = added,deleted = deleted, empty = empty, unit = unit, nonunit = nonunit}
       end
     | [lit] =>
       let
         val unit = LiteralNet.insert unit (lit,(lit,cl',a))
       in
-        Subsume {empty = empty, unit = unit, nonunit = nonunit}
+        Subsume {added = added,deleted = deleted, empty = empty, unit = unit, nonunit = nonunit}
       end
     | fstLit :: (nonFstLits as sndLit :: otherLits) =>
       let
@@ -128,10 +141,11 @@ fun insert (Subsume {empty,unit,nonunit}) (cl',a) =
         val nonunit = {nextId = nextId, clauses = clauses,
                        fstLits = fstLits, sndLits = sndLits}
       in
-        Subsume {empty = empty, unit = unit, nonunit = nonunit}
-      end;
+        Subsume {added = added,deleted = deleted, empty = empty, unit = unit, nonunit = nonunit}
+      end
+    end;
 
-fun filter pred (Subsume {empty,unit,nonunit}) =
+fun filter pred (Subsume {added,deleted,empty,unit,nonunit}) =
     let
       val empty = List.filter (pred o #3) empty
 
@@ -154,12 +168,46 @@ fun filter pred (Subsume {empty,unit,nonunit}) =
               end
           end
     in
-      Subsume {empty = empty, unit = unit, nonunit = nonunit}
+      Subsume {added = added,deleted = deleted, empty = empty, unit = unit, nonunit = nonunit}
     end;
 
 fun toString subsume = "Subsume{" ^ Int.toString (size subsume) ^ "}";
 
 fun pp subsume = Print.ppMap toString Print.ppString subsume;
+
+(* function to update the list of subsuming and subsumed clauses for use *)
+(* with backtracking arising from splitting                              *)
+fun updateDeleted (Subsume {added,deleted,empty,unit,nonunit}) (_,_,scl) cl =
+    let
+        val deleted =  (scl,cl)::deleted
+    in
+      Subsume {added = added, deleted = deleted, empty = empty, unit = unit, nonunit = nonunit}
+    end;
+
+(* function to extract subsumed clauses *)
+fun extractDeleted (Subsume {added,deleted,empty,unit,nonunit},deletedClauses) =
+    let
+       fun transfer ([],dc) = ([],dc)
+         | transfer (((scl,cl)::rest),dc) =
+               let
+                   val dc = (scl,cl)::dc
+               in
+                   transfer(rest,dc)
+               end
+        val (deleted,deletedClauses) = transfer (deleted,deletedClauses)
+     in
+        (Subsume {added = added,deleted = deleted, empty = empty, unit = unit, nonunit = nonunit}, deletedClauses)
+     end
+
+(* function to add a list of deleted clauses to those already in the structure *)
+fun addDeleted (Subsume {added,deleted,empty,unit,nonunit},deletedClauses) =
+    let
+       fun transfer ([],dc) = ([],dc)
+        |  transfer (((scl,cl)::rest),dc) = transfer(rest, ((scl,cl)::dc))
+       val (deletedClauses,deleted) = transfer (deletedClauses,deleted)
+    in
+       (Subsume {added = added, deleted = deleted, empty = empty, unit = unit, nonunit = nonunit})
+    end
 
 (* ------------------------------------------------------------------------- *)
 (* Subsumption checking.                                                     *)
@@ -207,7 +255,8 @@ in
 end;
 
 local
-  fun emptySubsumes pred empty = List.find pred empty;
+ (* fun emptySubsumes pred empty = List.find pred empty;  removed as was causing problems in the splitting/backtracking case *)
+ (* replaced with...*) fun emptySubsumes pred empty = NONE;
 
   fun unitSubsumes pred unit =
       let
@@ -252,9 +301,9 @@ local
         Set.firstl subCl' cands
       end;
 
-  fun genSubsumes pred (Subsume {empty,unit,nonunit}) max cl =
+  fun genSubsumes pred (Subsume {added,deleted,empty,unit,nonunit}) max cl =
       case emptySubsumes pred empty of
-        s as SOME _ => s
+        s as SOME _ =>  s 
       | NONE =>
         if max = SOME 0 then NONE
         else
@@ -268,50 +317,39 @@ local
               else nonunitSubsumes pred nonunit max cl
           end;
 in
-  fun subsumes pred subsume cl = genSubsumes pred subsume NONE cl;
+  fun subsumes pred subs th xcl = 
+    let
+       val s = genSubsumes pred subs NONE (Thm.clause th)
+       val subs = if (Option.isSome s) then (updateDeleted subs (Option.valOf s) xcl)
+                     else subs
+    in
+       (s, subs)
+    end;
+        
 
-  fun strictlySubsumes pred subsume cl =
-      genSubsumes pred subsume (SOME (LiteralSet.size cl)) cl;
+  fun strictlySubsumes pred subs th xcl =
+    let
+      val s = genSubsumes pred subs (SOME (LiteralSet.size (Thm.clause th))) (Thm.clause th)
+      val subs = if (Option.isSome s) then (updateDeleted subs (Option.valOf s) xcl)
+                    else subs
+    in
+      (s, subs)
+    end;
 end;
 
-(*MetisTrace4
-val subsumes = fn pred => fn subsume => fn cl =>
-    let
-      val ppCl = LiteralSet.pp
-      val ppSub = Subst.pp
-      val () = Print.trace ppCl "Subsume.subsumes: cl" cl
-      val result = subsumes pred subsume cl
-      val () =
-          case result of
-            NONE => trace "Subsume.subsumes: not subsumed\n"
-          | SOME (cl,sub,_) =>
-            (Print.trace ppCl "Subsume.subsumes: subsuming cl" cl;
-             Print.trace ppSub "Subsume.subsumes: subsuming sub" sub)
-    in
-      result
-    end;
+fun isSubsumed subs th xcl = 
+   let
+      val (s,subs) = subsumes (K true) subs th xcl
+   in
+      ((Option.isSome s), subs)
+   end;
 
-val strictlySubsumes = fn pred => fn subsume => fn cl =>
-    let
-      val ppCl = LiteralSet.pp
-      val ppSub = Subst.pp
-      val () = Print.trace ppCl "Subsume.strictlySubsumes: cl" cl
-      val result = strictlySubsumes pred subsume cl
-      val () =
-          case result of
-            NONE => trace "Subsume.subsumes: not subsumed\n"
-          | SOME (cl,sub,_) =>
-            (Print.trace ppCl "Subsume.subsumes: subsuming cl" cl;
-             Print.trace ppSub "Subsume.subsumes: subsuming sub" sub)
-    in
-      result
-    end;
-*)
-
-fun isSubsumed subs cl = Option.isSome (subsumes (K true) subs cl);
-
-fun isStrictlySubsumed subs cl =
-    Option.isSome (strictlySubsumes (K true) subs cl);
+fun isStrictlySubsumed subs th xcl =
+   let
+      val (s,subs) = strictlySubsumes (K true) subs th xcl
+   in
+      ((Option.isSome s), subs)
+   end;
 
 (* ------------------------------------------------------------------------- *)
 (* Single clause versions.                                                   *)

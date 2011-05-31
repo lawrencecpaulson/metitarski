@@ -46,4 +46,9 @@ val match : units -> Literal.literal -> (unitThm * Subst.subst) option
 
 val reduce : units -> Rule.rule
 
+(* ---------------------------------------------------------------- *)
+(* Filtering function to allow the removal of units on backtracking *)
+(* ---------------------------------------------------------------- *)
+val filter : units -> (unitThm -> bool) -> units
+
 end

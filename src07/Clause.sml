@@ -2,6 +2,9 @@
 (* CLAUSE = ID + THEOREM                                                     *)
 (* Copyright (c) 2002-2004 Joe Hurd, distributed under the GNU GPL version 2 *)
 (* ========================================================================= *)
+(* Modified by JPB to add function subsumesAtSplitLevel which is of type     *)
+(* option int rather than boolean.                     31/1/11               *)
+(* ========================================================================= *)
 
 structure Clause :> Clause =
 struct
@@ -89,6 +92,46 @@ fun isGround cl = LiteralSet.all Literal.isGround (literals cl);
 fun isTautology (Clause {thm,...}) = Thm.isTautology thm;
 
 fun isContradiction (Clause {thm,...}) = Thm.isContradiction thm;
+
+(* Some functions for use with clause labels *)
+
+fun clauseDistance cl = Thm.clauseDistance (thm cl);
+
+fun setClauseDistance distance (Clause{parameters,id,thm}) = Clause{parameters=parameters,id=id,thm = (Thm.setClauseDistance distance thm)};
+
+fun setClauseListDistance distance cls =
+  let
+     fun sCLD [] set = rev set
+      |  sCLD (cl::rest) set = sCLD rest ((setClauseDistance distance cl)::set)
+  in
+     sCLD cls []
+  end;
+
+fun clauseLabel cl = Thm.clauseLabel (thm cl);
+
+fun clauseLabelLength cl = List.length (clauseLabel cl);
+
+fun updateLabel (Clause {parameters,id,thm}) label =
+    Clause {parameters = parameters, id = id, thm = (Thm.updateLabel label thm)}; 
+
+fun getLevel (Clause {parameters,id,thm}) = Thm.getLevel thm;
+
+fun addLevelToLabel level (Clause {parameters,id,thm}) =
+    Clause {parameters = parameters, id = id, thm = Thm.addLevelToLabel level thm}; 
+
+fun labelsDifferent cl cl' = Thm.labelsDifferent (thm cl) (thm cl');
+
+fun rightCaseSplit (Clause{parameters,id,thm}) leafMarker parent =
+   let
+       val thm = Thm.rightCaseSplit thm leafMarker parent
+   in
+       Clause{parameters=parameters,id=id, thm=thm}
+   end
+
+
+
+
+
 
 (* ------------------------------------------------------------------------- *)
 (* The term ordering is used to cut down inferences.                         *)
@@ -212,7 +255,11 @@ end;
 (* ------------------------------------------------------------------------- *)
 
 fun subsumes (subs : clause Subsume.subsume) cl =
-    Subsume.isStrictlySubsumed subs (literals cl);
+    Subsume.isStrictlySubsumed subs (thm cl) cl;
+
+
+            
+
 
 (* ------------------------------------------------------------------------- *)
 (* Simplifying rules: these preserve the clause id.                          *)
@@ -264,9 +311,11 @@ fun rewrite rewr (cl as Clause {parameters,id,thm}) =
 
 fun arith cl = (*LCP*)
   let val Clause {parameters, thm = th, ...} = cl
-      val (th',changed) = Thm.arith_with_flag th
-      val _ = chatting 2 andalso changed andalso
-              chat ("Simplified " ^ Thm.toString th ^ "\n  to       " ^ Thm.toString th' ^ "\n")
+      val (th',changed) = Thm.arith_with_flag th 
+      val _ = chatting 2 andalso 
+              (changed orelse
+               chat ("\nNormalized " ^ Thm.toString th ^ 
+                     "\n  Result:  " ^ Thm.toString th' ^ "\n"))
   in  if changed then Clause {parameters = parameters, id = newId (), thm = th'} 
                 else cl   
   end;
@@ -386,5 +435,38 @@ fun paramodulate (cl1,lit1,ort1,tm1) (cl2,lit2,path2,tm2) =
         raise Error err
       end;
 *)
+
+(* function to negate a ground clause leading to a list of new clauses from   *)
+(* the negated literals - this is for use in splitting where the left         *)
+(* is negated and added to the clause set when it has led to the empty        *)
+(* clause - normally the left split will only be one literal anyway.          *)
+(* The return is clause list option, returning NONE if the clause is not      *)
+(* ground.                                                                    *)
+(* emptyCl is the empty clause (as a thm) that closed the left split branch.  *)
+(* JPB 17.2.11                                                                *)
+fun negateClauseIfGround cl emptyCl =
+   let
+       val Clause {parameters, ...} = cl
+       val clLits = LiteralSet.toList (literals cl)
+       fun checkGround [] = true
+         | checkGround (l::ls) =
+              if Literal.isGround (l) then checkGround ls else false
+       fun process [] cls = cls
+         | process (lit::lits) cls =
+           let
+              val nlit = Literal.negate lit
+              val lset = LiteralSet.fromList [nlit]
+              val thm = Thm.negCaseSplit lset emptyCl
+              val ncl = Clause {parameters = parameters, id = newId (), thm = thm}
+           in
+              process lits (ncl::cls)
+           end
+    in
+       if (checkGround clLits) then SOME (process clLits []) else NONE
+    end
+ 
+              
+              
+
 
 end

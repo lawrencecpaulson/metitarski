@@ -2,6 +2,10 @@
 (* THE WAITING SET OF CLAUSES                                                *)
 (* Copyright (c) 2002-2007 Joe Hurd, distributed under the GNU GPL version 2 *)
 (* ========================================================================= *)
+(* Modified to allow lazy deleting of clauses no longer valid because of     *)
+(* dependence on a split that has been deleted.         JPB 1.2.11           *)
+(* ========================================================================= *)
+(* modified 22.3.11 to allow clauses to be added to the front of the Queue   *)
 
 signature Waiting =
 sig
@@ -37,6 +41,7 @@ type parameters =
      {symbolsWeight : weight,
       variablesWeight : weight,
       literalsWeight : weight,
+      labelWeight : weight,
       models : modelParameters list}
 
 (* ------------------------------------------------------------------------- *)
@@ -46,6 +51,8 @@ type parameters =
 type waiting
 
 type distance = real
+
+(* type deletedSplits *)
 
 (* ------------------------------------------------------------------------- *)
 (* Basic operations.                                                         *)
@@ -71,10 +78,22 @@ val maxweight_used : real ref    (*LCP*)
 
 val add : waiting -> distance * Clause.clause list -> waiting
 
+val addToFrontOfQueue : Clause.clause -> waiting -> waiting
+
 (* ------------------------------------------------------------------------- *)
 (* Removing the lightest clause.                                             *)
 (* ------------------------------------------------------------------------- *)
 
 val remove : waiting -> ((real * (distance * Clause.clause)) * waiting) option
                          (*LCP*)
+
+val removeIfValid : waiting -> ((real * (distance * Clause.clause)) * waiting) option
+  (* removes the next clause that does not depend on a deleted split  JPB *)
+
+val deleteClauses : int -> waiting -> waiting 
+
+
+(* DEBUG CODE *)
+val printDeletedSplits : waiting -> string -> waiting
+
 end
