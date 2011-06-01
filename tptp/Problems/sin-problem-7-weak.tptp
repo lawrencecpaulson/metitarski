@@ -5,7 +5,7 @@ fof(sin_problem_7,conjecture, ! [X,Y] : ((0 <= X & X < Y & Y <= pi/2) => X/Y <= 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.4.1: If 0 <= a < b <= pi/2, then a/b <= sin a / sin b <= pi/2 a/b
 
-% SLOW, Processor time: 142 = 61 (Metis) + 81 (QEPCAD)
+% SLOW, Processor time: 142s = 61 (Metis) + 81 (QEPCAD)
 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').
