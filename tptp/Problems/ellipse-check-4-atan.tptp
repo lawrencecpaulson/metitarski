@@ -1,0 +1,13 @@
+% W. Denman, M. H. Zaki, S. Tahar and L. Rodrigues. 
+% Towards Flight Control Verification using Automated Theorem Proving. 
+% In M. Bobaruet al., editors, Nasa Formal Methods, Springer LNCS 6617 (2011), pages 89-100.
+
+%---- Rudder input and response  ---  same as ellipse-check-3, but over a different interval
+
+% This weak variant proves the theorem for the second term of the formula
+
+fof(aeronautical,conjecture, ![X] : ((0.76 < X & X < 1.05) =>  (3.14+arctan(0.2*(0.49*10^28*X^8+0.60*10^29*X^6-0.10*10^30*X^4+0.239*10^30*X^2-0.161*10^12+0.53*10^13*X^10)/(X*(0.37*10^27*X^8+0.45*10^28*X^6-0.89*10^28*X^4+0.369*10^28*X^2-0.96*10^26))))^2/(3.14*0.205)^2 > 1)).
+
+include('Axioms/general.ax').
+include('Axioms/atan-lower.ax').
+include('Axioms/atan-upper.ax').
