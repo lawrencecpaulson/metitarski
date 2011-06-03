@@ -1473,16 +1473,19 @@ local
         (r,tms)
       end;
 
-    fun makeDecimal (a, NONE) = Rat.rat_of_intinf (Option.valOf (IntInf.fromString a))
-      | makeDecimal (a, SOME ((), b)) =
+    fun makeDecimal (a,b) =
 	  let val n = String.size b
 	      val i = Option.valOf (IntInf.fromString a)
 	      val j = Option.valOf (IntInf.fromString b)
 	      val tenn = Useful.exp op* 10 n 1
 	  in  Rat.rat_of_quotient (i*tenn+j, tenn)  end; 
+
+    fun makeOptDecimal (a, NONE) = Rat.rat_of_intinf (Option.valOf (IntInf.fromString a))
+      | makeOptDecimal (a, SOME ((), b)) = makeDecimal (a,b); 
   
     fun decimalParser input =
-	(numberParser ++ optional ((punctParser #".") ++ numberParser) >> makeDecimal
+	(numberParser ++ optional ((punctParser #".") ++ numberParser) >> makeOptDecimal ||
+	 punctParser #"." ++ numberParser >> (fn ((),b) => makeDecimal ("0",b))
 	) input
   
     fun termParser mapping input =
