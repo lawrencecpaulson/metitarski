@@ -114,7 +114,7 @@ foreach my $file (@ARGV) {
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
       $outcome = "gave up" if (/status GaveUp/);
       $outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
-      $outcome = "error" if (/status SyntaxError/ || /ERROR/);
+      $outcome = "ERROR" if (/status SyntaxError/ || /ERROR/);
       $cputime = "$1" if (/Processor time:\s+([0-9.]+)/);
       $qepcadtime = "$1" if (/\s+([0-9.]+) \(QEPCAD\)/);
       $wgt = $1 if (/Maximum weight in proof search:\s+([0-9]+)/);
@@ -170,7 +170,7 @@ while (<TmpLog>) {
   tr/\x00\x80-\xFF//d;  #delete any non-printing characters! (caused by file corruption)
   my ($probname,$outcome,$cputime,$qepcadtime,$wgt) =
       /([^;\s]+);([\w\s]+);([\d.]+);([\d.]+);([\d]+)/;
-  next if (/ERROR/ or not (defined($probname)));
+  next if (not (defined($probname)));
   print $probname, "; ", $outcome;
   printf $cputime_fmt, $cputime if ($outcome eq "proved");
   printf "$cputime_fmt (QEPCAD)", $qepcadtime if (defined $cputime and $qepcadtime > 1 + $cputime/3);
