@@ -210,7 +210,7 @@ fun freeVars (Thm (_,_,cl,_)) = LiteralSet.freeVars cl;
 (* Pretty-printing.                                                          *)
 (* ------------------------------------------------------------------------- *)
 
-fun distanceToString d = "[D:" ^ (Real.toString d) ^ "]";
+fun distanceToString d = "[D:" ^ (realToString 1 d) ^ "]";
 
 fun labelToString [] = ""
   | labelToString label =

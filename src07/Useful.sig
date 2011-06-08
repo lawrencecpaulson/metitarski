@@ -267,6 +267,8 @@ val alignTable : columnAlignment list -> string list list -> string list
 (* Reals.                                                                    *)
 (* ------------------------------------------------------------------------- *)
 
+val realToString : int -> real -> string
+
 val percentToString : real -> string
 
 val pos : real -> real

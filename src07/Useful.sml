@@ -639,7 +639,8 @@ end;
 (* Reals.                                                                    *)
 (* ------------------------------------------------------------------------- *)
 
-val realToString = Real.toString;
+(*Real number formatting with the specified number of decimal digits*)
+fun realToString d = Real.fmt (StringCvt.FIX (SOME d));
 
 fun percentToString x = Int.toString (Real.round (100.0 * x)) ^ "%";
 
