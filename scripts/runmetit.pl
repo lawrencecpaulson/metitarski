@@ -68,7 +68,11 @@ open (TMPFILE, ">:unix", $tmpfilename) or die "Can't create the tmp file: $!";
 my $proofdir = "Proofs$file_labels";
 mkdir $proofdir, 0755 or die "Can't make the proof directory, $proofdir$: $!" if ($proofs);
 my $proofpresent=0;
-my $timelim2 = 2*$timelim;
+
+#MetiTarski has a time-limit option...
+#    but if it fails, this script checks both processor and clock time.
+my $timelimElapsed = 2*$timelim+5;
+my $timelimPlus = $timelim+5;
 
 #Signal handling
 $SIG{'HUP'} = 'IGNORE';
@@ -85,7 +89,7 @@ sub clean_up {
 #Insert a call to gtimeout provided that utility can be found
 chomp (my $gtimeout = `which gtimeout`);
 if ($gtimeout) {
-  $gtimeout .= " $timelim2" ;
+  $gtimeout .= " $timelimElapsed" ;
 } else { 
   print "[Unable to find the gtimeout program. Consider installing GNU coreutils.]\n";
 }
@@ -100,7 +104,7 @@ my $manager = new Parallel::ForkManager( $maxthreads );
 foreach my $file (@ARGV) {
   my (@pathcomps)=split(/\//, $file);   #components of pathname: last is filename
   my ($probname)=split(/\./, $pathcomps[-1]);   #problem name is filename minus extension
-  my $outcome = "timed out";  my $cputime=0;  my $qepcadtime=0;  my $wgt=0;
+  my $outcome = "UNKNOWN";  my $cputime=0;  my $qepcadtime=0;  my $wgt=0;
   #Re-use of an old temporary file from an aborted run
   my $entry = defined($oldtmpfile) ? `grep '^$probname;' $oldtmpfile` : "";
   if ($entry =~ /[^;\s]+;[\w\s]+;[\d.]+;[\d.]+;[\d]+/) {
@@ -108,13 +112,14 @@ foreach my $file (@ARGV) {
     syswrite TMPFILE, "$entry"; 
   } else {
     $manager->start and next;
-    open Metit, "ulimit -S -t $timelim; $gtimeout $metit $switches $file |" or die "Can't launch metit: $!";
+    open Metit, "ulimit -S -t $timelimPlus; $gtimeout $metit $switches $file |" or die "Can't launch metit: $!";
     while (<Metit>) {
       unless ($probname =~ /^[-+$%\w]+/) { die "Invalid problem name: $probname" }
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
       $outcome = "gave up" if (/status GaveUp/);
+      $outcome = "timed out" if (/status Timeout/);
       $outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
-      $outcome = "ERROR" if (/status SyntaxError/ || /ERROR/);
+      $outcome = "ERROR" if (/status \w*Error/ || /ERROR/);
       $cputime = "$1" if (/Processor time:\s+([0-9.]+)/);
       $qepcadtime = "$1" if (/\s+([0-9.]+) \(QEPCAD\)/);
       $wgt = $1 if (/Maximum weight in proof search:\s+([0-9]+)/);
@@ -149,6 +154,7 @@ unlink $metit;
 
 my $nproblems=0;  #total number of problems
 my $nproved=0;    #number proved
+my $nerrs=0;      #number of errors
 my $cputime_fmt = ";%7.$decimals" . "f seconds";
 my $maxTime=0;
 my $totalTime=0;
@@ -177,6 +183,7 @@ while (<TmpLog>) {
   print ", max weight = $wgt" if ($outcome eq "proved" and $wgt > $maxweight * 0.8);
   print "\n";
   $nproblems++;
+  $nerrs++ if ($outcome eq "ERROR");
   if ($outcome eq "proved") {
     $nproved++;
     $totalTime+=$cputime;
@@ -208,6 +215,7 @@ if ($stdout) {
     $nproved, $nproblems, 100 * $nproved / $nproblems;
   print STDOUT "\nProved $nproved problems out of $nproblems\n";
   
+  print "\nERRORS in $nerrs problems!!\n\n" if ($nerrs);
   print "Elapsed time";
   printf " %d days", $day if ($day > 0);
   printf " %d:%02d:%02d\n", $hour, $min, $sec;
