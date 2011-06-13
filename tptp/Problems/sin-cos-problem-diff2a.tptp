@@ -10,5 +10,5 @@ include('Axioms/general.ax').
 include('Axioms/abs.ax').
 include('Axioms/sin.ax').
 include('Axioms/cos.ax').
-include('Axioms/sin-extended.ax').
-include('Axioms/cos-extended.ax').
+include('Axioms/sin-constant.ax').
+include('Axioms/cos-constant.ax').

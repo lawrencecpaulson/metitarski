@@ -1,8 +1,6 @@
 %---- Sine-Cosine Problem
 
-fof(sin_cos_problem_diff,conjecture, ![X] : (X != 0 => abs(-cos(X)/X + 3*sin(X)/X^2 + 6*cos(X)/X^3 - 6*sin(X)/X^4) < 1/4)).
-
-% Not provable: no hope of proving a result for all X with sin, cos bounds!
+fof(sin_cos_problem_diff,conjecture, ![X] : (X != 0 => abs(-cos(X)/X + 3*sin(X)/X^2 + 6*cos(X)/X^3 - 6*sin(X)/X^4) <= 1/4)).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities.
@@ -12,3 +10,5 @@ include('Axioms/general.ax').
 include('Axioms/abs.ax').
 include('Axioms/sin.ax').
 include('Axioms/cos.ax').
+include('Axioms/sin-constant.ax').
+include('Axioms/cos-constant.ax').
