@@ -68,9 +68,9 @@ The following options are the most important.
 --full
       includes variable instantiations in proofs
 --maxweight <positive integer>
-      sets the maximum weight of a retained clause (default 750).
+      sets the maximum weight of a retained clause (default 1000).
       Smaller values save memory but may cause MetiTarski to quit prematurely.
-      The maximum weight observed in any proof is 905.
+      The maximum weight observed in any proof is 1007.
 --qlimit <positive integer>
       specifies the maximum number of variables for QEPCAD
 -q or --quiet

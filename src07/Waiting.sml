@@ -194,7 +194,7 @@ end;
 (*Limiting the weight of retained clauses reduces memory usage, which can be critical
   when multiple jobs are executed. The maximum weight observed in a proof is 905.
   We choose a limit ample for the great majority of problems.*)
-val maxweight = ref 750.0;     
+val maxweight = ref 1000.0;     
 val maxweight_used = ref 0.0;
 
 fun set_maxweight w = maxweight := Real.fromInt w;
