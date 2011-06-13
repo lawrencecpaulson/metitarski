@@ -5,6 +5,8 @@
 
 fof(efi_b,conjecture, ! [X] : (0 < X => exp(ln(X)/X) <= 1.445)).
 
+% SLOW, 103s = 22 (Metis) + 81 (QEPCAD)
+
 include('Axioms/general.ax').
 include('Axioms/exp-upper.ax').
 include('Axioms/ln-upper.ax').

@@ -1,6 +1,6 @@
 %---- Derived from sin-problem-2
 
-fof(sqrt_1mcosq_2,conjecture, ! [X] : ((0 <= X & X <= 11) => sqrt(1 - cos(X)^2) <= X)).
+fof(sqrt_1mcosq_2,conjecture, ! [X] : ((0 < X & X < 11) => sqrt(1 - cos(X)^2) <= X)).
 
 include('Axioms/general.ax'). 
 include('Axioms/sqrt-general.ax').

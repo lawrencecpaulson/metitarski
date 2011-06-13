@@ -1,6 +1,6 @@
 %---- Absolute Value Problem
 
-fof(abs_problem_5,conjecture, ! [X] : ((-0.999 < X & X<=1200) => abs(ln(1+X)) <= abs(X)/sqrt(1+X)) ).
+fof(abs_problem_5,conjecture, ! [X] : ((-0.999 < X & X < 1200) => abs(ln(1+X)) <= abs(X)/sqrt(1+X)) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.

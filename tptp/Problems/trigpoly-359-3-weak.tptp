@@ -1,15 +1,9 @@
 %---- Trigonometric Polynomials
 
-fof(trig_poly_359,conjecture, (0 < X & X < 2) => -(sin(X) + sin(2*X)/2 + sin(3*X)/3) < 1 / sin(X/2)).
-% Processor time: 106.624 = 43.169 (Metis) + 63.454 (QEPCAD)
+fof(trig_poly_359,conjecture, (0 < X & X < 3) => abs(sin(X) + sin(2*X)/2 + sin(3*X)/3) <= 1 / sin(X/2)).
 
-%NO fof(trig_poly_359,conjecture, (0 < X & X < 2.5) => -(sin(X) + sin(2*X)/2 + sin(3*X)/3) < 1 / sin(X/2)).
-%NO fof(trig_poly_359,conjecture, (0 < X & X < 3) => -(sin(X) + sin(2*X)/2 + sin(3*X)/3) < 1 / sin(X/2)).
-
-% fof(trig_poly_359,conjecture, (0 < X & X < 2) => (sin(X) + sin(2*X)/2 + sin(3*X)/3) < 1 / sin(X/2)).
-% Processor time: 77.180 = 21.660 (Metis) + 55.520 (QEPCAD)
-
-%NO fof(trig_poly_359,conjecture, (0 < X & X < 2) => abs(sin(X) + sin(2*X)/2 + sin(3*X)/3) < 1 / sin(X/2)).
+% SLOW, 25s = 3 (Metis) + 22 (QEPCAD)
+% 2011-06-13: Much easier after weakening < to <=, even with abs and X up to 3!
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.5.9, page 250. (m=0, n=3)
 % for 0 < x < 2 pi, |\sum_{k=m+1}^{m+n} sin(kx)/k| < 1 / ((m+1) sin(x/2))

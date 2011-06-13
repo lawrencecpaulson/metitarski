@@ -1,6 +1,6 @@
 %---- Sine Problem
 
-fof(sin_problem_16,conjecture, ! [X,Y] : ((0 < X & X < Y & Y < 2.449) => sin(Y) / sin(X) < (0.02 + Y - Y^3/6 + Y^5/120) / (X - X^3/6 + X^5/120))).
+fof(sin_problem_16,conjecture, ! [X,Y] : ((0 < X & X < Y & Y < 2.449) => sin(Y) / sin(X) <= (0.02 + Y - Y^3/6 + Y^5/120) / (X - X^3/6 + X^5/120))).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities.

@@ -1,6 +1,6 @@
 %---- Sine Problem
 
-fof(sin_problem_1,conjecture, ! [X] : ((X != 0 & abs(X) < pi/2 - 10^-15) => 2/pi < sin(X) / X)).
+fof(sin_problem_1,conjecture, ! [X] : ((X != 0 & abs(X) < pi/2 - 10^-15) => 2/pi <= sin(X) / X)).
 
 % A PUZZLE: how can this theorem be proved when, with our bounds, the expression
 % pi/2 - 10^-15 can exceed the true value of pi/2? Above that value, the conclusion fails.

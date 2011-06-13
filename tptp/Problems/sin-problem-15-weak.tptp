@@ -1,6 +1,6 @@
 %---- Sine Problem
 
-fof(sin_problem_15,conjecture, ! [X,Y] : ((0 < X & X < Y & Y < 2.449) => (Y - Y^3/6)/(X - X^3/6) < 1/70 + sin(Y) / sin(X))).
+fof(sin_problem_15,conjecture, ! [X,Y] : ((0 < X & X < Y & Y < 2.449) => (Y - Y^3/6)/(X - X^3/6) <= 1/70 + sin(Y) / sin(X))).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities.

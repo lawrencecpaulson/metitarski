@@ -1,6 +1,6 @@
 %---- Sine Problem
 
-fof(sin_problem_16,conjecture, ! [X,S6] : ((0 < X & X < S6 & S6^2 < 6) => sin(S6) / sin(X) < (0.0001 + S6 - S6^3/6 + S6^5/120) / (X - X^3/6 + X^5/120))).
+fof(sin_problem_16,conjecture, ! [X,S6] : ((0 < X & X < S6 & S6^2 < 6) => sin(S6) / sin(X) <= (0.0001 + S6 - S6^3/6 + S6^5/120) / (X - X^3/6 + X^5/120))).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities.

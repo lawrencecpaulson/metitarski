@@ -1,6 +1,6 @@
 %---- Sine Problem
 
-fof(sin_index,conjecture, ! [X] : ((0 <= X & X <= 4) => abs(sin(X)^3) <= 0.05 + abs(sin(X)))).
+fof(sin_index,conjecture, ! [X] : ((0 < X & X < 4) => abs(sin(X)^3) <= 0.05 + abs(sin(X)))).
 
 % Source: LCP
 

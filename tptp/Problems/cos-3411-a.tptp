@@ -1,4 +1,4 @@
-fof(cos_problem_3411,conjecture, ![A] : ((0 <= A & A < 1.5707) => 2*(cos(A)-sin(A))^2 <= 0.1 + (cos(A+1) + sin(A+1))^2 + (cos(A-1) + sin(A-1))^2 )).
+fof(cos_problem_3411,conjecture, ![A] : ((0 < A & A < 1.5707) => 2*(cos(A)-sin(A))^2 <= 0.1 + (cos(A+1) + sin(A+1))^2 + (cos(A-1) + sin(A-1))^2 )).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic (3.4.11), page 237
 % Incredibly difficult!

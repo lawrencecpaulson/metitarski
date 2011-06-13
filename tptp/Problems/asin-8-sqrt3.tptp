@@ -1,6 +1,6 @@
 %---- Arcsin Problem
 
-fof(asin_8,conjecture, ! [X] : ((0 < X & X < 1) => arcsin(X) < 0.05 + 3.1416*(1.415 + 1/2)*(sqrt(1+X) - sqrt(1-X)) / (4 + sqrt(1+X) + sqrt(1-X)) )).
+fof(asin_8,conjecture, ! [X] : ((0 < X & X < 1) => arcsin(X) <= 0.05 + 3.1416*(1.415 + 1/2)*(sqrt(1+X) - sqrt(1-X)) / (4 + sqrt(1+X) + sqrt(1-X)) )).
 
 % 2011-01-18: extended the full interval (0,1), and tightened the gap.
 

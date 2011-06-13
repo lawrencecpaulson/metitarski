@@ -1,6 +1,6 @@
 %---- tan problem 
 
-fof(tan_1_1v,conjecture, ! [X] : ((0 <= X & X <= 0.95) => tan(X) <= tan(1)*tan(X*pi/4)) ).
+fof(tan_1_1v,conjecture, ! [X] : ((0 < X & X < 0.95) => tan(X) <= tan(1)*tan(X*pi/4)) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities, page 251.

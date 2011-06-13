@@ -1,9 +1,10 @@
 %---- tan problem in two variables
 
-fof(tan_2_2v,conjecture, ! [X,Y] : ((1 <= X & X < 1.25 & 1 <= Y & Y < 1.25) => tan(X)*tan(Y) <= 0.5 + tan(1)*tan(X*Y)) ).
+fof(tan_2_2v,conjecture, ! [X,Y] : ((1 < X & X < 1.25 & 1 < Y & Y < 1.25) => tan(X)*tan(Y) <= 0.5 + tan(1)*tan(X*Y)) ).
 
 % The two sides of the inequality appear to converge at both endpoints of the interval [0,1]
 % Even this weaker formulation has never been proved (10/2010).
+% 2011-06-13: ULTRA SLOW, 867 = 8 (Metis) + 859 (QEPCAD) for a 128-step proof
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities, page 251.

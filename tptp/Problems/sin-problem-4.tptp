@@ -1,6 +1,6 @@
 %---- Sine Problem
 
-fof(sin_problem_4,conjecture, ! [X] : ((0 < X & X < 1) => pi < sin (pi*X) / (X*(1-X)))).
+fof(sin_problem_4,conjecture, ! [X] : ((0 < X & X < 1) => pi <= sin (pi*X) / (X*(1-X)))).
 
 % Not provable because pi is not known exactly.
 

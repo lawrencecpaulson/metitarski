@@ -1,4 +1,4 @@
-fof(cos_problem_3410a,conjecture, ![X,Y] : ((-3 <= X & X <= 3 & -3 <= Y & Y <= 3) => cos(X-Y) >= -1.000001 )).
+fof(cos_problem_3410a,conjecture, ![X,Y] : ((-3 < X & X < 3 & -3 < Y & Y < 3) => cos(X-Y) >= -1.000001 )).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic (3.4.10), page 237
 

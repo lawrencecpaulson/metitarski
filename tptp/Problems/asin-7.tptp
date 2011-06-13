@@ -1,6 +1,6 @@
 %---- Arcsin Problem
 
-fof(asin_7,conjecture, ! [X] : ((0 < X & X < 0.99999) => arcsin(X) < pi*X / (2+sqrt(1-X^2)) )).
+fof(asin_7,conjecture, ! [X] : ((0 < X & X < 0.99999) => arcsin(X) <= pi*X / (2+sqrt(1-X^2)) )).
 
 % Mentioned below; credited to A. M. Fink, “Two inequalities” (1995).
 % Ling Zhu. New Inequalities of Shafer-Fink Type for Arc Hyperbolic Sine.

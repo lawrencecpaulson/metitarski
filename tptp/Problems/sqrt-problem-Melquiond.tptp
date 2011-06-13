@@ -1,7 +1,7 @@
 %---- Square Root Problem
 % Guillaume Melquiond, Proving Bounds on Real-Valued Functions with Computations, IJCAR 2008, 2-17.
 
-fof(sqrt_problem_Melquiond, conjecture, ! [X,Y] : ((3/2 <= X & X <= 2 & 1 <= Y & Y <= 33/32) => abs(sqrt(1 + X/sqrt(X+Y)) - 0.144*X - 1.18) <= 71/32768)).
+fof(sqrt_problem_Melquiond, conjecture, ! [X,Y] : ((3/2 < X & X < 2 & 1 < Y & Y < 33/32) => abs(sqrt(1 + X/sqrt(X+Y)) - 0.144*X - 1.18) <= 71/32768)).
 
 % Apparently very difficult and never proved (10/2010).
 

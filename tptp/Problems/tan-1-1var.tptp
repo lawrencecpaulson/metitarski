@@ -1,8 +1,9 @@
 %---- tan problem in two variables [simplified to one!]
 
-fof(tan_1_1v,conjecture, ! [X] : ((0 <= X & X <= 1.25) => tan(X)*tan(X) <= tan(1)*tan(X*X)) ).
+fof(tan_1_1v,conjecture, ! [X] : ((0 < X & X < 1.25) => tan(X)*tan(X) <= tan(1)*tan(X*X)) ).
 
 % Apparently very difficult and never proved (10/2010).
+% SZS status GaveUp: possibly needs sharper bounds
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities, page 251.

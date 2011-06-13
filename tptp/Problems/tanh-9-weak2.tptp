@@ -1,6 +1,6 @@
 %---- tanh Problem
 
-fof(tanh_9,conjecture, ! [X] : ((0 <= X & X <= 2) => (1 - tanh(X)^2)*sinh(X)*cosh(X) <= 1) ).
+fof(tanh_9,conjecture, ! [X] : ((0 < X & X < 2) => (1 - tanh(X)^2)*sinh(X)*cosh(X) <= 1) ).
 
 % Because sinh(2*X) = sinh(X)*cosh(X),  this problem is linked to tanh-8.
 

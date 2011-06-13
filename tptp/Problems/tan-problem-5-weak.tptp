@@ -1,6 +1,6 @@
 %---- Tan Problem
 
-fof(tan_problem_5,conjecture, ![X] : ((0.4 <= X & X < 1.4) => tan(X/2) <= sqrt(1 - cos(X))) ).
+fof(tan_problem_5,conjecture, ![X] : ((0.4 < X & X < 1.4) => tan(X/2) <= sqrt(1 - cos(X))) ).
 
 % Source: LCP
 

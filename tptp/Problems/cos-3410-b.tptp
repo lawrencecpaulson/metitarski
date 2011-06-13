@@ -1,4 +1,4 @@
-fof(cos_problem_3410a,conjecture, ![X,Y,Z] : ((-1.5 <= X & X <= 1.5 & -1.5 <= Y & Y <= 1.5 & -1.5 <= Z & Z <= 1.5) => cos(X-Y) + cos(X-Z) + cos(Y-Z) >= -1.51 )).
+fof(cos_problem_3410a,conjecture, ![X,Y,Z] : ((-1.5 < X & X < 1.5 & -1.5 < Y & Y < 1.5 & -1.5 < Z & Z < 1.5) => cos(X-Y) + cos(X-Z) + cos(Y-Z) >= -1.51 )).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic (3.4.10), page 237
 % This problem can be generalised to any number of variables.

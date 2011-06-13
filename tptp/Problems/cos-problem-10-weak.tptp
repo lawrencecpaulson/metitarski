@@ -1,6 +1,6 @@
 %---- Cosine Problem
 
-fof(cos_problem_10,conjecture, ! [X] : (3.002 <= X => (cos (pi/(X+1))^2) <= cos (pi/X)) ).
+fof(cos_problem_10,conjecture, ! [X] : (3.002 < X => (cos (pi/(X+1))^2) <= cos (pi/X)) ).
 
 % SUPER SLOW. Processor time: 400.078 = 31.523 (Metis) + 368.555 (QEPCAD)
 

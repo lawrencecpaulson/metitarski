@@ -1,6 +1,6 @@
 %---- Log Upper Bound Problem
 
-fof(log_upper_bound_problem_21,conjecture, ! [X] : (0 < X => ln(1 + 1/X) < 1/sqrt(X^2+X)) ).
+fof(log_upper_bound_problem_21,conjecture, ! [X] : (0 < X => ln(1 + 1/X) <= 1/sqrt(X^2+X)) ).
 
 % Probably not provable as X approaches zero: the argument of log approaches infinity
 % Also, the argument of sqrt approaches zero, where its bounds are inaccurate.

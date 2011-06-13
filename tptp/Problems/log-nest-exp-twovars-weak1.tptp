@@ -1,4 +1,4 @@
-fof(log_nest_exp_twovars,conjecture, ! [X,Y] : ((0 < X & -10 < Y & Y <= 2) => Y <= ln(X + 1.5 + exp(Y)))).
+fof(log_nest_exp_twovars,conjecture, ! [X,Y] : ((0 < X & -10 < Y & Y < 2) => Y <= ln(X + 1.5 + exp(Y)))).
 
 % Source: LCP. 2011-05-03: reduced padding from 10 to 1.5
 % ULTRA SLOW: 1414 secs = 6.1 (Metis) + 1407.9 (QEPCAD) [and a 628-step proof!]

@@ -1,6 +1,6 @@
 %---- Derived from sqrt-problem-7
 
-fof(sqrt_1mcosq_7,conjecture, ! [X,Y] : ((0.2 <= X & X < Y & Y <= 1.5) => X/Y <= 0.1 + sqrt((1 - cos(X)^2)) / sqrt((1 - cos(Y)^2)) )).
+fof(sqrt_1mcosq_7,conjecture, ! [X,Y] : ((0.2 < X & X < Y & Y < 1.5) => X/Y <= 0.1 + sqrt((1 - cos(X)^2)) / sqrt((1 - cos(Y)^2)) )).
 
 include('Axioms/general.ax').
 include('Axioms/sqrt-general.ax').
