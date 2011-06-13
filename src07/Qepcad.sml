@@ -80,12 +80,13 @@ val qepcad_abs_fm =
 
 fun varname x = "V" ^ no_underscores (Name.toString x);
 
-fun cons s lns = s :: lns;
+fun cons s (ln::lns) = (s^ln) :: lns
+  | cons s [] = [s];
 
 fun qepcad_print_term (t, lns) =
   case t of
     Term.Var x => cons (varname x) lns
-  | Term.Rat r => cons (Rat.toString r) lns
+  | Term.Rat r => (Rat.toString r) :: lns
   | Term.Fn (s,[]) => cons (no_underscores s) lns
   | Term.Fn("-",[tm]) => cons "(-" (qepcad_print_term (tm, cons ")" lns))
   | Term.Fn("^",[tm1,tm2]) => qepcad_print_term (tm1, cons "^" (qepcad_print_term (tm2, lns)))
@@ -94,7 +95,7 @@ fun qepcad_print_term (t, lns) =
   | Term.Fn("+",[tm1,tm2]) => qepcad_infix_term "+" tm1 tm2 lns
   | Term.Fn(a,_) => raise Error ("qepcad_print_term: no match for " ^ a)
 and qepcad_infix_term sym x y lns =
-       "(" :: qepcad_print_term (x, sym :: qepcad_print_term (y, cons ")" lns))
+       cons "(" (qepcad_print_term (x, cons sym (qepcad_print_term (y, cons ")" lns))))
 and qepcad_print_prod (Term.Fn("*",[tm1,tm2]), lns) =  (*avoiding needless parentheses*)
       qepcad_print_prod (tm1, cons " " (qepcad_print_prod (tm2,lns)))
   | qepcad_print_prod (Term.Rat r, lns) = cons ("(" ^ Rat.toString r ^ ")") lns
@@ -225,7 +226,22 @@ fun strings_in_stream ss is =
 
 fun await_string_in_stream s is = ignore (strings_in_stream [s] is);
 
+(*If the solution set is necessarily open, then the F-quantifier can be used:
+  "There exist infinitely many..."*)
+local open Formula
+in
+  fun isOpen False = true
+    | isOpen True = true
+    | isOpen (And(p,q))   = isOpen p andalso isOpen q
+    | isOpen (Or(p,q))    = isOpen p andalso isOpen q
+    | isOpen (Not (Atom ("<=", [_,_]))) = true
+    | isOpen (Not (Atom ("=", [_,_]))) = true
+    | isOpen _ = false
+end;
+
 fun exquant vars = String.concat (map (fn v => "(E " ^ v ^ ") ") vars);
+
+fun fexquant vars = String.concat (map (fn v => "(F " ^ v ^ ") ") vars);
 
 fun uquant vars = String.concat (map (fn v => "(A " ^ v ^ ") ") vars);
 
@@ -243,8 +259,9 @@ fun call_qepcad' xvars uvars Formula.False = true
    else
    let
      val varlist = string_tuple (xvars@uvars)
-     and fml = (exquant xvars ^ uquant uvars) :: fml_lines (fm, ["."])
-     val _ = chatting 2 andalso chat ("Calling QEPCAD\n" ^ varlist ^ ". " ^ 
+     and qnt = if null uvars andalso isOpen fm then fexquant xvars else exquant xvars ^ uquant uvars
+     val fml = qnt :: fml_lines (fm, ["."])
+     val _ = chatting 2 andalso chat ("Calling QEPCAD " ^ qnt ^ "\n " ^ 
                                       Formula.toString fm)
      val (proc,from_qep,to_qep) = open_qepcad();
      fun respond_to_prompt p ss = 
