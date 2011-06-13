@@ -2,6 +2,9 @@
 
 fof(sin_cos_problem_diff,conjecture, ![X] : (X != 0 => abs(-sin(X)/X - 3*cos(X)/X^2 + 6*sin(X)/X^3 - (6*(1-cos(X)))/X^4) <= 1/4)).
 
+% 2011-06-13: provable with |sin(x)| <= 1, |cos(x)| <= 1
+% SLOW: 25.5 seconds; 22.0 seconds (QEPCAD)
+
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities.
 % |(1 - cos(X)/X)^(n)| <= 1 / (n+1) for all X, integer n > 0

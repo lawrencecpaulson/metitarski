@@ -6,6 +6,8 @@ fof(sin_cos_problem_diff,conjecture, ![X] : (X != 0 => abs(-sin(X)/X - 2*cos(X)/
 % Trigonometric Function Inequalities.
 % |(sin(X)/X)^(n)| <= 1 / (n+1) for all X, integer n > 0 
 
+% 2011-06-13: provable with |sin(x)| <= 1, |cos(x)| <= 1
+
 include('Axioms/general.ax').
 include('Axioms/abs.ax').
 include('Axioms/sin.ax').
