@@ -573,7 +573,7 @@ end;
 (* ------------------------------------------------------------------------- *)
 
 (*For the Poly/ML signal structure, not the SML/NJ one. It will run AS A SEPARATE THREAD*)
-fun sig_xcpu_handler i = fail_cleanly "Processor time limit exceeded.\n"; 
+fun sig_xcpu_handler i = fail_cleanly "SZS status Timeout\nProcessor time limit exceeded.\n"; 
 fun sig_int_handler i  = fail_cleanly "Interrupt signal received.\n";
 fun sig_alrm_handler i = fail_cleanly "Alarm signal received.\n";
 
