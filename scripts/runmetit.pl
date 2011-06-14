@@ -136,6 +136,8 @@ foreach my $file (@ARGV) {
       }
     }
     close Metit;
+    #If QEPCAD crashed after exceeding the time limit, the outcome is a timeout!
+    $outcome = "timed out" if ($outcome eq "ERROR" && $qepcadtime * 1.05 > $timelim);
     print STDOUT ($outcome eq "proved" ? "$probname " : "($probname) ");
     #syswrite: trying to prevent a race condition
     syswrite TMPFILE, "$probname;$outcome;$cputime;$qepcadtime;$wgt\n"; 
