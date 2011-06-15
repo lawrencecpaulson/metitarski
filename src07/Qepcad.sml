@@ -121,14 +121,14 @@ in
   fun fml_lines (False,lns) = cons "FALSE" lns
     | fml_lines (True,lns)  = cons "TRUE" lns
     | fml_lines (Atom (p,args), lns) = qepcad_print_atom (p, args, lns)
-    | fml_lines (Not p, lns)   = "[~" :: fml_lines (p, cons "]" lns)
+    | fml_lines (Not p, lns)   = cons "[~" (fml_lines (p, cons "]" lns))
     | fml_lines (And(p,q), lns)    = qinfix "/\\ " p q lns
     | fml_lines (Or(p,q), lns)     = qinfix "\\/ " p q lns
     | fml_lines (Imp(p,q), lns)    = qinfix "==> " p q lns
     | fml_lines (Iff(p,q), lns)    = qinfix "<=> " p q lns
     | fml_lines (Forall(x,p), lns) = qquant "A" (x,p) lns
     | fml_lines (Exists(x,p), lns) = qquant "E" (x,p) lns 
-  and qinfix sym p q (lns) = cons "[" (fml_lines (p, sym :: fml_lines (q, cons "]" lns)))
+  and qinfix sym p q (lns) = cons "[" (fml_lines (p, cons sym (fml_lines (q, cons "]" lns))))
   and qquant qname (x,p) lns = cons ("(" ^ qname ^ Name.toString x ^ ") ") (fml_lines(p,lns));
 end;
 
@@ -216,10 +216,11 @@ fun first_substring [] line = NONE
 (*Return the first matched string in QEPCAD's output*)
 fun strings_in_stream ss is =
    case TextIO.inputLine is of
-       NONE => raise (Error "QEPCAD has unexpectedly terminated")
+       NONE => raise Error "QEPCAD has unexpectedly terminated"
      | SOME line => 
         (chatting 3 andalso chat ("QEPCAD: " ^ line);
-         if String.isSubstring "Error" line then print ("QEPCAD ERROR MSG: " ^ line) else ();
+         if String.isSubstring "Error" line 
+         then raise Bug ("QEPCAD ERROR MSG: " ^ line) else ();
          case first_substring ss line of
              SOME s => s
            | NONE => strings_in_stream ss is);  (*keep looking*)
@@ -237,29 +238,54 @@ in
     | isOpen (Not (Atom ("<=", [_,_]))) = true
     | isOpen (Not (Atom ("=", [_,_]))) = true
     | isOpen _ = false
+
+  fun mkConj (True, fm) = fm
+    | mkConj (fm, True) = fm
+    | mkConj (False, fm) = False
+    | mkConj (fm, False) = False
+    | mkConj (fm1,fm2) = And(fm1,fm2)
+
+  fun mkDisj (False, fm) = fm
+    | mkDisj (fm, False) = fm
+    | mkDisj (True, fm) = True
+    | mkDisj (fm, True) = True
+    | mkDisj (fm1,fm2) = Or(fm1,fm2)
+
+  (*Eliminate occurrences of true or false: QEPCAD does not like them!*)
+  fun simpkConj fms =
+      case rev fms of [] => True | fm :: fms => foldl mkConj fm fms
+
+  fun weaken2Open False = False
+    | weaken2Open True = True
+    | weaken2Open (And(p,q))   = mkConj (weaken2Open p, weaken2Open q)
+    | weaken2Open (Or(p,q))    = mkDisj (weaken2Open p, weaken2Open q)
+    | weaken2Open (fm as Not (Atom ("<=", [_,_]))) = fm
+    | weaken2Open (fm as Not (Atom ("=", [_,_]))) = fm
+    | weaken2Open _ = True
+
 end;
 
 fun exquant vars = String.concat (map (fn v => "(E " ^ v ^ ") ") vars);
 
+(*"For infinitely many" quantifier: sound to use if the solution set is open.*)
 fun fexquant vars = String.concat (map (fn v => "(F " ^ v ^ ") ") vars);
 
 fun uquant vars = String.concat (map (fn v => "(A " ^ v ^ ") ") vars);
 
-fun out_lines (ost,[]) = ()
-  | out_lines (ost,[s]) = (TextIO.output (ost, s ^ "\n"))
+fun out_lines (ost,[]) = TextIO.output (ost, "\n")
   | out_lines (ost,s::ss) = 
       (chatting 3 andalso chat s; TextIO.output (ost, s); out_lines (ost,ss));
 
 (*Returns true (for success) iff QEPCAD returns FALSE*)
-fun call_qepcad' xvars uvars Formula.False = true
-  | call_qepcad' xvars uvars Formula.True = false
-  | call_qepcad' [] [] _ = false    (*no variables, so abandon*)
-  | call_qepcad' xvars uvars fm = 
+fun call_qepcad' _ xvars uvars Formula.False = true
+  | call_qepcad' _ xvars uvars Formula.True = false
+  | call_qepcad' _ [] [] _ = false    (*no variables, so abandon*)
+  | call_qepcad' opn xvars uvars fm = 
    if length xvars + length uvars > !qepcad_max_vars then false
    else
    let
      val varlist = string_tuple (xvars@uvars)
-     and qnt = if null uvars andalso isOpen fm then fexquant xvars else exquant xvars ^ uquant uvars
+     and qnt = if opn then fexquant xvars else exquant xvars ^ uquant uvars
      val fml = qnt :: fml_lines (fm, ["."])
      val _ = chatting 2 andalso chat ("Calling QEPCAD " ^ qnt ^ "\n " ^ 
                                       Formula.toString fm)
@@ -290,11 +316,6 @@ fun call_qepcad' xvars uvars Formula.False = true
 fun non_label (_, (_,ts)) = not (null ts);
 
 val fmlOfClause = Formula.listMkDisj o map Literal.toFormula o List.filter non_label o LiteralSet.toList;
-
-(*Eliminate occurrences of true or false: QEPCAD does not like them!*)
-fun simpkConj fms = 
-      if List.exists (fn Formula.False => true | _ => false) fms then Formula.False 
-      else Formula.listMkConj (List.filter (fn Formula.True => false | _ => true) fms)
 
 (* ---------------------------------------------------------------------- *)
 (* Use Hashing to Detect Duplicates.                                      *)
@@ -333,14 +354,22 @@ fun call_qepcad_conj cl ths =
       val cl_fms = map (Literal.toFormula o Literal.negate) 
                        (List.filter non_label (LiteralSet.toList cl))
                        (*qepcad_abs_fm could be inserted here*)
-      val fm = simpkConj (cl_fms @ th_fms)
-      fun doit() = 
-	let val b = call_qepcad' (rev (NameSet.toList (Formula.freeSkos fm)) @ vars_in_fms cl_fms) 
-				 (vars_in_fms th_fms) fm
+      val uvars = vars_in_fms th_fms
+      fun doing opn fm = 
+	let val fm_skos = rev (NameSet.toList (Formula.freeSkos fm))
+	    val fms_vars = vars_in_fms (if opn then List.filter isOpen cl_fms else cl_fms)
+	    val b = call_qepcad' opn (fm_skos@fms_vars) uvars fm
 	in  Polyhash.insert qepcad_full_ht (cl::ths, b); 
 	    if b then Polyhash.insert qepcad_fml_ht ([cl], ths) else (); 
 	    b
 	end
+      val fm = simpkConj (cl_fms @ th_fms)
+      fun doit() = 
+        if null uvars then
+           if isOpen fm 
+           then doing true fm (*F-quantifier on original formula*)
+           else doing true (weaken2Open fm) orelse doing false fm
+        else doing false fm
   in 
       case Polyhash.peek qepcad_full_ht (cl::ths) of
       	  SOME b => (chatting 2 andalso 
