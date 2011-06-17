@@ -16,4 +16,4 @@ include('Axioms/exp-extended.ax').
 cnf(e_upper_bound,axiom, e <= exp(1)).
 cnf(e_lower_bound,axiom, exp(1) <= e).
 
-% SUPER SLOW, Processor time: 149.530 = 0.396 (Metis) + 149.134 (QEPCAD)
+% SLOW, Processor time: 104.1s = 0.4 (Metis) + 103.7 (QEPCAD)

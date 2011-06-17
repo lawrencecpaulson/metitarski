@@ -5,6 +5,7 @@ fof(atan_vega,conjecture, ! [X,Y] : ((-0.85 < X & X < Y & Y < 0.85) => arctan(X)
 
 % Source: LCP
 % SUPER SLOW, 447s = 2s (Metis) + 445s (QEPCAD)
+% 2011-06-17: 305s = 1s (Metis) + 304s (QEPCAD)
 
 include('Axioms/general.ax').
 include('Axioms/atan-upper.ax').

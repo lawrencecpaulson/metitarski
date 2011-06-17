@@ -1,27 +1,7 @@
 %---- Trigonometric Polynomials
 
-fof(trig_poly_359,conjecture, (0 < X & X < 6) => abs(sin(X) + sin(2*X)/2) < 1 / sin(X/2)).
-% Processor time: 259.075 = 205.179 (Metis) + 53.896 (QEPCAD)
-% It runs faster if we replace sin-extended.ax by sin-extended2.ax:
-%	 Processor time: 168.243 = 120.529 (Metis) + 47.713 (QEPCAD)
-% but this change doesn't seem to be an improvement in general.
-
-%NO fof(trig_poly_359,conjecture, (0 < X & X < 3.35) => abs(sin(X) + sin(2*X)/2) < 1 / sin(X/2)).
-
-%fof(trig_poly_359,conjecture, (0 < X & X < 3.35) => (sin(X) + sin(2*X)/2) < 1 / sin(X/2)).
-%Processor time: 12.124 = 3.705 (Metis) + 8.419 (QEPCAD)
-
-%NO fof(trig_poly_359,conjecture, (0 < X & X < 3.5) => (sin(X) + sin(2*X)/2) < 1 / sin(X/2)).
-
-%fof(trig_poly_359,conjecture, (0 < X & X < 3.5) => -(sin(X) + sin(2*X)/2) < 1 / sin(X/2)).
-% Processor time: 212.267 = 77.043 (Metis) + 135.224 (QEPCAD)
-
-%fof(trig_poly_359,conjecture, (0 < X & X < 3) => -(sin(X) + sin(2*X)/2) < 1 / sin(X/2)).
-% Processor time: 101.168 = 56.095 (Metis) + 45.072 (QEPCAD)
-
-%NO fof(trig_poly_359,conjecture, (0 < X & X < 4) => -(sin(X) + sin(2*X)/2) < 1 / sin(X/2)).
-%NO fof(trig_poly_359,conjecture, (0 < X & X < 4) => (sin(X) + sin(2*X)/2) < 1 / sin(X/2)).
-%NO fof(trig_poly_359,conjecture, (0 < X & X < 6.28) => (sin(X) + sin(2*X)/2) < 1 / sin(X/2)).
+fof(trig_poly_359,conjecture, (0 < X & X < 6) => abs(sin(X) + sin(2*X)/2) <= 1 / sin(X/2)).
+% SLOW, 135s = 5 (Metis) + 130 (QEPCAD)
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.5.9, page 250. (m=0, n=2)
 % for 0 < x < 2 pi, |\sum_{k=m+1}^{m+n} sin(kx)/k| < 1 / ((m+1) sin(x/2))
@@ -29,4 +9,5 @@ fof(trig_poly_359,conjecture, (0 < X & X < 6) => abs(sin(X) + sin(2*X)/2) < 1 / 
 include('Axioms/general.ax').
 include('Axioms/abs.ax').
 include('Axioms/sin.ax').
-include('Axioms/sin-extended.ax').
+include('Axioms/sin-extended2.ax').
+include('Axioms/sin-constant.ax').
