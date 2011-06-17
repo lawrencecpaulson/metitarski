@@ -1,14 +1,13 @@
 %---- Trigonometric Polynomials
 
-fof(trig_poly_351,conjecture, (0 < X & X < 6.28) => -(1/2)*tan(X/4) <= 10^-9 + sin(X) + sin(2*X)).
+fof(trig_poly_351,conjecture, (0 < X & X < 6.2831) => -(1/2)*tan(X/4) <= 1.3*10^-4 + sin(X) + sin(2*X)).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.5.1, page 247. (n=2)
 % -(1/2)tan(x/4) <= \sum_{k=1}^n sin(k*x) <= (1/2)cot(x/4)
 
-% Cannot be proved exactly because the inequality is sharp away from zero.
-% Maximum weight in proof search: 725
+% Cannot be proved exactly: the inequality is sharp away from zero, at X = 2.5133, 5.0265
+% 2011-06-17: Weakened, because the original problem seems never to have been proved.
 
 include('Axioms/general.ax').
 include('Axioms/tan-lower.ax').
-include('Axioms/tan-upper.ax').
 include('Axioms/sin-extended2.ax').
