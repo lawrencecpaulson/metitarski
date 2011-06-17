@@ -139,8 +139,6 @@ end;
 fun string_tuple [] = "()"
   | string_tuple ss = "(" ^ String.concatWith "," ss ^ ")";
 
-fun vars_in_fms fms = map varname (NameSet.toList (Formula.freeVarsList fms));
-
 (* ---------------------------------------------------------------------- *)
 (* Calling qepcad from ML.                                                *)
 (* ---------------------------------------------------------------------- *)
@@ -227,44 +225,6 @@ fun strings_in_stream ss is =
 
 fun await_string_in_stream s is = ignore (strings_in_stream [s] is);
 
-(*If the solution set is necessarily open, then the F-quantifier can be used:
-  "There exist infinitely many..."*)
-local open Formula
-in
-  fun isOpen False = true
-    | isOpen True = true
-    | isOpen (And(p,q))   = isOpen p andalso isOpen q
-    | isOpen (Or(p,q))    = isOpen p andalso isOpen q
-    | isOpen (Not (Atom ("<=", [_,_]))) = true
-    | isOpen (Not (Atom ("=", [_,_]))) = true
-    | isOpen _ = false
-
-  fun mkConj (True, fm) = fm
-    | mkConj (fm, True) = fm
-    | mkConj (False, fm) = False
-    | mkConj (fm, False) = False
-    | mkConj (fm1,fm2) = And(fm1,fm2)
-
-  fun mkDisj (False, fm) = fm
-    | mkDisj (fm, False) = fm
-    | mkDisj (True, fm) = True
-    | mkDisj (fm, True) = True
-    | mkDisj (fm1,fm2) = Or(fm1,fm2)
-
-  (*Eliminate occurrences of true or false: QEPCAD does not like them!*)
-  fun simpkConj fms =
-      case rev fms of [] => True | fm :: fms => foldl mkConj fm fms
-
-  fun weaken2Open False = False
-    | weaken2Open True = True
-    | weaken2Open (And(p,q))   = mkConj (weaken2Open p, weaken2Open q)
-    | weaken2Open (Or(p,q))    = mkDisj (weaken2Open p, weaken2Open q)
-    | weaken2Open (fm as Not (Atom ("<=", [_,_]))) = fm
-    | weaken2Open (fm as Not (Atom ("=", [_,_]))) = fm
-    | weaken2Open _ = True
-
-end;
-
 fun exquant vars = String.concat (map (fn v => "(E " ^ v ^ ") ") vars);
 
 (*"For infinitely many" quantifier: sound to use if the solution set is open.*)
@@ -317,6 +277,11 @@ fun non_label (_, (_,ts)) = not (null ts);
 
 val fmlOfClause = Formula.listMkDisj o map Literal.toFormula o List.filter non_label o LiteralSet.toList;
 
+(*Eliminate occurrences of true or false: QEPCAD does not like them!*)
+fun simpkConj fms = 
+      if List.exists (fn Formula.False => true | _ => false) fms then Formula.False 
+      else Formula.listMkConj (List.filter (fn Formula.True => false | _ => true) fms)
+
 (* ---------------------------------------------------------------------- *)
 (* Use Hashing to Detect Duplicates.                                      *)
 (* ---------------------------------------------------------------------- *)
@@ -342,50 +307,70 @@ fun thm_subset s t = List.all (fn x => thm_mem x t) s;
 
 (*Deletes trivial equalities (constant symbol = rational number) to eliminate a
   variable prior to calling QEPCAD. Could be generalised.*)
-fun is_constdef (Formula.Atom("=",[s,t])) = 
+fun is_constdef (true, ("=",[s,t])) = 
 	(Term.isConst s andalso Term.isRat t) orelse (Term.isConst t andalso Term.isRat s)
   | is_constdef _ = false;
 
-(*Variables in the clause being examined are taken as fixed and are therefore
-  combined with constants of the clause and quantified existentially.
-  Variables in the algebraic causes are taken as universal.*)
-fun call_qepcad_conj cl ths = 
-  let val th_fms = List.filter (not o is_constdef) (map fmlOfClause ths)
-      val cl_fms = map (Literal.toFormula o Literal.negate) 
-                       (List.filter non_label (LiteralSet.toList cl))
-                       (*qepcad_abs_fm could be inserted here*)
-      val uvars = vars_in_fms th_fms
-      fun doing opn fm = 
-	let val fm_skos = rev (NameSet.toList (Formula.freeSkos fm))
-	    val fms_vars = vars_in_fms (if opn then List.filter isOpen cl_fms else cl_fms)
-	    val b = call_qepcad' opn (fm_skos@fms_vars) uvars fm
-	in  Polyhash.insert qepcad_full_ht (cl::ths, b); 
-	    if b then Polyhash.insert qepcad_fml_ht ([cl], ths) else (); 
-	    b
-	end
-      val fm = simpkConj (cl_fms @ th_fms)
-      fun doit() = 
-        if null uvars then
-           if isOpen fm 
-           then doing true fm (*F-quantifier on original formula*)
-           else doing true (weaken2Open fm) orelse doing false fm
-        else doing false fm
-  in 
-      case Polyhash.peek qepcad_full_ht (cl::ths) of
+fun no_constdefs lits = LiteralSet.all (not o is_constdef) lits;
+
+fun isOpen (false, ("<=", [_,_])) = true
+  | isOpen (false, ("=", [_,_])) = true
+  | isOpen _ = false
+
+val varsInLits = 
+  LiteralSet.foldl (fn (lit,s) => NameSet.union s (Literal.freeVars lit)) NameSet.empty;
+
+fun cache_call_qepcad (ncl,ths) doit =
+  let val lits_ncl = LiteralSet.fromList ncl
+  in
+      case Polyhash.peek qepcad_full_ht (lits_ncl::ths) of
       	  SOME b => (chatting 2 andalso 
-      	               chat ("Cached QEPCAD result for\n" ^ Formula.toString fm); 
+      	               chat ("Cached QEPCAD result for\n" ^ 
+      	                     Formula.toString 
+      	                       (simpkConj (map Literal.toFormula ncl @ map fmlOfClause ths))); 
       	             b)
       	| NONE =>
-           case Polyhash.peek qepcad_fml_ht [cl] of
+           case Polyhash.peek qepcad_fml_ht [lits_ncl] of
       	      SOME ths0 =>
                 if thm_subset ths0 ths then
       	            (chatting 2 andalso 
-      	             chat ("Cached QEPCAD formula:\n" ^ 
-      	                   Formula.toString (simpkConj cl_fms)); 
+      	             chat ("Cached QEPCAD formula (subset):\n" ^ 
+      	                   Formula.toString (simpkConj (map Literal.toFormula ncl))); 
       	             true)
-      	        else doit()
-        | NONE => doit()
-  end;  (* Is there a danger of variable name clashes?*)
+      	        else doit (ncl,ths)
+        | NONE => doit (ncl,ths)
+  end;
+
+(*Variables in the clause being examined (cl) are taken as fixed and are therefore
+  combined with constants of the clause and quantified existentially.
+  Variables in the global algebraic clauses (ths) are taken as universal.
+  qepcad_abs_fm could be inserted here...
+*)
+fun call_qepcad_conj cl ths = 
+  let val ths = List.filter no_constdefs (map (LiteralSet.filter non_label) ths)
+      val ncl = map Literal.negate (List.filter non_label (LiteralSet.toList cl))
+                (*A CONJUNCTIVE list of negated literals*)
+      val opn_ths = List.filter (LiteralSet.all isOpen) ths
+      val opn_ncl = List.filter isOpen ncl
+      val uvars = map varname (NameSet.toList 
+                   (foldl (fn (th,s) => NameSet.union s (varsInLits th)) NameSet.empty ths))
+      fun doit opn (ncl,ths) = 
+	let val fm = simpkConj (map Literal.toFormula ncl @ map fmlOfClause ths)
+	    val fm_skos = rev (NameSet.toList (Formula.freeSkos fm))
+	    val lits_ncl = LiteralSet.fromList ncl
+	    val fms_vars = map varname (NameSet.toList (varsInLits lits_ncl))
+	    val b = call_qepcad' opn (fm_skos@fms_vars) uvars fm
+	in  Polyhash.insert qepcad_full_ht (lits_ncl::ths, b); 
+	    if b then Polyhash.insert qepcad_fml_ht ([lits_ncl], ths) else (); 
+	    b
+	end
+  in
+    if null uvars then
+       if List.all isOpen ncl andalso length opn_ths = length ths (*open!!*)
+       then cache_call_qepcad (ncl,ths) (doit true)  (*F-quantifier on original formula*)
+       else cache_call_qepcad (opn_ncl, opn_ths) (doit true)
+	    orelse cache_call_qepcad (ncl,ths) (doit false)
+    else cache_call_qepcad (ncl,ths) (doit false)
+  end;
 
 end
-
