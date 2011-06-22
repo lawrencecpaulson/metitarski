@@ -33,8 +33,8 @@ my $switches = "$options --verbose 0 --time $timelim";
 $proofs = 1 if ($options =~ /--tstp/);           #an implicit request for proofs
 $switches .= $proofs ? " --show proof" : "";
 
-#default maxweight should equal that in Waiting.sml
-my $maxweight = ($options =~ /--maxweight +(\d+)/) ? $1 : 750; 
+#Threshold for a weight high enough to report
+my $weightLimit = 600; 
 
 if (defined($tptp)) {
   unless (-d $tptp) { die "Invalid TPTP directory $tptp\n" }
@@ -182,7 +182,7 @@ while (<TmpLog>) {
   print $probname, "; ", $outcome;
   printf $cputime_fmt, $cputime if ($outcome eq "proved");
   printf "$cputime_fmt (QEPCAD)", $qepcadtime if (defined $cputime and $qepcadtime > 1 + $cputime/3);
-  print ", max weight = $wgt" if ($outcome eq "proved" and $wgt > $maxweight * 0.8);
+  print ", max weight = $wgt" if ($wgt >= $weightLimit);
   print "\n";
   $nproblems++;
   $nerrs++ if ($outcome eq "ERROR");
