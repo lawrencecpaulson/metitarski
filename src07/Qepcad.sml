@@ -86,7 +86,7 @@ fun cons s (ln::lns) = (s^ln) :: lns
 fun qepcad_print_term (t, lns) =
   case t of
     Term.Var x => cons (varname x) lns
-  | Term.Rat r => (Rat.toString r) :: lns
+  | Term.Rat r => cons (Rat.toString r) lns
   | Term.Fn (s,[]) => cons (no_underscores s) lns
   | Term.Fn("-",[tm]) => cons "(-" (qepcad_print_term (tm, cons ")" lns))
   | Term.Fn("^",[tm1,tm2]) => qepcad_print_term (tm1, cons "^" (qepcad_print_term (tm2, lns)))
@@ -107,9 +107,7 @@ and qepcad_print_prod (Term.Fn("*",[tm1,tm2]), lns) =  (*avoiding needless paren
 (* ------------------------------------------------------------------------- *)
 
 fun qepcad_print_atom (rel, [x,y], lns) =
-      if mem rel ["=", "<", "<=", ">", ">="] then 
-        cons "[" (qepcad_print_term (x, rel :: qepcad_print_term (y, cons "]" lns)))
-      else raise Error ("Unexpected relation in qepcad_print_atom: " ^ rel)
+      cons "[" (qepcad_print_term (x, cons rel (qepcad_print_term (y, cons "]" lns))))
   | qepcad_print_atom (p,_, _) = raise Error ("qepcad_print_atom2: " ^ p);
 
 (* ------------------------------------------------------------------------- *)
@@ -121,6 +119,8 @@ in
   fun fml_lines (False,lns) = cons "FALSE" lns
     | fml_lines (True,lns)  = cons "TRUE" lns
     | fml_lines (Atom (p,args), lns) = qepcad_print_atom (p, args, lns)
+    | fml_lines (Not (Atom ("=",args)), lns) = qepcad_print_atom (" /=", args, lns)
+    | fml_lines (Not (Atom ("<=",args)), lns) = qepcad_print_atom ("<", rev args, lns)
     | fml_lines (Not p, lns)   = cons "[~" (fml_lines (p, cons "]" lns))
     | fml_lines (And(p,q), lns)    = qinfix "/\\ " p q lns
     | fml_lines (Or(p,q), lns)     = qinfix "\\/ " p q lns
@@ -128,7 +128,7 @@ in
     | fml_lines (Iff(p,q), lns)    = qinfix "<=> " p q lns
     | fml_lines (Forall(x,p), lns) = qquant "A" (x,p) lns
     | fml_lines (Exists(x,p), lns) = qquant "E" (x,p) lns 
-  and qinfix sym p q (lns) = cons "[" (fml_lines (p, cons sym (fml_lines (q, cons "]" lns))))
+  and qinfix sym p q (lns) = cons "[" (fml_lines (p, sym :: fml_lines (q, cons "]" lns)))
   and qquant qname (x,p) lns = cons ("(" ^ qname ^ Name.toString x ^ ") ") (fml_lines(p,lns));
 end;
 
