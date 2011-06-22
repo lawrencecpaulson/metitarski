@@ -7,6 +7,7 @@ cnf(t, axiom, abs(t) <= a).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.6.2, page 266.
 % 0 <= exp(-t)-(1-t/a)^a <= t^2*exp(-t)/a if a>=1 and |t| <= a
+% 2011-06-21: NEVER PROVED
 
 include('Axioms/general.ax').
 include('Axioms/abs.ax').
