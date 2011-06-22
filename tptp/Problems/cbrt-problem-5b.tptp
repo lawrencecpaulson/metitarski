@@ -1,6 +1,6 @@
 %---- Cube Root Problem
 
-fof(cbrt_problem_5,conjecture, ![X] : ((0 < X & X <= 1) => 0.3*ln(X) >= ln(cbrt(X))) ).
+fof(cbrt_problem_5,conjecture, ![X] : ((0 < X & X < 1) => 0.3*ln(X) >= ln(cbrt(X))) ).
 
 % Source: LCP
 

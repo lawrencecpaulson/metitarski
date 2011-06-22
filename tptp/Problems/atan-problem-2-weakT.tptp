@@ -1,6 +1,6 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_2,conjecture, ! [A,B,S] : ((0 < A & A < B & B < 2 & 0 <= S & S^2 = (A^2+1)*(B^2+1)) => 0.5 + arctan(B) - arctan(A) > (B-A) / S) ).
+fof(atan_problem_2,conjecture, ! [A,B,S] : ((0 < A & A < B & B < 2 & 0 < S & S^2 = (A^2+1)*(B^2+1)) => 0.5 + arctan(B) - arctan(A) >= (B-A) / S) ).
 
 % The American Mathematical Monthly, Vol. 73, No. 4 (Apr., 1966), p. 424
 % via P. S. Bullen [The version in his Dictionary of Inequalities contains many errors]

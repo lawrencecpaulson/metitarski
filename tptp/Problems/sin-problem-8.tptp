@@ -1,6 +1,6 @@
 %---- Sine Problem
 
-fof(sin_problem_8,conjecture, ! [X,Y] : ((0 <= X & X < Y & Y <= pi/2) => sin(X) / sin(Y) <= pi/2 * X/Y)).
+fof(sin_problem_8,conjecture, ! [X,Y] : ((0 < X & X < Y & Y < pi/2) => sin(X) / sin(Y) <= pi/2 * X/Y)).
 
 % Not provable because pi is not known exactly.
 % Has three variables (X, Y, pi)
