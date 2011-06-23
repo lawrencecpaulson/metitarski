@@ -1,7 +1,7 @@
 (* ========================================================================= *)
 (* METITARSKI PROVER                                                         *)
 (*                                                                           *)
-(* Copyright (c) 2007-2010 Lawrence C Paulson                                *)
+(* Copyright (c) 2007-2011 Lawrence C Paulson                                *)
 (* Copyright (c) 2001-2009 Joe Hurd                                          *)
 (*                                                                           *)
 (* MetiTarski is free software; you can redistribute it and/or modify        *)
@@ -69,39 +69,47 @@ fun hide "all" = show_set false
 (* ------------------------------------------------------------------------- *)
 (* Process command line arguments and environment variables.                 *)
 (* ------------------------------------------------------------------------- *)
+(* Default values - these are not refs *)
+val max_splits_r = 3000
+val atom_weight_r = 0;
+val maxStackDepth =  100;
+val SOSweightFactor = 2.0;
 
-(* needs to be off by default val max_splits_r = ref 3000 *)
-val max_splits_r = ref 0
-and atom_weight_r = ref 0;
-
-(* off by default whilst there are two splitting methods val maxStackDepth = ref 100*) (* maximum split stack depth allowed *)
-val maxStackDepth = ref 0;
+(* selects what type of case splitting to do *)
+val backTracking = ref true
+val caseSplitting = ref true
+(* if cases parameters have been actively set then this will *)
+(* over-ride the defaults set above.                         *)
+val casesParam1Set = ref false
+val casesParam1 = ref 0
+val casesParam2Set = ref false
+val casesParam2 = ref 0
 
 fun parse_cases_params s =
-  if s = "off" then (0, 0)
+  if s = "off" then
+     let
+         val _ = caseSplitting := false
+     in
+         (0,10)
+     end
   else
-  case map Int.fromString (String.tokens (fn c => c = #"+") s) of
-      [SOME ms]          => (ms, 0)
-    | [SOME ms, SOME aw] => (ms, aw) 
-    | _ => die "case split parameters have the form INT+INT, INT, or \"off\""
+     case map Int.fromString (String.tokens (fn c => c = #"+") s) of
+       [SOME ms]          => let val _ = casesParam1Set := true in (ms, 0) end
+     | [SOME ms, SOME aw] => let val _ = casesParam1Set := true val _ = casesParam2Set := true in (ms, aw) end 
+     | _ => die "case split parameters have the form INT+INT, INT, or \"off\""
+     
 
 fun set_cases_params s =
-  let val (ms, aw) = parse_cases_params s
-  in  max_splits_r := ms; atom_weight_r := aw  end;
+  let 
+     val (ms, aw) = parse_cases_params s
+  in  casesParam1 := ms; casesParam2 := aw  end;
 
-fun parseCaseSplitParams s =
-  if s = "off" then 0
-  else
-  case Int.fromString s  of
-      SOME md          => md
-     | _ => die "CaseSplit (with backtracking) has a single parameter of the form  INT or \"off\""
+fun parseBackTrackingParams s =
+   if s = "off" then let val _ = backTracking := false in () end
+   else if s = "on" then let val _ = backTracking := true in () end
+   else die "backtracking can only be turned \"off\""
 
-fun setCaseSplitParams s =
-  let
-     val md = parseCaseSplitParams s
-  in
-    maxStackDepth := md 
-  end
+fun setBackTracking s = parseBackTrackingParams s;
 
 local
   open Useful Options;
@@ -135,14 +143,14 @@ in
       description = "generate standard TSTP: no infixes, etc.",
       processor = beginOpt endOpt (fn _ => Tptp.standardTSTP := true)},
      {switches = ["--cases"], arguments = ["#cases+weight"],
-      description = "maximum permitted case splits/weight of a 'case' variable",
+      description = "max permitted active case splits/nonSOS weighting factor in tenths (10 = neutral weighting)",
       processor =
         beginOpt (stringOpt endOpt) (fn _ => fn s => set_cases_params s)},
 (* ---------------- This is case splitting with backtracking -------------- *)
-     {switches = ["--caseSplit"], arguments = ["maxStackDepth"],
-      description = "maximum allowed split stack depth",
+     {switches = ["--backtracking"], arguments = [" off/on"],
+      description = "turn backtracking off (default is on)",
       processor =
-        beginOpt (stringOpt endOpt) (fn _ => fn s => setCaseSplitParams s)},
+        beginOpt (stringOpt endOpt) (fn _ => fn s => setBackTracking s)},
 (* ------------------------------------------------------------------------ *)
      {switches = ["--unsafe_divisors"], arguments = [],
       description = "omit the check for nonzero divisors",
@@ -472,9 +480,6 @@ local
         val problem = {axioms = axioms, conjecture = conjecture}
         val resolution = Resolution.new Resolution.default problem
       in
-	Literal.atom_weight_r := !atom_weight_r;  (*LCP: for case splitting*)
-	Active.max_splits_r   := !max_splits_r;
-        Resolution.maxStackDepth := !maxStackDepth;
         Resolution.loop resolution
       end;
 
@@ -604,12 +609,57 @@ let
   (*MetisDebug val () = print "Running in metis DEBUG mode.\n" *)
 
   val work = processOptions ()
-  (* check that both types of case splitting haven't been invoked at the same time *)
-  val _ = if (!max_splits_r) > 0 andalso (!maxStackDepth) > 0 then fail_cleanly ("SZS status ClashingSplittingMethods\n" ^
-              "Cannot invoke both non-backtracking splitting (with --cases) AND " ^
-              "backtracking splitting (with --caseSplit) in the same run!!\n") else ()
-  val _ = if !max_splits_r > 0 then print ("\nnon-backtracking splitting with max splits set at " ^ Int.toString (!max_splits_r) ^ "\n") else ()
-  val _ = if !maxStackDepth > 0 then print ("\nbacktracking splitting with max stack depth at " ^ Int.toString (!maxStackDepth) ^ "\n") else ()
+
+  (* Set the various case splitting options *)
+  val _ = if !caseSplitting andalso !backTracking then
+          let
+             val _ = if !casesParam1Set then
+                     Resolution.maxStackDepth := !casesParam1
+                     else
+                     Resolution.maxStackDepth := maxStackDepth
+             val _ = if !casesParam2Set then
+                     Waiting.SOSweightFactor := 0.1 * Real.fromInt (!casesParam2)
+                     else
+                     Waiting.SOSweightFactor := SOSweightFactor
+             val _ = Active.max_splits_r := 0
+          in
+             ()
+          end
+          else if !caseSplitting then
+          let
+             val _ = if !casesParam1Set then
+                     Active.max_splits_r := !casesParam1
+                     else
+                     Active.max_splits_r := max_splits_r
+             val _ = if !casesParam2Set then
+                     Waiting.SOSweightFactor := 0.1 * Real.fromInt (!casesParam2)
+                     else
+                     Waiting.SOSweightFactor := 1.0
+             val _ = Resolution.maxStackDepth := 0
+          in
+             ()
+          end
+          else
+          let
+              val _ = Active.max_splits_r := 0
+              val _ = Resolution.maxStackDepth := 0
+              val _ = Waiting.SOSweightFactor := 1.0
+          in
+             ()
+          end
+  val _ = Literal.atom_weight_r := atom_weight_r
+  (* -------------------------------------------------------------------------- *)
+  (* if the maximum weight has not been specifically set then adjust it upwards *)
+  (* to allow for the increase from SOSweightFactor.                            *)
+  (* -------------------------------------------------------------------------- *)
+  val w = !Waiting.maxweight
+  val w = if !Waiting.maxweightSet then w else w * (0.5 + 0.5*(!Waiting.SOSweightFactor))
+  val _ = Waiting.maxweight := w
+
+
+
+
+
   val _ = Signal.signal (Qepcad.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
   val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
   val _ = Signal.signal (Posix.Signal.alrm, Signal.SIG_HANDLE sig_alrm_handler);
@@ -625,3 +675,5 @@ in
   exit {message = NONE, usage = false, success = success}
 end
 handle e => fail_cleanly ("Exception " ^ exnName e ^ " raised: " ^ string_of_exn e ^ "\n")
+
+

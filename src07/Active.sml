@@ -5,7 +5,7 @@
 (* Modified to add splitting with backtracking and to include a split stack  *)
 (* in the active data structure.                                JPB 31/1/11  *)
 (* ========================================================================= *)
-(* this version 18.5.11 *)
+(* this version 17.6.11 *)
 
 structure Active :> Active =
 struct
@@ -912,6 +912,28 @@ fun addClause active cl =
          allSubterms = allSubterms}
     end;
 
+(* A version for debugging (exp-problem-9-weak3) that *)
+(* doesn't add to subsume.                            *)
+fun addClauseButNotToSubsume active cl =
+    let
+      val Active
+            {parameters,clauses,units,rewrite,subsume,literals,
+             equations,subterms,allSubterms} = active
+      val clauses = IntMap.insert clauses (Clause.id cl, cl)
+      and literals = addLiterals literals cl
+      and equations = addEquations equations cl
+      and subterms = addSubterms subterms cl
+      and allSubterms = addAllSubterms allSubterms cl
+    in
+      Active
+        {parameters = parameters, clauses = clauses, units = units,
+         rewrite = rewrite, subsume = subsume, literals = literals,
+         equations = equations, subterms = subterms,
+         allSubterms = allSubterms}
+    end;
+(* END OF DEBUG VERSION *)
+
+
 fun addFactorClause active cl =
     let
       val Active
@@ -1042,10 +1064,9 @@ fun deduce active cl =
       val acc = LiteralSet.foldl (deduceResolution literals cl) acc lits
       val acc = foldl (deduceParamodulationWith subterms cl) acc eqns
       val acc = foldl (deduceParamodulationInto equations cl) acc subtms
-(* moved to separate function below
       val acc = quotient_split_clause cl acc 
       val acc = equals_split_clause cl acc
-      val acc = square_split_clause cl acc *)
+      val acc = square_split_clause cl acc
       val acc = rev acc
 (*MetisTrace5
       val () = Print.trace (Print.ppList Clause.pp) "Active.deduce: acc" acc
@@ -1057,9 +1078,7 @@ fun deduce active cl =
 (* 2.5.11 Separate out the non-case splitting deductions *)
 fun check_for_splits cl acc  =
       let
-      val acc = quotient_split_clause cl acc
-      val acc = equals_split_clause cl acc
-      val acc = square_split_clause cl acc
+          val acc = quotient_split_clause cl acc
       in
         rev acc
       end;
@@ -1433,10 +1452,6 @@ fun add active cl =
            val active = addClause active cl
            val cl = Clause.freshVars cl
            val cls = deduce active cl
-          (* need to actively check for splits as this code has been moved  *)
-          (* within deduce. Unfortunately rev is called twice but the lists *)
-          (* should be short so the overhead is trivial.                    *)
-           val cls = check_for_splits cl (rev cls)
            val _ = chatting 2 andalso 
 	           chat ("deduce active clauses: " ^ Int.toString (length cls))
            val (active,cls) = factor active cls
@@ -1479,6 +1494,7 @@ fun factorOnly active cl =
 
 
 (* The following should only be called for clauses that don't simplify. *)
+(*
 fun addAndFactor active cl =
   let
     val cls = check_for_splits cl []
@@ -1495,7 +1511,28 @@ fun addAndFactor active cl =
               (active, List.mapPartial (total Clause.arith) cls)
         end
   end
+*)
+fun addAndFactor active cl =
+   let 
+      val active = addClause active cl
+      val cl = Clause.freshVars cl
+      val cls = deduce active cl
+      val (active,cls) = factor active cls
+   in
+       (active, List.mapPartial (total Clause.arith) cls)
+   end
 
+(* -------------------------------------------------------------------- *)
+(* Function to check if quotient/equality/square splitting is possible  *)
+(* NB this is rather inefficiently done by trying it so the process has *)
+(* to be repeated but this can be improved upon if it works  JPB 9.6.11 *)
+(* -------------------------------------------------------------------- *)
+fun canBQsplit cl =
+let
+    val cls = check_for_splits cl []
+in
+    not (null cls)
+end
 
 
 end (* of module Active.sml *)

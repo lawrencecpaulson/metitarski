@@ -93,5 +93,11 @@ val caseSplitClause  : Clause.clause -> (Clause.clause * Clause.clause) option
 val addNegatedLeftSplit : active -> Clause.clause list -> active
 
 
+(* ----------------------------------------------------------------- *)
+(* Function to check for quotient, equality and square splits - made *)
+(* external to allow it to be called before case splitting.          *)
+(* ----------------------------------------------------------------- *)
+val canBQsplit : Clause.clause -> bool
+
 
 end

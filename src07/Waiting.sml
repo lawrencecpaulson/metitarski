@@ -15,6 +15,8 @@
 (* Modified 9.5.11 to deal with labels with -ve entries which were           *)
 (* introduced to mark hidden lits for later restoration in the final proof.  *)
 (* ========================================================================= *)
+(* Non SOS clauses have an extra weighting factor. This version 22.6.11      *)
+(* ========================================================================= *)
 
 structure Waiting :> Waiting =
 struct
@@ -54,6 +56,11 @@ datatype waiting =
        priorityClauses : Clause.clause list, (* introduced to allow clauses to be put in the front of the queue *)
        emptyClause : Clause.clause option, (* only the empty clause with the shortest label is kept *)
        models : Model.model list};
+
+
+(* Weighting factor to be applied to clauses not in the SOS *)
+val SOSweightFactor = ref 2.0
+
 
 (* ------------------------------------------------------------------------- *)
 (* Basic operations.                                                         *)
@@ -178,6 +185,10 @@ in
                         Real.toString modelsW ^ "\n")
 *)
         val weight = (* labelW * *) dist * symbolsW * variablesW * literalsW  + priority cl
+
+       (* Increase the weight of clauses not in SOS *)
+        val weight = if (not (Clause.inSOS cl)) then (!SOSweightFactor) * weight else weight
+
 (*MetisTrace3
         val () = trace ("Waiting.clauseWeight: weight = " ^
                         Real.toString weight ^ "\n")
@@ -196,8 +207,9 @@ end;
   We choose a limit ample for the great majority of problems.*)
 val maxweight = ref 1000.0;     
 val maxweight_used = ref 0.0;
+val maxweightSet = ref false;
 
-fun set_maxweight w = maxweight := Real.fromInt w;
+fun set_maxweight w = let val _ = maxweightSet := true in maxweight := Real.fromInt w end;
   
 fun add' waiting dist mcls cls =
     let

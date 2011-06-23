@@ -19,6 +19,8 @@ type thm
 
 type clause = LiteralSet.set
 
+type SOS = bool
+
 type clauseDistance = real
 
 type clauseLabel = int list
@@ -39,6 +41,11 @@ datatype inferenceType =
 
 type inference = inferenceType * thm list
 
+val inSOS : thm -> bool
+
+val setSOS : thm -> thm
+
+val clearSOS : thm -> thm
 
 val clauseDistance : thm -> clauseDistance
 
@@ -129,6 +136,7 @@ val labelToString : clauseLabel -> string
 (* ------------------------------------------------------------------------- *)
 
 val axiom : clause -> thm
+val conjecture : clause -> thm
 val split : clause -> thm list -> thm
 val cases : clause -> thm list -> thm
 val caseSplit : clause -> thm list -> thm

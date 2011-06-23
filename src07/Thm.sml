@@ -19,7 +19,10 @@
 (* ========================================================================= *)
 (* Another major change begun 6.5.11 to allow negative values in the clause  *)
 (* label to indicate which are associated with hidden literals.              *)
-(*                                                      This version 13.5.11 *)
+(* ========================================================================= *)
+(* 9.6.11 Set of Support feature added by including a SOS flag which is set  *)
+(* to true if a clause (thm) is part of the conjecture or derived from it.   *)
+(*                                                      This version 17.6.11 *)
 (* ========================================================================= *)
 structure Thm :> Thm =
 struct
@@ -33,6 +36,8 @@ open Useful;
 type clause = LiteralSet.set;
 
 type clauseLabel = int list;
+
+type SOS = bool;
 
 type clauseDistance = real;  (* measure of distance from the axiom *)
 
@@ -50,13 +55,12 @@ datatype inferenceType =
   | Decision
   | Split
   | Cases
-  | CaseSplit     (* JPB would prefer to use Split but this is already taken *)
-
+  | CaseSplit 
 
 (* the last entry is the map from int label entry to hidden literal associated with the -ve left split   *)
 (* it is only added to the final empty clause for passing to Prove.sml etc, the structure is kept in the *)
 (* proof state up until then and only changes on splitting anyway.                                       *)
-datatype thm = Thm of clauseDistance * clauseLabel * clause * (inferenceType * thm list)  
+datatype thm = Thm of SOS*clauseDistance * clauseLabel * clause * (inferenceType * thm list)  
 
 type inference = inferenceType * thm list;
 
@@ -68,25 +72,30 @@ val emptyHiddenLits : (Literal.literal IntMap.map) = IntMap.new ()
 (* ------------------------------------------------------------------------- *)
 (* Theorem destructors and constructors.                                     *)
 (* ------------------------------------------------------------------------- *)
+fun inSOS (Thm(SOS,_,_,_,_)) = SOS;
 
-fun clauseDistance (Thm (distance,_,_,_)) = distance;
+fun setSOS (Thm(_,d,l,cl,inf)) = Thm(true,d,l,cl,inf);
 
-fun setClauseDistance distance (Thm(_,label,cl,inf)) = Thm(distance,label,cl,inf); 
+fun clearSOS (Thm(_,d,l,cl,inf)) = Thm(false,d,l,cl,inf);
 
-fun clauseLabel (Thm (_,label,_,_)) = label;
+fun clauseDistance (Thm (_,distance,_,_,_)) = distance;
 
-fun clause (Thm (_,_,cl,_)) = cl;
+fun setClauseDistance distance (Thm(SOS,_,label,cl,inf)) = Thm(SOS,distance,label,cl,inf); 
 
-fun inference (Thm (_,_,_,inf)) = inf
+fun clauseLabel (Thm (_,_,label,_,_)) = label;
 
-fun parents (Thm (_,_,_,(_,parents))) = parents
+fun clause (Thm (_,_,_,cl,_)) = cl;
 
-fun setParents (Thm(d,l,cl,(inf,_))) parents = Thm(d,l,cl,(inf,parents));
+fun inference (Thm (_,_,_,_,inf)) = inf
+
+fun parents (Thm (_,_,_,_,(_,parents))) = parents
+
+fun setParents (Thm(SOS,d,l,cl,(inf,_))) parents = Thm(SOS,d,l,cl,(inf,parents));
 
 (* -------------------------------------------------------------------------------------------------- *)
 (* function to restore all hidden literals to the clause set for use in generating a split free proof *)
 (* -------------------------------------------------------------------------------------------------- *)
-fun restoreHiddenLits (Thm(d,label,cl,inf)) hidden =
+fun restoreHiddenLits (Thm(SOS,d,label,cl,inf)) hidden =
 let
     fun restore cs l h =
         let
@@ -104,10 +113,8 @@ let
              restoreAll cs ls h
     val cl = restoreAll cl label hidden
 in
-    Thm(d,[],cl,inf)
+    Thm(SOS,d,[],cl,inf)
 end;
-
-
 
 (* Tautologies *)
 
@@ -172,7 +179,7 @@ fun isContradiction th = LiteralSet.null (clause th);
 
 (* Unit theorems *)
 
-fun destUnit (Thm (_,_,cl,_)) =
+fun destUnit (Thm (_,_,_,cl,_)) =
     if LiteralSet.size cl = 1 then LiteralSet.pick cl
     else raise Error "Thm.destUnit";
 
@@ -186,9 +193,9 @@ val isUnitEq = can destUnitEq;
 
 (* Literals *)
 
-fun member lit (Thm (_,_,cl,_)) = LiteralSet.member lit cl;
+fun member lit (Thm (_,_,_,cl,_)) = LiteralSet.member lit cl;
 
-fun negateMember lit (Thm (_,_,cl,_)) = LiteralSet.negateMember lit cl;
+fun negateMember lit (Thm (_,_,_,cl,_)) = LiteralSet.negateMember lit cl;
 
 (* ------------------------------------------------------------------------- *)
 (* A total order.                                                            *)
@@ -202,15 +209,17 @@ fun equal th1 th2 = LiteralSet.equal (clause th1) (clause th2);
 (* Free variables.                                                           *)
 (* ------------------------------------------------------------------------- *)
 
-fun freeIn v (Thm (_,_,cl,_)) = LiteralSet.freeIn v cl;
+fun freeIn v (Thm (_,_,_,cl,_)) = LiteralSet.freeIn v cl;
 
-fun freeVars (Thm (_,_,cl,_)) = LiteralSet.freeVars cl;
+fun freeVars (Thm (_,_,_,cl,_)) = LiteralSet.freeVars cl;
 
 (* ------------------------------------------------------------------------- *)
 (* Pretty-printing.                                                          *)
 (* ------------------------------------------------------------------------- *)
 
-fun distanceToString d = "[D:" ^ (realToString 1 d) ^ "]";
+fun SOStoString SOS = if SOS then "> In SOS <" else "> Not in SOS <";
+
+fun distanceToString d = "[D:" ^ (Real.toString d) ^ "]";
 
 fun labelToString [] = ""
   | labelToString label =
@@ -220,8 +229,6 @@ fun labelToString [] = ""
   in
     "{" ^ (f label)
   end
-
-   
 
 fun inferenceTypeToString Axiom = "Axiom"
   | inferenceTypeToString Arith = "Arith"
@@ -246,7 +253,9 @@ local
 in
   fun pp th =
       Print.blockProgram Print.Inconsistent 3
-        [Print.addString (distanceToString (clauseDistance th)),Print.addString (labelToString (clauseLabel th)),
+        [Print.addString (SOStoString (inSOS th)),
+         Print.addString (distanceToString (clauseDistance th)),
+         Print.addString (labelToString (clauseLabel th)),
          Print.addString "|- ",Formula.pp (toFormula th)];
 end;
 
@@ -313,25 +322,25 @@ fun mergeTheoremListLabels [] = []
        mergeLabels (clauseLabel th1) (mergeTheoremListLabels ths)
 
 (* Functions to update a clause label *)
-fun updateLabel newLabel (Thm (dist,oldLabel,cl,inf_ths)) = Thm (dist,newLabel,cl,inf_ths)
-fun getLevel (Thm (_,[],_,_)) = 0
-   |getLevel (Thm (_,l::_,_,_)) = Int.abs l;
+fun updateLabel newLabel (Thm (SOS,dist,oldLabel,cl,inf_ths)) = Thm (SOS,dist,newLabel,cl,inf_ths)
+fun getLevel (Thm (_,_,[],_,_)) = 0
+   |getLevel (Thm (_,_,l::_,_,_)) = Int.abs l;
 
 (* NB in most, if not all, circumstances the new level should be greater than *)
 (* any existing level so raise an error if it isn't.                          *)
 fun addLevelToLabel l th =
     let
-       fun add (Thm (dist,ls,cl,inf)) = Thm (dist,l::ls,cl,inf)
+       fun add (Thm (SOS,dist,ls,cl,inf)) = Thm (SOS,dist,l::ls,cl,inf)
        val old = getLevel th
     in
        if old >= (Int.abs l) then raise Error "Thm.addLevelToLabel"
        else add th
     end
 
-fun removeTopLevelFromLabel (Thm (dist,[],cl,inf_ths)) = Thm (dist,[],cl,inf_ths)
- |  removeTopLevelFromLabel (Thm (dist,l::ls,cl,inf_ths)) = Thm (dist,ls,cl,inf_ths)
+fun removeTopLevelFromLabel (Thm (SOS,dist,[],cl,inf_ths)) = Thm (SOS,dist,[],cl,inf_ths)
+ |  removeTopLevelFromLabel (Thm (SOS,dist,l::ls,cl,inf_ths)) = Thm (SOS,dist,ls,cl,inf_ths)
 
-fun labelsDifferent (Thm (_,l1,_,_)) (Thm (_,l2,_,_)) =
+fun labelsDifferent (Thm (_,_,l1,_,_)) (Thm (_,_,l2,_,_)) =
    let
       fun diff [] [] = false
        |  diff [] _  = true
@@ -341,6 +350,10 @@ fun labelsDifferent (Thm (_,l1,_,_)) (Thm (_,l2,_,_)) =
    in
       diff l1 l2
    end
+
+fun SOSstatusOfList [] = false
+ |  SOSstatusOfList (th::ths) = if (inSOS th) then true else SOSstatusOfList ths
+
 
 (* --------------------------------------------------------------- *)
 (* helper functions to find the maximum distance in a list of thms *)
@@ -381,14 +394,16 @@ fun maxOfPair th1 th2 =
 (* NB axioms are all on the top level so have the empty list for clause labels
    their distance measure is AxiomDistance (not 0 as the distance is used as a product term
    in the clause weights *)
-fun axiom cl = Thm (AxiomDistance,[],cl,(Axiom,[])); 
+fun axiom cl = Thm (false,AxiomDistance,[],cl,(Axiom,[])); 
+fun conjecture cl = Thm(true,AxiomDistance,[],cl,(Axiom,[])); (* conjectures are differentiated from axioms to allow SOS to be applied *)
 
 fun split cl ths = 
     let
        val label = mergeTheoremListLabels ths
        val dist =  maxDistance ths
+       val SOS = SOSstatusOfList ths
     in
-       Thm (dist,label,cl,(Split,ths))
+       Thm (SOS,dist,label,cl,(Split,ths))
     end
 
 (* LCP case splitting with variables *)
@@ -396,8 +411,9 @@ fun cases cl ths =
      let
         val label = mergeTheoremListLabels ths
         val dist =  maxDistance ths
+        val SOS = SOSstatusOfList ths
      in
-        Thm(dist,label,cl,(Cases,ths))
+        Thm(SOS,dist,label,cl,(Cases,ths))
      end
 
 (* case splitting with backtracking *)
@@ -408,8 +424,9 @@ fun caseSplit cl ths =
      let
         val label = mergeTheoremListLabels ths (* NB there should be only one parent clause *)
         val dist =  maxDistance ths
+        val SOS = SOSstatusOfList ths
      in
-        Thm(dist,label,cl,(CaseSplit,[]))
+        Thm(SOS,dist,label,cl,(CaseSplit,[]))
      end
 (* Left case splits are taken as Assume inferences and the labels are made   *)
 (* positive (indicating no hidden literals) except for the first entry which *)
@@ -423,8 +440,9 @@ fun leftCaseSplit cl ths =
         val label = mergeTheoremListLabels ths (* NB there should be only one parent clause *)
         val label = makePositive label []
         val dist =  maxDistance ths
+        val SOS = SOSstatusOfList ths
      in
-        Thm(dist,label,cl,(Assume,[]))
+        Thm(SOS,dist,label,cl,(Assume,[]))
      end
 
 (* Right case splits are taken as the resolution of the negated left split *)
@@ -437,8 +455,9 @@ fun rightCaseSplit rcl leafMarker parent =
        val label = mergeLabels rclLabel lmLabel
        val cl = clause rcl
        val dist = clauseDistance parent
+       val SOS = inSOS parent orelse inSOS leafMarker
     in
-       Thm(dist,label,cl,(Resolve,[parent,leafMarker]))
+       Thm(SOS,dist,label,cl,(Resolve,[parent,leafMarker]))
     end
 
 (* Negative case split inherits parents etc from the empty clause that *)
@@ -449,8 +468,9 @@ fun negCaseSplit lits emptyCl =
         val dist = clauseDistance emptyCl
         val label = clauseLabel emptyCl
         val inf = inference emptyCl
+        val SOS = inSOS emptyCl
     in
-        Thm(dist,label,lits,inf)
+        Thm(SOS,dist,label,lits,inf)
     end
 
 (* Streamlined version of mergesplit that doesn't merge the labels *)
@@ -459,16 +479,16 @@ fun negCaseSplit lits emptyCl =
 (* found to make a significant difference on some problems e.g.    *)
 (* sin-cos-problem-7                                     13.5.11   *)
 (* Also the top level of the th label is deleted.                  *)
-fun mergeCaseSplit (Thm(dist,label,cl,inf)) leafMarker =
+fun mergeCaseSplit (Thm(SOS,dist,label,cl,inf)) leafMarker =
      let
          val label = tl label
          val ld = clauseDistance leafMarker
          val dist = if (ld > dist) then ld else dist
+         val SOS =  SOS orelse (inSOS leafMarker)
       in
-         Thm(dist,label,cl,inf)
+         Thm(SOS,dist,label,cl,inf)
       end
-
-          
+        
    
 (* ------------------------------------------------------------------------- *)
 (*                                                                           *)
@@ -476,8 +496,9 @@ fun mergeCaseSplit (Thm(dist,label,cl,inf)) leafMarker =
 (*   L \/ ~L                                                                 *)
 (* ------------------------------------------------------------------------- *)
 (* assumptions are tautologies so can be created at the top level so given the label [] *)
+(* assumptions are NOT derived from the conjecture so SOS is false *)
 fun assume lit =
-    Thm (AxiomDistance,[],LiteralSet.fromList [lit, Literal.negate lit], (Assume,[])); 
+    Thm (false,AxiomDistance,[],LiteralSet.fromList [lit, Literal.negate lit], (Assume,[])); 
 
 (* ------------------------------------------------------------------------- *)
 (*    C                                                                      *)
@@ -485,15 +506,15 @@ fun assume lit =
 (*   C[s]                                                                    *)
 (* ------------------------------------------------------------------------- *)
 
-fun subst sub (th as Thm (dist,label,cl,inf)) =
+fun subst sub (th as Thm (SOS,dist,label,cl,inf)) =
     let
       val cl' = LiteralSet.subst sub cl
     in
       if Portable.pointerEqual (cl,cl') then th
       else
         case inf of
-          (Subst,_) => Thm (dist,label,cl',inf)
-        | _ => Thm (dist,label,cl',(Subst,[th]))
+          (Subst,_) => Thm (SOS,dist,label,cl',inf)
+        | _ => Thm (SOS,dist,label,cl',(Subst,[th]))
     end;
 
 (* ------------------------------------------------------------------------- *)
@@ -505,13 +526,14 @@ fun subst sub (th as Thm (dist,label,cl,inf)) =
 (* occur in the second theorem.                                              *)
 (* ------------------------------------------------------------------------- *)
 
-fun resolve lit (th1 as Thm (dist1,label1,cl1,_)) (th2 as Thm (dist2,label2,cl2,_)) =
+fun resolve lit (th1 as Thm (SOS1,dist1,label1,cl1,_)) (th2 as Thm (SOS2,dist2,label2,cl2,_)) =
     let
       val cl1' = LiteralSet.delete cl1 lit
       and cl2' = LiteralSet.delete cl2 (Literal.negate lit)
       val dist = if dist1 > dist2 then dist1 else dist2
+      val SOS = SOS1 orelse SOS2
     in
-      Thm (dist,(mergeLabels label1 label2),LiteralSet.union cl1' cl2', (Resolve,[th1,th2]))
+      Thm (SOS,dist,(mergeLabels label1 label2),LiteralSet.union cl1' cl2', (Resolve,[th1,th2]))
     end;
 
 (*MetisDebug
@@ -528,8 +550,9 @@ val resolve = fn lit => fn pos => fn neg =>
 (* --------- refl t                                                          *)
 (*   t = t                                                                   *)
 (* ------------------------------------------------------------------------- *)
+(* SOS is false *)
 
-fun refl tm = Thm (AxiomDistance,[],LiteralSet.singleton (true, Atom.mkRefl tm), (Refl,[])); (* t = t should be true at the top level so label it [] *)
+fun refl tm = Thm (false,AxiomDistance,[],LiteralSet.singleton (true, Atom.mkRefl tm), (Refl,[])); (* t = t should be true at the top level so label it [] *)
 
 (* ------------------------------------------------------------------------- *)
 (*                                                                           *)
@@ -539,7 +562,6 @@ fun refl tm = Thm (AxiomDistance,[],LiteralSet.singleton (true, Atom.mkRefl tm),
 (* where s is the subterm of L at path p, and L' is L with the subterm at    *)
 (* path p being replaced by t.                                               *)
 (* ------------------------------------------------------------------------- *)
-
 fun equality lit path t =
     let
       val s = Literal.subterm lit path
@@ -550,7 +572,7 @@ fun equality lit path t =
 
       val cl = LiteralSet.fromList [eqLit, Literal.negate lit, lit']
     in
-      Thm (AxiomDistance,[],cl,(Equality,[]))        (* again, should be true at the top level so  simply label it [] *)
+      Thm (false,AxiomDistance,[],cl,(Equality,[]))        (* again, should be true at the top level so  simply label it [] *)
     end;
 
 (* ------------------------------------------------------------------------- *)
@@ -560,10 +582,10 @@ fun equality lit path t =
 (* ------------------------------------------------------------------------- *)
 
 
-fun arith_with_flag (th as Thm (dist,label,cl,_)) =
+fun arith_with_flag (th as Thm (SOS,dist,label,cl,_)) =
   let val cl' = LiteralSet.fromList (Poly.metis_poly_lits (LiteralSet.toList cl))
   in
-    if LiteralSet.equal cl cl' then (th,false) else (Thm (dist,label,cl',(Arith,[th])),true)
+    if LiteralSet.equal cl cl' then (th,false) else (Thm (SOS,dist,label,cl',(Arith,[th])),true)
 
   end; 
 
@@ -589,9 +611,11 @@ fun addLabels (th, lits) =
 (* long as the Resolution module code is not changed the labels will be ok.      *)
 (* This is perhaps a dangerous assumption but one I'll make for the time being.  *)
 
+(* 17.6.11 always place result in SOS as we don't know the SOS status of cl *)
+
 fun decision cl ths = 
   if Qepcad.call_qepcad_conj cl (map clause ths) 
-  then Thm ((maxDistance ths),(mergeTheoremListLabels ths),foldl addLabels cl ths,(Decision,ths))
+  then Thm (true,(maxDistance ths),(mergeTheoremListLabels ths),foldl addLabels cl ths,(Decision,ths))
   else raise Error "Thm.decision";
 
 (*

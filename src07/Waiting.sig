@@ -75,6 +75,9 @@ val pp : waiting Print.pp
 
 val set_maxweight : int -> unit  (*LCP*)
 val maxweight_used : real ref    (*LCP*)
+val maxweight : weight ref
+val maxweightSet : bool ref
+val SOSweightFactor : weight ref
 
 val add : waiting -> distance * Clause.clause list -> waiting
 

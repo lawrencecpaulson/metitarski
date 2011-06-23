@@ -28,9 +28,14 @@ type clauseInfo = {parameters : parameters, id : clauseId, thm : Thm.thm}
 
 type clause
 
+
+val useSOS : bool ref  (* Determines whether or not Set Of Support constraints are applied *)
+
 (* ------------------------------------------------------------------------- *)
 (* Basic operations.                                                         *)
 (* ------------------------------------------------------------------------- *)
+
+val inSOS : clause -> bool
 
 val default : parameters
 

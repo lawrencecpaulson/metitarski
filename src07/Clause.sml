@@ -9,6 +9,11 @@
 structure Clause :> Clause =
 struct
 
+(* --------------------------------------------------------------------- *)
+(* A reference variable that determines if Set Of Support is used or not *)
+(* --------------------------------------------------------------------- *)
+val useSOS = ref false;
+
 open Useful;
 
 (* ------------------------------------------------------------------------- *)
@@ -94,6 +99,12 @@ fun isTautology (Clause {thm,...}) = Thm.isTautology thm;
 fun isContradiction (Clause {thm,...}) = Thm.isContradiction thm;
 
 (* Some functions for use with clause labels *)
+
+fun inSOS cl = Thm.inSOS (thm cl);
+
+fun setSOS (Clause{parameters,id,thm}) = Clause{parameters=parameters,id=id,thm = (Thm.setSOS thm)};
+
+fun clearSOS (Clause{parameters,id,thm}) = Clause{parameters=parameters,id=id,thm = (Thm.clearSOS thm)};
 
 fun clauseDistance cl = Thm.clauseDistance (thm cl);
 
@@ -353,6 +364,8 @@ fun resolve (cl1,lit1) (cl2,lit2) =
       val () = Print.trace pp "Clause.resolve: cl2" cl2
       val () = Print.trace Literal.pp "Clause.resolve: lit2" lit2
 *)
+     val _ = (not (!useSOS)) orelse (inSOS cl1) orelse (inSOS cl2) orelse raise Error "resolve : SOS constraint violated"
+
       val Clause {parameters, thm = th1, ...} = cl1
       and Clause {thm = th2, ...} = cl2
       val sub = Literal.unify Subst.empty lit1 (Literal.negate lit2)
@@ -397,6 +410,9 @@ fun paramodulate (cl1,lit1,ort1,tm1) (cl2,lit2,path2,tm2) =
       val () = Print.trace Term.ppPath "Clause.paramodulate: path2" path2
       val () = Print.trace Term.pp "Clause.paramodulate: tm2" tm2
 *)
+      val _ = (not (!useSOS)) orelse (inSOS cl1) orelse (inSOS cl2) orelse raise Error "paramodulate : SOS constraint violated"
+
+
       val Clause {parameters, thm = th1, ...} = cl1
       and Clause {thm = th2, ...} = cl2
       val sub = Subst.unify Subst.empty tm1 tm2
