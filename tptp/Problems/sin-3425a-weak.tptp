@@ -1,13 +1,14 @@
 %---- Sine Problem
 
-fof(sin_problem_3425,conjecture, ! [X1,X2] : ((0 < X1 & X1 < X2 & X2 < 2.449) =>  (X2 - (X2^3)/6)/(X1 - (X1^3)/6) < 0.2 + sin(X2)/sin(X1))).
+fof(sin_problem_3425,conjecture, ! [X1,X2] : ((0 < X1 & X1 < X2 & X2^6 < 6) => (X2 - (X2^3)/6)/(X1 - (X1^3)/6) <= 10^-4 + sin(X2)/sin(X1))).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.4.25, page 244:
 % S_{4n-1}(x2) / S_{4n-1}(x1) < sin(x2)/sin(x1) < S_{4n+1}(x2) / S_{4n+1}(x1)
 %     for 0 < x1 < x2 < sqrt(6)
 % where S_k(x) denotes the Taylor expansion of sin(x) of degree k.
 
-% Weak version with 1/5 added to the right-hand side.
+% Weaker version with padding added to the right-hand side. 2011-06-26: now much harder
+% SLOW: over 40s, nearly all in QEPCAD
 
 include('Axioms/general.ax').
 include('Axioms/sin-extended.ax').
