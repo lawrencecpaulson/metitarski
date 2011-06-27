@@ -1,12 +1,14 @@
 %---- Tan Problem
 
-fof(tan_problem_6,conjecture, ![X] : ((-pi/2 <= X & X < pi/2) => tan(X/2)^2 <= 1 - cos(X)) ).
+fof(tan_problem_6,conjecture, ![X] : (abs(X) <= pi/2 => tan(X/2)^2 <= 1 - cos(X)) ).
 
 % Not provable because pi is not known exactly.
 % Source: LCP
 
 include('Axioms/general.ax').
+include('Axioms/abs.ax').
 include('Axioms/cos.ax').
+include('Axioms/cos-extended.ax').
 include('Axioms/pi.ax').
 include('Axioms/tan-upper.ax').
 include('Axioms/tan-lower.ax').
