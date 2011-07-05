@@ -4,4 +4,5 @@ fof(cos_problem_3411,conjecture, ![A,T] : ((0 < A & A < 1.5707 & -1.5707 < T & T
 % Incredibly difficult!
 
 include('Axioms/general.ax').
+include('Axioms/sin-extended.ax').
 include('Axioms/cos-extended.ax').

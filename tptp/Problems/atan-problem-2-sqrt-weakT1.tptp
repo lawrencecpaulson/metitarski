@@ -1,6 +1,9 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_2,conjecture, ! [A,B] : ((0 < A & A < B & B < 2) => 0.2 + arctan(B) - arctan(A) >= (B-A) / sqrt((A^2 + 1)*(B^2 + 1))) ).
+fof(atan_problem_2,conjecture, ! [A,B] : ((0 < A & A < B & B < 2) => 0.25 + arctan(B) - arctan(A) >= (B-A) / sqrt((A^2 + 1)*(B^2 + 1))) ).
+
+% 2011-07-05: a very slight weakening. Previously not proved.
+% DIFFICULT: proved in 50-135s, nearly all QEPCAD, and needs fewer_clause_symbols 25-150.
 
 % The American Mathematical Monthly, Vol. 73, No. 4 (Apr., 1966), p. 424
 % via P. S. Bullen [The version in his Dictionary of Inequalities contains many errors]
