@@ -152,6 +152,21 @@ in
       processor =
         beginOpt (stringOpt endOpt) (fn _ => fn s => setBackTracking s)},
 (* ------------------------------------------------------------------------ *)
+(* --------------- This enables polynomial ICP before QEPCAD -------------- *)
+     {switches = ["--icp_cad"], arguments = [],
+      description = "enable polynomial ICP before CAD",
+      processor = beginOpt endOpt (fn _  => Qepcad.set_rcf_proc(Qepcad.ICP_THEN_QEPCAD))},
+(* ------------------------------------------------------------------------ *)
+(* -------------- This enables only polynomial ICP, no QEPCAD ------------- *)
+     {switches = ["--icp"], arguments = [],
+      description = "enable only polynomial ICP, no CAD",
+      processor = beginOpt endOpt (fn _  => Qepcad.set_rcf_proc(Qepcad.ICP_ONLY))},
+(* ------------------------------------------------------------------------ *)
+(* --------------- This enables projection ordering for CAD --------------- *)
+     {switches = ["--proj_ord"], arguments = [],
+      description = "enable CAD projection ordering",
+      processor = beginOpt endOpt (fn _  => Qepcad.enable_proj_order())},
+(* ------------------------------------------------------------------------ *)
      {switches = ["--unsafe_divisors"], arguments = [],
       description = "omit the check for nonzero divisors",
       processor = beginOpt endOpt (fn _ => Poly.unsafe_divisors := true)},
@@ -671,6 +686,10 @@ let
 in
   Qepcad.close_qepcad false;  
   print (runtime_msg());
+  if Qepcad.icp_enabled() then 
+      print ("# RCF formulas refuted by:  QepcadB = " ^ Int.toString(!Qepcad.rcf_refuted_q) 
+	     ^ ", ICP = " ^ Int.toString(!Qepcad.rcf_refuted_i) ^ ".\n")
+  else ();
   print ("Maximum weight in proof search: " ^ Int.toString (Real.floor (!Waiting.maxweight_used)) ^ "\n");
   exit {message = NONE, usage = false, success = success}
 end

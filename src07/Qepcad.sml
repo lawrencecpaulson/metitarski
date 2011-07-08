@@ -7,13 +7,40 @@
 structure Qepcad :> Qepcad =
 struct
 
+(* Datatype for ICP / CAD cooperation setting *)
+
+datatype rcf_pt = QEPCAD_ONLY | ICP_THEN_QEPCAD | ICP_ONLY;
+
 val qepcad_max_vars = ref 6;
+
+val rcf_proc = ref QEPCAD_ONLY;
+
+val proj_order = ref false;
 
 fun set_qlimit n = (qepcad_max_vars := n);
 
 open Useful;
 
 fun chatting l = tracing {module = "Qepcad", level = l};
+
+fun set_rcf_proc (x) = 
+    (chatting 2 andalso
+     case x of
+	 QEPCAD_ONLY => chat "Enabled QepcadB only (no ICP).\n"
+       | ICP_THEN_QEPCAD => chat "Enabled ICP followed by QepcadB.\n"
+       | ICP_ONLY => chat "Enabled ICP only (no CAD).\n";
+     rcf_proc := x);
+
+fun icp_enabled () = 
+    !rcf_proc = ICP_THEN_QEPCAD orelse !rcf_proc = ICP_ONLY;
+
+fun qepcad_enabled () = 
+    !rcf_proc = QEPCAD_ONLY orelse !rcf_proc = ICP_THEN_QEPCAD;
+
+fun enable_proj_order () = 
+    (chatting 2 andalso chat "Enabled CAD projection ordering!\n";
+     proj_order := true);
+
 
 val write_trace_file = false;
 
@@ -236,6 +263,30 @@ fun out_lines (ost,[]) = TextIO.output (ost, "\n")
   | out_lines (ost,s::ss) = 
       (chatting 3 andalso chat s; TextIO.output (ost, s); out_lines (ost,ss));
 
+(* Total number of RCF formulas refuted by QepcadB *)
+
+val rcf_refuted_q = ref 0;
+
+(* Total number of RCF formulas refuted by ICP *)
+
+val rcf_refuted_i = ref 0;
+
+(* Attempt ICP on a formula: We return TRUE iff ICP refutes the formula. *)
+
+local open IntvlsFP in
+fun try_icp fm = 
+    (chatting 3 andalso chat("\n\nIn TRY_ICP!\n Formula for ICP: " ^ Formula.toString(fm) ^ ".\n\n");
+     let val result = bap_on_fml(fm, 5, 2, 2)
+	 val _ = chatting 3 andalso chat("\nFinished ICP!\n") in
+	 case result of
+	     BAP_EMPTY => (chatting 1 andalso 
+			   chat("\n\n\n*** Branch-and-prune ICP refuted an RCF formula! ***\n\n\n");
+			   rcf_refuted_i := !rcf_refuted_i + 1;
+			   true)
+	   | _ => false 
+     end)
+end;
+
 (*Returns true (for success) iff QEPCAD returns FALSE*)
 fun call_qepcad' _ xvars uvars Formula.False = true
   | call_qepcad' _ xvars uvars Formula.True = false
@@ -270,7 +321,10 @@ fun call_qepcad' _ xvars uvars Formula.False = true
 			Formula.toString (Formula.listMkExists(map Name.fromString xvars,fm)) ^ 
 			"\nRESULT = " ^ result ^ "\n")
       else ();
-      respond_to_prompt "Before Solution" ["continue"];  result = "FALSE"
+      respond_to_prompt "Before Solution" ["continue"];  
+      let val res = (result = "FALSE")
+	  val _ = if res then rcf_refuted_q := !rcf_refuted_q + 1 else ()
+      in res end
    end;
 
 fun non_label (_, (_,ts)) = not (null ts);
@@ -359,7 +413,17 @@ fun call_qepcad_conj cl ths =
 	    val fm_skos = rev (NameSet.toList (Formula.freeSkos fm))
 	    val lits_ncl = LiteralSet.fromList ncl
 	    val fms_vars = map varname (NameSet.toList (varsInLits lits_ncl))
-	    val b = call_qepcad' opn (fm_skos@fms_vars) uvars fm
+	    val xvars = (fm_skos@fms_vars)
+	    (* spo: Should we compute a projection ordering? *)
+	    val spo = !proj_order andalso qepcad_enabled() andalso 
+		      null uvars andalso length xvars > 1
+	    val xvars' = if spo then CADProjO.proj_order_fm(fm) else xvars
+	    val _ = if spo then
+		    (print(" Default CAD projection order: " ^ string_tuple(xvars) ^ ", \n"
+			   ^ " Revised CAD projection order: " ^ string_tuple(xvars') ^ ".\n\n"))
+		    else ()
+	    val b = (icp_enabled() andalso try_icp(fm)) orelse 
+		    (qepcad_enabled() andalso call_qepcad' opn xvars' uvars fm)
 	in  Polyhash.insert qepcad_full_ht (lits_ncl::ths, b); 
 	    if b then Polyhash.insert qepcad_fml_ht ([lits_ncl], ths) else (); 
 	    b
