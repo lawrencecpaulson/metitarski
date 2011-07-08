@@ -50,7 +50,10 @@ problems are welcome!
 
 COMMAND LINE OPTIONS
 
-The following options are the most important.
+The following options are the most important. The backtracking and case-splitting settings
+can make the difference between success and failure, and unfortunately there's no
+obvious way to choose the best ones for a given problem. Most of the numerical parameters
+below are only for advanced users.
 
 -p or --show proof
       A proof (if found) will be produced on the standard output.
@@ -58,19 +61,26 @@ The following options are the most important.
       limits the processor time used in the proof attempt (default 600 seconds)
 -t or --verbose <0..3>
       specifies the degree of verbosity for the proof search (default 1)
+--backtracking on|off
+      switches backtracking on (which is the default) or off.
 --cases off
-      switches off case splitting. (Numerical parameters to control case splitting
-      can also be given, but this feature is not generally useful.)
+      switches off case splitting.
+--cases m
+      If backtracking is on, then m is the maximum size of the split stack (default 100);
+      if backtracking is off, then m is the maximum number of splits (default 3000).
+--cases m+n
+      m is as above, while n sets the weight factor for non-SOS clauses in tenths. 
+      Thus a value of n of 10 is neutral (the factor is 1.0 and the weight is unchanged).
+--maxweight <positive integer>
+      sets the maximum weight of a retained clause, default 1000 * (.5 + .5 * SOS_factor).
+      Smaller values save memory but may cause MetiTarski to quit prematurely because
+      it has run out of clauses. The maximum weight observed in any proof is 1007.
 --tptp <dir>
       specifies the TPTP installation directory
 --tstp
       generates standard TSTP proofs (no infixes, etc.), for use with TSTP analysis tools
 --full
       includes variable instantiations in proofs
---maxweight <positive integer>
-      sets the maximum weight of a retained clause (default 1000).
-      Smaller values save memory but may cause MetiTarski to quit prematurely.
-      The maximum weight observed in any proof is 1007.
 --qlimit <positive integer>
       specifies the maximum number of variables for QEPCAD
 -q or --quiet
