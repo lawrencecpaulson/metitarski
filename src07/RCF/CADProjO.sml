@@ -14,12 +14,10 @@ struct
 type var_id = int;
 
 (* Note: We use integers for our variables instead of strings as in
-   Term.Fn("x",[]) (recall that our ``vars'' are Skolem constants
-   within polynomials represented in the MetiTarski Term structure).
-   Because of this, we will need a mapping between strings and ints,
-   to translate between ``vars'' in MT polynomials and vars in our
-   canonical form polynomials.  We use a hash-table for this
-   translation (see type mt_var_vid_ht).
+   Term.Fn("x",[]).  Because of this, we will need a mapping between
+   strings and ints, to translate between ``vars'' in MT polynomials
+   and vars in our canonical form polynomials.  We use a hash-table
+   for this translation (see type mt_var_vid_ht).
 
    Crucially, our variable ordering is setup so that that v_i > v_j 
    iff i < j, where v_i is the variable with var_id i.  

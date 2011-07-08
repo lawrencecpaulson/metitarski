@@ -1,7 +1,7 @@
 (* ======================================================================== *)
 (*               Core Arithmetical and Narrowing Machinery for              *)
 (*                 Generalised (Non-Compact) Real Intervals                 *)
-(*                        version 0.0a, 5-July-2011                         *)
+(*                        version 0.0a, 7-July-2011                         *)
 (*    with interval endpoints taken over FP_ext = (FP union {-inf, +inf})   *)
 (*       (our +-inf are distinct from the floating point infinities)        *)
 (*                                                                          *)
