@@ -5,7 +5,7 @@ fof(tan_2_2v,conjecture, ! [X,Y] : ((0 < X & X < 1 & 0 < Y & Y < 1) => tan(X)*ta
 % The two sides of the inequality appear to converge at both endpoints of the interval [0,1]
 % Not provable without padding: the tangent bounds are only exact at zero
 
-% SLOW. With backtracking 140-300s, needs fewer_clause_symbols 75-150.
+% SLOW. With backtracking 140-300s, needs --maxalg 75-150.
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities, page 251.

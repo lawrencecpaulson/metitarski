@@ -2,7 +2,7 @@
 
 fof(atan_problem_2,conjecture, ! [A,B] : ((0 < A & A < B & B < 2) => 0.5 + (arctan(B/2) - arctan(A/2))/2 >= (B-A) / sqrt((A^2 + 4)*(B^2 + 4))) ).
 
-% DIFFICULT: proved in 8-30s, nearly all QEPCAD, and needs fewer_clause_symbols 25-200.
+% DIFFICULT: proved in 8-30s, nearly all QEPCAD, and needs --maxalg 25-200.
 
 % The American Mathematical Monthly, Vol. 73, No. 4 (Apr., 1966), p. 424
 % via P. S. Bullen [The version in his Dictionary of Inequalities contains many errors]
