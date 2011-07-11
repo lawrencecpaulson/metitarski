@@ -88,6 +88,8 @@ val freeIn : Term.var -> literal -> bool
 
 val freeVars : literal -> NameSet.set
 
+val freeSkos : literal -> NameSet.set
+
 (* ------------------------------------------------------------------------- *)
 (* Substitutions.                                                            *)
 (* ------------------------------------------------------------------------- *)

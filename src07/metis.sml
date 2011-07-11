@@ -132,6 +132,9 @@ in
      {switches = ["--maxweight","-w"], arguments = ["positive integer"],
       description = "maximum weight of a retained clause",
       processor = intOpt (SOME 0, NONE) endOpt Waiting.set_maxweight},
+     {switches = ["--maxalg"], arguments = ["positive integer"],
+      description = "maximum number of symbols in an algebraic clause",
+      processor = intOpt (SOME 0, NONE) endOpt Resolution.set_maxalg},
      {switches = ["--qlimit"], arguments = ["positive integer"],
       description = "maximum number of quantified variables for QEPCAD",
       processor = intOpt (SOME 0, NONE) endOpt Qepcad.set_qlimit},
@@ -670,11 +673,6 @@ let
   val w = !Waiting.maxweight
   val w = if !Waiting.maxweightSet then w else w * (0.5 + 0.5*(!Waiting.SOSweightFactor))
   val _ = Waiting.maxweight := w
-
-
-
-
-
   val _ = Signal.signal (Qepcad.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
   val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
   val _ = Signal.signal (Posix.Signal.alrm, Signal.SIG_HANDLE sig_alrm_handler);

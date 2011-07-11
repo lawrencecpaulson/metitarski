@@ -71,6 +71,10 @@ below are only for advanced users.
 --cases m+n
       m is as above, while n sets the weight factor for non-SOS clauses in tenths. 
       Thus a value of n of 10 is neutral (the factor is 1.0 and the weight is unchanged).
+--maxalg <positive integer>
+      sets the maximum size of an algebraic clause To be retained as part of the context
+      in QEPCAD calls. A value of 50 or 75 may benefit some problems that have two or 
+      three variables, while a few problems require at least 500. The default is 175.
 --maxweight <positive integer>
       sets the maximum weight of a retained clause, default 1000 * (.5 + .5 * SOS_factor).
       Smaller values save memory but may cause MetiTarski to quit prematurely because

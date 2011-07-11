@@ -123,6 +123,8 @@ val freeVars =
       fn atm => foldl f NameSet.empty (arguments atm)
     end;
 
+fun freeSkos (p,args) = Term.freeSkosList args;
+
 (* ------------------------------------------------------------------------- *)
 (* Substitutions.                                                            *)
 (* ------------------------------------------------------------------------- *)

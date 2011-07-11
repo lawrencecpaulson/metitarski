@@ -22,6 +22,10 @@ val algebraic_clauses : Clause.clause list ref = ref [];
 val global_algebraic_clauses : Clause.clause list ref = ref [];
 val maxStackDepth = ref 0;  (* maximum split stack depth allowed       *)
 
+val max_algebraic_clause_syms = ref 175;  (*maximum number of symbols in an algebraic clause*)
+
+fun set_maxalg k = max_algebraic_clause_syms := k;
+
 (* Function to filter algebraic clauses removing any that have deleted *)
 (* split levels in their clause labels.                                *)
 fun filterAlgebraicClauses stack =
@@ -82,6 +86,19 @@ val formulasOfClause = map Literal.toFormula o LiteralSet.toList o Clause.litera
 (* ------------------------------------------------------------------------- *)
 
 fun all_clause_lits pred cl = LiteralSet.all pred (Clause.literals cl); 
+
+fun clause_symbols cl = LiteralSet.foldl (fn (tm,z) => Literal.symbols tm + z) 0 (Clause.literals cl);
+
+fun expNvars n = exp op* 1.2 n 1.0;
+
+fun clause_penalty cl = 
+      real (clause_symbols cl) * 
+      expNvars (NameSet.size (LiteralSet.freeSkos (Clause.literals cl)));
+
+fun clause_penalty_below n cl = Real.floor (clause_penalty cl) < n;
+
+(*This measure is simpler than clause_penalty and delivers equally good results.*)
+fun is_small_clause cl = clause_symbols cl < !max_algebraic_clause_syms;
 
 fun is_algebraic_clause gnd = all_clause_lits (orf Literal.is_label (Poly.is_algebraic_literal gnd)); 
 
@@ -463,7 +480,9 @@ fun iterate resolution =
                    let
 	              val _ = chatting 1 andalso 
 	                  chat ("GIVEN CLAUSE (" ^ Int.toString (Real.round w) ^ "):\n" ^ clause_to_string cl ^ "\n")
-                      val algebraic_cls = List.filter (is_algebraic_clause (!Poly.ground_only)) [cl]
+                      val algebraic_cls = 
+                            List.filter (andf (is_algebraic_clause (!Poly.ground_only)) 
+                                              is_small_clause) [cl]
                       val algebraic_cls = difference_cl algebraic_cls (!algebraic_clauses)
                       val currentClauseDistance = Clause.clauseDistance cl
                       val _ = chatting 1 andalso

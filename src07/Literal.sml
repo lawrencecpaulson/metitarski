@@ -99,6 +99,8 @@ fun freeIn v lit = Atom.freeIn v (atom lit);
 
 fun freeVars lit = Atom.freeVars (atom lit);
 
+fun freeSkos (pol,atm) = Atom.freeSkos atm;
+
 (* ------------------------------------------------------------------------- *)
 (* Substitutions.                                                            *)
 (* ------------------------------------------------------------------------- *)
@@ -251,6 +253,13 @@ struct
   val freeVars =
       let
         fun f (lit,set) = NameSet.union set (Literal.freeVars lit)
+      in
+        foldl f NameSet.empty
+      end;
+
+  val freeSkos =
+      let
+        fun f (lit,set) = NameSet.union set (Literal.freeSkos lit)
       in
         foldl f NameSet.empty
       end;
