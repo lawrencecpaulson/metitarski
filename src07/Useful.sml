@@ -25,37 +25,6 @@ fun total f x = SOME (f x) handle Error _ => NONE;
 fun can f = Option.isSome o total f;
 
 (* ------------------------------------------------------------------------- *)
-(* Tracing. LCP: we keep this for debugging!                                 *)
-(* ------------------------------------------------------------------------- *)
-
-val tracePrint = ref print;
-
-val maxTraceLevel = ref 10;
-
-val traceLevel = ref 1;
-
-val traceAlign : {module : string, alignment : int -> int option} list ref
-  = ref [];
-
-local
-  fun query m l t =
-      case List.find (fn {module, ...} => module = m) (!traceAlign) of
-        NONE => l <= t
-      | SOME {alignment,...} =>
-        case alignment l of NONE => false | SOME l => l <= t;
-in
-  fun tracing {module,level} =
-    let
-      val ref T = maxTraceLevel
-      and ref t = traceLevel
-    in
-      0 < t andalso (T <= t orelse query module level t)
-    end;
-end;
-
-fun trace message = !tracePrint message;
-
-(* ------------------------------------------------------------------------- *)
 (* Combinators.                                                              *)
 (* ------------------------------------------------------------------------- *)
 
@@ -768,6 +737,14 @@ fun writeTextFile {contents,filename} =
 (* ------------------------------------------------------------------------- *)
 (* Profiling and error reporting.                                            *)
 (* ------------------------------------------------------------------------- *)
+
+val tracePrint = ref print;
+
+val traceLevel = ref 1;
+
+fun chatting l = (l <= !traceLevel);
+
+fun trace message = !tracePrint message;
 
 fun chat s = (TextIO.output (TextIO.stdErr, s ^ "\n"); true);
 

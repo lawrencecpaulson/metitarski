@@ -21,8 +21,6 @@ fun set_qlimit n = (qepcad_max_vars := n);
 
 open Useful;
 
-fun chatting l = tracing {module = "Qepcad", level = l};
-
 fun set_rcf_proc (x) = 
     (chatting 2 andalso
      case x of

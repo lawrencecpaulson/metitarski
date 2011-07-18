@@ -24,15 +24,11 @@ val can : ('a -> 'b) -> 'a -> bool
 
 val tracePrint : (string -> unit) ref
 
-val maxTraceLevel : int ref
-
 val traceLevel : int ref  (* in the set {0, ..., maxTraceLevel} *)
 
-val traceAlign : {module : string, alignment : int -> int option} list ref
-
-val tracing : {module : string, level : int} -> bool
-
 val trace : string -> unit
+
+val chatting : int -> bool
 
 val chat : string -> bool
 

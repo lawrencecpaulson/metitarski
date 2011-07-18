@@ -51,8 +51,6 @@ val minimize_proofs = false;
 (* Chatting.                                                                 *)
 (* ------------------------------------------------------------------------- *)
 
-fun chatting l = tracing {module = "Resolution", level = l};
-
 fun literal_to_string cl = Print.toString Literal.pp cl;
 
 fun clause_to_string cl = Print.toString Clause.pp cl (* ^ Thm.inferenceToString (Thm.inference (Clause.thm cl))*);
