@@ -1,4 +1,4 @@
-%---- Cube Root Problem
+%---- Cube Root Problem (3 variables)
 % Proof requires backtracking or variant heuristics (such as var weight = 0.3)
 
 fof(cbrt_problem_3,conjecture, ![X,Y,Z] : ((0.1 < X & X < 3 & 0.1 < Y & Y < 3 & 0.1 < Z & Z < 3) => cbrt(X+Y+Z) <= cbrt(X) + cbrt(Y) + cbrt(Z))).
