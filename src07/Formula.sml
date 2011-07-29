@@ -544,7 +544,9 @@ local
       else if Name.equal f existentialName andalso isQuant tms then
         Exists (Term.destVar (hd tms), promote (List.nth (tms,1)))
       else
-        Atom (f,tms);
+        Atom (f,tms)
+    (* added to remove Matches not exhaustive warning *)
+   | promote _ = raise Bug "Formula.promote in Formula.fromString";
 in
   fun fromString s = promote (Term.fromString s);
 end;

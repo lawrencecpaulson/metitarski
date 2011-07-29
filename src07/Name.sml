@@ -29,7 +29,8 @@ fun equal n1 n2 = n1 = n2;
 local
   val prefix  = "_";
 
-  fun numName i = mkPrefix prefix (Int.toString i);
+  (*fun numName i = mkPrefix prefix (Int.toString i); *)
+  fun numName i = mkPrefix prefix (StringCvt.padLeft #"0" 6 (Int.toString  i));
 in
   fun newName () = numName (newInt ());
 

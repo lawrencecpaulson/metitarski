@@ -5,7 +5,7 @@
 (* Modified to add splitting with backtracking and to include a split stack  *)
 (* in the active data structure.                                JPB 31/1/11  *)
 (* ========================================================================= *)
-(* this version 17.6.11 *)
+(* this version 29.7.11 *)
 
 structure Active :> Active =
 struct
@@ -54,7 +54,10 @@ fun orient_split (atm as ("<=",[t,u])) =
   else if is_elem_prod u 
   then (*move affected term to lhs*)
        ("<=", map Poly.simp_mk_neg [u, t])
-  else raise Bug "make_split: bad literal";
+  else raise Bug "make_split: bad literal"
+  (* the following added just to remove Pattern is not exhaustive warning *)
+ | orient_split atm = raise Bug "orient_split : bad atom";
+
 
 fun leLit (t,u) = (true, ("<=",[t,u]));
 
@@ -117,7 +120,9 @@ fun make_eq_split (cl, lit as (true, ("=",[t,u])), lits) =
       chatting 2 andalso 
       chat ("t = " ^ Print.toString Term.pp t ^ ";  u = " ^ Print.toString Term.pp u);
       List.mapPartial (new_split cl) [(leLit(u,t) :: lits), (leLit(t,u) :: lits)]
-  end;
+  end
+ (* added to get rid of Pattern is not exhaustive warning *)
+ | make_eq_split (cl,lit,lits) = raise Bug "make_eq_split bad lit";
 		   
 fun equals_split_clause cl acc =
   let val lits = (LiteralSet.toList o Clause.literals) cl
@@ -581,6 +586,8 @@ datatype active =
 
 fun getSubsume (Active {subsume = s, ...}) = s;
 
+fun getAllClauses (Active {clauses = c, ...}) = IntMap.values c
+
 fun updateSubsume (Active {parameters,clauses,units,rewrite,subsume,literals,equations,subterms,allSubterms}) s =
     Active{parameters = parameters, clauses = clauses, units = units, rewrite = rewrite,
            subsume = s,
@@ -838,6 +845,7 @@ fun addUnit units cl =
     let
       val th = Clause.thm cl
     in
+      if(Thm.getLevel th) > 0 then units else (* Only add top level clauses *)
       case total Thm.destUnit th of
         SOME lit => Units.add units (lit,th)
       | NONE => units
@@ -847,6 +855,7 @@ fun addRewrite rewrite cl =
     let
       val th = Clause.thm cl
     in
+      if(Thm.getLevel th) > 0 then rewrite else (* Only add top level clauses *)
       case total Thm.destUnitEq th of
         SOME l_r => Rewrite.add rewrite (Clause.id cl, (l_r,th))
       | NONE => rewrite
@@ -1337,7 +1346,7 @@ local
         val (_,dc) = Subsume.extractDeleted (subsume,[])
         (* filter out those clauses subsumed by top level clauses or subsumed by clauses *)
         (* on the same level.                                                            *)
-        fun filter [] fdc = ([],fdc)
+        fun filter [] fdc = rev fdc
          |  filter ((scl,cl)::rest) fdc =
                let
                   val level_scl = Clause.getLevel scl
@@ -1346,7 +1355,7 @@ local
                 in
                   if discard then filter rest fdc else filter rest ((scl,cl)::fdc)
                 end
-        val (_,dc) = filter dc []
+        val dc = filter dc []
         val subsume = getSubsume active
         val subsume = Subsume.addDeleted (subsume,dc)
         val active = updateSubsume active subsume

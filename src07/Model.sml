@@ -995,10 +995,14 @@ fun destTerm tm =
     case tm of
       Term.Var _ => tm
     | Term.Fn f_tms =>
-      case Term.stripApp tm of
+      (case Term.stripApp tm of
         (_,[]) => tm
       | (v as Term.Var _, tms) => Term.Fn (Term.appName, v :: tms)
-      | (Term.Fn (f,tms), tms') => Term.Fn (f, tms @ tms');
+      | (Term.Fn (f,tms), tms') => Term.Fn (f, tms @ tms')
+      (* added to remove Matches not exhaustive warning *)
+      | _ => raise Bug "Model.destTerm")
+    (* added to remove Matches not exhaustive warning *)
+    | _ => raise Bug "Model.destTerm";
 
 (* ------------------------------------------------------------------------- *)
 (* Interpreting terms and formulas in the model.                             *)
@@ -1030,6 +1034,8 @@ fun interpretTerm M V =
           case destTerm tm of
             Term.Var v => getValuation V v
           | Term.Fn (f,tms) => interpretFunction M (f, map interpret tms)
+          (* added to remove Matches not exhaustive warning *)
+          | _ => raise Bug "Model.interpretTerm"
     in
       interpret
     end;
@@ -1156,6 +1162,8 @@ fun modelTerm M V =
             in
               (ModelFn (f,tms,xs), interpretFunction M (f,xs))
             end
+         (* added to remove Matches not exhaustive warning *)
+          | _ => raise Bug "Model.modelTerm"
     in
       modelTm
     end;

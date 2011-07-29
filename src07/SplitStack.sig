@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* Routines for operating the Split Stack                                    *)
-(* This version 12.5.11                                                      *)
+(* This version 29.7.11                                                      *)
 (* ========================================================================= *)
 
 signature SplitStack =
@@ -63,5 +63,7 @@ val addToDeletedClauses : Clause.clause * Clause.clause -> deletedClauses -> spl
 
 (* unforced backtrack to release clauses when e.g. waiting is empty *)
 val unforcedBacktrack : proofState -> proofState
+
+val dumpClauses : Active.active -> Waiting.waiting -> string -> unit
 
 end

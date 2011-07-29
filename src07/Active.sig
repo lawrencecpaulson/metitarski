@@ -40,6 +40,8 @@ datatype active = Active of
 
 val extractDeleted : active -> active * ((Clause.clause * Clause.clause) list)
 
+val getAllClauses : active -> Clause.clause list
+
 (* ------------------------------------------------------------------------- *)
 (* Basic operations.                                                         *)
 (* ------------------------------------------------------------------------- *)

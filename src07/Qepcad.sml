@@ -59,6 +59,8 @@ fun qepcad_pn (Term.Var v) = [v]
   | qepcad_pn (Term.Fn("/", args)) = qepcad_pn_args "quo" args
   | qepcad_pn (Term.Fn("^", args)) = qepcad_pn_args "expt" args
   | qepcad_pn (Term.Fn(f, args)) = qepcad_pn_args f args
+  (* added to remove Matches not exhaustive warning - the code is unused anyway! *)
+  | qepcad_pn _ = raise Bug "Qepcad.qepcad_pn"
 and qepcad_pn_args f args = f :: List.concat (map qepcad_pn args);
 
 fun qepcad_pn_term t = Term.Fn(no_underscores (String.concatWith "Q" (qepcad_pn t)), []);
@@ -73,7 +75,7 @@ fun qepcad_abs_term t =
                             else qepcad_pn_term t
   | Term.Fn(f,args) => if mem f Poly.algebraic_ops then Term.Fn(f, map qepcad_abs_term args) 
                        else qepcad_pn_term t
-  | Term.Fn _ => qepcad_pn_term t; 
+ (* | Term.Fn _ => qepcad_pn_term t REDUNDANT removed by JPB *); 
 
 local open Formula
 in
@@ -83,7 +85,8 @@ fun qepcad_abs_fm False = False
   | qepcad_abs_fm (Not p) = Not (qepcad_abs_fm p)
   | qepcad_abs_fm (And(p,q)) = And(qepcad_abs_fm p, qepcad_abs_fm q)
   | qepcad_abs_fm (Or(p,q)) = Or(qepcad_abs_fm p, qepcad_abs_fm q)
-
+  (* added to remove Matches not exhaustive error *)
+  | qepcad_abs_fm _ = raise Bug "Qepcad.qepcad_abs_fm"
 end;
 
 val qepcad_abs_fm =

@@ -671,7 +671,7 @@ let
   (* to allow for the increase from SOSweightFactor.                            *)
   (* -------------------------------------------------------------------------- *)
   val w = !Waiting.maxweight
-  val w = if !Waiting.maxweightSet then w else w * (0.5 + 0.5*(!Waiting.SOSweightFactor))
+  val w = if !Waiting.maxweightSet then w else w * (!Waiting.SOSweightFactor)
   val _ = Waiting.maxweight := w
   val _ = Signal.signal (Qepcad.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
   val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);

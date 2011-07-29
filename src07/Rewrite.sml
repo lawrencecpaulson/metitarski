@@ -164,6 +164,8 @@ fun termReducible order known id =
       fun termRed tm = IntMap.exists (knownRed tm) known orelse subtermRed tm
       and subtermRed (Term.Var _) = false
         | subtermRed (Term.Fn (_,tms)) = List.exists termRed tms
+        (* added to remove Matches are not exhaustive warning *)
+        | subtermRed _ = raise Bug "bad subterm in subtermRed in Rewrite.sml"
     in
       termRed
     end;

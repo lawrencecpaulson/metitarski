@@ -2,7 +2,7 @@
 (* Code to operate the split stack               JPB 31/1/11                   *)
 (* The split stack is in two parts with the deleted clauses and their          *)
 (* associated levels kept separately from the main split stack.                *)
-(* This version 17.5.11                                                        *)
+(* This version 29.7.11                                                        *)
 (* =========================================================================== *)
 (* 1st March 2011 - changed the deletedClauses to contain the subsuming clause *)
 (* rather than the level, with appropriate changes to the reinstatement        *)
@@ -546,10 +546,10 @@ fun deleteActive active stackLabel =
 
    (* the following is added to filter the units and the rewrites which *)
    (* are separate objects.                                             *)
-    val units = Units.filter units (thmPred o snd)
+    (*val units = Units.filter units (thmPred o snd) *) (* don't need to do this as no non top level clauses added *)
 
    (* I'm still slightly doubtful about rewrites *)
-    val rewrite = filterRewrite rewrite stackLabel
+   (* val rewrite = filterRewrite rewrite stackLabel *) (* don't need to do this as no non top level clauses added *)
 
     in
        (Active.Active
@@ -736,22 +736,7 @@ let
               else
                     raise Error ((dumpStack stack) ^ "no LeafMarker in rightCollapse")
     val newTh = Thm.mergeCaseSplit th lm
-    (* Debug code *)
-    (*
-    val _ = if !debug then printMessageAndTheorem "mergeSplit in rightCollapse\n newTh : \n" newTh else ()
-    val _ = if !debug then printMessageAndTheorem "original right th :\n" th else ()
-    val _ = if !debug then printMessageAndTheorem "leaf marker :\n" th2 else ()
-    *)
-    (* End of debug code *)
     val newState = deleteTopLevel (state,true)   (* DO 3.3.11 restore the parent clause when deleting top level *)
-    (* Debug code *)
-    (*
-    val _ = if !debug then printMessageAndTheorem "rightCollapse\n newTh : \n" newTh else ()
-    val _ = if !debug then printMessageAndTheorem "original right th :\n" th else ()
-    val ProofState({stack=newStack,...}) = newState
-    val _ = if !debug then ((printTheorem th),(printStack "\n=================================\nend of rightCollapse\n==============================\n" newStack)) else ((),())
-    *)
-    (* End of debug code *)
 in
     (newTh, newState)
 end
@@ -958,6 +943,114 @@ let
 in
     ProofState{active=active,waiting=waiting,deleted=deleted,stack=stack,restored=restored,negated=negated,hidden=hidden} 
 end
+
+(* A debug functions to dump clauses to output in cnf format *)
+(* so they can be piped to a file and treated as axioms.     *)
+local
+  fun toFormula th =
+      Formula.listMkDisj
+        (map Literal.toFormula (LiteralSet.toList (Thm.clause th)));
+
+  fun stripLeadingZeroes [] = []
+   |  stripLeadingZeroes (c::cs) =
+      if c = #"0" then stripLeadingZeroes cs else (c::cs)
+
+  fun replaceNames clause =
+      let
+          fun process [] l = rev l
+           |  process (c::cs) l =
+           if c = #"$" then
+              if (hd cs) = #"_" then
+                 process (stripLeadingZeroes (tl cs)) ((#"V")::l)
+              else
+                 process cs l
+           else
+              process cs (c::l)
+          val clause = process clause []
+      in
+          clause
+      end
+
+  fun moveToMatchingRightBracket [] seen = 
+      let
+         val _ = print("seen : " ^ (implode seen) ^ "\n")
+      in
+         raise Bug "missing right bracket in SplitStack.clauseDump"
+      end
+   |  moveToMatchingRightBracket (c::cs) seen =
+      if (c = #")") then ((c::cs),seen)
+      else if (c = #"(") then
+        let
+            val (u,s) = moveToMatchingRightBracket cs (c::seen)
+            val (x,xs) = if not (null u) then (hd u,tl u) else raise Bug "error in SplitStack.clauseDump"
+        in
+            moveToMatchingRightBracket xs (x::s)
+        end
+      else
+            moveToMatchingRightBracket cs (c::seen) 
+
+  fun removeNotBrackets [] seen = rev seen
+   |  removeNotBrackets (c::cs) seen =
+      if (c = #"~" andalso (hd cs) = #"(" ) then
+         let
+             val (u,seen) = moveToMatchingRightBracket (tl cs) (c::seen)
+             val (c,cs) = if not (null u) then (hd u,tl u) else raise Bug "error in SplitStack.clauseDump"
+          in
+             removeNotBrackets cs seen
+          end
+      else
+          removeNotBrackets cs (c::seen)
+in
+
+fun clauseToCNFstring cl =
+    let
+      val th = Clause.thm cl
+      val clause = Formula.toString (toFormula th)
+      val clause = explode clause
+      val clause = replaceNames clause
+      val clause = removeNotBrackets clause []
+      val clause = implode clause
+      val name = Int.toString (Clause.id cl)
+    in
+      if (String.isSubstring "sko" clause) then
+          "cnf(id_" ^ name ^ ",negated_conjecture,(" ^ clause ^ ")).\n"
+       else 
+           "cnf(id_" ^ name ^ ",axiom,(" ^ clause ^ ")).\n"
+    end
+
+end
+
+fun dumpClauseListToFile activeCls waitingCls name =
+    let
+       val fout =  TextIO.openOut name
+       val _ = TextIO.output (fout,("% File name : " ^ name ^ "\n"))
+       fun write [] fout = ()
+        |  write (cl::rest) fout =
+           let
+               val _ = TextIO.output (fout,(clauseToCNFstring cl))
+           in
+               write rest fout
+           end
+       val _ = TextIO.output (fout,"% Active set clauses\n")
+       val _ = write activeCls fout
+       val _ = TextIO.output (fout,"% Waiting set clauses\n")
+       val _ = write waitingCls fout
+    in
+       TextIO.closeOut fout
+    end;
+
+fun dumpClauses active waiting fileName = 
+   let
+      val activeCls = Active.getAllClauses active
+      fun getWaitingClauses waiting cls =
+          case Waiting.removeIfValid waiting of
+             NONE => cls
+           | SOME ((_,(_,cl)),waiting) => getWaitingClauses waiting (cl::cls);
+      val waitingCls = getWaitingClauses waiting []
+   in
+      dumpClauseListToFile activeCls waitingCls fileName
+   end
+
 
 
 end (* of module *)

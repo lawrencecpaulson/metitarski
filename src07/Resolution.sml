@@ -501,7 +501,7 @@ fun iterate resolution =
                      (* 16.3.11 this has been changed to a function to allow the splitting to occur *)
                      (* after the call to decision below - this leads to a very small improvement   *)
                      fun splitClause (cl,stack,deleted) =
-                            if ((SplitStack.stackDepth stack) < !(maxStackDepth)) andalso not (Active.canBQsplit cl) then 
+                            if ((SplitStack.stackDepth stack) < !(maxStackDepth))  andalso not (Active.canBQsplit cl)  then 
                               case (Active.caseSplitClause cl) of
                                    NONE => (cl,stack,deleted)
                               |    SOME (clLeft,clRight) =>

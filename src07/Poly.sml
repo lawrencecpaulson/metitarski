@@ -94,7 +94,7 @@ fun horner_add pol1 pol2 =
       | (Rat r1, Rat r2) => Term.Rat (Rat.add(r1,r2))
       | _ => raise Bug ("horner_add: " ^ Term.toString pol1 ^ ", " ^ Term.toString pol2)
 and horner_cadd pol1 (Fn("+",[d, e])) =
-      Fn("+",[horner_add pol1 d, e]);
+                Fn("+",[horner_add pol1 d, e]);
 
 fun horner_neg (Fn("+", [c, Fn("*",[d, p])])) =
       Fn("+", [horner_neg c, Fn("*",[d, horner_neg p])])

@@ -15,7 +15,9 @@ open Useful;
 fun atomToTerm atom = Term.Fn atom;
 
 fun termToAtom (Term.Var _) = raise Bug "AtomNet.termToAtom"
-  | termToAtom (Term.Fn atom) = atom;
+  | termToAtom (Term.Fn atom) = atom
+  (* Added to remove warning on Matches not exhaustive *)
+  | termToAtom _ = raise Bug "AtomNet.termToAtom bad term";
 
 (* ------------------------------------------------------------------------- *)
 (* A type of atom sets that can be efficiently matched and unified.          *)
