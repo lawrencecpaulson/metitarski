@@ -472,7 +472,9 @@ fun affix_sign pol (atm, lits) = ((pol,atm), lits);
   Otherwise just basic simplification is performed.
   This policy seems natural and on the whole 
   it appears to benefit the success rate and solution times.*)
-fun metis_poly_lit (pol, ("lgen",[Rat r, s, t])) = 
+fun metis_poly_lit (pol, ("$rat",[Rat r])) = ((pol, ("True",[])), [])
+  | metis_poly_lit (pol, ("$int",[Rat r])) = ((pol, truthOf (Rat.is_integer r)), [])
+  | metis_poly_lit (pol, ("lgen",[Rat r, s, t])) = 
       if Rat.eq (r, Rat.zero) then metis_poly_lit (pol, ("<=",[s,t]))
       else 
       if Rat.eq (r, Rat.one) then metis_poly_lit (not pol, ("<=",[t,s]))
@@ -497,6 +499,7 @@ fun metis_poly_lit_repeat lit =
       in (lit'', zatoms' @ zatoms) end
   end;
 
+(*Returns true if the given literal is a boolean value identical to that supplied.*)
 fun lit_is_bool b (false, atm) = lit_is_bool (not b) (true, atm)
   | lit_is_bool false (true, (a,ts)) = (a = "False" andalso null ts)
   | lit_is_bool true (true, (a,ts)) = (a = "True" andalso null ts);
