@@ -1,6 +1,10 @@
 * Corrected a soundness bug involving decision procedure calls and labels. 
   (Only one false theorem was proved as a result of this bug, namely X2-tan.tptp.)
   
+* Case-splitting with backtracking.
+
+* Numerous heuristic improvements, e.g. SOS weighting and the --maxalg switch.
+  
 * Slightly improved documentation in the README file.
 
 * Refinement and corrections to the internal QEPCAD interface.  
