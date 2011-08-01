@@ -53,12 +53,9 @@ val minimize_proofs = false;
 
 fun literal_to_string cl = Print.toString Literal.pp cl;
 
-fun clause_to_string cl = Print.toString Clause.pp cl (* ^ Thm.inferenceToString (Thm.inference (Clause.thm cl))*);
+fun clause_to_string cl = Print.toString Clause.pp cl;
 
  fun clauses_to_string cls = Print.toString (Print.ppList Clause.pp) cls;
-(*fun clauses_to_string [] = "\n============= END OF CLAUSES ===============\n"
- |  clauses_to_string (cl::cls) = clause_to_string cl ^ clauses_to_string cls;
-*)
 
 (* ------------------------------------------------------------------------- *)
 (* A type of resolution proof procedures.                                    *)
@@ -339,7 +336,7 @@ fun iterate resolution =
 
       | SOME ((w,(d,xcl)),waiting) =>
         let
-          val _ = chatting 1 andalso chat ("CLAUSE TAKEN FROM WAITING (" ^ Int.toString (Real.round w) ^ "):\n" ^ clause_to_string xcl ^ "\n")
+          val _ = chatting 2 andalso chat ("CLAUSE TAKEN FROM WAITING (" ^ Int.toString (Real.round w) ^ "):\n" ^ clause_to_string xcl ^ "\n")
           val cl = if  !(maxStackDepth) > 0 then checkAlgebraicClause xcl else xcl (* only do this call if using backtracking splitting *)
           (* if the new given clause xcl has been replaced by the empty clause because it is inconsistent with other algebraic clauses *)
           (* then it needs to be replaced in waiting as backtracking may change the algebraic clauses - see notes dated 27.4.11        *)
@@ -483,8 +480,8 @@ fun iterate resolution =
                                               is_small_clause) [cl]
                       val algebraic_cls = difference_cl algebraic_cls (!algebraic_clauses)
                       val currentClauseDistance = Clause.clauseDistance cl
-                      val _ = chatting 1 andalso
-                          chat ("Current Clause Distance : " ^ Real.toString currentClauseDistance ^ "\n")
+                      val _ = chatting 2 andalso
+                          chat ("Current Clause Distance : " ^ realToString 1 currentClauseDistance ^ "\n")
                       val _ = algebraic_clauses := algebraic_cls @ (!algebraic_clauses);
                       (* if cl is a top level clause then add it to the global_algebraic_clauses as well *)
                       val _ = if (Clause.getLevel cl) = 0 then (global_algebraic_clauses := algebraic_cls @ (!global_algebraic_clauses)) else ()
