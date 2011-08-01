@@ -59,7 +59,6 @@ fun qepcad_pn (Term.Var v) = [v]
   | qepcad_pn (Term.Fn("/", args)) = qepcad_pn_args "quo" args
   | qepcad_pn (Term.Fn("^", args)) = qepcad_pn_args "expt" args
   | qepcad_pn (Term.Fn(f, args)) = qepcad_pn_args f args
-  (* added to remove Matches not exhaustive warning - the code is unused anyway! *)
   | qepcad_pn _ = raise Bug "Qepcad.qepcad_pn"
 and qepcad_pn_args f args = f :: List.concat (map qepcad_pn args);
 
@@ -74,8 +73,7 @@ fun qepcad_abs_term t =
   | Term.Fn("^",[t1,t2]) => if Poly.is_natural t2 then Term.Fn("^", [qepcad_abs_term t1, t2]) 
                             else qepcad_pn_term t
   | Term.Fn(f,args) => if mem f Poly.algebraic_ops then Term.Fn(f, map qepcad_abs_term args) 
-                       else qepcad_pn_term t
- (* | Term.Fn _ => qepcad_pn_term t REDUNDANT removed by JPB *); 
+                       else qepcad_pn_term t;
 
 local open Formula
 in
@@ -85,8 +83,8 @@ fun qepcad_abs_fm False = False
   | qepcad_abs_fm (Not p) = Not (qepcad_abs_fm p)
   | qepcad_abs_fm (And(p,q)) = And(qepcad_abs_fm p, qepcad_abs_fm q)
   | qepcad_abs_fm (Or(p,q)) = Or(qepcad_abs_fm p, qepcad_abs_fm q)
-  (* added to remove Matches not exhaustive error *)
   | qepcad_abs_fm _ = raise Bug "Qepcad.qepcad_abs_fm"
+
 end;
 
 val qepcad_abs_fm =
@@ -214,7 +212,7 @@ fun open_qepcad() = case !qe_proc of
         val qe = case OS.Process.getEnv"qe" of
                      NONE => die "Environment variable qe not set"
                    | SOME s => s ^ "/bin/"
-	val proc = Unix.execute(qe ^ "qepcad",["+N12000000"]) : (TextIO.instream, TextIO.outstream) Unix.proc
+	val proc = Unix.execute(qe ^ "qepcad",["+N18000000","-noecho"]) : (TextIO.instream, TextIO.outstream) Unix.proc
 	val (instr,outstr) = Unix.streamsOf proc
       in 
       	qe_proc := SOME (proc,instr,outstr); (proc,instr,outstr)
