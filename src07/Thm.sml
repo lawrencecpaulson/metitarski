@@ -219,7 +219,7 @@ fun freeVars (Thm (_,_,_,cl,_)) = LiteralSet.freeVars cl;
 
 fun SOStoString SOS = if SOS then "> In SOS <" else "> Not in SOS <";
 
-fun distanceToString d = "[D:" ^ (Real.toString d) ^ "]";
+fun distanceToString d = "[D:" ^ (realToString 1 d) ^ "]";
 
 fun labelToString [] = ""
   | labelToString label =
@@ -252,11 +252,17 @@ local
         (map Literal.toFormula (LiteralSet.toList (clause th)));
 in
   fun pp th =
+    if chatting 2 then
       Print.blockProgram Print.Inconsistent 3
         [Print.addString (SOStoString (inSOS th)),
          Print.addString (distanceToString (clauseDistance th)),
          Print.addString (labelToString (clauseLabel th)),
-         Print.addString "|- ",Formula.pp (toFormula th)];
+         Print.addBreak 0,
+         Print.addString "|- ",Formula.pp (toFormula th)]
+    else
+      Print.blockProgram Print.Inconsistent 3
+        [Print.addString "|- ",
+         Formula.pp (toFormula th)];
 end;
 
 val toString = Print.toString pp;
