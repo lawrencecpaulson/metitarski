@@ -151,8 +151,8 @@ fun isLargerTerm ({ordering,orderTerms,...} : parameters) l_r =
     not orderTerms orelse not (strictlyLess ordering l_r);
 
 local
-  fun is_negated_atom (false,(_,[])) = true  (*LCP: for case splitting*)
-    | is_negated_atom _ = false
+  fun is_negated_label (false,(_,[])) = true  (*LCP: for case splitting*)
+    | is_negated_label _ = false
 
   fun atomToTerms atm =
       case total Atom.destEq atm of
@@ -172,18 +172,18 @@ in
       | UnsignedLiteralOrder =>
         let
           val is_alg = Poly.is_algebraic_literal (!Poly.ground_only)
+	  (*Ignore algebraic literals unless all literals are either algebraic or labels*)
 	  val lits = if LiteralSet.all (orf is_alg Literal.is_label) lits then lits
 		     else LiteralSet.filter (orf (not o is_alg) Literal.is_label) lits
           fun addLit ((_,atm),acc) = atomToTerms atm @ acc
           val tms = LiteralSet.foldl addLit [] lits
-          (*Simulated case splitting: to be deleted once the real thing is available.*)
-          fun addLabel ((false,(lbl,[])), acc) = Term.Fn(lbl,[]) :: acc
-            | addLabel (_, acc) = acc
-          val labels = LiteralSet.foldl addLabel [] lits
+          fun addNegatedLabel ((false,(lbl,[])), acc) = Term.Fn(lbl,[]) :: acc
+            | addNegatedLabel (_, acc) = acc
+          val labels = LiteralSet.foldl addNegatedLabel [] lits
         in
           fn (false, atm' as (_,[])) => notStrictlyLess ordering ([Term.Fn atm'], labels)   
              (*force selection of maximal negated label, to simulate true case splitting*)
-           | (_,atm') => if LiteralSet.exists is_negated_atom lits then false
+           | (_,atm') => if LiteralSet.exists is_negated_label lits then false
                          else notStrictlyLess ordering (atomToTerms atm', tms)
         end
       | PositiveLiteralOrder =>
