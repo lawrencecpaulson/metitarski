@@ -70,7 +70,7 @@ fun hide "all" = show_set false
 (* Process command line arguments and environment variables.                 *)
 (* ------------------------------------------------------------------------- *)
 (* Default values - these are not refs *)
-val max_splits_r = 3000
+val max_splits_r = ~1
 val atom_weight_r = 0;
 val maxStackDepth =  100;
 val SOSweightFactor = 2.0;
@@ -98,18 +98,10 @@ fun parse_cases_params s =
      | [SOME ms, SOME aw] => let val _ = casesParam1Set := true val _ = casesParam2Set := true in (ms, aw) end 
      | _ => die "case split parameters have the form INT+INT, INT, or \"off\""
      
-
 fun set_cases_params s =
   let 
      val (ms, aw) = parse_cases_params s
   in  casesParam1 := ms; casesParam2 := aw  end;
-
-fun parseBackTrackingParams s =
-   if s = "off" then let val _ = backTracking := false in () end
-   else if s = "on" then let val _ = backTracking := true in () end
-   else die "backtracking can only be turned \"off\""
-
-fun setBackTracking s = parseBackTrackingParams s;
 
 local
   open Useful Options;
@@ -150,25 +142,23 @@ in
       processor =
         beginOpt (stringOpt endOpt) (fn _ => fn s => set_cases_params s)},
 (* ---------------- This is case splitting with backtracking -------------- *)
-     {switches = ["--backtracking"], arguments = [" off/on"],
+     {switches = ["--backtracking"], arguments = ["off/ON"],
       description = "turn backtracking off (default is on)",
       processor =
-        beginOpt (stringOpt endOpt) (fn _ => fn s => setBackTracking s)},
-(* ------------------------------------------------------------------------ *)
+        beginOpt (enumOpt ["off","on"] endOpt) (fn _ => fn s => backTracking := (s="on"))},
+(* --------------- This enables projection ordering for CAD --------------- *)
+     {switches = ["--proj_ord"], arguments = ["off/ON"],
+      description = "switch CAD projection ordering off (default is on)",
+      processor = beginOpt (enumOpt ["off","on"] endOpt)
+                    (fn _ => fn s => Qepcad.set_proj_order (s="on"))},
 (* --------------- This enables polynomial ICP before QEPCAD -------------- *)
      {switches = ["--icp_cad"], arguments = [],
       description = "enable polynomial ICP before CAD",
       processor = beginOpt endOpt (fn _  => Qepcad.set_rcf_proc(Qepcad.ICP_THEN_QEPCAD))},
-(* ------------------------------------------------------------------------ *)
 (* -------------- This enables only polynomial ICP, no QEPCAD ------------- *)
      {switches = ["--icp"], arguments = [],
       description = "enable only polynomial ICP, no CAD",
       processor = beginOpt endOpt (fn _  => Qepcad.set_rcf_proc(Qepcad.ICP_ONLY))},
-(* ------------------------------------------------------------------------ *)
-(* --------------- This enables projection ordering for CAD --------------- *)
-     {switches = ["--proj_ord"], arguments = [],
-      description = "enable CAD projection ordering",
-      processor = beginOpt endOpt (fn _  => Qepcad.enable_proj_order())},
 (* ------------------------------------------------------------------------ *)
      {switches = ["--unsafe_divisors"], arguments = [],
       description = "omit the check for nonzero divisors",
