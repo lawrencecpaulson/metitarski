@@ -1548,13 +1548,13 @@ local
 
   fun literalParser mapping input =
       let
-        val negP =
-            (punctParser #"~" ++ atomParser mapping) >>
-            (negateLiteral o snd)
-
+        val negBP =
+            (punctParser #"~" ++ punctParser #"(" ++ atomParser mapping ++
+             punctParser #")") >> (fn ((),((),(f,()))) => negateLiteral f)
+        val negP = (punctParser #"~" ++ atomParser mapping) >> (negateLiteral o snd)
         val posP = atomParser mapping
       in
-        negP || posP
+        negBP || negP || posP
       end input;
 
   fun disjunctionParser mapping input =
