@@ -8,7 +8,7 @@ obtained from
 To build QEPCAD on a 64-bit machine, you should download version 1.54 or later. 
 Instructions for building QEPCAD are available from the website above.	
 
-To build MetiTarski, you need Poly/ML version 5.3 or later. The Makefile
+To build MetiTarski, you need Poly/ML version 5.4.1 or later. The Makefile
 probably will require modification to work on your system. The variable POLYDIR
 is used to locate Poly/ML and its libraries; it can be left null if they
 have been installed centrally (which is usually the case). The switch -segprot
@@ -61,7 +61,7 @@ below are only for advanced users.
       limits the processor time used in the proof attempt (default 600 seconds)
 -t or --verbose <0..3>
       specifies the degree of verbosity for the proof search (default 1)
---backtracking on|off
+--backtracking off/on (default on)
       switches backtracking on (which is the default) or off.
 --cases off
       switches off case splitting.
@@ -71,6 +71,9 @@ below are only for advanced users.
 --cases m+n
       m is as above, while n sets the weight factor for non-SOS clauses in tenths. 
       Thus a value of n of 10 is neutral (the factor is 1.0 and the weight is unchanged).
+--proj_ord off/on (default on)
+      enables/disables automatic selection of a projection ordering for QEPCAD, which 
+      can have a great impact on multivariate problems.
 --maxalg <positive integer>
       sets the maximum size of an algebraic clause To be retained as part of the context
       in QEPCAD calls. A value of 50 or 75 may benefit some problems that have two or 

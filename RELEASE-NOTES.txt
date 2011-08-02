@@ -3,7 +3,11 @@
   
 * Case-splitting with backtracking.
 
-* Numerous heuristic improvements, e.g. SOS weighting and the --maxalg switch.
+* Heuristic improvements, e.g. SOS weighting, the --maxalg switch and --proj_ord switchs
+
+* Syntactic changes
+   - in CNF, negative literals may appear as ~ ( ATOM ) and not just ~ ATOM
+   - decimal numbers may start with a decimal point
   
 * Slightly improved documentation in the README file.
 
