@@ -2,7 +2,7 @@
 (* Code to operate the split stack               JPB 31/1/11                   *)
 (* The split stack is in two parts with the deleted clauses and their          *)
 (* associated levels kept separately from the main split stack.                *)
-(* This version 29.7.11                                                        *)
+(* This version  2.8.11                                                        *)
 (* =========================================================================== *)
 (* 1st March 2011 - changed the deletedClauses to contain the subsuming clause *)
 (* rather than the level, with appropriate changes to the reinstatement        *)
@@ -309,10 +309,6 @@ local
 
   fun findUniqueClauses hidden th clauseSet acc =
    let
-       (* DEBUG - get copy of child th and label before it is destroyed by restoreHiddenLits *)
-       val childLabel = Thm.clauseLabel th
-       val chTh = th
-       (* END OF DEBUG *)
        val th = Thm.restoreHiddenLits th hidden
        val lits = Thm.clause th
    in
@@ -321,21 +317,6 @@ local
        else
                let
                   val pars = Thm.parents th
-                  (* DEBUG - check that all parents have labels that are subsets of *)
-                  (* the child label - if not something is wrong!!!                 *)
-                  fun checkParentLabel childLabel [] labelOK = labelOK
-                   |  checkParentLabel childLabel (p::ps) labelOK =
-                          let
-                              val parentLabel = Thm.clauseLabel p
-                              val labelOK = if labelOK then isSubLabel parentLabel childLabel
-                                            else labelOK
-                          in
-                              checkParentLabel childLabel ps labelOK
-                          end
-                  val _ = chatting 1 andalso not (checkParentLabel childLabel pars true) andalso
-                        chat("\n!!!!!!!!!!!!!!!!>>>>>>>>>>>>>>>>>>>>>>>>Parent labels NOT all subsets of child label : \n" ^
-                             "Child clause : \n" ^ (thm_to_string chTh)  ^ "\n!!!!!!!!!!!!!!!!!!!!!!!>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n")
-                   (* END OF DEBUG CODE *)
                   fun procParent (p,(cs,ac)) = findUniqueClauses hidden p cs ac
                   val (clauseSet,acc) = foldl procParent (clauseSet,acc) pars
                 in
