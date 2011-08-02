@@ -289,7 +289,10 @@ fun make_cases (cl, slits, olits) =
 
 val max_splits_r = ref 0;   (*LCP: upper limit for case splitting*)
 
-fun lit_order ((pos1,(a1,ts1)),(pos2,(a2,ts2))) = Option.getOpt(kboCmp (Term.Fn(a1,ts1),Term.Fn(a2,ts2)), EQUAL);
+fun lit_order ((pos1,atm1),(pos2,atm2)) = 
+  let val tm_pair = (Term.Fn atm1,Term.Fn atm2)
+  in  valOf (kboCmp tm_pair) handle Option => Term.compare tm_pair
+  end;
 
 fun cases_split_clause cl =
   if !max_splits_r = 0 then NONE 
