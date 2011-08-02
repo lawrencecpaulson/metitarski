@@ -15,7 +15,7 @@ val qepcad_max_vars = ref 6;
 
 val rcf_proc = ref QEPCAD_ONLY;
 
-val proj_order = ref false;
+val proj_order = ref true;
 
 fun set_qlimit n = (qepcad_max_vars := n);
 
@@ -35,9 +35,9 @@ fun icp_enabled () =
 fun qepcad_enabled () = 
     !rcf_proc = QEPCAD_ONLY orelse !rcf_proc = ICP_THEN_QEPCAD;
 
-fun enable_proj_order () = 
-    (chatting 2 andalso chat "Enabled CAD projection ordering!\n";
-     proj_order := true);
+fun set_proj_order b = 
+    (chatting 1 andalso chat ("CAD projection ordering := " ^ Bool.toString b);
+     proj_order := b);
 
 
 val write_trace_file = false;
@@ -417,10 +417,9 @@ fun call_qepcad_conj cl ths =
 	    val spo = !proj_order andalso qepcad_enabled() andalso 
 		      null uvars andalso length xvars > 1
 	    val xvars' = if spo then CADProjO.proj_order_fm(fm) else xvars
-	    val _ = if spo then
-		    (print(" Default CAD projection order: " ^ string_tuple(xvars) ^ ", \n"
-			   ^ " Revised CAD projection order: " ^ string_tuple(xvars') ^ ".\n\n"))
-		    else ()
+	    val _ = spo andalso chatting 1 andalso xvars <> xvars' andalso
+		    chat (" Default CAD projection order: " ^ string_tuple(xvars) ^ ", \n"
+			   ^ " Revised CAD projection order: " ^ string_tuple(xvars') ^ ".\n")
 	    val b = (icp_enabled() andalso try_icp(fm)) orelse 
 		    (qepcad_enabled() andalso call_qepcad' opn xvars' uvars fm)
 	in  Polyhash.insert qepcad_full_ht (lits_ncl::ths, b); 
