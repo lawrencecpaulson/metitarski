@@ -29,7 +29,8 @@ fun equal n1 n2 = n1 = n2;
 local
   val prefix  = "_";
 
-  (*fun numName i = mkPrefix prefix (Int.toString i); *)
+  (*The leading zeros eliminate arbitrary ordering changes in non-backtracking splitting,
+    for example, 10<9 alphabetically. Now we have 009<010. Affects literal selection.*)
   fun numName i = mkPrefix prefix (StringCvt.padLeft #"0" 6 (Int.toString  i));
 in
   fun newName () = numName (newInt ());
