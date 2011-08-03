@@ -349,9 +349,13 @@ fun makeCases (cl, slits, olits) =
 
 
 (* identical to lit_order *)
-fun litOrder ((pos1,(a1,ts1)),(pos2,(a2,ts2))) = Option.getOpt(kboCmp (Term.Fn(a1,ts1),Term.Fn(a2,ts2)), EQUAL);
+(*fun litOrder ((pos1,(a1,ts1)),(pos2,(a2,ts2))) = Option.getOpt(kboCmp (Term.Fn(a1,ts1),Term.Fn(a2,ts2)), EQUAL);*)
 (* reverse ordering to lit_order *)
 (*fun litOrder ((pos1,(a1,ts1)),(pos2,(a2,ts2))) = Option.getOpt(revKboCmp (Term.Fn(a1,ts1),Term.Fn(a2,ts2)), EQUAL); slower version 16.3.11 *)
+fun litOrder ((pos1,atm1),(pos2,atm2)) = 
+  let val tm_pair = (Term.Fn atm1,Term.Fn atm2)
+  in  valOf (kboCmp tm_pair) handle Option => Term.compare tm_pair
+  end;
 
 
 fun caseSplitClause cl =
