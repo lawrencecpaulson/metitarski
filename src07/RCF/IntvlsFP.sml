@@ -1729,6 +1729,24 @@ fun bap_on_fml (f, clim, slim, aslim) =
 	 in result end)
       | ICP_UNFRIENDLY => BAP_NO_PROGRESS;
 
+(* Check to make sure that Poly/ML is changing rounding mode. *)
+
+fun check_fp_rm_works () =
+    let val prevRM = getRoundingMode() in
+	(case prevRM of 
+	     TO_NEGINF => setRoundingMode(TO_POSINF)
+	   | TO_POSINF => setRoundingMode(TO_NEGINF)
+	   | TO_NEAREST => setRoundingMode(TO_POSINF)
+	   | TO_ZERO => setRoundingMode(TO_POSINF);
+	 let val newRM = getRoundingMode()
+	     val r = prevRM <> newRM in
+	     (if not r then setRoundingMode(prevRM) else ();
+	      r)
+	 end)
+    end;
+
+
+
 (* Testing
 
  val base_ic = mk_intvl_ctxt 7000 : intvl_ctxt;

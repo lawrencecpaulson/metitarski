@@ -59,4 +59,9 @@ datatype bap_r = BAP_EMPTY | BAP_RESULT of intvl_ctxt list | BAP_NO_PROGRESS;
 
 val bap_on_fml : Formula.formula * int * int * int -> bap_r;
 
+(* Make sure that the modification of floating point rounding
+   modes is working in the version of Poly/ML being used. *)
+
+val check_fp_rm_works : unit -> bool;
+
 end;

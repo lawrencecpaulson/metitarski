@@ -22,11 +22,14 @@ fun set_qlimit n = (qepcad_max_vars := n);
 open Useful;
 
 fun set_rcf_proc (x) = 
-    (chatting 2 andalso
-     case x of
-	 QEPCAD_ONLY => chat "Enabled QepcadB only (no ICP).\n"
-       | ICP_THEN_QEPCAD => chat "Enabled ICP followed by QepcadB.\n"
-       | ICP_ONLY => chat "Enabled ICP only (no CAD).\n";
+    (if ((x = ICP_THEN_QEPCAD orelse x = ICP_ONLY) 
+	 andalso not(IntvlsFP.check_fp_rm_works())) then	 
+	 raise Error "To use ICP, you must upgrade Poly/ML to the latest development branch."
+     else
+	 case x of
+	     QEPCAD_ONLY => chat "Enabled QepcadB only (no ICP).\n"
+	   | ICP_THEN_QEPCAD => chat "Enabled ICP followed by QepcadB.\n"
+	   | ICP_ONLY => chat "Enabled ICP only (no CAD).\n";
      rcf_proc := x);
 
 fun icp_enabled () = 
