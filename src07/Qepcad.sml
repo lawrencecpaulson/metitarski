@@ -417,9 +417,9 @@ fun call_qepcad_conj cl ths =
 	    val spo = !proj_order andalso qepcad_enabled() andalso 
 		      null uvars andalso length xvars > 1
 	    val xvars' = if spo then CADProjO.proj_order_fm(fm) else xvars
-	    val _ = spo andalso chatting 1 andalso xvars <> xvars' andalso
-		    chat (" Default CAD projection order: " ^ string_tuple(xvars) ^ ", \n"
-			   ^ " Revised CAD projection order: " ^ string_tuple(xvars') ^ ".\n")
+	    val _ = spo andalso chatting 2 andalso xvars <> xvars' andalso
+		    chat ("Default CAD projection order: " ^ string_tuple(xvars) ^ ", \n"
+			  ^ "Revised CAD projection order: " ^ string_tuple(xvars') ^ ".\n") 
 	    val b = (icp_enabled() andalso try_icp(fm)) orelse 
 		    (qepcad_enabled() andalso call_qepcad' opn xvars' uvars fm)
 	in  Polyhash.insert qepcad_full_ht (lits_ncl::ths, b); 

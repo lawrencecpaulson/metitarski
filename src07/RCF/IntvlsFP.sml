@@ -1,7 +1,8 @@
 (* ======================================================================== *)
 (*               Core Arithmetical and Narrowing Machinery for              *)
-(*                 Generalised (Non-Compact) Real Intervals                 *)
-(*                        version 0.0a, 7-July-2011                         *)
+(*                  Generalised (Non-Compact) Real Intervals                *)
+(*                  version 0.01a, last updated 13-July-2011                *)
+(*                                                                          *)
 (*    with interval endpoints taken over FP_ext = (FP union {-inf, +inf})   *)
 (*       (our +-inf are distinct from the floating point infinities)        *)
 (*                                                                          *)
@@ -948,6 +949,24 @@ fun sqrt(i : intvl, b : intvl) =
 		       | N => mk_closed_intvl(~(sqrt_r), ~(sqrt_l))
 		       | _ => mk_closed_intvl(~(sqrt_r), sqrt_r))
 		end
+	      | (lbt, Num l, Infty POS_INFTY, _) =>
+		let val sqrt_l = (set_rm(LO);
+				  Math.sqrt(l))
+		in
+		    (setRoundingMode(prevRM);
+		     case m_classify(b) of
+			 P => mk_intvl(lbt, 
+				       Num sqrt_l, 
+				       Infty POS_INFTY, 
+				       LEFT_CLOSED)
+		       | N => mk_intvl(RIGHT_CLOSED,
+				       Infty NEG_INFTY,
+				       Num (~sqrt_l),
+				       if lbt = LEFT_CLOSED then
+					   RIGHT_CLOSED else
+				       LEFT_CLOSED)
+		       | _ => REAL_LINE_INTVL)
+		end
 	      | _ => REAL_LINE_INTVL
 	end
     end;
@@ -975,7 +994,24 @@ fun sqrt(i : intvl, b : intvl) =
   If we have v1 * v2 = v3 and v1 = v2, then we can also compute (to
    intersect with I(v1) the interval sqrt of v3.  We do this.  We also
    optimise it to be an interval containing only a single sqrt if the
-   current sign assumptions warrant this. *)
+   current sign assumptions warrant this. 
+
+  We also include now the following rules (11-July-2011):
+
+   * Note that sqrt(x) returns an interval containing *both* positive
+     and negative square-roots of x, unless it can prove that only one
+     of them is required.
+
+   New rules:
+
+    v1*v2 >= v3,   v1 = v2,   v1 >= 0
+    ---------------------------------
+    v1 >= sqrt(v3)
+
+    v1*v2 >= v3,   v1 = v2,   v1 <= 0
+    ---------------------------------
+    v1 <= sqrt(v3)
+*)
 
 fun narrow_prod_generic (ic, pc, narrow_fun0 : nf, narrow_fun1 : nf) =
     case pc of
@@ -987,6 +1023,7 @@ fun narrow_prod_generic (ic, pc, narrow_fun0 : nf, narrow_fun1 : nf) =
 	    val progress1 = ref false
 	    val progress2 = ref false
 	    val progress3 = ref false
+	    val progress4 = ref false
 	in 
 	    (case (m_classify(old_i_v1), m_classify(old_i_v2)) of
 		 (P, P) => (progress0 := narrow_fun0(ic, v1, u_div(old_i_v3, old_i_v2));
@@ -1010,14 +1047,26 @@ fun narrow_prod_generic (ic, pc, narrow_fun0 : nf, narrow_fun1 : nf) =
 			     let val new_i_v3 = get_i_from_ic(ic, v3) 
 				 val new_i_v1 = get_i_from_ic(ic, v1) in
 				 case new_i_v3 of
-				     (_, Num _, Num _, _) =>
+				     (_, Num _, _, _) =>
 				     progress3 := narrow_fun0(ic, v1, sqrt(new_i_v3, new_i_v1))
+				   | (_, _, Num _, _) =>
+				     progress3 := narrow_fun0(ic, v1, sqrt(new_i_v3, new_i_v1))
+				   | _ => ()
+			     end
+			   | Prod (_, _, GEQ, _) =>
+			     let val new_i_v3 = get_i_from_ic(ic, v3)
+				 val new_i_v1 = get_i_from_ic(ic, v1) in
+				 case (new_i_v3, m_classify(new_i_v1)) of
+				     ((_, Num _, _, _), P) =>
+				     progress4 := narrow_fun0(ic, v1, sqrt(new_i_v3, new_i_v1))
+				   | ((_, Num _, _, _), Z) =>
+				     progress4 := narrow_fun0(ic, v1, sqrt(new_i_v3, new_i_v1))
 				   | _ => ()
 			     end
 			   | _ => ())
 	       | false => progress2 := narrow_fun1(ic, v3, mult(old_i_v1, old_i_v2));
 	     (* Now, return boolean specifying whether or not an interval was narrowed. *)
-	     !progress0 orelse !progress1 orelse !progress2 orelse !progress3)
+	     !progress0 orelse !progress1 orelse !progress2 orelse !progress3 orelse !progress4)
 	end
       | _ => false;
 

@@ -32,6 +32,8 @@ use"Formula.sig"; use"Formula.sml";
 use"Literal.sig"; use"Literal.sml"; 
 use"KnuthBendixOrder.sig"; use"KnuthBendixOrder.sml"; 
 use"Poly.sig"; use"Poly.sml";
+use"RCF/Algebra.sig"; use"RCF/Algebra.sml";
+use"RCF/MTAlgebra.sig"; use"RCF/MTAlgebra.sml";
 use"RCF/CADProjO.sig"; use"RCF/CADProjO.sml";
 use"RCF/IntvlsFP.sig"; use"RCF/IntvlsFP.sml";
 use"Qepcad.sig"; use"Qepcad.sml";
