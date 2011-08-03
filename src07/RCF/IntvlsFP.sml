@@ -1740,7 +1740,7 @@ fun check_fp_rm_works () =
 	   | TO_ZERO => setRoundingMode(TO_POSINF);
 	 let val newRM = getRoundingMode()
 	     val r = prevRM <> newRM in
-	     (if not r then setRoundingMode(prevRM) else ();
+	     (if r then setRoundingMode(prevRM) else ();
 	      r)
 	 end)
     end;
