@@ -1,6 +1,6 @@
 %---- Inverse Tangent Problem
 
-fof(atan_problem_2,conjecture, ! [T,S] : ((abs(T) > 0.01 & 0 <= S & S^2 = (4+T^2)*(1+T^2)) => 0.025 + (arctan(2/T) - arctan(1/T))/T > 1/S) ).
+fof(atan_problem_2,conjecture, ! [T,S] : ((abs(T) > 0.01 & 0 <= S & S^2 = (4+T^2)*(1+T^2)) => 0.067 + (arctan(2/T) - arctan(1/T))/T > 1/S) ).
 
 % The American Mathematical Monthly, Vol. 73, No. 4 (Apr., 1966), p. 424
 % via P. S. Bullen [The version in his Dictionary of Inequalities contains many errors]
@@ -9,8 +9,8 @@ fof(atan_problem_2,conjecture, ! [T,S] : ((abs(T) > 0.01 & 0 <= S & S^2 = (4+T^2
 
 % Here, A = 1 and B = 2
 
-% SUPER SLOW, Processor time: 289.6 = 50.6 (Metis) + 239.0 (QEPCAD)
 % 2011-01-18: Weakened slightly to compensate for removal of pi from the atan axioms
+% 2011-08-02: Weakened. Because last recorded proof was February 2011, 355s (328 QEPCAD)
 
 include('Axioms/general.ax').
 include('Axioms/abs.ax').
