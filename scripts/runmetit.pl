@@ -29,7 +29,7 @@ my $current_date = localtime;
 my ($sec,$min,$hour,$mday,$mon,$year) = localtime; 
 my $yyyymmdd = sprintf "%4d-%02d-%02d", $year+1900, $mon+1, $mday;
 
-my $switches = "$options --verbose 0 --time $timelim";
+my $switches = "--verbose 0 $options --time $timelim";
 $proofs = 1 if ($options =~ /--tstp/);           #an implicit request for proofs
 $switches .= $proofs ? " --show proof" : "";
 
