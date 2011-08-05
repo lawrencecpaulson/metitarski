@@ -1,13 +1,15 @@
-* Corrected a soundness bug involving decision procedure calls and labels. 
+MetiTarski release 1.9 2011-08-05
+
+* Correction of a soundness bug involving decision procedure calls and labels. 
   (Only one false theorem was proved as a result of this bug, namely X2-tan.tptp.)
   
 * Case-splitting with backtracking.
 
-* Heuristic improvements, e.g. SOS weighting, the --maxalg switch and --proj_ord switchs
+* Heuristic improvements, e.g. SOS weighting, the --maxalg and --proj_ord switches
 
 * Syntactic changes
    - in CNF, negative literals may appear as ~ ( ATOM ) and not just ~ ATOM
-   - decimal numbers may start with a decimal point
+   - decimal numbers may start with a decimal point: .1
   
 * Slightly improved documentation in the README file.
 

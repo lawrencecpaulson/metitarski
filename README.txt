@@ -1,19 +1,23 @@
-Please note that this software is in a rudimentary state! Hints and bug reports are welcomed.
+Please note that this software is in a preliminary state! Hints and bug reports are welcomed.
 
 BUILDING METITARSKI
 
 This version requires QEPCAD B version 1.49 (released 29-02-2008) or later, which can be
 obtained from
 	http://www.cs.usna.edu/~qepcad/B/QEPCAD.html
-To build QEPCAD on a 64-bit machine, you should download version 1.54 or later. 
+To build QEPCAD on a 64-bit machine, you must download version 1.54 or later. 
 Instructions for building QEPCAD are available from the website above.	
 
-To build MetiTarski, you need Poly/ML version 5.4.1 or later. The Makefile
-probably will require modification to work on your system. The variable POLYDIR
-is used to locate Poly/ML and its libraries; it can be left null if they
-have been installed centrally (which is usually the case). The switch -segprot
-is required on Darwin/MacOS X but not on Linux systems. Tips on how to make the 
-Makefile portable are requested!
+To build MetiTarski, first install Poly/ML version 5.4.1 or later. This version
+was only released in August 2011. Any existing version of Poly/ML that you may
+have is out of date.
+
+The Makefile for MetiTarski will probably require modification to work on your system. 
+(Tips on how to make the Makefile portable are requested!)
+  - The variable POLYDIR is used to locate Poly/ML and its libraries. 
+    It can be left null if (as usual) they have been installed centrally.
+
+  - The switch -segprot is required on Darwin/MacOS X but not on Linux systems. 
 
 AXIOM AND PROBLEM FILES
 
@@ -43,7 +47,7 @@ specifies the TPTP directory. The last item on the command line is the filename
 containing the problem; you may put a series of file names here and the problems
 will be attempted sequentially.
 
-Release 1.4 introduced experimental, limited support for problems involving
+Version 1.4 introduced experimental, limited support for problems involving
 existential quantification. In the supplied set of problems, the existential
 ones have names beginning with the letter X. Suggestions for more interesting
 problems are welcome!
@@ -143,7 +147,7 @@ You can add further axiom files to all problems by naming them in this command.
 INPUT SYNTAX AND PROBLEM PREPARATION
 
 Problem syntax uses TPTP format extended with infix notation for arithmetic formulas.
-Decimal notation is accepted: a decimal such as 1.23 abbreviates the fraction 123/100.
+Decimal notation is accepted: a decimal such as .23 abbreviates the fraction 23/100.
 To express a floating point number, write an expression such as 1.8*10^-18.
 Unfortunately, the parser is rudimentary and you may find it difficult to diagnose
 syntax errors.
@@ -194,4 +198,4 @@ MetiTarski can solve them or not.
 
 Lawrence C Paulson
 Computer Laboratory, University of Cambridge
-January 2011
+August 2011
