@@ -24,7 +24,7 @@ open Useful;
 fun set_rcf_proc (x) = 
     (if ((x = ICP_THEN_QEPCAD orelse x = ICP_ONLY) 
 	 andalso not(IntvlsFP.check_fp_rm_works())) then	 
-	 raise Error "To use ICP, you must upgrade Poly/ML to the latest development branch."
+	 die "To use ICP, you must use Poly/ML version 5.4.1 or later."
      else
 	 case x of
 	     QEPCAD_ONLY => chat "Enabled QepcadB only (no ICP).\n"
