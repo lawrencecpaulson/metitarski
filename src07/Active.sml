@@ -5,7 +5,7 @@
 (* Modified to add splitting with backtracking and to include a split stack  *)
 (* in the active data structure.                                JPB 31/1/11  *)
 (* ========================================================================= *)
-(* this version 29.7.11 *)
+(* this version  9.8.11 *)
 
 structure Active :> Active =
 struct
@@ -852,7 +852,7 @@ fun addUnit units cl =
     let
       val th = Clause.thm cl
     in
-      if(Thm.getLevel th) > 0 then units else (* Only add top level clauses *)
+  (*    if(Thm.getLevel th) > 0 then units else *) (* Only add top level clauses *)
       case total Thm.destUnit th of
         SOME lit => Units.add units (lit,th)
       | NONE => units

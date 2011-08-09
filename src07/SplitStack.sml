@@ -2,7 +2,7 @@
 (* Code to operate the split stack               JPB 31/1/11                   *)
 (* The split stack is in two parts with the deleted clauses and their          *)
 (* associated levels kept separately from the main split stack.                *)
-(* This version  2.8.11                                                        *)
+(* This version  9.8.11                                                        *)
 (* =========================================================================== *)
 (* 1st March 2011 - changed the deletedClauses to contain the subsuming clause *)
 (* rather than the level, with appropriate changes to the reinstatement        *)
@@ -527,7 +527,7 @@ fun deleteActive active stackLabel =
 
    (* the following is added to filter the units and the rewrites which *)
    (* are separate objects.                                             *)
-    (*val units = Units.filter units (thmPred o snd) *) (* don't need to do this as no non top level clauses added *)
+    val units = Units.filter units (thmPred o snd)  
 
    (* I'm still slightly doubtful about rewrites *)
    (* val rewrite = filterRewrite rewrite stackLabel *) (* don't need to do this as no non top level clauses added *)
