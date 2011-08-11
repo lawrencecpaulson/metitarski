@@ -1541,7 +1541,9 @@ local
             ("$true",[]) => Boolean pol
           | ("$false",[]) => Boolean (not pol)
           | ("$equal",[l,r]) => Literal (pol, Atom.mkEq (l,r))
-          | (r,tms) => Literal (pol, mkAtom mapping (r,tms))
+          | (r,tms) => if mem r ["*","/","+","-"] 
+                       then raise NoParse (*they aren't relations!!*)
+                       else Literal (pol, mkAtom mapping (r,tms))
       in
         literalAtomParser mapping >> mk
       end input;
