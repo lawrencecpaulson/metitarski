@@ -472,7 +472,8 @@ fun affix_sign pol (atm, lits) = ((pol,atm), lits);
   Otherwise just basic simplification is performed.
   This policy seems natural and on the whole 
   it appears to benefit the success rate and solution times.*)
-fun metis_poly_lit (pol, ("$rat",[Rat r])) = ((pol, ("True",[])), [])
+fun metis_poly_lit (pol, ("$real",[_]))    = ((pol, ("True",[])), [])
+  | metis_poly_lit (pol, ("$rat",[Rat r])) = ((pol, ("True",[])), [])
   | metis_poly_lit (pol, ("$int",[Rat r])) = ((pol, truthOf (Rat.is_integer r)), [])
   | metis_poly_lit (pol, ("lgen",[Rat r, s, t])) = 
       if Rat.eq (r, Rat.zero) then metis_poly_lit (pol, ("<=",[s,t]))
