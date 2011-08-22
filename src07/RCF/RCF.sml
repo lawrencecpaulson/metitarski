@@ -1,0 +1,217 @@
+(* ========================================================================= *)
+(* THE INTERFACE TO RCF PROOF PROCEDURES                                     *)
+(* Copyright (c) 2008 University of Cambridge, distributed under the GNU GPL version 2 *)
+(* ========================================================================= *)
+
+structure RCF :> RCF =
+struct
+
+(* Datatype for ICP / CAD cooperation setting *)
+
+datatype rcf_st = CAD_ONLY | ICP_THEN_CAD | ICP_ONLY;
+
+(* Datatype for CAD procedure: Do we use QepcadB or Mathematica? *)
+
+datatype cad_pt = QEPCAD | MATHEMATICA;
+
+val rcf_strategy = ref CAD_ONLY;
+
+val proj_order = ref true;
+
+val cad_proc = ref QEPCAD;
+
+val extra_cpu_time = ref (Time.fromReal 0.0);
+
+val kill_in_progress = ref false;
+
+open Useful;
+open Common;
+
+fun set_rcf_strategy (x) = 
+    (if ((x = ICP_THEN_CAD orelse x = ICP_ONLY) 
+	 andalso not(IntvlsFP.check_fp_rm_works())) then	 
+	 die "To use ICP, you must use Poly/ML version 5.4.1 or later."
+     else
+	 case x of
+	     CAD_ONLY => chat "Enabled CAD only (no ICP).\n"
+	   | ICP_THEN_CAD => chat "Enabled ICP followed by CAD.\n"
+	   | ICP_ONLY => chat "Enabled ICP only (no CAD).\n";
+     rcf_strategy := x);
+
+fun set_cad_proc QEPCAD = (chat "Using QepcadB CAD.\n"; 
+			   cad_proc := QEPCAD)
+  | set_cad_proc MATHEMATICA = (chat "Using Mathematica CAD.\n";
+				cad_proc := MATHEMATICA);
+    
+fun icp_enabled () = 
+    !rcf_strategy = ICP_THEN_CAD orelse !rcf_strategy = ICP_ONLY;
+
+fun cad_enabled () = 
+    !rcf_strategy = CAD_ONLY orelse !rcf_strategy = ICP_THEN_CAD;
+
+fun set_proj_order b = 
+    (chatting 1 andalso chat ("CAD projection ordering := " ^ Bool.toString b);
+     proj_order := b);
+
+val write_trace_file = false;
+
+(* Total number of RCF formulas refuted by CAD *)
+
+val rcf_refuted_cad = ref 0;
+
+(* Total number of RCF formulas refuted by ICP *)
+
+val rcf_refuted_icp = ref 0;
+
+(* Attempt ICP on a formula: We return TRUE iff ICP refutes the formula. *)
+
+local open IntvlsFP in
+fun try_icp fm = 
+    (chatting 3 andalso chat("\n\nIn TRY_ICP!\n Formula for ICP: " ^ Formula.toString(fm) ^ ".\n\n");
+     let val result = bap_on_fml(fm, 5, 2, 2)
+	 val _ = chatting 3 andalso chat("\nFinished ICP!\n") in
+	 case result of
+	     BAP_EMPTY => (chatting 1 andalso 
+			   chat("\n\n\n*** Branch-and-prune ICP refuted an RCF formula! ***\n\n\n");
+			   rcf_refuted_icp := !rcf_refuted_icp + 1;
+			   true)
+	   | _ => false 
+     end)
+end;
+
+(* Call the activated CAD procedure: We return TRUE iff CAD refutes the formula. *)
+
+fun call_cad opn xvars uvars fm = 
+    if !cad_proc = QEPCAD then 
+	Qepcad.call_qepcad' opn xvars uvars fm
+    else (* Mathematica.mk_s_cad xvars uvars fm; *)
+	Mathematica.mk_s_resolve xvars uvars fm;
+
+fun non_label (_, (_,ts)) = not (null ts);
+
+val fmlOfClause = Formula.listMkDisj o map Literal.toFormula o List.filter non_label o LiteralSet.toList;
+
+(* Eliminate occurrences of true or false: CAD does not like them! *)
+
+fun simpkConj fms = 
+      if List.exists (fn Formula.False => true | _ => false) fms then Formula.False 
+      else Formula.listMkConj (List.filter (fn Formula.True => false | _ => true) fms)
+
+(* ---------------------------------------------------------------------- *)
+(* Use Hashing to Detect Duplicates.                                      *)
+(* ---------------------------------------------------------------------- *)
+
+fun hash_literal_set_list [] = 0w0
+  | hash_literal_set_list (x::xs) =
+      Polyhash.hashw (LiteralSet.hash x, hash_literal_set_list xs);
+
+val equal_literal_set_list = ListPair.all (uncurry LiteralSet.equal)
+
+exception HASH_RCF;
+
+(*Create a hash table for clauses, of the given size*)
+fun mk_rcf_table n =
+      Polyhash.mkTable (Word.toInt o hash_literal_set_list, equal_literal_set_list)
+                       (n, HASH_RCF);
+
+val rcf_full_ht = mk_rcf_table 7000
+val rcf_fml_ht = mk_rcf_table 7000
+
+fun thm_mem x = List.exists (LiteralSet.equal x);
+fun thm_subset s t = List.all (fn x => thm_mem x t) s;
+
+(*Deletes trivial equalities (constant symbol = rational number) to eliminate a
+  variable prior to calling QEPCAD. Could be generalised.*)
+fun is_constdef (true, ("=",[s,t])) = 
+	(Term.isConst s andalso Term.isRat t) orelse (Term.isConst t andalso Term.isRat s)
+  | is_constdef _ = false;
+
+fun no_constdefs lits = LiteralSet.all (not o is_constdef) lits;
+
+fun isOpen (false, ("<=", [_,_])) = true
+  | isOpen (false, ("=", [_,_])) = true
+  | isOpen _ = false
+
+val varsInLits = 
+  LiteralSet.foldl (fn (lit,s) => NameSet.union s (Literal.freeVars lit)) NameSet.empty;
+
+fun cache_call_rcf (ncl,ths) doit =
+  let val lits_ncl = LiteralSet.fromList ncl
+  in
+      case Polyhash.peek rcf_full_ht (lits_ncl::ths) of
+      	  SOME b => (chatting 2 andalso 
+      	               chat ("Cached RCF result for\n" ^ 
+      	                     Formula.toString 
+      	                       (simpkConj (map Literal.toFormula ncl @ map fmlOfClause ths))); 
+      	             b)
+      	| NONE =>
+           case Polyhash.peek rcf_fml_ht [lits_ncl] of
+      	      SOME ths0 =>
+                if thm_subset ths0 ths then
+      	            (chatting 2 andalso 
+      	             chat ("Cached RCF formula (subset):\n" ^ 
+      	                   Formula.toString (simpkConj (map Literal.toFormula ncl))); 
+      	             true)
+      	        else doit (ncl,ths)
+        | NONE => doit (ncl,ths)
+  end;
+
+(*Variables in the clause being examined (cl) are taken as fixed and are therefore
+  combined with constants of the clause and quantified existentially.
+  Variables in the global algebraic clauses (ths) are taken as universal.
+  qepcad_abs_fm could be inserted here...
+*)
+fun call_rcf_conj cl ths = 
+  let val ths = List.filter no_constdefs (map (LiteralSet.filter non_label) ths)
+      val ncl = map Literal.negate (List.filter non_label (LiteralSet.toList cl))
+                (*A CONJUNCTIVE list of negated literals*)
+      val opn_ths = List.filter (LiteralSet.all isOpen) ths
+      val opn_ncl = List.filter isOpen ncl
+      val uvars = map varname (NameSet.toList 
+                   (foldl (fn (th,s) => NameSet.union s (varsInLits th)) NameSet.empty ths))
+      fun doit opn (ncl,ths) = 
+	let val fm = simpkConj (map Literal.toFormula ncl @ map fmlOfClause ths)
+	    val fm_skos = rev (NameSet.toList (Formula.freeSkos fm))
+	    val lits_ncl = LiteralSet.fromList ncl
+	    val fms_vars = map varname (NameSet.toList (varsInLits lits_ncl))
+	    val xvars = (fm_skos@fms_vars)
+	    (* spo: Should we compute a projection ordering? *)
+	    val spo = !proj_order andalso cad_enabled() andalso 
+		      null uvars andalso length xvars > 1
+	    val xvars' = if spo then CADProjO.proj_order_fm(fm) else xvars
+	    val _ = spo andalso chatting 2 andalso xvars <> xvars' andalso
+		    chat ("Default CAD projection order: " ^ string_tuple(xvars) ^ ", \n"
+			  ^ "Revised CAD projection order: " ^ string_tuple(xvars') ^ ".\n") 
+	    val b = (icp_enabled() andalso try_icp(fm)) orelse 
+		    (cad_enabled() andalso call_cad opn xvars' uvars fm)
+	in  Polyhash.insert rcf_full_ht (lits_ncl::ths, b); 
+	    if b then Polyhash.insert rcf_fml_ht ([lits_ncl], ths) else (); 
+	    b
+	end
+  in
+    if null uvars then
+       if List.all isOpen ncl andalso length opn_ths = length ths (*open!!*)
+       then cache_call_rcf (ncl,ths) (doit true)  (*F-quantifier on original formula*)
+       else cache_call_rcf (opn_ncl, opn_ths) (doit true)
+	    orelse cache_call_rcf (ncl,ths) (doit false)
+    else cache_call_rcf (ncl,ths) (doit false)
+  end;
+
+(* Close external tools.
+   If a tool generates subprocesses which won't be timed by the normal SML
+   timing mechanisms, then we add this to the global ref extra_cpu_time. *)
+
+fun close_with_time ignore_outcome =
+    if cad_enabled() 
+    then case !cad_proc of
+	     QEPCAD => Qepcad.close_qepcad ignore_outcome
+	   | MATHEMATICA => if not(!kill_in_progress) then
+				let val mk_time = Mathematica.mk_cpu_time()
+				    val _ = Mathematica.mk_close ignore_outcome
+				in 
+				    extra_cpu_time := Time.+(!extra_cpu_time, mk_time)
+				end
+			    else Mathematica.mk_close ignore_outcome
+    else ();
+    
+end

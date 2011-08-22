@@ -1,0 +1,633 @@
+(* ======================================================================== *)
+(*       Interface between MetiTarski and Mathematica's MathKernel          *)
+(*                version 0.0a, last updated 16-August-2011                 *)
+(*                                                                          *)
+(* by G.O.Passmore, Cambridge Computer Laboratory and LFCS, Edinburgh, 2011 *)
+(* Contact: (e) grant.passmore@cl.cam.ac.uk   (w) www.cl.cam.ac.uk/~gp351/. *)
+(* ======================================================================== *)
+
+structure Mathematica :> Mathematica =
+struct
+
+(* Note: When building public binaries, the val use_mk_hc_bin should
+    be set to (ref false). *)
+
+open Algebra;
+
+(* Note that when interacting with Mathematica's MathKernel, we need
+   to always wrap function calls with the Mathematica function
+   FullForm[].  For example,
+
+        In[1]:= Discriminant[a x^2 + b x + c, x]   
+
+                 2
+        Out[1]= b  - 4 a c
+
+   is not easily parsable.  But,
+ 
+        In[1]:= FullForm[Discriminant[a x^2 + b x + c, x]]
+
+        Out[1]//FullForm= Plus[Power[b, 2], Times[-4, a, c]]
+
+   is a more suitable representation for our needs. 
+
+   * A few examples of formulas we need to be able to parse:
+     
+      { >   Plus[Times[Rational[-1, 2], Power[b, 3], c], 
+        >    Times[Rational[1, 2], Power[a, 3], Power[c, 2]], 
+        >    Times[Rational[3, 2], a, b, Power[c, 2]], 
+        >    Times[Rational[1, 2], Power[c, 3]]]     ,
+
+        >   Times[Rational[1, 17], Plus[Times[Rational[1, 2], a, Power[x, 2]], 
+        >     Times[Rational[1, 47], Plus[-10, Times[-1, Power[x, 2]]]], 
+        >     Times[Rational[11, 3], Power[w, 3], y, z]]]    ,
+
+       Plus[Power[x1, 2], Power[x2, 30], Times[Rational[10, 7], x1, x19, x3]] }.
+ *)
+
+(* Does a character belong to a certain lexical class? *)
+
+fun matches class c =
+    List.exists (fn x => x = c) (explode class);
+
+(* Some basic lexical classes: Note that '>' is a special white-space
+    char for Mathematica's FullForm output mode. *)
+
+val white_space = matches " \t\n\r>"; 
+val num = matches "0123456789.";
+val alpha_num = 
+    matches "abcdefghijklmnopqrstuvwxyz_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+(* Given a list of characters S, snag the longest leading subsequence
+   S' of S of a given lex class, returning a pair : string * char list
+   (str(S'), rest), s.t. S' @ String.implode(rest) = S. *)
+
+fun lex_snag p cl =
+    case cl of
+	c :: cs => if p c then
+		       let val (s', rest) = lex_snag p cs in
+			   (Char.toString(c) ^ s', rest)
+		       end
+		   else ("", cl)
+      | _ => ("", cl);
+
+(* Lex: Map a list of chars into a list of token strings *)
+
+fun lex cl =
+    let val (_, cl') = lex_snag white_space cl in
+	case cl' of
+	    c :: cs => let val p = if alpha_num c then alpha_num
+				   else (fn x => false) in
+			   let val (tok_str, rest) = lex_snag p cs in
+			       (Char.toString(c) ^ tok_str) :: lex rest
+			   end
+		       end
+	  | _ => []
+    end;
+
+(* Datatype for Mathematica expressions we support *)
+
+datatype m_tm = Int of int 
+	      | Var of string
+	      | Plus of m_tm list
+	      | Times of m_tm list
+	      | Power of m_tm * int
+	      | Rational of int * int;
+
+datatype m_fm = Tm of m_tm | True | False;
+
+(* Exception for non-parsing *)
+
+exception MATHEMATICA_PARSING of string;
+
+(* Given a list of token strings, construct a parse tree for
+    Mathematica terms using the method of recursive descent. *)
+
+fun parse_m_tm_lst l =
+    case l of
+	"[" :: r => 
+	(case parse_m_tm_lst r of
+	     (tm_lst, "]" :: s) => (tm_lst, s)
+	   | (_, s :: s') => raise MATHEMATICA_PARSING ("bad term list: " ^ s)
+	   | _ => raise MATHEMATICA_PARSING "bad term list")
+      | _ => case parse_m_tm' l of
+		 (tm, r) =>
+		 if (hd r) = "," then
+		     let val (tm_lst, r) = parse_m_tm_lst (tl r) in
+			 ([tm] @ tm_lst, r)
+		     end
+		 else ([tm], r)
+
+and parse_m_tm' l =
+    case l of
+	[] => raise MATHEMATICA_PARSING "expected non-empty token list"
+      | "Plus" :: r => let val (tm_lst, s) = parse_m_tm_lst r in
+			   (Plus tm_lst, s)
+		       end
+      | "Times" :: r => let val (tm_lst, s) = parse_m_tm_lst r in
+			    (Times tm_lst, s)
+			end
+      | "Power" :: r => let val (tm_lst, s) = parse_m_tm_lst r in
+			    case tm_lst of
+				[x, Int y] => (Power (x, y), s)
+			      | _ => raise MATHEMATICA_PARSING "bad Power[_]"
+			end
+      | "Rational" :: r => let val (tm_lst, s) = parse_m_tm_lst r in
+			       case tm_lst of
+				   [Int x, Int y] => (Rational (x, y), s)
+				 | _ => raise MATHEMATICA_PARSING "bad Rational[_]"
+			   end
+      | "-" :: r => 
+	(case Int.fromString (hd r) of
+	     SOME i => (Int (~ i), (tl r))
+	   | NONE => raise MATHEMATICA_PARSING "expected int")
+      | x :: r => 
+	(case Int.fromString x of
+	     SOME i => (Int i, r)
+	   | NONE => 
+	     if List.all alpha_num (explode x) then (Var x, r)
+	     else raise MATHEMATICA_PARSING "bad expression");
+
+(* Parse a lex'd representation of a Mathematica FullForm term into
+   our internal m_tm syntax tree. *)
+    
+fun parse_m_tm l = let val (x, y) = parse_m_tm' l in x end;
+
+(* Parse a lex'd repesentation of a Mathematica FullForm formula *)
+
+fun parse_m_fm l = 
+    case l of
+	[] => raise MATHEMATICA_PARSING "expected non-empty token list"
+      | ["True"] => True
+      | ["False"] => False
+      | _ => Tm (parse_m_tm l);
+
+(* Given a string representation of a Mathematica term, construct a
+    Mathematica parse tree of type m_tm.  Note that the Mathematica
+    ops Plus and Times are not forced to be binary.  To force this,
+    further apply the composition (m_tm_of_mt_tm o mt_tm_of_m_tm). *)
+
+fun m_tm_of_str s = parse_m_tm (lex (explode s));
+
+(* Given a string representation of a Mathematica formula, construct a
+   Mathematica parse tree of type m_fm. The above notes on
+   m_tm_of_str apply. *)
+
+fun m_fm_of_str s = parse_m_fm (lex (explode s));
+
+(* Convert a constructed Mathematica parse-tree to an MT term.  
+
+   Note that many associative Mathematica functions (Plus, Times, ...)
+   use a syntax in which they take as parameters simply lists of
+   arguments.  But, for MetiTarski terms, we want our function symbols
+   to have a fixed arity.  In particular, Plus and Times for MT,
+   treated as Term.Fn("+", ...) and Term.Fn("*", ...) are binary
+   functions.  So, we need to turn our Mathematica arbitrary-arity
+   functions into nestings of binary ones in this conversion below. *)
+
+fun args_to_bin_op (f, args) =
+    case args of 
+	[x, y] => Term.Fn (f, [x, y])
+      | x :: xs => 
+	Term.Fn (f, [x, args_to_bin_op (f, xs)])
+      | _ => raise MATHEMATICA_PARSING "cannot make ops binary in term";
+
+fun mt_tm_of_m_tm t =
+    case t of
+	Int i => Term.Rat (Rat.rat_of_int i)
+      | Var s => Term.Fn (s, []) (* Vars become Skolem constants *)
+      | Plus tm_lst => args_to_bin_op ("+", List.map mt_tm_of_m_tm tm_lst)
+      | Times tm_lst => args_to_bin_op ("*", List.map mt_tm_of_m_tm tm_lst)
+      | Power (x, y) => Term.Fn ("^", [mt_tm_of_m_tm x,
+				       Term.Rat (Rat.rat_of_int y)])
+      | Rational (p, q) => Term.Rat (Rat.rat_of_quotient (p, q));
+
+(* Convert an MT term into a Mathematica term tree.  Note that we
+   construct Mathematica terms in which every op is binary. *)
+
+fun m_tm_of_mt_tm t =
+    case t of
+	Term.Rat x => Rational (Rat.quotient_of_rat x)
+      | Term.Fn (s, []) => Var s
+      | Term.Fn ("+", [x, y]) => Plus [(m_tm_of_mt_tm x), (m_tm_of_mt_tm y)]
+      | Term.Fn ("*", [x, y]) => Times [(m_tm_of_mt_tm x), (m_tm_of_mt_tm y)]
+      | Term.Fn ("^", [x, Term.Rat y]) => 
+	let val (p, q) = Rat.quotient_of_rat y
+	in if (q = 1) then Power (m_tm_of_mt_tm x, p)
+	   else raise MATHEMATICA_PARSING "non-integral power" end
+      | _ => raise MATHEMATICA_PARSING "cannot convert mt_tm to m_tm";
+
+(* Convert a Mathematica term tree into a string representation
+   suitable for Mathematica input.  As above, we require that the
+   Mathematica ops are used as binary functions.  This can be
+   guaranteed by passing the Mathematica term through the composition
+   (m_tm_of_mt_tm o mt_tm_of_m_tm). *)
+
+fun m_tm_to_str t =
+    let val int_to_str = (fn i => if i >= 0 then Int.toString i
+				 else "-" ^ Int.toString (~i)) 
+    in case t of
+	   Rational (p, 1) => int_to_str p
+	 | Rational (p, q) => "Rational[" ^ int_to_str p ^ ", " ^ int_to_str q ^ "]"
+	 | Var s => s
+	 | Plus [x, y] => "Plus[" ^ m_tm_to_str x ^ ", " ^ m_tm_to_str y ^ "]"
+	 | Times [x, y] => "Times[" ^ m_tm_to_str x ^ ", " ^ m_tm_to_str y ^ "]"
+	 | Power (x, y) => "Power[" ^ m_tm_to_str x ^ ", " ^ int_to_str y ^ "]"
+	 | _ => raise MATHEMATICA_PARSING "cannot convert Mathematica tm to string"
+    end;
+
+(* Given a MetiTarski term, return a string representation of a
+   corresponding Mathematica term. *)
+
+fun mt_tm_to_m_tm_str t = m_tm_to_str (m_tm_of_mt_tm t);
+
+(* Open a Mathematica MathKernel process.  Note that unlike with
+   QepcadB, we need to use StreamIO here.  We are only able to reuse a
+   little bit of code from QepcadB.sml (this reuse happens with the
+   closing and most of the opening of the MK proc), as reading and
+   writing for us is quite different due to the use of StreamIO.
+   Also, opening an MK proc requires we do a bit of handshaking. *)
+
+val mk_proc = ref (NONE : ((TextIO.instream, TextIO.outstream) Unix.proc 
+			   * TextIO.StreamIO.instream * TextIO.StreamIO.outstream) option);
+
+(* Update the MK instream to a new value (used for applicative I/O) *)
+
+fun update_mk_is new_is = 
+    case !mk_proc of
+	SOME m => let val (a, b, c) = m in
+		      mk_proc := SOME (a, new_is, c) 
+		  end
+      | NONE => ();
+
+(* Hard-coded MathKernel binary path, only for use while developing
+   and testing this module in the SML toplevel. *)
+
+val mk_hc_bin = "/Applications/Mathematica.app/Contents/MacOS/MathKernel";
+val use_mk_hc_bin = ref true; (* <- Change to false when building MT binaries *)
+
+fun string_of_signal s =
+    if s = Posix.Signal.hup then "Hangup"
+    else if s = Posix.Signal.ill then "Illegal instruction"
+    else if s = Posix.Signal.int then "Interrupt"
+    else if s = Posix.Signal.kill then "Kill"
+    else if s = Posix.Signal.segv then "Segmentation violation"
+    else if s = Posix.Signal.bus then "Bus error"
+    else "signalled " ^ SysWord.toString (Posix.Signal.toWord s);
+    
+local open Unix
+in
+fun stringOfStatus W_EXITED = "exited"
+  | stringOfStatus (W_EXITSTATUS w) = "exit " ^ Word8.toString w
+  | stringOfStatus (W_SIGNALED s) = string_of_signal s
+  | stringOfStatus (W_STOPPED w) = "stopped";
+end;
+
+(* Signal: subprocess cpu time limit exceeded *)
+
+val sigxcpu = Posix.Signal.fromWord (SysWord.fromInt 24);
+
+(* Close MathKernel process *)
+
+fun mk_close ignore_outcome = 
+    case !mk_proc of
+	SOME (proc, instr, outstr) =>
+	let
+	    (* TODO: Consider first trying to quit nicely with Quit[] *)
+	    val _ = Unix.kill (proc, Posix.Signal.kill)
+	    val status = Unix.fromStatus (Unix.reap proc)
+	in 
+	    (if ignore_outcome orelse Useful.mem status [Unix.W_EXITED, Unix.W_SIGNALED 9] then () 
+	     else if status = Unix.W_SIGNALED sigxcpu
+	     then print "Processor time limit exceeded for Mathematica\n"
+	     else print ("****ERROR: exit status = " ^ stringOfStatus status ^ "\n");
+	     mk_proc := NONE)
+	end
+      | NONE => ();
+
+(* In-stream and Out-stream of mk_proc object *)
+
+fun mk_is () = 
+    case !mk_proc of
+	SOME (_, y, _) => SOME y
+      | NONE => NONE;
+
+fun mk_os () = 
+    case !mk_proc of
+	SOME (_, _, z) => SOME z
+      | NONE => NONE;
+
+(* Read as many chars as possible from mk_proc (for now, up to 10,000) *)
+
+local open TextIO.StreamIO in
+fun mk_read () = 
+    case mk_is() of
+	SOME is => 
+	let val n = case canInput (is, 10000) of
+			SOME n => n
+		      | NONE => 0
+	in
+	    if n>0 then
+		let val (r : string, new_is) = inputN (is, n)
+		    val _ = update_mk_is new_is
+		in SOME r end
+	    else NONE
+	end
+      | NONE => NONE;
+end;
+
+(* Write a string to mk_proc *)
+
+fun mk_write (s) =
+    case mk_os() of
+	SOME os => TextIO.StreamIO.output (os, s)
+      | NONE => ();
+
+(* Write a line to mk_proc *)
+
+fun mk_writeln (s) = mk_write (s ^ "\n");
+
+(* Keep blocking until a string is read which contains a given
+   substring. *)
+
+fun block_until_read' s c =
+    case mk_read() of 
+	SOME r => 
+	let val c' = c ^ r in
+	    if String.isSubstring s c' then c'
+	    else block_until_read' s c'
+	end
+      | NONE => block_until_read' s c;
+
+fun block_until_read s = block_until_read' s "";
+
+(* A simple handshaking function.  This should be run immediately
+   after opening up an MK process.  It just does a simple check to
+   make sure the MK is being responsive, and crucially gets the system
+   into a state so that all strings read from it will begin with
+   "\nOut[...]//FullForm=" and end with "\n\nIn[...]:= ", with the
+   '...' being numbers. *)
+
+fun mk_handshake () =
+    (mk_read();
+     mk_writeln ("FullForm[1+1]");
+     block_until_read "FullForm= 2\n\nIn[2]:= ");
+
+(* Open a MathKernel process and setup the global mk_proc with I/O streams *)
+
+fun mk_open() = case !mk_proc of
+    SOME pio => pio
+  | NONE =>
+    let val mk_bin_str = if !use_mk_hc_bin then mk_hc_bin 
+			 else case OS.Process.getEnv"MATH_KERNEL_BIN" of
+				  NONE => Useful.die ("Environment variable MATH_KERNEL_BIN must " ^ 
+						      "point to Mathematica MathKernel binary")
+				| SOME s => s
+	val proc = Unix.execute(mk_bin_str, ["-noinit"]) : (TextIO.instream, TextIO.outstream) Unix.proc
+	val (instr, outstr) = Unix.streamsOf proc
+	val (instr', outstr') = (TextIO.getInstream instr, TextIO.getOutstream outstr)
+    in 
+      	mk_proc := SOME (proc, instr', outstr');
+	mk_handshake();
+	(proc, instr', outstr')
+    end;
+
+(* Extract result token list from Mathematica:
+
+   Due to the handshaking function, we know that all reads from MK
+   should be of the following form (giving a concrete example):
+
+      "\nOut[2]//FullForm= Power[Plus[-1, x], 2]\n\nIn[3]:= ".
+
+   Given such a string, we will extract out the result bit, which is:
+   "Power[Plus[-1, x], 2]".  We also do some checks to ensure we are
+   interpreting the string correctly. *)
+
+local open List in
+
+fun take_between' l from to sub_l count =
+    case l of [] => sub_l
+	    | x :: xs =>
+	      if (count >= from andalso count <= to) then
+		  take_between' xs from to (x :: sub_l) (count + 1)
+	      else if count > to then sub_l
+	      else take_between' xs from to sub_l (count + 1);
+
+fun take_between l from to = 
+    List.rev (take_between' l from to [] 0);
+    
+fun mk_result_tokens () =
+    let val s = block_until_read ":= " 
+	val l = lex (explode s)
+	val len_l = length l
+    in 
+	if nth (l, 0) = "Out" andalso
+	   nth (l, 6) = "FullForm" andalso
+	   nth (l, 7) = "=" andalso
+	   nth (l, len_l-1) = "=" andalso
+	   nth (l, len_l-6) = "In" then
+	    SOME (take_between l 8 (len_l - 7))
+	else NONE
+    end;
+
+(* Send a command string to MK and parse back the result.
+   We use the m_fm parser, so this works for also QE results. *)
+
+fun m_fm_of_mk_exec_str s =
+    let val _ = mk_writeln s 
+    in
+	case mk_result_tokens() of 
+	    SOME l => SOME (parse_m_fm l)
+	  | NONE => NONE
+    end;
+
+(* Compute a discriminant of an MT polynomial w.r.t. a given variable,
+   with the variable given as an MT Skolem constant. *)
+
+fun discriminant p v = 
+    let val m_p = m_tm_to_str (m_tm_of_mt_tm p)
+	val m_v = m_tm_to_str (m_tm_of_mt_tm v)
+	val m_c = "FullForm[Discriminant[" ^ m_p ^ ", " ^ m_v ^ "]]"
+    in 
+	case m_fm_of_mk_exec_str m_c of
+	    SOME (Tm m_p') => SOME (mt_tm_of_m_tm m_p')
+	  | SOME _ => raise MATHEMATICA_PARSING "Term expected"
+	  | NONE => NONE
+    end;
+	     
+(* Factor a MetiTarski polynomial, returning a factored MT polynomial  *)
+
+fun factor p =
+    let val m_p = m_tm_to_str (m_tm_of_mt_tm p)
+	val m_c = "FullForm[Factor[" ^ m_p ^ "]]"
+    in 
+	case m_fm_of_mk_exec_str m_c of
+	    SOME (Tm m_p') => SOME (mt_tm_of_m_tm m_p')
+	  | SOME _ => raise MATHEMATICA_PARSING "Term expected"
+	  | NONE => NONE
+    end;
+
+(* Given a factored MT polynomial, return its list of factors *)
+(* ... TODO *)
+
+(* Givan an RCF *sentence*, construct a string representation suitable
+   for Mathematica transmission. *)
+
+local open Formula in
+fun mk_qf_fm_str fm =
+    let val m = (fn (x, y) => 
+		    ((mt_tm_to_m_tm_str x) ^ ", " ^ (mt_tm_to_m_tm_str y)))
+	val n = (fn (x, y) =>
+		    ((mk_qf_fm_str x) ^ ", " ^ (mk_qf_fm_str y)))
+    in
+	case fm of
+	    False => "False"
+	  | True => "True"
+	  | Atom ("=", [x,y]) => "Equal[" ^ m(x,y) ^ "]"
+	  | Atom (">", [x,y]) => "Greater[" ^ m(x,y) ^ "]"
+	  | Atom (">=", [x,y]) => "GreaterEqual[" ^ m(x,y) ^ "]"
+	  | Atom ("<=", [x,y]) => "LessEqual[" ^ m(x,y) ^ "]"
+	  | Atom ("<", [x,y]) => "Less[" ^ m(x,y) ^ "]"
+	  | Not(Atom("=", [x,y])) => "Unequal[" ^ m(x,y) ^ "]"
+	  | Not(Atom(">", [x,y])) => "LessEqual[" ^ m(x,y) ^ "]"
+	  | Not(Atom(">=", [x,y])) => "Less[" ^ m(x,y) ^ "]"
+	  | Not(Atom("<=", [x,y])) => "Greater[" ^ m(x,y) ^ "]"
+	  | Not(Atom("<", [x,y])) => "GreaterEqual[" ^ m(x,y) ^ "]"
+	  | Not(p) => "Not[" ^ (mk_qf_fm_str p) ^ "]"
+	  | And(p, q) => "And[" ^ n(p,q) ^ "]"
+	  | Or(p, q) => "Or[" ^ n(p,q) ^ "]"
+	  | Imp(p, q) => "Implies[" ^ n(p,q) ^ "]"
+	  | Iff(p, q) => "Equivalent[" ^ n(p,q) ^ "]"
+	  | _ => raise MATHEMATICA_PARSING "Cannot convert MetiTarski QF matrix to Mathematica syntax"
+    end
+end;
+
+(* Convert a MetiTarski RCF sentence into a Mathematica RCF sentence *)
+
+fun mk_s_str xvars uvars fm =
+    String.concat ["Exists[{", (String.concatWith "," xvars), "}, ", 
+		   (mk_qf_fm_str fm), "]"];
+
+(* Convert a MetiTarski RCF sentence into a Mathematica CAD call *)
+
+fun mk_cad_str xvars uvars fm =
+    String.concat ["CylindricalDecomposition[" ^
+		   (mk_s_str xvars uvars fm) ^
+		   ", " ^ "{" ^ (String.concatWith "," xvars) ^ "}]"];
+
+(* Convert a MetiTarski RCF sentence into a Mathematica RESOLVE call *)
+
+fun mk_resolve_str xvars uvars fm =
+    String.concat ["Resolve[" ^ (mk_s_str xvars uvars fm) ^ ", Reals]"];
+
+(* Given an RCF *sentence*, run Mathematica's CAD upon it, returning
+   true iff Mathematica says the sentence is FALSE. *)
+
+fun mk_s_cad _ _ Formula.False = true
+  | mk_s_cad _ _ Formula.True = false
+  | mk_s_cad [] [] _ = false (* No variables *)
+  | mk_s_cad xvars [] fm =
+    let val _ = mk_open() in
+	case m_fm_of_mk_exec_str ("FullForm[" ^ (mk_cad_str xvars [] fm) ^ "]") of
+	    SOME False => true
+	  | SOME True => false
+	  | _ => raise Useful.Error "Do not understand Mathematica CAD result"
+    end
+  | mk_s_cad _ uvars _ = 
+    raise Useful.Error "Universal quantifiers not yet supported with Mathematica CAD";
+
+(* Given an RCF *sentence*, run Mathematica's RESOLVE function upon
+   it, returning true iff Mathematica says the sentence is FALSE. *)
+
+fun mk_s_resolve _ _ Formula.False = true
+  | mk_s_resolve _ _ Formula.True = false
+  | mk_s_resolve [] [] _ = false (* No variables *)
+  | mk_s_resolve xvars [] fm =
+    let val _ = mk_open() in
+	case m_fm_of_mk_exec_str ("FullForm[" ^ (mk_resolve_str xvars [] fm) ^ "]") of
+	    SOME False => true
+	  | SOME True => false
+	  | _ => raise Useful.Error "Do not understand Mathematica CAD result"
+    end
+  | mk_s_resolve _ uvars _ = 
+    raise Useful.Error "Universal quantifiers not yet supported with Mathematica Resolve";
+
+
+(* Get total CPU time from Mathematica process *)
+
+fun mk_cpu_time() =
+    case mk_is() of
+	SOME _ => let val _ = mk_writeln("FullForm[TimeUsed[]]")
+		      val t_toks = mk_result_tokens()
+		  (* t_toks of the form SOME ["NNNN", ".", "NNNNN", "`"] *)
+		  in 
+		      case t_toks of
+			  SOME [l, ".", r, "`"] =>
+			  (case Real.fromString (l ^ "." ^ r) of
+			       SOME r => Time.fromReal r
+			     | NONE => raise MATHEMATICA_PARSING "Cannot parse CPU time used")
+			| _ => raise MATHEMATICA_PARSING "Cannot parse CPU time used"
+		  end
+      | NONE => raise MATHEMATICA_PARSING "MathKernel process unexpectedly closed";
+
+ end;
+end;
+
+
+
+
+(* An example:
+
+    val p = mt_tm_of_m_tm (m_tm_of_str "Plus[Times[a, Power[x, 2]], Times[b, x], c])");  
+
+    // p = ax^2 + bx + c
+
+    val p' = discriminant p (Term.Fn("x" ,[]));
+
+    // p' = SOME b^2 - 4 a c *)
+
+
+(* An example:
+
+          3       3  2          2    3
+       -(b  c)   a  c    3 a b c    c
+       ------- + ----- + -------- + --
+          2        2        2       2
+
+   (1) We begin with a string given to us by Mathematica's FullForm[%]
+        (recall that FullForm inserts ">" symbols at the beginning of newlines):
+     
+    val x = ">   Plus[Times[Rational[-1, 2], Power[b, 3], c], >    Times[Rational[1, 2], Power[a, 3], Power[c, 2]], >    Times[Rational[3, 2], a, b, Power[c, 2]], >    Times[Rational[1, 2], Power[c, 3]]]";
+
+   (2) We lex x:
+
+    val lex'd_x = lex (explode x);
+
+   (3) We parse x into a Mathematica parse-tree:
+
+    val parsed_x = parse_m_tm lex'd_x;
+
+   (4) We turn parsed_x into a MetiTarski term:
+
+    val x_as_mt_tm = mt_tm_of_m_tm parsed_x;
+
+   (5) We turn x_as_mt_term back into a Mathematica term:
+  
+    val x_as_m_tm = m_tm_of_mt_tm x_as_mt_tm;
+
+   (6) We print x_as_m_tm to a string:
+   
+    val s = m_tm_to_string x_as_m_tm;   
+ 
+    This gives us: 
+      "Plus[Times[Rational[-1, 2], Times[Power[b, 3], c]], Plus[Times[Rational[1, 2], Times[Power[a, 3], Power[c, 2]]], Plus[Times[Rational[3, 2], Times[a, Times[b, Power[c, 2]]]], Times[Rational[1, 2], Power[c, 3]]]]]"
+
+   (7) We send this to Mathematica, asking it to pretty print it:
+
+           3       3  2          2    3
+        -(b  c)   a  c    3 a b c    c
+       ------- + ----- + -------- + --
+           2        2        2       2
+
+    Viola!  *)
+

@@ -224,9 +224,9 @@ fun clause_is_new cl =
   let val alits = LiteralSet.filter (Poly.is_algebraic_literal (!Poly.ground_only)) (Clause.literals cl)
       val labels = LiteralSet.filter Literal.is_label (Clause.literals cl)
   in if not (LiteralSet.null alits) andalso 
-        Qepcad.call_qepcad_conj alits 
+        RCF.call_rcf_conj alits 
            (map Clause.literals (List.filter (labels_among labels)(!algebraic_clauses))) 
-     then (chatting 1 andalso chat ("IGNORING [QEPCAD] clause " ^ clause_to_string cl ^ "\n");
+     then (chatting 1 andalso chat ("IGNORING [RCF] clause " ^ clause_to_string cl ^ "\n");
 	   false)
      else true
   end;
@@ -235,9 +235,9 @@ fun global_clause_is_new cl =
   let val alits = LiteralSet.filter (Poly.is_algebraic_literal (!Poly.ground_only)) (Clause.literals cl)
       val labels = LiteralSet.filter Literal.is_label (Clause.literals cl)
   in if not (LiteralSet.null alits) andalso 
-        Qepcad.call_qepcad_conj alits 
+        RCF.call_rcf_conj alits 
            (map Clause.literals (List.filter (labels_among labels)(!global_algebraic_clauses))) 
-     then (chatting 1 andalso chat ("IGNORING [QEPCAD] clause " ^ clause_to_string cl ^ "\n");
+     then (chatting 1 andalso chat ("IGNORING [RCF] clause " ^ clause_to_string cl ^ "\n");
 	   false)
      else true
   end;

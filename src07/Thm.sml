@@ -619,8 +619,10 @@ fun addLabels (th, lits) =
 
 (* 17.6.11 always place result in SOS as we don't know the SOS status of cl *)
 
+(* 16.8.11 Now calling RCF structure, not just QepcadB, as RCF strategy may vary. -GP *)
+
 fun decision cl ths = 
-  if Qepcad.call_qepcad_conj cl (map clause ths) 
+  if RCF.call_rcf_conj cl (map clause ths) 
   then Thm (true,(maxDistance ths),(mergeTheoremListLabels ths),foldl addLabels cl ths,(Decision,ths))
   else raise Error "Thm.decision";
 

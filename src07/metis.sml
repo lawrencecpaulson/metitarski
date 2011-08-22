@@ -127,9 +127,6 @@ in
      {switches = ["--maxalg"], arguments = ["positive integer"],
       description = "maximum number of symbols in an algebraic clause",
       processor = intOpt (SOME 0, NONE) endOpt Resolution.set_maxalg},
-     {switches = ["--qlimit"], arguments = ["positive integer"],
-      description = "maximum number of quantified variables for QEPCAD",
-      processor = intOpt (SOME 0, NONE) endOpt Qepcad.set_qlimit},
      {switches = ["--tptp"], arguments = ["DIR"],
       description = "specify the TPTP installation directory",
       processor =
@@ -150,15 +147,20 @@ in
      {switches = ["--proj_ord"], arguments = ["off/ON"],
       description = "switch CAD projection ordering off (default is on)",
       processor = beginOpt (enumOpt ["off","on"] endOpt)
-                    (fn _ => fn s => Qepcad.set_proj_order (s="on"))},
-(* --------------- This enables polynomial ICP before QEPCAD -------------- *)
+                    (fn _ => fn s => RCF.set_proj_order (s="on"))},
+(* --------------- This enables polynomial ICP before CAD -------------- *)
      {switches = ["--icp_cad"], arguments = [],
       description = "enable polynomial ICP before CAD",
-      processor = beginOpt endOpt (fn _  => Qepcad.set_rcf_proc(Qepcad.ICP_THEN_QEPCAD))},
-(* -------------- This enables only polynomial ICP, no QEPCAD ------------- *)
+      processor = beginOpt endOpt (fn _  => RCF.set_rcf_strategy(RCF.ICP_THEN_CAD))},
+(* -------------- This enables only polynomial ICP, no CAD ------------- *)
      {switches = ["--icp"], arguments = [],
       description = "enable only polynomial ICP, no CAD",
-      processor = beginOpt endOpt (fn _  => Qepcad.set_rcf_proc(Qepcad.ICP_ONLY))},
+      processor = beginOpt endOpt (fn _  => RCF.set_rcf_strategy(RCF.ICP_ONLY))},
+(* ------------------------------------------------------------------------ *)
+(* -------------- This enables Mathematica CAD instead of QepcadB --------- *)
+     {switches = ["-m", "--mathematica"], arguments = [],
+      description = "(for Grant only right now) use Mathematica as RCF engine",
+      processor = beginOpt endOpt (fn _  => RCF.set_cad_proc(RCF.MATHEMATICA))},
 (* ------------------------------------------------------------------------ *)
      {switches = ["--unsafe_divisors"], arguments = [],
       description = "omit the check for nonzero divisors",
@@ -218,10 +220,11 @@ exception Timeout;
   otherwise its runtime will appear to be zero.*)
 fun runtime_msg () =
   let val {utime,cutime, ...} = Posix.ProcEnv.times()
-      val tot_utime = Time.+(utime,cutime);
+      val rcf_time = Time.+(cutime, !RCF.extra_cpu_time)
+      val tot_utime = Time.+(utime, rcf_time)
   in  "Processor time: " ^ 
       Time.toString tot_utime ^ " = " ^ 
-      Time.toString utime ^ " (Metis) + " ^ Time.toString cutime ^ " (QEPCAD)\n"
+      Time.toString utime ^ " (Metis) + " ^ Time.toString rcf_time ^ " (RCF)\n"
   end;
 
 (*Prevents the printing of multiple exit messages, caused by exceptions raised
@@ -230,8 +233,9 @@ val exitr = ref false;
 
 (*Close, print runtime, quit.*)
 fun fail_cleanly msg =
- (if !exitr then () else (exitr := true; TextIO.closeOut TextIO.stdErr; print msg); 
-  Qepcad.close_qepcad true; print (runtime_msg()); 
+ (if !exitr then () else (exitr := true; TextIO.closeOut TextIO.stdErr; print msg);
+  RCF.kill_in_progress := true;
+  RCF.close_with_time true; print (runtime_msg()); 
   OS.Process.exit OS.Process.failure);
 
 fun string_of_exn (OS.SysErr (msg,_)) = "Operating System error: " ^ msg
@@ -663,7 +667,7 @@ let
   val w = !Waiting.maxweight
   val w = if !Waiting.maxweightSet then w else w * (!Waiting.SOSweightFactor)
   val _ = Waiting.maxweight := w
-  val _ = Signal.signal (Qepcad.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
+  val _ = Signal.signal (RCF.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
   val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
   val _ = Signal.signal (Posix.Signal.alrm, Signal.SIG_HANDLE sig_alrm_handler);
 
@@ -672,11 +676,11 @@ let
 
   val success = proveAll Tptp.defaultMapping work
 in
-  Qepcad.close_qepcad false;  
+  RCF.close_with_time false;  
   print (runtime_msg());
-  if Qepcad.icp_enabled() then 
-      print ("# RCF formulas refuted by:  QepcadB = " ^ Int.toString(!Qepcad.rcf_refuted_q) 
-	     ^ ", ICP = " ^ Int.toString(!Qepcad.rcf_refuted_i) ^ ".\n")
+  if RCF.icp_enabled() then 
+      print ("# RCF formulas refuted by:  CAD = " ^ Int.toString(!RCF.rcf_refuted_cad) 
+	     ^ ", ICP = " ^ Int.toString(!RCF.rcf_refuted_icp) ^ ".\n")
   else ();
   print ("Maximum weight in proof search: " ^ Int.toString (Real.floor (!Waiting.maxweight_used)) ^ "\n");
   exit {message = NONE, usage = false, success = success}
