@@ -121,7 +121,7 @@ foreach my $file (@ARGV) {
       $outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
       $outcome = "ERROR" if (/status \w*Error/ || /ERROR/);
       $cputime = "$1" if (/Processor time:\s+([0-9.]+)/);
-      $qepcadtime = "$1" if (/\s+([0-9.]+) \(QEPCAD\)/);
+      $qepcadtime = "$1" if (/\s+([0-9.]+) \(QEPCAD\)/ || /\s+([0-9.]+) \(RCF\)/);
       $wgt = $1 if (/Maximum weight in proof search:\s+([0-9]+)/);
       if (/SZS output start CNFRefutation/) {
 	$proofpresent=1;
