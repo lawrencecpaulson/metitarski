@@ -5,7 +5,7 @@
 (* Modified to add splitting with backtracking and to include a split stack  *)
 (* in the active data structure.                                JPB 31/1/11  *)
 (* ========================================================================= *)
-(* this version  9.8.11 *)
+(* this version 23.8.11 *)
 
 structure Active :> Active =
 struct
@@ -1522,14 +1522,17 @@ fun addAndFactor active cl =
         end
   end
 *)
+
 fun addAndFactor active cl =
-   let 
+   let
+      val cl' = Clause.arith cl handle Error _ => cl
       val active = addClause active cl
-      val cl = Clause.freshVars cl
-      val cls = deduce active cl
+      val cls = deduce active (Clause.freshVars cl)
       val (active,cls) = factor active cls
+      val cls =  List.mapPartial (total Clause.arith) cls
+      val cls = if (Clause.equalThms cl' cl) then cls else (cl'::cls)
    in
-       (active, List.mapPartial (total Clause.arith) cls)
+       (active,cls)
    end
 
 (* -------------------------------------------------------------------- *)

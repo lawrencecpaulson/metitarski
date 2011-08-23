@@ -5,7 +5,7 @@
 (* Modified for splitting with backtracking - this affects the getting of    *)
 (* of clauses from the waiting set (using removeIfValid) and conflicting     *)
 (* clauses (i.e. the empty clause) may lead to backtracking rather than a    *)
-(* final decision.       JPB 1.2.11                   this version 20.5.11   *)
+(* final decision.       JPB 1.2.11                   this version 23.8.11   *)
 (* ========================================================================= *)
 
 structure Resolution :> Resolution =
@@ -498,7 +498,7 @@ fun iterate resolution =
                      (* 16.3.11 this has been changed to a function to allow the splitting to occur *)
                      (* after the call to decision below - this leads to a very small improvement   *)
                      fun splitClause (cl,stack,deleted) =
-                            if ((SplitStack.stackDepth stack) < !(maxStackDepth))  andalso not (Active.canBQsplit cl)  then 
+                            if ((SplitStack.stackDepth stack) < !(maxStackDepth)) then 
                               case (Active.caseSplitClause cl) of
                                    NONE => (cl,stack,deleted)
                               |    SOME (clLeft,clRight) =>
