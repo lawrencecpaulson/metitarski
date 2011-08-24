@@ -163,7 +163,7 @@ in
       processor = beginOpt endOpt (fn _  => RCF.set_cad_proc(RCF.MATHEMATICA))},
 (* ------------------------------------------------------------------------ *)
      {switches = ["--unsafe_divisors"], arguments = [],
-      description = "omit the check for nonzero divisors",
+      description = "don't verify that divisors are nonzero",
       processor = beginOpt endOpt (fn _ => Poly.unsafe_divisors := true)},
      {switches = ["--full"], arguments = [],
       description = "include variable instantiations in proofs",
