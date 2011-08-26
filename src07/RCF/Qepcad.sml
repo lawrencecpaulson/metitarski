@@ -160,10 +160,11 @@ fun open_qepcad() = case !qe_proc of
     SOME pio => pio
   | NONE =>
       let
-        val qe = case OS.Process.getEnv"qe" of
+        val qexec = case OS.Process.getEnv"qe" of
                      NONE => die "Environment variable qe not set"
-                   | SOME s => s ^ "/bin/"
-	val proc = Unix.execute(qe ^ "qepcad",["+N18000000","-noecho"]) : (TextIO.instream, TextIO.outstream) Unix.proc
+                   | SOME s => s ^ "/bin/qepcad"
+	val proc = Unix.execute(qexec,["+N18000000","-noecho"]) : (TextIO.instream, TextIO.outstream) Unix.proc
+	             handle OS.SysErr _ => die ("Please install a QEPCAD executable at " ^ qexec)
 	val (instr,outstr) = Unix.streamsOf proc
       in 
       	qe_proc := SOME (proc,instr,outstr); (proc,instr,outstr)
