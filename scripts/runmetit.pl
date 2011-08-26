@@ -13,6 +13,11 @@ use Getopt::Long;
 #Not in standard Perl distributions, and therefore packaged with this script.
 use Parallel::ForkManager;
 
+my $cmdline = "runmetit.pl";
+foreach (@ARGV) {
+  $cmdline .= /\s/ ? " '$_'" : " $_";
+}
+
 my $timelim=60;  #processor time limit
 my $stdout = 0;
 my $proofs = 0;
@@ -72,7 +77,6 @@ my $proofpresent=0;
 #MetiTarski has a time-limit option...
 #    but if it fails, this script checks both processor and clock time.
 my $timelimElapsed = 2*$timelim+5;
-my $timelimPlus = $timelim+5;
 
 #Signal handling
 $SIG{'HUP'} = 'IGNORE';
@@ -86,12 +90,14 @@ sub clean_up {
   exit;
 }
 
-#Insert a call to gtimeout provided that utility can be found
-chomp (my $gtimeout = `which gtimeout`);
-if ($gtimeout) {
-  $gtimeout .= " $timelimElapsed" ;
+#Insert a call to Geoff Sutcliffe's TreeLimitedRun provided that utility can be found
+chomp (my $TreeLimitedRun = `which TreeLimitedRun`);
+my $limitcmd;
+if ($TreeLimitedRun) {
+  $limitcmd = "$TreeLimitedRun $timelim $timelimElapsed";
 } else { 
-  print "[Unable to find the gtimeout program. Consider installing GNU coreutils.]\n";
+  $limitcmd = "ulimit -S -t $timelim;";
+  print "[Unable to find the TreeLimitedRun program. Will control CPU time using ulimit.]\n";
 }
 
 ##RUNNING THE PROOFS (IN PARALLEL)
@@ -112,7 +118,7 @@ foreach my $file (@ARGV) {
     syswrite TMPFILE, "$entry"; 
   } else {
     $manager->start and next;
-    open Metit, "ulimit -S -t $timelimPlus; $gtimeout $metit $switches $file |" or die "Can't launch metit: $!";
+    open Metit, "$limitcmd $metit $switches $file |" or die "Can't launch metit: $!";
     while (<Metit>) {
       unless ($probname =~ /^[-+$%\w]+/) { die "Invalid problem name: $probname" }
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
@@ -137,7 +143,7 @@ foreach my $file (@ARGV) {
     }
     close Metit;
     #If QEPCAD crashed after exceeding the time limit, the outcome is a timeout!
-    $outcome = "timed out" if ($outcome eq "ERROR" && $qepcadtime * 1.05 > $timelim);
+    $outcome = "timed out" if ($outcome eq "ERROR" && $qepcadtime * 1.1 > $timelim);
     print STDOUT ($outcome eq "proved" ? "$probname " : "($probname) ");
     #syswrite: trying to prevent a race condition
     syswrite TMPFILE, "$probname;$outcome;$cputime;$qepcadtime;$wgt\n"; 
@@ -169,6 +175,7 @@ if ($stdout) {
   select LOGFILE;
   print "$version run on host $hostname ($current_date) with $switches; $maxthreads threads\n";
   print "Session ", $suffix, "\n" if (defined($suffix));
+  print "Original command: $cmdline\n\n";
 }
 
 open TmpLog, "sort --ignore-case --ignore-nonprinting $tmpfilename |" 
@@ -209,7 +216,8 @@ if ($stdout) {
   $hour = $min / 60;  $min   = $min   % 60;
   my $day  = $hour / 24; $hour  = $hour  % 24;
   
-  print "\nMaximum weight in successful proofs: $maxweightUsed\n";
+  print "\n";
+  print "Maximum weight in successful proofs: $maxweightUsed\n";
   printf "Total cputime for proofs: %7.1f; %7.1f (QEPCAD)\n", $totalTime, $totalRCFTime;
   printf "Maximum cputime: %7.1f\n", $maxTime;
   
