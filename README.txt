@@ -92,8 +92,6 @@ below are only for advanced users.
       generates standard TSTP proofs (no infixes, etc.), for use with TSTP analysis tools
 --full
       includes variable instantiations in proofs
---qlimit <positive integer>
-      specifies the maximum number of variables for QEPCAD
 -q or --quiet
       no output: indicates provability with return value
 
