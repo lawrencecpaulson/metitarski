@@ -57,9 +57,11 @@ MSRC = src07/Portable.sig  src07/PortablePolyml.sml  src07/PortableSmlNJ.sml	\
 ifeq ($(shell uname),Darwin)
   #For Mac, we must restore execute permission to the code segment.
   SEGPROT=-segprot POLY rwx rwx
+  OS=OSX
 else
   #But for Linux, no such command is even available.
   SEGPROT=
+  OS=LINUX
 endif
 
 #This is correct if Poly/ML is installed centrally, with its libraries in /usr/local/lib
@@ -68,7 +70,9 @@ POLYDIR=
 #POLYDIR=-L/usr/groups/theory/isabelle/polyml/x86-linux
 
 #Note that "poly" must be on the search path!!
-build: $(MSRC)
+#Executables are stored in $(HOME)/bin/
+build: $(MSRC) scripts/TreeLimitedRun.c
+	gcc -D$(OS) scripts/TreeLimitedRun.c -o $(HOME)/bin/TreeLimitedRun
 	echo 'use"load07.ML"; cd".."; PolyML.export("metit",metis);' | poly
 	cc -o metit metit.o $(POLYDIR) -lpolymain -lpolyml $(SEGPROT)
 	mv metit $(HOME)/bin/metit; date
