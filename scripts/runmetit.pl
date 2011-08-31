@@ -13,7 +13,8 @@ use Getopt::Long;
 #Not in standard Perl distributions, and therefore packaged with this script.
 use Parallel::ForkManager;
 
-my $cmdline = "runmetit.pl";
+my (@pathcomps)=split(/\//, $0);   #components of pathname to script
+my $cmdline = $pathcomps[-1];      #last is filename
 foreach (@ARGV) {
   $cmdline .= /\s/ ? " '$_'" : " $_";
 }
