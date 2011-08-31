@@ -122,6 +122,7 @@ foreach my $file (@ARGV) {
     open Metit, "$limitcmd $metit $switches $file |" or die "Can't launch metit: $!";
     while (<Metit>) {
       unless ($probname =~ /^[-+$%\w]+/) { die "Invalid problem name: $probname" }
+      print STDOUT if /File .* not found/;
       $outcome = "proved" if (/status Theorem/ || /status Unsatisfiable/);
       $outcome = "gave up" if (/status GaveUp/);
       $outcome = "timed out" if (/status Timeout/);
