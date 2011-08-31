@@ -185,7 +185,7 @@ fun unzip ab =
 fun cartwith f =
   let
     fun aux _ res _ [] = res
-      | aux xsCopy res [] (y :: yt) = aux xsCopy res xsCopy yt
+      | aux xsCopy res [] (_ :: yt) = aux xsCopy res xsCopy yt
       | aux xsCopy res (x :: xt) (ys as y :: _) =
         aux xsCopy (f x y :: res) xt ys
   in

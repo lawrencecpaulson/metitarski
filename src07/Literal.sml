@@ -99,7 +99,7 @@ fun freeIn v lit = Atom.freeIn v (atom lit);
 
 fun freeVars lit = Atom.freeVars (atom lit);
 
-fun freeSkos (pol,atm) = Atom.freeSkos atm;
+fun freeSkos lit = Atom.freeSkos (atom lit);
 
 (* ------------------------------------------------------------------------- *)
 (* Substitutions.                                                            *)
@@ -182,11 +182,11 @@ fun is_label ((_, (rel,ts)) : literal) = null ts andalso String.isPrefix "_" rel
 val atom_weight_r = ref 500;
 
 (*LCP: Special status for equality*)
-fun typedSymbols (lit as (pol, atm as (rel,ts)) : literal) = 
-  if pol andalso rel = "=" then 1000 + Atom.typedSymbols atm
-  else if is_label lit 
-       then if pol then !atom_weight_r else 0 (*LCP: for case splitting*)
-       else Atom.typedSymbols atm;
+fun typedSymbols (true, atm as ("=",_)) = 1000 + Atom.typedSymbols atm
+  | typedSymbols (pol, atm) = 
+      if is_label (pol, atm) 
+      then if pol then !atom_weight_r else 0 (*LCP: for case splitting*)
+      else Atom.typedSymbols atm;
 
 fun nonVarTypedSubterms ((_,atm) : literal) = Atom.nonVarTypedSubterms atm;
 

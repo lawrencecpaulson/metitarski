@@ -222,7 +222,7 @@ end;
   (* remove any hash table items that do not satisfy the given
    * predicate.
    *)
-    fun filter pred (HT{table, n_items, not_found, ...}) = let
+    fun filter pred (HT{table, ...}) = let
 	  fun filterP NIL = NIL
 	    | filterP (B(hash, key, item, rest)) = if (pred(key, item))
 		then B(hash, key, item, filterP rest)

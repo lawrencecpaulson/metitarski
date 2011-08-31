@@ -86,7 +86,7 @@ fun zipwith f =
 fun zip s t = zipwith pair s t;
 
 fun take 0 _ = Nil
-  | take n Nil = raise Subscript
+  | take _ Nil = raise Subscript
   | take 1 (Cons (x,_)) = Cons (x, K Nil)
   | take n (Cons (x,xs)) = Cons (x, fn () => take (n - 1) (xs ()));
 

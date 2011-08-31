@@ -53,7 +53,7 @@ fun rat_of_intinf i =
 fun rat_of_int i = rat_of_intinf (IntInf.fromInt i);
 
 (*keep them normalized!*)
-fun norm (a, 0, q) =
+fun norm (_, 0, _) =
       Rat (true, 0, 1)
   | norm (a, p, q) =
       let
@@ -70,7 +70,7 @@ fun rat_of_quotient (p, 0) = zero
 
 fun quotient_of_rat (Rat (a, p, q)) = (if a then p else ~p, q);
 
-fun is_integer (Rat (a, p, q)) = (q=1);
+fun is_integer (Rat (_,_,q)) = (q=1);
 
 fun dest_integer (Rat (a, p, q)) =
   if q=1 then SOME (if a then p else ~p) 
@@ -123,13 +123,13 @@ fun neg (r as Rat (_, 0, _)) = r
   | neg (Rat (b, p, q)) =
       Rat (not b, p, q);
 
-fun inv (Rat (a, 0, q)) = zero
+fun inv (Rat (_, 0, _)) = zero
   | inv (Rat (a, p, q)) = Rat (a, q, p)
 
 (*Integer powers, positive or negative.*)
 fun exp (r, Rat (true, n, 1))  = Useful.exp mult r n one
   | exp (r, Rat (false, n, 1)) = Useful.exp mult (inv r) n one
-  | exp (r, Rat _) = raise Useful.Error "rat.exp";
+  | exp _ = raise Useful.Error "rat.exp";
 
 fun ge0 (Rat (a, _, _)) = a;
 fun gt0 (Rat (a, p, _)) = a andalso p > 0;

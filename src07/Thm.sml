@@ -64,10 +64,6 @@ datatype thm = Thm of SOS*clauseDistance * clauseLabel * clause * (inferenceType
 
 type inference = inferenceType * thm list;
 
-(* empty IntMap put as a value so all axioms and clauses can share the same one up until the final empty clause *)
-(* I'm hoping that this is more efficient than creating multiple new empty maps                                 *)
-val emptyHiddenLits : (Literal.literal IntMap.map) = IntMap.new ()
-
 
 (* ------------------------------------------------------------------------- *)
 (* Theorem destructors and constructors.                                     *)
@@ -140,9 +136,9 @@ fun isOrderTaut th =
       val lt_ts = List.mapPartial some_lt0 lits
       fun pos (Term.Fn("*", [t,u])) = (pos t andalso pos u) orelse (neg t andalso neg u)
         | pos (Term.Fn("/", [t,u])) = (pos t andalso pos u) orelse (neg t andalso neg u)
-        | pos (Term.Fn("cosh", [t])) = true             (*cosh(t) is always positive*)
-        | pos (Term.Fn("exp", [t])) = true              (*exp(t) is always positive*)
-        | pos (Term.Fn("pow", [t,u])) = true
+        | pos (Term.Fn("cosh", [_])) = true             (*cosh(t) is always positive*)
+        | pos (Term.Fn("exp", [_])) = true              (*exp(t) is always positive*)
+        | pos (Term.Fn("pow", [_,_])) = true
             (*The function pow is defined by pow(X,Y) = exp(Y*ln(X)).
               It must not be confused with the function ^, which takes integer powers only.*)
         | pos t = List.exists (Term.equal t) le_ts (*assume the negation of other literals*)

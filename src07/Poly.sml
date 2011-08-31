@@ -26,10 +26,6 @@ fun isInt n (Rat r) =
       in p=n andalso q=1 end
   | isInt _ _ = false;
 
-fun dest_ratquo (s,t) =
-      SOME (Rat.mult (Option.valOf s, Rat.inv (Option.valOf t)))
-      handle Option => NONE
-
 fun mk_sum (s,t) = Fn("+",[s,t]);
 fun mk_prod (s,t) = Fn("*",[s,t]);
 fun mk_quo (s,t) = Fn("/",[s,t]);
@@ -109,7 +105,7 @@ fun horner_mul pol1 pol2 =
   else
   case (pol1,pol2) of
       (Fn("+",[c, Fn("*",[x, p])]),
-       Fn("+",[d, Fn("*",[y, q])])) =>
+       Fn("+",[_, Fn("*",[y, _])])) =>
            if Term.equal zero c andalso Term.equal one p andalso Term.equal x y
            then Fn("+", [c, Fn("*",[x, pol2])])
            else
@@ -354,7 +350,7 @@ fun is_algebraic gnd =
 	| algeb (Fn (f,args)) = mem f algebraic_ops andalso List.all algeb args
   in algeb end;
   
-fun is_algebraic_literal gnd (pol, (a,ts)) = 
+fun is_algebraic_literal gnd (_, (a,ts)) = 
       mem a ["=","<=","<"] andalso List.all (is_algebraic gnd) ts; 
 
 (*Trying to isolate the biggest term, t. Divide both sides by any constant coefficient it carries.*)
@@ -385,7 +381,7 @@ fun simp_eq_zero (Fn("abs",[t]), lits) =
       (make_Atom("=",[t, zero]), lits)
   | simp_eq_zero (Fn("arctan",[t]), lits) = 
       (make_Atom("=",[t, zero]), lits)
-  | simp_eq_zero (Fn("exp",[t]), lits) = (truthOf false, lits)
+  | simp_eq_zero (Fn("exp",[_]), lits) = (truthOf false, lits)
   | simp_eq_zero (Fn("ln",[t]), lits) = 
       (make_Atom("=",[t, one]), 
        (make_Atom("<=",[t, zero])) :: lits)
@@ -404,7 +400,7 @@ fun simp_le_zero (Fn("arcsin",[t]), lits) =
       (make_Atom("<=",[t, zero]), lits)
   | simp_le_zero (Fn("arctan",[t]), lits) = 
       (make_Atom("<=",[t, zero]), lits)
-  | simp_le_zero (Fn("exp",[t]), lits) = (truthOf false, lits)
+  | simp_le_zero (Fn("exp",[_]), lits) = (truthOf false, lits)
   | simp_le_zero (Fn("ln",[t]), lits) = 
       (make_Atom("<=",[t, one]), 
        (make_Atom("<=",[t, zero])) :: lits)
@@ -430,7 +426,7 @@ fun simp_ge_zero (Fn("arcsin",[t]), lits) =
       (make_Atom("<=",[zero, t]), lits)
   | simp_ge_zero (Fn("arctan",[t]), lits) =
       (make_Atom("<=",[zero, t]), lits)
-  | simp_ge_zero (Fn("exp",[t]), lits) = (truthOf true, lits)
+  | simp_ge_zero (Fn("exp",[_]), lits) = (truthOf true, lits)
   | simp_ge_zero (Fn("ln",[t]), lits) =
       (make_Atom("<=",[one, t]), 
        (make_Atom("<=",[t, zero]) :: lits))
@@ -439,7 +435,7 @@ fun simp_ge_zero (Fn("arcsin",[t]), lits) =
       (make_Atom("<=",[zero, t]), lits)
   | simp_ge_zero (Fn("tanh",[t]), lits) =
       (make_Atom("<=",[zero, t]), lits)
-  | simp_ge_zero (Fn("sqrt",[t]), lits) = (truthOf true, lits)
+  | simp_ge_zero (Fn("sqrt",[_]), lits) = (truthOf true, lits)
   | simp_ge_zero (Fn("cbrt",[t]), lits) =
       (make_Atom("<=",[zero, t]), lits)
   | simp_ge_zero (Fn("*",[t, Rat r]), lits) =

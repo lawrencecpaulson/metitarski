@@ -179,7 +179,7 @@ end;
 (*LCP:  version numbering and date stamp*)
 val dateString = Date.fmt "%d %b %Y" (Date.fromTimeLocal (Time.now()));
 
-val versionString = "MetiTarski 1.9 (built "^ dateString ^")"^"\n";
+val versionString = "MetiTarski 2.0 (built "^ dateString ^")"^"\n";
 
 val programOptions =
     {name = PROGRAM,
@@ -590,9 +590,9 @@ end;
 (* ------------------------------------------------------------------------- *)
 
 (*For the Poly/ML signal structure, not the SML/NJ one. It will run AS A SEPARATE THREAD*)
-fun sig_xcpu_handler i = fail_cleanly "SZS status Timeout\nProcessor time limit exceeded.\n"; 
-fun sig_int_handler i  = fail_cleanly "Interrupt signal received.\n";
-fun sig_alrm_handler i = fail_cleanly "Alarm signal received.\n";
+fun sig_xcpu_handler _ = fail_cleanly "SZS status Timeout\nProcessor time limit exceeded.\n"; 
+fun sig_int_handler _  = fail_cleanly "Interrupt signal received.\n";
+fun sig_alrm_handler _ = fail_cleanly "Alarm signal received.\n";
 
 (*Creates a new thread that monitors the cpu usage quits within a second of detecting that
   the total usage has exceeded the limit. Also checks wall clock time (with twice the limit)

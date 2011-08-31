@@ -21,8 +21,8 @@ fun is_special_function_term (Term.Fn(f,_::_)) = Poly.is_special_function f
 
 (*Should we include the further condition Term.isGround u or Term.isGround t?
   It makes NO DIFFERENCE WHATEVER (tested again 2011-02-28).*)
-fun is_elem_prod (Term.Fn("*", [t, Term.Rat r])) = false
-  | is_elem_prod (Term.Fn("*", [t,u]))           = is_special_function_term t
+fun is_elem_prod (Term.Fn("*", [_, Term.Rat _])) = false
+  | is_elem_prod (Term.Fn("*", [t,_]))           = is_special_function_term t
   | is_elem_prod _ = false;
 
 fun has_split (pol, ("<=",[t,u])) = is_elem_prod t orelse is_elem_prod u
@@ -36,8 +36,6 @@ fun revOrder x =
     | SOME EQUAL => SOME EQUAL
     | SOME LESS => SOME GREATER
     | SOME GREATER => SOME LESS;
-
-val revKboCmp = revOrder o kboCmp;
 
 (*We prefer to split on a maximal term.*)
 fun find_max [] = NONE
@@ -347,16 +345,11 @@ fun makeCases (cl, slits, olits) =
               chat ("CASE SPLITTING (Backtracking version) " ^ Print.toString Clause.pp cl ^ "\n")
   in  splClause (cl, slits, olits)  end;
 
-
-(* identical to lit_order *)
-(*fun litOrder ((pos1,(a1,ts1)),(pos2,(a2,ts2))) = Option.getOpt(kboCmp (Term.Fn(a1,ts1),Term.Fn(a2,ts2)), EQUAL);*)
 (* reverse ordering to lit_order *)
-(*fun litOrder ((pos1,(a1,ts1)),(pos2,(a2,ts2))) = Option.getOpt(revKboCmp (Term.Fn(a1,ts1),Term.Fn(a2,ts2)), EQUAL); slower version 16.3.11 *)
 fun litOrder ((pos1,atm1),(pos2,atm2)) = 
   let val tm_pair = (Term.Fn atm1,Term.Fn atm2)
   in  valOf (kboCmp tm_pair) handle Option => Term.compare tm_pair
   end;
-
 
 fun caseSplitClause cl =
   let val lits = (LiteralSet.toList o Clause.literals) cl

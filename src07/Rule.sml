@@ -156,18 +156,6 @@ fun allConv tm = (tm, Thm.refl tm);
 
 val noConv : conv = fn _ => raise Error "noConv";
 
-fun traceConv s conv tm =
-    let
-      val res as (tm',th) = conv tm
-      val () = print (s ^ ": " ^ Term.toString tm ^ " --> " ^
-                      Term.toString tm' ^ " " ^ Thm.toString th ^ "\n")
-    in
-      res
-    end
-    handle Error err =>
-      (print (s ^ ": " ^ Term.toString tm ^ " --> Error: " ^ err ^ "\n");
-       raise Error (s ^ ": " ^ err));
-
 fun thenConvTrans tm (tm',th1) (tm'',th2) =
     let
       val eqn1 = ((tm,tm'),th1)
@@ -188,13 +176,6 @@ fun thenConv conv1 conv2 tm =
 fun orelseConv (conv1 : conv) conv2 tm = conv1 tm handle Error _ => conv2 tm;
 
 fun tryConv conv = orelseConv conv allConv;
-
-fun changedConv conv tm =
-    let
-      val res as (tm',_) = conv tm
-    in
-      if tm = tm' then raise Error "changedConv" else res
-    end;
 
 fun repeatConv conv tm = tryConv (thenConv conv (repeatConv conv)) tm;
 
@@ -306,13 +287,6 @@ fun orelseLiterule (literule1 : literule) literule2 lit =
     literule1 lit handle Error _ => literule2 lit;
 
 fun tryLiterule literule = orelseLiterule literule allLiterule;
-
-fun changedLiterule literule lit =
-    let
-      val res as (lit',_) = literule lit
-    in
-      if lit = lit' then raise Error "changedLiterule" else res
-    end;
 
 fun repeatLiterule literule lit =
     tryLiterule (thenLiterule literule (repeatLiterule literule)) lit;
