@@ -141,7 +141,7 @@ type allOptions =
 
 fun versionInformation ({version, ...} : allOptions) = version;
 
-fun usageInformation ({name,version,header,footer,options} : allOptions) =
+fun usageInformation ({header,footer,options,...} : allOptions) =
   let
     fun listOpts {switches = n, arguments = r, description = s,
                   processor = _} =
@@ -169,7 +169,7 @@ fun usageInformation ({name,version,header,footer,options} : allOptions) =
 
 fun exit (allopts : allOptions) (optexit : optionExit) =
   let
-    val {name, options, ...} = allopts
+    val {name, ...} = allopts
     val {message, usage, success} = optexit
     fun err s = TextIO.output (TextIO.stdErr, s)
   in
