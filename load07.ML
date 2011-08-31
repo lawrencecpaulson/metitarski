@@ -1,6 +1,8 @@
 (*Detect Poly versus SML/NJ*)
 val poly = String.isSubstring "poly" (CommandLine.name());
 
+PolyML.Compiler.reportUnreferencedIds := true;
+
 val cd = OS.FileSys.chDir;
 
 cd "src07";
