@@ -59,21 +59,21 @@ local
       Print.sequence (Print.addBreak 1)
         (Print.blockProgram Print.Inconsistent 1
            [Print.addString "{",
-            Print.ppOp2 " =" Print.ppString (Print.ppList Thm.pp) ("decision",thms),
+            Print.ppOp2 " =" Print.ppString (Print.ppList ppThm) ("decision",thms),
             Print.addString "}"]);
 
   fun ppMagic ppThm (_,thms) =
       Print.sequence (Print.addBreak 1)
         (Print.blockProgram Print.Inconsistent 1
            [Print.addString "{",
-            Print.ppOp2 " =" Print.ppString (Print.ppList Thm.pp) ("split",thms),
+            Print.ppOp2 " =" Print.ppString (Print.ppList ppThm) ("split",thms),
             Print.addString "}"]);
 
   fun ppCaseSplit ppThm (_,thms) =
       Print.sequence (Print.addBreak 1)
         (Print.blockProgram Print.Inconsistent 1
            [Print.addString "{",
-            Print.ppOp2 " =" Print.ppString (Print.ppList Thm.pp) ("case split",thms),
+            Print.ppOp2 " =" Print.ppString (Print.ppList ppThm) ("case split",thms),
             Print.addString "}"]);
 
 
@@ -452,7 +452,7 @@ local
 
   fun mkProof ths th =
       let
-        val (ths,acc) = addProof (th,(ths,[]))
+        val (_,acc) = addProof (th,(ths,[]))
 (*MetisTrace4
         val () = Print.trace Print.ppInt "Proof.proof: unnecessary clauses" (LiteralSetMap.size ths)
 *)
