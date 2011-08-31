@@ -554,10 +554,9 @@ in
       end
     handle
        IO.Io {name,function,cause} => 
-         if function = "TextIO.openIn" then (print ("File " ^ name ^ " not found!\n"); false)
-	 else 
 	 (display_status filename Tptp.ErrorStatus;
-	  fail_cleanly ("Exception IO raised for file " ^ filename ^ "\n" ^ 
+	  if function = "TextIO.openIn" then (print ("File " ^ name ^ " not found!\n"); false)
+	  else fail_cleanly ("Exception IO raised for file " ^ filename ^ "\n" ^ 
 	                "  name = " ^ name ^  ", function = " ^ function ^ 
 		        ", cause = " ^ string_of_exn cause ^ "\n"))
      | Parse.NoParse => 
@@ -671,7 +670,7 @@ let
   val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
   val _ = Signal.signal (Posix.Signal.alrm, Signal.SIG_HANDLE sig_alrm_handler);
 
-  val mcpu = if null work then usage "no input problem files" 
+  val _ = if null work then usage "no input problem files" 
           else monitor_cpu (!cpu_limit);
 
   val success = proveAll Tptp.defaultMapping work
