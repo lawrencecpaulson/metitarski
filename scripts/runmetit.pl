@@ -6,7 +6,7 @@ use FindBin;
 use lib "$FindBin::RealBin/lib";
 
 use strict;
-use English;
+use English;   		#needed to refer to $BASETIME
 use Getopt::Long;
 
 #Package allowing the use of multiple threads, for parallel execution.
@@ -26,13 +26,13 @@ my $decimals=1;   #number of decimal places for runtimes
 my $maxthreads = 2;
 my $options = "";
 my ($metitpath,$suffix, $tptp, $oldtmpfile);
-GetOptions ('time=i' => \$timelim, 'threads=i' => \$maxthreads, 'decimals=i' => \$decimals, 'tptp=s' => \$tptp, 
-            'options=s' => \$options, 'oldtmpfile=s' => \$oldtmpfile, 'stdout' => \$stdout, 
+GetOptions ('time=i' => \$timelim, 'threads=i' => \$maxthreads, 'decimals=i' => \$decimals, 'tptp=s' => \$tptp,
+            'options=s' => \$options, 'oldtmpfile=s' => \$oldtmpfile, 'stdout' => \$stdout,
             'proofs' => \$proofs, 'suffix=s' => \$suffix, 'metitpath=s' => \$metitpath)
   or die "usage: [--time=i] [--threads=i] [--decimals=i] [--tptp=s] [--options=s] [--oldtmpfile=s] [--stdout] [--proofs] [--suffix=s] [--metitpath=s] <files>\n";
 
 my $current_date = localtime;
-my ($sec,$min,$hour,$mday,$mon,$year) = localtime; 
+my ($sec,$min,$hour,$mday,$mon,$year) = localtime;
 my $yyyymmdd = sprintf "%4d-%02d-%02d", $year+1900, $mon+1, $mday;
 
 my $switches = "--verbose 0 $options --time $timelim";
@@ -40,12 +40,12 @@ $proofs = 1 if ($options =~ /--tstp/);           #an implicit request for proofs
 $switches .= $proofs ? " --show proof" : "";
 
 #Threshold for a weight high enough to report
-my $weightLimit = 600; 
+my $weightLimit = 600;
 
 if (defined($tptp)) {
   unless (-d $tptp) { die "Invalid TPTP directory $tptp\n" }
   $switches .= " --tptp $tptp";
-};   
+};
 
 @ARGV = glob "*.tptp" if (@ARGV == 0); #no filenames given?  Default is all .tptp files
 @ARGV = sort {lc $a cmp lc $b} @ARGV;  #ignore case
@@ -58,10 +58,10 @@ my $metitbase="$user-metit$$";
 my $metit="/tmp/$metitbase";
 system "/bin/cp", $metitpath, $metit and die "Can't find the MT executable!";
   #                                  ^^^ system returns false on success, true on failure
-  
+
 my $file_labels = "-Metit-$yyyymmdd-$timelim$options";
 $file_labels .= "-$suffix" if (defined($suffix));
-$file_labels =~ tr/ /_/; 
+$file_labels =~ tr/ /_/;
 
 my $logfilename = "STATUS$file_labels.log";
 
@@ -86,7 +86,7 @@ sub clean_up {
   unlink $metit;
   unlink $tmpfilename;
   unlink $logfilename unless ($stdout);
-  system "killall -INT $metitbase";  
+  system "killall -INT $metitbase";
     # exec leaves qepcad running [due to multiple threads?]
   exit;
 }
@@ -96,7 +96,7 @@ chomp (my $TreeLimitedRun = `which TreeLimitedRun`);
 my $limitcmd;
 if ($TreeLimitedRun) {
   $limitcmd = "$TreeLimitedRun $timelim $timelimElapsed";
-} else { 
+} else {
   $limitcmd = "ulimit -S -t $timelim;";
   print "[Unable to find the TreeLimitedRun program. Will control CPU time using ulimit.]\n";
 }
@@ -116,7 +116,7 @@ foreach my $file (@ARGV) {
   my $entry = defined($oldtmpfile) ? `grep '^$probname;' $oldtmpfile` : "";
   if ($entry =~ /[^;\s]+;[\w\s]+;[\d.]+;[\d.]+;[\d]+/) {
     #If a matching line was found of the right format, simply copy it to the new file.
-    syswrite TMPFILE, "$entry"; 
+    syswrite TMPFILE, "$entry";
   } else {
     $manager->start and next;
     open Metit, "$limitcmd $metit $switches $file |" or die "Can't launch metit: $!";
@@ -133,7 +133,7 @@ foreach my $file (@ARGV) {
       $wgt = $1 if (/Maximum weight in proof search:\s+([0-9]+)/);
       if (/SZS output start CNFRefutation/) {
 	$proofpresent=1;
-	open TSTP, ">$proofdir/$probname.tstp" 
+	open TSTP, ">$proofdir/$probname.tstp"
 	      or die "Can't open the proof output file, $proofdir/$probname.tstp: $!";
       }
       print TSTP "% " if (/SZS output/);   #Status lines must be commented out
@@ -148,11 +148,11 @@ foreach my $file (@ARGV) {
     $outcome = "timed out" if ($outcome eq "ERROR" && $qepcadtime * 1.1 > $timelim);
     print STDOUT ($outcome eq "proved" ? "$probname " : "($probname) ");
     #syswrite: trying to prevent a race condition
-    syswrite TMPFILE, "$probname;$outcome;$cputime;$qepcadtime;$wgt\n"; 
+    syswrite TMPFILE, "$probname;$outcome;$cputime;$qepcadtime;$wgt\n";
     $manager->finish;
   }
 }
-$manager->wait_all_children; 
+$manager->wait_all_children;
 
 chomp (my $hostname=`hostname -s`);
 chomp (my $version=`$metit -v`);
@@ -180,9 +180,9 @@ if ($stdout) {
   print "Original command: $cmdline\n\n";
 }
 
-open TmpLog, "sort --ignore-case --ignore-nonprinting $tmpfilename |" 
+open TmpLog, "sort --ignore-case --ignore-nonprinting $tmpfilename |"
   or die "Can't open $tmpfilename: $!";
-my $maxweightUsed=0; 
+my $maxweightUsed=0;
 while (<TmpLog>) {
   tr/\x00\x80-\xFF//d;  #delete any non-printing characters! (caused by file corruption)
   my ($probname,$outcome,$cputime,$qepcadtime,$wgt) =
@@ -209,7 +209,7 @@ unlink $tmpfilename;
 ##FINAL SUMMARY STATISTICS
 
 if ($stdout) {
-  printf "Proved %g problems out of %g or %2.0f percent\n", 
+  printf "Proved %g problems out of %g or %2.0f percent\n",
     $nproved, $nproblems, 100 * $nproved / $nproblems;
 } else {
   $sec = time - $BASETIME;
@@ -217,21 +217,21 @@ if ($stdout) {
   $min  = $sec / 60;  $sec = $sec % 60;
   $hour = $min / 60;  $min   = $min   % 60;
   my $day  = $hour / 24; $hour  = $hour  % 24;
-  
+
   print "\n";
   print "Maximum weight in successful proofs: $maxweightUsed\n";
   printf "Total cputime for proofs: %7.1f; %7.1f (QEPCAD)\n", $totalTime, $totalRCFTime;
   printf "Maximum cputime: %7.1f\n", $maxTime;
-  
-  printf "Proved %g problems out of %g or %2.0f percent\n", 
+
+  printf "Proved %g problems out of %g or %2.0f percent\n",
     $nproved, $nproblems, 100 * $nproved / $nproblems;
   print STDOUT "\nProved $nproved problems out of $nproblems\n";
-  
+
   print "\nERRORS in $nerrs problems!!\n\n" if ($nerrs);
   print "Elapsed time";
   printf " %d days", $day if ($day > 0);
   printf " %d:%02d:%02d\n", $hour, $min, $sec;
-  
+
   # protection!
   system "/bin/chmod", "444", $logfilename;
 }
