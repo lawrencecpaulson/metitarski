@@ -1,4 +1,6 @@
-fof(MUTANT,conjecture, ! [X] : (0 <= X => -2625*exp(-0.000278*X) + 22073*exp(-0.000278*X) - 14448*exp(-0.0103*X) < 49964)).
+fof(MUTANT,conjecture, ! [X] : (0 <= X => 19448*exp(-0.000278*X) - 14448*exp(-0.0103*X) < 49964)).
+
+% 2011-09-01: simplified the formula
 
 % Source: 
 %   Benchmarks for Safety Verification of Hybrid Systems
