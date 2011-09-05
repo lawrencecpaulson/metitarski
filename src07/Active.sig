@@ -46,6 +46,8 @@ val getAllClauses : active -> Clause.clause list
 (* Basic operations.                                                         *)
 (* ------------------------------------------------------------------------- *)
 
+val emptyExisting : active -> active
+
 val default : parameters
 
 val size : active -> int

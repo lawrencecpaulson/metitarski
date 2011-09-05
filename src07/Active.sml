@@ -5,7 +5,7 @@
 (* Modified to add splitting with backtracking and to include a split stack  *)
 (* in the active data structure.                                JPB 31/1/11  *)
 (* ========================================================================= *)
-(* this version 23.8.11 *)
+(* this version 31.8.11 *)
 
 structure Active :> Active =
 struct
@@ -628,6 +628,23 @@ val default : parameters =
      postfactor = maxSimplify};
 
 fun empty parameters =
+    let
+      val {clause,...} = parameters
+      val {ordering,...} = clause
+    in
+      Active
+        {parameters = parameters,
+         clauses = IntMap.new (),
+         units = Units.empty,
+         rewrite = Rewrite.new (KnuthBendixOrder.compare ordering),
+         subsume = Subsume.new (),
+         literals = LiteralNet.new {fifo = false},
+         equations = TermNet.new {fifo = false},
+         subterms = TermNet.new {fifo = false},
+         allSubterms = TermNet.new {fifo = false}}
+    end;
+
+fun emptyExisting (Active {parameters, ...}) =
     let
       val {clause,...} = parameters
       val {ordering,...} = clause

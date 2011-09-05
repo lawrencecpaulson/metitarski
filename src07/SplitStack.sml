@@ -2,7 +2,7 @@
 (* Code to operate the split stack               JPB 31/1/11                   *)
 (* The split stack is in two parts with the deleted clauses and their          *)
 (* associated levels kept separately from the main split stack.                *)
-(* This version  9.8.11                                                        *)
+(* This version  31.8.11                                                       *)
 (* =========================================================================== *)
 (* 1st March 2011 - changed the deletedClauses to contain the subsuming clause *)
 (* rather than the level, with appropriate changes to the reinstatement        *)
@@ -989,7 +989,7 @@ fun clauseToCNFstring cl =
       val clause = Formula.toString (toFormula th)
       val clause = explode clause
       val clause = replaceNames clause
-      val clause = removeNotBrackets clause []
+      (* val clause = removeNotBrackets clause [] *)
       val clause = implode clause
       val name = Int.toString (Clause.id cl)
     in
@@ -1032,6 +1032,21 @@ fun dumpClauses active waiting fileName =
       dumpClauseListToFile activeCls waitingCls fileName
    end
 
+(* function to return all parents from a stack *)
+fun returnParents stack =
+  let
+     fun level (StackEntry {level=l,...}) = l
+     fun parent (StackEntry {parent=SOME p,...}) = p
+      |  parent _ = raise Error "parent missing in SplitStack.returnParents"
+     fun process [] parents = parents
+      |  process (e::rest) parents =
+         if ((level e) mod 2) = 1 then
+             process rest ((parent e)::parents)
+         else
+             process rest parents
+  in
+     process stack []
+  end;
 
 
 end (* of module *)

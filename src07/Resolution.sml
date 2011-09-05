@@ -5,7 +5,7 @@
 (* Modified for splitting with backtracking - this affects the getting of    *)
 (* of clauses from the waiting set (using removeIfValid) and conflicting     *)
 (* clauses (i.e. the empty clause) may lead to backtracking rather than a    *)
-(* final decision.       JPB 1.2.11                   this version 23.8.11   *)
+(* final decision.       JPB 1.2.11                   this version  5.9.11   *)
 (* ========================================================================= *)
 
 structure Resolution :> Resolution =
@@ -25,6 +25,11 @@ val maxStackDepth = ref 0;  (* maximum split stack depth allowed       *)
 val max_algebraic_clause_syms = ref 175;  (*maximum number of symbols in an algebraic clause*)
 
 fun set_maxalg k = max_algebraic_clause_syms := k;
+
+(* flag to indicate a 2nd run should be made with a high value for max_algebraic_clause_syms *)
+(* on waiting becoming empty.                                                                *)
+val reRunWithHighMaxAlg = ref false;
+fun turnOnReRunWithHighMaxAlg () = reRunWithHighMaxAlg := true;                               
 
 (* Function to filter algebraic clauses removing any that have deleted *)
 (* split levels in their clause labels.                                *)
@@ -313,26 +318,39 @@ fun iterate resolution =
     in
       case Waiting.removeIfValid waiting of
         NONE =>
-          (* if (SplitStack.stackDepth stack) = 0 then *)
-                	(case decision LiteralSet.empty (map Clause.thm (List.filter (labels_among LiteralSet.empty)(!algebraic_clauses))) of
-	                 SOME cl => 
-	                     (chatting 1 andalso chat "\nAlgebraic Clauses are inconsistent!!\nNo Clauses in Waiting\n";
-		              Undecided (Resolution {parameters = parameters, active = active, waiting = Waiting.add waiting (5.0,[new_clause cl]),
-                                                      deleted = deleted, stack = stack, hidden = hidden}))
-	               | NONE => Decided (Satisfiable (map Clause.thm (Active.saturation active))))
-          (* else
-             (* if there are no clauses in waiting but there are some trapped in the split stack *)
-             (* then perform an unforced backtrack to release clauses.                           *)
-             let
-                val SplitStack.ProofState{active = active, waiting = waiting, deleted = deleted,stack=stack,restored=restored} =
-                     SplitStack.unforcedBacktrack (SplitStack.ProofState{active=active, waiting=waiting, deleted=deleted, stack=stack, restored=[]})
-                (* add restored and right split clauses into the waiting set *)
-                val waiting = Waiting.add waiting ((~1.0),restored)
+           (case (decision LiteralSet.empty (map Clause.thm (List.filter (labels_among LiteralSet.empty)(!algebraic_clauses)))) of
+                 SOME cl => 
+                     (chatting 1 andalso chat "\nAlgebraic Clauses are inconsistent!!\nNo Clauses in Waiting\n";
+	              Undecided (Resolution {parameters = parameters, active = active, waiting = Waiting.add waiting (5.0,[new_clause cl]),
+                                                     deleted = deleted, stack = stack, hidden = hidden}))
+               | NONE =>
+                     (* before giving up, if the number of symbols in algebraic clauses is restricted then remove the restriction *)
+                     (* and return all top clauses to waiting.                                                                    *)
+                     if (!max_algebraic_clause_syms >= 1000 orelse not (!reRunWithHighMaxAlg)) then 
+                       Decided (Satisfiable (map Clause.thm (Active.saturation active)))
+                     else
+                       (* Increase the size of algebraic clause sent to QEPCAD and have another go *)
+                       let
+                         val _ = max_algebraic_clause_syms := 1001
+			 val cls = Active.getAllClauses active
+			 (* restore any deleted clauses as these might be axioms *)
+			 val (deleted,cls) = SplitStack.restoreKeptDeletedClauses deleted cls []
+			 fun keep cl = (Clause.getLevel cl) = 0
+			 val cls = List.filter keep cls
+			 val waiting  = Waiting.new Waiting.default {axioms = [], conjecture = []}
+			 val waiting = Waiting.add waiting (~1.0,cls)
+			 val parents = SplitStack.returnParents stack
+			 val cls = List.filter keep parents
+			 val waiting = Waiting.add waiting (~1.0,cls)
+			 val active = Active.emptyExisting active
+			 val stack = SplitStack.newStack ()
+			 val hidden : (Literal.literal IntMap.map) = IntMap.new () 
+			 val _ = algebraic_clauses := []
+			 val _ = global_algebraic_clauses := []
+		       in
+			   Undecided (Resolution{parameters=parameters,active=active,waiting=waiting,deleted=deleted,stack=stack,hidden=hidden})
+		       end)
 
-             in
-                Undecided (Resolution{parameters=parameters,active=active,waiting=waiting,deleted=deleted,stack=stack})
-             end
-          *) 
 
       | SOME ((w,(d,xcl)),waiting) =>
         let

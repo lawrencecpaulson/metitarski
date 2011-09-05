@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* Routines for operating the Split Stack                                    *)
-(* This version 29.7.11                                                      *)
+(* This version 31.8.11                                                      *)
 (* ========================================================================= *)
 
 signature SplitStack =
@@ -36,6 +36,8 @@ val newDeletedClauses : unit -> deletedClauses
 val stackDepth : splitStack -> int
 val transferDeletedClauses : proofState -> proofState
 
+val restoreKeptDeletedClauses : deletedClauses -> (Clause.clause list) -> (int list) -> deletedClauses * (Clause.clause list)
+
 val fullyExpandThm : Thm.thm -> (Literal.literal IntMap.map) -> Thm.thm
 
 val stackToLabel : splitStack -> Thm.clauseLabel
@@ -65,5 +67,7 @@ val addToDeletedClauses : Clause.clause * Clause.clause -> deletedClauses -> spl
 val unforcedBacktrack : proofState -> proofState
 
 val dumpClauses : Active.active -> Waiting.waiting -> string -> unit
+
+val returnParents : splitStack -> (Clause.clause) list
 
 end

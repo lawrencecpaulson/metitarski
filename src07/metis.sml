@@ -127,6 +127,12 @@ in
      {switches = ["--maxalg"], arguments = ["positive integer"],
       description = "maximum number of symbols in an algebraic clause",
       processor = intOpt (SOME 0, NONE) endOpt Resolution.set_maxalg},
+(* ------------------------------------------------------------------------ *)
+(*  Turns on re-running with high value of maxalg if waiting becomes empty  *)
+     {switches = ["--rerun"], arguments = [],
+      description = "rerun with high maxalg on waiting empty",
+      processor = beginOpt endOpt (fn _ => Resolution.turnOnReRunWithHighMaxAlg () )},
+(* ------------------------------------------------------------------------ *)
      {switches = ["--tptp"], arguments = ["DIR"],
       description = "specify the TPTP installation directory",
       processor =
@@ -161,7 +167,6 @@ in
      {switches = ["-m", "--mathematica"], arguments = [],
       description = "(for Grant only right now) use Mathematica as RCF engine",
       processor = beginOpt endOpt (fn _  => RCF.set_cad_proc(RCF.MATHEMATICA))},
-(* ------------------------------------------------------------------------ *)
      {switches = ["--unsafe_divisors"], arguments = [],
       description = "don't verify that divisors are nonzero",
       processor = beginOpt endOpt (fn _ => Poly.unsafe_divisors := true)},
