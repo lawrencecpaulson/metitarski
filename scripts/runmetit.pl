@@ -164,6 +164,8 @@ unlink $metit;
 
 my $nproblems=0;  #total number of problems
 my $nproved=0;    #number proved
+my $ngaveup=0;    #number given up on
+my $ntimedout=0;   #number timed out
 my $nerrs=0;      #number of errors
 my $cputime_fmt = ";%7.$decimals" . "f seconds";
 my $maxTime=0;
@@ -195,6 +197,8 @@ while (<TmpLog>) {
   print "\n";
   $nproblems++;
   $nerrs++ if ($outcome eq "ERROR");
+  $ngaveup++ if ($outcome eq "gave up");
+  $ntimedout++ if ($outcome eq "timed out");
   if ($outcome eq "proved") {
     $nproved++;
     $totalTime+=$cputime;
@@ -225,6 +229,17 @@ if ($stdout) {
 
   printf "Proved %g problems out of %g or %2.0f percent\n",
     $nproved, $nproblems, 100 * $nproved / $nproblems;
+  # extra output added by JPB
+  # put in an if statement so it can be turned off
+  if (1)
+{
+  print "didn't give up on any problem, " if $ngaveup == 0;
+  print "gave up on one problem, " if $ngaveup == 1;
+  printf "gave up on %g problems, ", $ngaveup if $ngaveup > 1;
+  print "didn't time out on any problem\n" if $ntimedout == 0;
+  print "timed out on one problem\n" if $ntimedout == 1;
+  printf "timed out on %g problems\n", $ntimedout if $ntimedout > 1;
+}
   print STDOUT "\nProved $nproved problems out of $nproblems\n";
 
   print "\nERRORS in $nerrs problems!!\n\n" if ($nerrs);
