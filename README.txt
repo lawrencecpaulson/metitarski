@@ -5,19 +5,19 @@ BUILDING METITARSKI
 This version requires QEPCAD B version 1.49 (released 29-02-2008) or later, which can be
 obtained from
 	http://www.cs.usna.edu/~qepcad/B/QEPCAD.html
-To build QEPCAD on a 64-bit machine, you must download version 1.54 or later. 
-Instructions for building QEPCAD are available from the website above.	
+To build QEPCAD on a 64-bit machine, you must download version 1.54 or later.
+Instructions for building QEPCAD are available from the website above.
 
 To build MetiTarski, first install Poly/ML version 5.4.1 or later. This version
 was only released in August 2011. Any existing version of Poly/ML that you may
 have is out of date.
 
-The Makefile for MetiTarski will probably require modification to work on your system. 
+The Makefile for MetiTarski will probably require modification to work on your system.
 (Tips on how to make the Makefile portable are requested!)
-  - The variable POLYDIR is used to locate Poly/ML and its libraries. 
+  - The variable POLYDIR is used to locate Poly/ML and its libraries.
     It can be left null if (as usual) they have been installed centrally.
 
-  - The switch -segprot is required on Darwin/MacOS X but not on Linux systems. 
+  - The switch -segprot is required on Darwin/MacOS X but not on Linux systems.
 
 AXIOM AND PROBLEM FILES
 
@@ -32,10 +32,10 @@ to a base directory, which can be specified to MetiTarski using the --tptp
 command line option. If that option is not used, the base directory is obtained
 from the current setting of the TPTP environment variable.  However, if a
 pathname starts with the "/" character, then it is regarded as absolute and no
-base directory is used. If an included file is not found, then MetiTarski will 
+base directory is used. If an included file is not found, then MetiTarski will
 terminate with an error message.
 
-To run MetiTarski on an individual problem, use the binary executable, metit. 
+To run MetiTarski on an individual problem, use the binary executable, metit.
 here is an example:
 
 	 metit --verbose 0 --show proof --tptp .. atan-problem-15.tptp
@@ -73,15 +73,18 @@ below are only for advanced users.
       If backtracking is on, then m is the maximum size of the split stack (default 100);
       if backtracking is off, then m is the maximum number of splits (default 3000).
 --cases m+n
-      m is as above, while n sets the weight factor for non-SOS clauses in tenths. 
+      m is as above, while n sets the weight factor for non-SOS clauses in tenths.
       Thus a value of n of 10 is neutral (the factor is 1.0 and the weight is unchanged).
 --proj_ord off/on (default on)
-      enables/disables automatic selection of a projection ordering for QEPCAD, which 
+      enables/disables automatic selection of a projection ordering for QEPCAD, which
       can have a great impact on multivariate problems.
 --maxalg <positive integer>
       sets the maximum size of an algebraic clause To be retained as part of the context
-      in QEPCAD calls. A value of 50 or 75 may benefit some problems that have two or 
-      three variables, while a few problems require at least 500. The default is 175.
+      in QEPCAD calls. A value of 50 or 75 may benefit some problems that have two or
+      three variables, while a few problems require at least 500. The default is 100.
+--rerun off/on (default on)
+      controls whether to try again (with maxalg = 1001) after running out of clauses,
+      instead of just giving up.
 --maxweight <positive integer>
       sets the maximum weight of a retained clause, default 1000 * (.5 + .5 * SOS_factor).
       Smaller values save memory but may cause MetiTarski to quit prematurely because
@@ -104,15 +107,15 @@ MetiTarski can be given a list of problem files on the command line, but the
 Perl script runmetit provides more flexibility. It is especially useful when
 many problems are to be attempted, each for a limited time. It delivers a
 logfile of results. Here, we use runmetit to run MetiTarski on a directory of
-problems. 
+problems.
 
 	runmetit.pl --time 10 --proofs --tptp $HOME/metit-1.2/tptp
 
 Here is a summary of the most common options. Others are documented in the script itself.
 
---time limits the processor time in seconds, but the time limit applies independently to the 
-  parent (Metis) process and child (QEPCAD) process. Therefore, each run can take up to 
-  double the specified time. 
+--time limits the processor time in seconds, but the time limit applies independently to the
+  parent (Metis) process and child (QEPCAD) process. Therefore, each run can take up to
+  double the specified time.
 
 --proofs produces proofs as new files, in a directory entitled Proofs-Metit-yyyy-mm-dd.
 
@@ -120,9 +123,9 @@ Here is a summary of the most common options. Others are documented in the scrip
   (Too many threads may crash your machine!)
 
 --options "..." passes the given option string to MetiTarski.
-  
+
 A log file summarising the outcomes for all the problems will be stored in a file entitled
-STATUS-Metit-yyyy-mm-dd.  
+STATUS-Metit-yyyy-mm-dd.
 
 The script runmetit.pl uses the command gtimeout (from the package GNU
 coreutils) to kill jobs that have not terminated after a reasonable amount of

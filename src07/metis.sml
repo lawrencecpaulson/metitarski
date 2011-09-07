@@ -95,11 +95,11 @@ fun parse_cases_params s =
   else
      case map Int.fromString (String.tokens (fn c => c = #"+") s) of
        [SOME ms]          => let val _ = casesParam1Set := true in (ms, 0) end
-     | [SOME ms, SOME aw] => let val _ = casesParam1Set := true val _ = casesParam2Set := true in (ms, aw) end 
+     | [SOME ms, SOME aw] => let val _ = casesParam1Set := true val _ = casesParam2Set := true in (ms, aw) end
      | _ => die "case split parameters have the form INT+INT, INT, or \"off\""
-     
+
 fun set_cases_params s =
-  let 
+  let
      val (ms, aw) = parse_cases_params s
   in  casesParam1 := ms; casesParam2 := aw  end;
 
@@ -129,9 +129,10 @@ in
       processor = intOpt (SOME 0, NONE) endOpt Resolution.set_maxalg},
 (* ------------------------------------------------------------------------ *)
 (*  Turns on re-running with high value of maxalg if waiting becomes empty  *)
-     {switches = ["--rerun"], arguments = [],
-      description = "rerun with high maxalg on waiting empty",
-      processor = beginOpt endOpt (fn _ => Resolution.turnOnReRunWithHighMaxAlg () )},
+     {switches = ["--rerun"], arguments = ["off/ON"],
+      description = "before giving up, rerun with high maxalg (default is on)",
+      processor = beginOpt (enumOpt ["off","on"] endOpt)
+                    (fn _ => fn s => Resolution.rerunWithHighMaxAlg (s="on") )},
 (* ------------------------------------------------------------------------ *)
      {switches = ["--tptp"], arguments = ["DIR"],
       description = "specify the TPTP installation directory",
@@ -221,14 +222,14 @@ fun processOptions () =
 
 exception Timeout;
 
-(*The QEPCAD process must be closed prior to calling this function, 
+(*The QEPCAD process must be closed prior to calling this function,
   otherwise its runtime will appear to be zero.*)
 fun runtime_msg () =
   let val {utime,cutime, ...} = Posix.ProcEnv.times()
       val rcf_time = Time.+(cutime, !RCF.extra_cpu_time)
       val tot_utime = Time.+(utime, rcf_time)
-  in  "Processor time: " ^ 
-      Time.toString tot_utime ^ " = " ^ 
+  in  "Processor time: " ^
+      Time.toString tot_utime ^ " = " ^
       Time.toString utime ^ " (Metis) + " ^ Time.toString rcf_time ^ " (RCF)\n"
   end;
 
@@ -240,7 +241,7 @@ val exitr = ref false;
 fun fail_cleanly msg =
  (if !exitr then () else (exitr := true; TextIO.closeOut TextIO.stdErr; print msg);
   RCF.kill_in_progress := true;
-  RCF.close_with_time true; print (runtime_msg()); 
+  RCF.close_with_time true; print (runtime_msg());
   OS.Process.exit OS.Process.failure);
 
 fun string_of_exn (OS.SysErr (msg,_)) = "Operating System error: " ^ msg
@@ -558,25 +559,25 @@ in
         refuteAll filename tptp problems []
       end
     handle
-       IO.Io {name,function,cause} => 
+       IO.Io {name,function,cause} =>
 	 (display_status filename Tptp.ErrorStatus;
 	  if function = "TextIO.openIn" then (print ("File " ^ name ^ " not found!\n"); false)
-	  else fail_cleanly ("Exception IO raised for file " ^ filename ^ "\n" ^ 
-	                "  name = " ^ name ^  ", function = " ^ function ^ 
+	  else fail_cleanly ("Exception IO raised for file " ^ filename ^ "\n" ^
+	                "  name = " ^ name ^  ", function = " ^ function ^
 		        ", cause = " ^ string_of_exn cause ^ "\n"))
-     | Parse.NoParse => 
+     | Parse.NoParse =>
          (display_status filename Tptp.SyntaxErrorStatus;
 	  fail_cleanly ("Syntax error in file " ^ filename ^ "\n"))
-     | Timeout => 
+     | Timeout =>
          (display_status filename Tptp.TimeoutStatus;
 	  fail_cleanly "Processor time limit exceeded.\n")
-     | Thread.Thread.Interrupt => 
+     | Thread.Thread.Interrupt =>
          (display_status filename Tptp.TimeoutStatus;
 	  fail_cleanly "Interrupt signal received.\n")
-     | Error s => 
+     | Error s =>
          (display_status filename Tptp.ErrorStatus;
 	  fail_cleanly (PROGRAM^" failed: " ^ s ^ ", file = " ^ filename ^ "\n"))
-     | Bug s => 
+     | Bug s =>
          (display_status filename Tptp.ErrorStatus;
           fail_cleanly ("BUG found in "^PROGRAM^" program:\n" ^ s^ "  file = " ^ filename ^ "\n"))
      | e => (display_status filename Tptp.ErrorStatus;
@@ -594,7 +595,7 @@ end;
 (* ------------------------------------------------------------------------- *)
 
 (*For the Poly/ML signal structure, not the SML/NJ one. It will run AS A SEPARATE THREAD*)
-fun sig_xcpu_handler _ = fail_cleanly "SZS status Timeout\nProcessor time limit exceeded.\n"; 
+fun sig_xcpu_handler _ = fail_cleanly "SZS status Timeout\nProcessor time limit exceeded.\n";
 fun sig_int_handler _  = fail_cleanly "Interrupt signal received.\n";
 fun sig_alrm_handler _ = fail_cleanly "Alarm signal received.\n";
 
@@ -675,15 +676,15 @@ let
   val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
   val _ = Signal.signal (Posix.Signal.alrm, Signal.SIG_HANDLE sig_alrm_handler);
 
-  val _ = if null work then usage "no input problem files" 
+  val _ = if null work then usage "no input problem files"
           else monitor_cpu (!cpu_limit);
 
   val success = proveAll Tptp.defaultMapping work
 in
-  RCF.close_with_time false;  
+  RCF.close_with_time false;
   print (runtime_msg());
-  if RCF.icp_enabled() then 
-      print ("# RCF formulas refuted by:  CAD = " ^ Int.toString(!RCF.rcf_refuted_cad) 
+  if RCF.icp_enabled() then
+      print ("# RCF formulas refuted by:  CAD = " ^ Int.toString(!RCF.rcf_refuted_cad)
 	     ^ ", ICP = " ^ Int.toString(!RCF.rcf_refuted_icp) ^ ".\n")
   else ();
   print ("Maximum weight in proof search: " ^ Int.toString (Real.floor (!Waiting.maxweight_used)) ^ "\n");
