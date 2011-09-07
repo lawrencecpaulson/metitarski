@@ -217,10 +217,6 @@ in
   val addSetVarToTptp = NameSet.foldl add;
 end;
 
-val fromListVarToTptp = addListVarToTptp emptyVarToTptp;
-
-val fromSetVarToTptp = addSetVarToTptp emptyVarToTptp;
-
 fun getVarToTptp vm v =
     let
       val VarToTptp (_,mapping) = vm
@@ -604,11 +600,6 @@ fun literalFromFormula Formula.True = Boolean true
 fun freeVarsLiteral (Boolean _) = NameSet.empty
   | freeVarsLiteral (Literal lit) = Literal.freeVars lit;
 
-fun literalSubst sub lit =
-    case lit of
-      Boolean _ => lit
-    | Literal l => Literal (Literal.subst sub l);
-
 (* ------------------------------------------------------------------------- *)
 (* Printing formulas using TPTP syntax.                                      *)
 (* ------------------------------------------------------------------------- *)
@@ -619,15 +610,8 @@ fun ppVar mapping v =
     in
       Print.addString s
     end;
-    
+
 val fixMinus = String.translate (fn c => if c = #"~" then "-" else str c);
-
-fun ppFnName mapping fa = Print.addString (fnToTptp mapping fa);
-
-fun atomic (Term.Var v) = true
-  | atomic (Term.Rat _) = true
-  | atomic (Term.Fn (c,[])) = true
-  | atomic (Term.Fn (_,_)) = false;
 
 val iTokens = Print.tokensInfixes Term.infixes
 
@@ -637,20 +621,20 @@ fun destI (Term.Fn (f,[a,b])) =
 
 fun isI tm = Option.isSome (destI tm)
 
-fun ppTerm_infix mapping = 
-  let fun funargs f tms = 
+fun ppTerm_infix mapping =
+  let fun funargs f tms =
 	    Print.blockProgram Print.Inconsistent (String.size f + 1)
 	       [Print.addString (f ^ "("),
 		Print.ppOpList "," term tms,
 		Print.addString ")"]
-      
+
       and basic (Term.Var v) = ppVar mapping v
 	| basic (Term.Fn (c,[])) = Print.addString c
-	| basic (Term.Fn ("-",[tm])) = 
+	| basic (Term.Fn ("-",[tm])) =
 	    Print.blockProgram Print.Inconsistent 0
 	       [Print.addString "-",
 		molecule (tm,false)]
-	| basic (Term.Rat r) = 
+	| basic (Term.Rat r) =
 	   (case Rat.quotient_of_rat r of
 	        (m,1) => Print.addString (fixMinus (IntInf.toString m))
 	      | (m,n) => Print.blockProgram Print.Inconsistent 0
@@ -659,11 +643,9 @@ fun ppTerm_infix mapping =
 			     Print.addBreak 0,
 			     Print.addString (IntInf.toString n)])
 	| basic (Term.Fn (f,tms)) = funargs f tms
-      
-      and molecule (tm,r) =
+      and molecule (tm,_) =
 	    if isI tm then Print.ppBracket "(" ")" term tm
 	    else basic tm
-	    
       and term tm = Print.ppInfixes Term.infixes destI molecule (tm,false)
 in Print.block Print.Inconsistent 0 o term end;
 
@@ -674,7 +656,7 @@ fun ppConst mapping c = ppFnName mapping (c,0);
 
 fun ppTerm_plain mapping =
     let
-      fun int n = 
+      fun int n =
 	if n<0 then "neg(" ^ IntInf.toString (~n) ^ ")" else IntInf.toString n
       fun rat2 (p,1) = int p
 	| rat2 (p,q) = "divide(" ^ int p ^ "," ^ IntInf.toString q ^ ")"
@@ -702,7 +684,7 @@ fun ppTerm t = if !standardTSTP then ppTerm_plain t else ppTerm_infix t;
 fun ppProp mapping p = ppRelName mapping (p,0);
 
 fun ppAtom mapping (r,tms) =
-  if !standardTSTP then 
+  if !standardTSTP then
     case length tms of
       0 => ppProp mapping r
     | a =>
@@ -858,8 +840,6 @@ val clauseFreeVars =
       foldl fvs NameSet.empty
     end;
 
-fun clauseSubst sub lits = map (literalSubst sub) lits;
-
 fun clauseToFormula lits = Formula.listMkDisj (map literalToFormula lits);
 
 fun clauseFromFormula fm = map literalFromFormula (Formula.stripDisj fm);
@@ -867,8 +847,6 @@ fun clauseFromFormula fm = map literalFromFormula (Formula.stripDisj fm);
 fun clauseFromLiteralSet cl =
     clauseFromFormula
       (Formula.listMkDisj (LiteralSet.transform Literal.toFormula cl));
-
-fun clauseFromThm th = clauseFromLiteralSet (Thm.clause th);
 
 fun ppClause mapping = Print.ppMap clauseToFormula (ppFof mapping);
 
@@ -904,20 +882,6 @@ fun addListFormulaNameSet (FormulaNameSet s) l =
 datatype formulaBody =
     CnfFormulaBody of literal list
   | FofFormulaBody of Formula.formula;
-
-fun destCnfFormulaBody body =
-    case body of
-      CnfFormulaBody x => x
-    | _ => raise Error "destCnfFormulaBody";
-
-val isCnfFormulaBody = can destCnfFormulaBody;
-
-fun destFofFormulaBody body =
-    case body of
-      FofFormulaBody x => x
-    | _ => raise Error "destFofFormulaBody";
-
-val isFofFormulaBody = can destFofFormulaBody;
 
 fun formulaBodyFunctions body =
     case body of
@@ -1019,7 +983,7 @@ fun relationsFormulaSource source =
         | Proof.Assume atm => NameAritySet.singleton (Atom.relation atm)
         | Proof.Subst _ => NameAritySet.empty
         | Proof.Resolve (atm,_,_) => NameAritySet.singleton (Atom.relation atm)
-        | Proof.Refl tm => NameAritySet.empty
+        | Proof.Refl _ => NameAritySet.empty
         | Proof.Equality (lit,_,_) =>
           NameAritySet.singleton (Literal.relation lit)
       end;
@@ -1028,7 +992,7 @@ fun freeVarsFormulaSource source =
     case source of
       NoFormulaSource => NameSet.empty
     | StripFormulaSource _ => NameSet.empty
-    | NormalizeFormulaSource data => NameSet.empty
+    | NormalizeFormulaSource _ => NameSet.empty
     | ProofFormulaSource data =>
       let
         val {inference = inf, parents = _} = data
@@ -1054,7 +1018,7 @@ local
 
   fun nameStrip inf = inf;
 
-  fun ppStrip mapping inf = Print.skip;
+  fun ppStrip _ _ = Print.skip;
 
   fun nameNormalize inf =
       case inf of
@@ -1066,7 +1030,7 @@ local
       | Normalize.Skolemize _ => "skolemize"
       | Normalize.Clausify _ => "clausify";
 
-  fun ppNormalize mapping inf = Print.skip;
+  fun ppNormalize _ _ = Print.skip;
 
   fun nameProof inf =
       case inf of
@@ -1114,11 +1078,11 @@ local
         [Print.addString "[",
          (case inf of
             Proof.Axiom _ => Print.skip
-	  | Proof.Arith (cl,_) => Print.skip
-	  | Proof.Decision (cl,_) => Print.skip
-	  | Proof.Split (cl,_) => Print.skip
-	  | Proof.Cases (cl,_) => Print.skip
-          | Proof.CaseSplit (cl,_) => Print.skip
+	  | Proof.Arith (_,_) => Print.skip
+	  | Proof.Decision (_,_) => Print.skip
+	  | Proof.Split (_,_) => Print.skip
+	  | Proof.Cases (_,_) => Print.skip
+          | Proof.CaseSplit (_,_) => Print.skip
           | Proof.Assume atm => ppProofAtom mapping atm
           | Proof.Subst _ => Print.skip
           | Proof.Resolve (atm,_,_) => if !fullProofs then ppProofAtom mapping atm else Print.skip
@@ -1251,14 +1215,6 @@ fun bodyFormula (Formula {body,...}) = body;
 
 fun sourceFormula (Formula {source,...}) = source;
 
-fun destCnfFormula fm = destCnfFormulaBody (bodyFormula fm);
-
-val isCnfFormula = can destCnfFormula;
-
-fun destFofFormula fm = destFofFormulaBody (bodyFormula fm);
-
-val isFofFormula = can destFofFormula;
-
 fun functionsFormula fm =
     let
       val bodyFns = formulaBodyFunctions (bodyFormula fm)
@@ -1288,20 +1244,6 @@ val freeVarsListFormula =
       fun add (fm,vs) = NameSet.union vs (freeVarsFormula fm)
     in
       List.foldl add NameSet.empty
-    end;
-
-val formulasFunctions =
-    let
-      fun funcs (fm,acc) = NameAritySet.union (functionsFormula fm) acc
-    in
-      foldl funcs NameAritySet.empty
-    end;
-
-val formulasRelations =
-    let
-      fun rels (fm,acc) = NameAritySet.union (relationsFormula fm) acc
-    in
-      foldl rels NameAritySet.empty
     end;
 
 fun isCnfConjectureFormula fm =
@@ -1411,16 +1353,6 @@ local
   val roleParser = lowerParser >> fromStringRole;
 
   local
-    fun isProposition s = isHdTlString Char.isLower isAlphaNum s;
-  in
-    val propositionParser =
-        someAlphaNum isProposition ||
-        definedParser ||
-        systemParser ||
-        quoteParser;
-  end;
-
-  local
     fun isFunction s = isHdTlString Char.isLower isAlphaNum s;
   in
     val functionParser =
@@ -1478,16 +1410,16 @@ local
 	      val i = Option.valOf (IntInf.fromString a)
 	      val j = Option.valOf (IntInf.fromString b)
 	      val tenn = Useful.exp op* 10 n 1
-	  in  Rat.rat_of_quotient (i*tenn+j, tenn)  end; 
+	  in  Rat.rat_of_quotient (i*tenn+j, tenn)  end;
 
     fun makeOptDecimal (a, NONE) = Rat.rat_of_intinf (Option.valOf (IntInf.fromString a))
-      | makeOptDecimal (a, SOME ((), b)) = makeDecimal (a,b); 
-  
+      | makeOptDecimal (a, SOME ((), b)) = makeDecimal (a,b);
+
     fun decimalParser input =
 	(numberParser ++ optional ((punctParser #".") ++ numberParser) >> makeOptDecimal ||
 	 punctParser #"." ++ numberParser >> (fn ((),b) => makeDecimal ("0",b))
 	) input
-  
+
     fun termParser mapping input =
 	  Term.iparser stringOfPunct (basicTermParser mapping) input
 
@@ -1504,14 +1436,14 @@ local
 	   many commaTmP ++ punctParser #")") >>
 	  (fn (f,((),(t,(ts,())))) => Term.Fn (f, t :: ts))
 	end input
-  
+
     and nonFunctionArgumentsTermParser mapping input =
 	  (varParser >> mkVar mapping ||
 	   (decimalParser >> Term.Rat) ||
 	   (constantParser >> mkConst mapping) ||
-	   ((punctParser #"(" ++ termParser mapping ++ punctParser #")") 
+	   ((punctParser #"(" ++ termParser mapping ++ punctParser #")")
 	    >> (fn ((),(t,())) => t)) ) input
-  
+
     fun binaryAtomParser mapping =
 	((punctParser #"=" ++ termParser mapping) >>
 	 (fn ((),r) => fn l => Literal.mkEq (l,r))) ||
@@ -1541,7 +1473,7 @@ local
             ("$true",[]) => Boolean pol
           | ("$false",[]) => Boolean (not pol)
           | ("$equal",[l,r]) => Literal (pol, Atom.mkEq (l,r))
-          | (r,tms) => if mem r ["*","/","+","-"] 
+          | (r,tms) => if mem r ["*","/","+","-"]
                        then raise NoParse (*they aren't relations!!*)
                        else Literal (pol, mkAtom mapping (r,tms))
       in
@@ -2518,7 +2450,7 @@ local
         (formulas,i,fmNames)
       end;
 
-  fun isSameClause sources formulas inf =
+  fun isSameClause sources inf =
       case inf of
         Proof.Axiom cl =>
           (case lookupClauseSource sources cl of
@@ -2534,7 +2466,7 @@ local
 
         val cl = Thm.clause th
       in
-        case isSameClause sources formulas inf of
+        case isSameClause sources inf of
           SOME name =>
           let
             val clNames = LiteralSetMap.insert clNames (cl,name)
