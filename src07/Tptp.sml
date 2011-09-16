@@ -2180,7 +2180,7 @@ local
   fun refute {axioms,conjecture} =
       let
         val axioms = map Thm.axiom axioms
-        and conjecture = map Thm.axiom conjecture
+        and conjecture = map Thm.conjecture conjecture
         val problem = {axioms = axioms, conjecture = conjecture}
         val resolution = Resolution.new Resolution.default problem
       in
