@@ -46,7 +46,7 @@ fun functionNames lit = Atom.functionNames (atom lit);
 
 (* Binary relations *)
 
-fun mkBinop rel (pol,a,b) : literal = (pol, Atom.mkBinop rel (a,b));
+fun mkBinop (pol,rel) (a,b) : literal = (pol, Atom.mkBinop rel (a,b));
 
 fun destBinop rel ((pol,atm) : literal) =
     case Atom.destBinop rel atm of (a,b) => (pol,a,b);
@@ -183,8 +183,8 @@ val atom_weight_r = ref 500;
 
 (*LCP: Special status for equality*)
 fun typedSymbols (true, atm as ("=",_)) = 1000 + Atom.typedSymbols atm
-  | typedSymbols (pol, atm) = 
-      if is_label (pol, atm) 
+  | typedSymbols (pol, atm) =
+      if is_label (pol, atm)
       then if pol then !atom_weight_r else 0 (*LCP: for case splitting*)
       else Atom.typedSymbols atm;
 
@@ -206,7 +206,7 @@ val parse = Parse.parseQuotation Term.toString fromString;
 (* Hashing.                                                                  *)
 (* ------------------------------------------------------------------------- *)
 
-fun hash (true, atm)  = Atom.hashw (atm, 0w0) 
+fun hash (true, atm)  = Atom.hashw (atm, 0w0)
   | hash (false, atm) = Atom.hashw (atm, 0w1);
 
 end

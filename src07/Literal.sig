@@ -44,7 +44,7 @@ val functionNames : literal -> NameSet.set
 
 (* Binary relations *)
 
-val mkBinop : Atom.relationName -> polarity * Term.term * Term.term -> literal
+val mkBinop : polarity * Atom.relationName -> Term.term * Term.term -> literal
 
 val destBinop : Atom.relationName -> literal -> polarity * Term.term * Term.term
 
