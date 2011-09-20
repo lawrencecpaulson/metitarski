@@ -458,7 +458,7 @@ local
             val filename = mkTptpFilename inc
 
             val Tptp.Problem {includes = i, formulas = f, ...} =
-                Tptp.read {filename = filename, mapping = mapping}
+                MT_Tptp.read {filename = filename, mapping = mapping}
 
             val formulas = f @ formulas
 
@@ -469,7 +469,7 @@ local
 
   fun read mapping filename =
       let
-        val problem = Tptp.read {filename = filename, mapping = mapping}
+        val problem = MT_Tptp.read {filename = filename, mapping = mapping}
 
         val Tptp.Problem {comments,includes,formulas} = problem
       in
