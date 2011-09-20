@@ -1,6 +1,6 @@
 %----  Exp inequality
 
-cnf(a, axiom, a = 6).
+fof(a, axiom, a = 6).
 fof(exp_361,conjecture, 0 < X => 2.2 + exp(X) >= (e*X/a) ^ a).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.6.1, page 266. (a=6)
@@ -13,5 +13,5 @@ include('Axioms/exp-lower.ax').
 include('Axioms/exp-extended.ax').
 
 % This is an experiment in replacing ground terms by new variables in multiplicative contexts.
-cnf(e_upper_bound,axiom, e <= exp(1)).
-cnf(e_lower_bound,axiom, exp(1) <= e).
+fof(e_upper_bound,axiom, e <= exp(1)).
+fof(e_lower_bound,axiom, exp(1) <= e).

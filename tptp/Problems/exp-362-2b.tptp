@@ -2,8 +2,8 @@
 
 fof(exp_362,conjecture, exp(-t) - (1 - t/a)^a <= t^2 * exp(-t) / a).
 
-cnf(a, axiom, a = 2).
-cnf(t, axiom, abs(t) <= a).
+fof(a, axiom, a = 2).
+fof(t, axiom, abs(t) <= a).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.6.2, page 266.
 % 0 <= exp(-t)-(1-t/a)^a <= t^2*exp(-t)/a if a>=1 and |t| <= a

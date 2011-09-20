@@ -1,10 +1,10 @@
 %---- Pi Upper Bound
 
-cnf(pi_upper_bound,axiom, pi < 3.1415927).
+fof(pi_upper_bound,axiom, pi < 3.1415927).
 
 %---- Pi Lower Bound
 
-cnf(pi_lower_bound,axiom, 3.1415926 < pi).
+fof(pi_lower_bound,axiom, 3.1415926 < pi).
 
 % pi = 3.14159265358979...
 % Reducing the accuracy does not improve performance significantly.

@@ -6,7 +6,7 @@
 % 09-04-2008: made the bounds more precise, and exact at 1
 
 % This obvious fact benefits some proofs.
-cnf(sqrt_squared, axiom, X < 0 | sqrt(X)*sqrt(X) = X).
+fof(sqrt_squared, axiom, (X < 0 | sqrt(X)*sqrt(X) = X)).
 
 % The case for this linear bound is unclear: some proofs become more complex.
 cnf(sqrt_lower_bound_id,axiom,

@@ -40,7 +40,7 @@ cnf(leq_right_mul_divide_pos,axiom,
 
 cnf(leq_left_divide_mul_neg,axiom,
     ( ~ X <= Y*Z
-    | Y <= X/Z 
+    | Y <= X/Z
     | 0 <= Z )).
 
 cnf(leq_left_mul_divide_neg,axiom,
