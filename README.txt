@@ -150,8 +150,14 @@ INPUT SYNTAX AND PROBLEM PREPARATION
 Problem syntax uses TPTP format extended with infix notation for arithmetic formulas.
 Decimal notation is accepted: a decimal such as .23 abbreviates the fraction 23/100.
 To express a floating point number, write an expression such as 1.8*10^-18.
-Unfortunately, the parser is rudimentary and you may find it difficult to diagnose
-syntax errors.
+Please note some quirks of the grammar:
+
+1. A cnf line introduces a clause, which MUST be enclosed within a pair of parentheses
+   even if it consists of a single literal. Example:
+   	cnf(sqrt_squared, axiom, (X < 0 | sqrt(X)*sqrt(X) = X)).
+
+2. The syntax for formulas only allows parentheses around a non-trivial formula.
+    In particular, (p(x)) and ((x=y)) are forbidden.
 
 The approximations for the sine and cosine functions become extremely inaccurate
 once their argument exceeds 6 in absolute value. Proofs concerning those
