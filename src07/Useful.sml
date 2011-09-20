@@ -480,36 +480,7 @@ in
       else c;
 end;
 
-fun charToInt #"0" = SOME 0
-  | charToInt #"1" = SOME 1
-  | charToInt #"2" = SOME 2
-  | charToInt #"3" = SOME 3
-  | charToInt #"4" = SOME 4
-  | charToInt #"5" = SOME 5
-  | charToInt #"6" = SOME 6
-  | charToInt #"7" = SOME 7
-  | charToInt #"8" = SOME 8
-  | charToInt #"9" = SOME 9
-  | charToInt _ = NONE;
-
-fun charFromInt 0 = SOME #"0"
-  | charFromInt 1 = SOME #"1"
-  | charFromInt 2 = SOME #"2"
-  | charFromInt 3 = SOME #"3"
-  | charFromInt 4 = SOME #"4"
-  | charFromInt 5 = SOME #"5"
-  | charFromInt 6 = SOME #"6"
-  | charFromInt 7 = SOME #"7"
-  | charFromInt 8 = SOME #"8"
-  | charFromInt 9 = SOME #"9"
-  | charFromInt _ = NONE;
-
-fun nChars x =
-    let
-      fun dup 0 l = l | dup n l = dup (n - 1) (x :: l)
-    in
-      fn n => implode (dup n [])
-    end;
+fun nChars x n = CharVector.tabulate(n, fn _ => x) : string;
 
 fun chomp s =
     let

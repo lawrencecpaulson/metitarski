@@ -223,10 +223,6 @@ val primesUpTo : int -> int list
 
 val rot : int -> char -> char
 
-val charToInt : char -> int option
-
-val charFromInt : int -> char option
-
 val nChars : char -> int -> string
 
 val chomp : string -> string
