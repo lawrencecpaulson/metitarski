@@ -75,3 +75,9 @@ end
 (* ------------------------------------------------------------------------- *)
 
 datatype 'a frag = QUOTE of string | ANTIQUOTE of 'a;
+
+(* SML/NJ Emulation *)
+structure Unsafe =
+  struct
+  structure Vector = Vector and CharVector = CharVector
+  end;
