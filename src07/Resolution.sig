@@ -19,6 +19,7 @@ type resolution
 val maxStackDepth : int ref (* maximum depth for the case splitting stack *)
 val set_maxalg : int -> unit (* max number of symbols in an algebraic clause *)
 val rerunWithHighMaxAlg : bool -> unit (* set rerun with high value of maxalg on waiting empty *)
+val setMaxRunOutsideSOS : int -> unit (* maximum run of non SOS given clauses allowed before giving up *)
 
 (* ------------------------------------------------------------------------- *)
 (* Basic operations.                                                         *)

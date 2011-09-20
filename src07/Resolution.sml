@@ -5,7 +5,7 @@
 (* Modified for splitting with backtracking - this affects the getting of    *)
 (* of clauses from the waiting set (using removeIfValid) and conflicting     *)
 (* clauses (i.e. the empty clause) may lead to backtracking rather than a    *)
-(* final decision.       JPB 1.2.11                   this version  5.9.11   *)
+(* final decision.       JPB 1.2.11                   this version 19.9.11   *)
 (* ========================================================================= *)
 
 structure Resolution :> Resolution =
@@ -27,6 +27,13 @@ fun set_maxalg k = max_algebraic_clause_syms := k;
 (* on waiting becoming empty.                                                                *)
 val reRunWithHighMaxAlg = ref true;
 fun rerunWithHighMaxAlg b = reRunWithHighMaxAlg := b;
+
+(* Optional limit on the maximum run of given clauses outside of SOS before giving up *)
+val outsideSOSCount = ref 0;
+val maxRunOutsideSOS = ref 140;
+fun setMaxRunOutsideSOS k = maxRunOutsideSOS := k;
+
+
 
 (* Function to filter algebraic clauses removing any that have deleted *)
 (* split levels in their clause labels.                                *)
@@ -301,12 +308,17 @@ datatype state =
 fun iterate resolution =
     let
       val Resolution {parameters,active,waiting,deleted,stack,hidden} = resolution
+      val givenClause = if (!outsideSOSCount) > (!maxRunOutsideSOS) then
+            (chatting 1 andalso chat ("OutsideSOSCount has reached " ^ Int.toString (!outsideSOSCount) ^
+             " which exceeds the limit " ^ Int.toString (!maxRunOutsideSOS) ^ " so giving up.\n"); NONE)
+          else Waiting.removeIfValid waiting
+      
 (*MetisTrace2
       val () = Print.trace Active.pp "Resolution.iterate: active" active
       val () = Print.trace Waiting.pp "Resolution.iterate: waiting" waiting
 *)
     in
-      case Waiting.removeIfValid waiting of
+      case givenClause of
         NONE =>
            (case (decision LiteralSet.empty (map Clause.thm (List.filter (labels_among LiteralSet.empty)(!algebraic_clauses)))) of
                  SOME cl =>
@@ -321,7 +333,9 @@ fun iterate resolution =
                      else
                        (* Increase the size of algebraic clause sent to QEPCAD and have another go *)
                        let
+			 val _ = chatting 1 andalso chat "Starting second run with maxalg increased to 1001\n"
                          val _ = max_algebraic_clause_syms := 1001
+                         val _ = outsideSOSCount := 0
 			 val cls = Active.getAllClauses active
 			 (* restore any deleted clauses as these might be axioms *)
 			 val (deleted,cls) = SplitStack.restoreKeptDeletedClauses deleted cls []
@@ -345,6 +359,7 @@ fun iterate resolution =
       | SOME ((w,(d,xcl)),waiting) =>
         let
           val _ = chatting 2 andalso chat ("CLAUSE TAKEN FROM WAITING (" ^ Int.toString (Real.round w) ^ "):\n" ^ clause_to_string xcl ^ "\n")
+          val _ = if Clause.inSOS xcl then outsideSOSCount := 0 else outsideSOSCount := (!outsideSOSCount) + 1
           val cl = if  !(maxStackDepth) > 0 then checkAlgebraicClause xcl else xcl (* only do this call if using backtracking splitting *)
           (* if the new given clause xcl has been replaced by the empty clause because it is inconsistent with other algebraic clauses *)
           (* then it needs to be replaced in waiting as backtracking may change the algebraic clauses - see notes dated 27.4.11        *)
