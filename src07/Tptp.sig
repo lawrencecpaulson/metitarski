@@ -114,6 +114,11 @@ datatype formulaBody =
     CnfFormulaBody of literal list
   | FofFormulaBody of Formula.formula
 
+(*TPTP-style printing of terms*)
+val ppTerm : mapping -> Term.term Print.pp
+
+val ppFormulaBody : mapping -> formulaBody Print.pp
+
 (* ------------------------------------------------------------------------- *)
 (* TPTP formula sources.                                                     *)
 (* ------------------------------------------------------------------------- *)
@@ -161,6 +166,8 @@ val isCnfConjectureFormula : formula -> bool
 val isFofConjectureFormula : formula -> bool
 val isConjectureFormula : formula -> bool
 
+val termOfDecimal : string -> Term.term
+
 (* ------------------------------------------------------------------------- *)
 (* Clause information.                                                       *)
 (* ------------------------------------------------------------------------- *)
@@ -190,6 +197,8 @@ val noClauseSources : clauseSources
 type comments = string list
 
 type includes = string list
+
+datatype item = Comment of string | Include of string | Fml of formula;
 
 datatype problem =
     Problem of

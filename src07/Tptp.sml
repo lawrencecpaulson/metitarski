@@ -223,7 +223,7 @@ fun getVarToTptp vm v =
     in
       case NameMap.peek mapping v of
         SOME s => s
-      | NONE => die ("Unknown variable: " ^ v ^ ". Check the scope of quantifiers.")
+      | NONE => v
     end;
 
 (* ------------------------------------------------------------------------- *)
@@ -1450,13 +1450,13 @@ local
 	((symbolParser "!=" ++ termParser mapping) >>
 	 (fn ((),r) => fn l => Literal.mkNeq (l,r))) ||
 	((symbolParser "<" ++ termParser mapping) >>
-	 (fn ((),r) => fn l => Literal.mkBinop "<=" (false,r,l))) ||
+	 (fn ((),r) => fn l => Literal.mkBinop (false,"<=") (r,l))) ||
 	((symbolParser ">" ++ termParser mapping) >>
-	 (fn ((),r) => fn l => Literal.mkBinop "<=" (false,l,r))) ||
+	 (fn ((),r) => fn l => Literal.mkBinop (false,"<=") (l,r))) ||
 	((symbolParser "<=" ++ termParser mapping) >>
-	 (fn ((),r) => fn l => Literal.mkBinop "<=" (true,l,r))) ||
+	 (fn ((),r) => fn l => Literal.mkBinop (true,"<=") (l,r))) ||
 	((symbolParser ">=" ++ termParser mapping) >>
-	 (fn ((),r) => fn l => Literal.mkBinop "<=" (true,r,l)));
+	 (fn ((),r) => fn l => Literal.mkBinop (true,"<=") (r,l)));
 
     fun maybeBinaryAtomParser mapping =
 	optional (binaryAtomParser mapping) >>
@@ -1653,6 +1653,18 @@ local
          punctParser #".") >> mk
       end input;
 in
+  (*required for ML/Yacc*)
+  fun termOfDecimal s =
+    let val [uns] = String.tokens (fn c => c = #"+" orelse c = #"-") s   (*remove sign*)
+        val a::ss = String.fields (fn c => c = #".") uns                 (*integer part*)
+        val b = hd ss handle Empty => ""
+	val n = String.size b
+	val i = Option.valOf (IntInf.fromString a) handle Option => 0
+	val j = Option.valOf (IntInf.fromString b) handle Option => 0
+	val tenn = Useful.exp op* 10 n 1
+	val r = Rat.rat_of_quotient (i*tenn+j, tenn)
+    in  Term.Rat (if String.isPrefix "-" s then Rat.neg r else r)  end;
+
   fun formulaParser mapping input =
       let
         val cnfP = cnfParser mapping
@@ -1786,6 +1798,8 @@ val isLineComment = can destLineComment;
 type comments = string list;
 
 type includes = string list;
+
+datatype item = Comment of string | Include of string | Fml of formula;
 
 datatype problem =
     Problem of
