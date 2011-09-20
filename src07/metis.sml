@@ -128,6 +128,11 @@ in
       description = "maximum number of symbols in an algebraic clause",
       processor = intOpt (SOME 0, NONE) endOpt Resolution.set_maxalg},
 (* ------------------------------------------------------------------------ *)
+(* maximum run of nonSOS clauses allowed before giving up ...               *)
+     {switches = ["--maxnonSOS"], arguments = ["positive integer"],
+      description = "maximum run of non SOS given clauses allowed before giving up",
+      processor = intOpt (SOME 0, NONE) endOpt Resolution.setMaxRunOutsideSOS},
+(* ------------------------------------------------------------------------ *)
 (*  Turns on re-running with high value of maxalg if waiting becomes empty  *)
      {switches = ["--rerun"], arguments = ["off/ON"],
       description = "before giving up, rerun with high maxalg (default is on)",
