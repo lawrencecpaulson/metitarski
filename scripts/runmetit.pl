@@ -113,7 +113,7 @@ foreach my $file (@ARGV) {
   my ($probname)=split(/\./, $pathcomps[-1]);   #problem name is filename minus extension
   my $outcome = "UNKNOWN";  my $cputime=0;  my $qepcadtime=0;  my $wgt=0;
   #Re-use of an old temporary file from an aborted run
-  my $entry = defined($oldtmpfile) ? `grep '^$probname;' $oldtmpfile` : "";
+  my $entry = defined($oldtmpfile) ? `strings $oldtmpfile | grep '^$probname;'` : "";
   if ($entry =~ /[^;\s]+;[\w\s]+;[\d.]+;[\d.]+;[\d]+/) {
     #If a matching line was found of the right format, simply copy it to the new file.
     syswrite TMPFILE, "$entry";
