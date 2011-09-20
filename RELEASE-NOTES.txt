@@ -1,3 +1,5 @@
+* New parser with greatly improved error recovery
+
 * New option --rerun on/off
 
 MetiTarski release 1.9 2011-08-05
