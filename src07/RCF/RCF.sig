@@ -13,6 +13,7 @@ val kill_in_progress : bool ref;
 
 datatype rcf_st = CAD_ONLY | ICP_THEN_CAD | ICP_ONLY;
 datatype cad_pt = QEPCAD | MATHEMATICA;
+type opts = {exact_pi : bool}; 
 
 val set_rcf_strategy : rcf_st -> unit;
 val set_cad_proc : cad_pt -> unit;

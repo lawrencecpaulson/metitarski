@@ -14,6 +14,13 @@ datatype rcf_st = CAD_ONLY | ICP_THEN_CAD | ICP_ONLY;
 
 datatype cad_pt = QEPCAD | MATHEMATICA;
 
+(* RCF option type *)
+
+type opts = {exact_pi : bool};
+
+val rcf_opts = ref {exact_pi = true,
+		    qvs_preprocess = true};
+
 val rcf_strategy = ref CAD_ONLY;
 
 val proj_order = ref true;
@@ -40,7 +47,8 @@ fun set_rcf_strategy (x) =
 
 fun set_cad_proc QEPCAD = (chat "Using QepcadB CAD.\n"; 
 			   cad_proc := QEPCAD)
-  | set_cad_proc MATHEMATICA = (chat "Using Mathematica CAD.\n";
+  | set_cad_proc MATHEMATICA = (chat ("Using Mathematica CAD (linear lw-qe = true, quadratic vts(@ R^6) = true, exact_pi = " 
+				      ^ (Bool.toString (#exact_pi (!rcf_opts))) ^ ").\n");
 				cad_proc := MATHEMATICA);
     
 fun icp_enabled () = 
@@ -85,7 +93,7 @@ fun call_cad opn xvars uvars fm =
     if !cad_proc = QEPCAD then 
 	Qepcad.call_qepcad' opn xvars uvars fm
     else (* Mathematica.mk_s_cad xvars uvars fm; *)
-	Mathematica.mk_s_resolve xvars uvars fm;
+	Mathematica.mk_s_resolve xvars uvars fm (#exact_pi (!rcf_opts));
 
 fun non_label (_, (_,ts)) = not (null ts);
 
@@ -213,5 +221,6 @@ fun close_with_time ignore_outcome =
 				end
 			    else Mathematica.mk_close ignore_outcome
     else ();
-    
+
+		   
 end

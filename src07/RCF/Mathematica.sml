@@ -1,6 +1,6 @@
 (* ======================================================================== *)
 (*       Interface between MetiTarski and Mathematica's MathKernel          *)
-(*                version 0.0a, last updated 16-August-2011                 *)
+(*                version 0.0a, last updated 22-August-2011                 *)
 (*                                                                          *)
 (* by G.O.Passmore, Cambridge Computer Laboratory and LFCS, Edinburgh, 2011 *)
 (* Contact: (e) grant.passmore@cl.cam.ac.uk   (w) www.cl.cam.ac.uk/~gp351/. *)
@@ -203,17 +203,23 @@ fun mt_tm_of_m_tm t =
       | Rational (p, q) => Term.Rat (Rat.rat_of_quotient (p, q));
 
 (* Convert an MT term into a Mathematica term tree.  Note that we
-   construct Mathematica terms in which every op is binary. *)
+   construct Mathematica terms in which every op is binary. 
 
-fun m_tm_of_mt_tm t =
+   Note: If exact_pi is true, then we treat Term.Fn ("pi",[]) as Pi,
+    the real Mathematica representation of pi. *)
+
+fun m_tm_of_mt_tm t exact_pi =
     case t of
 	Term.Rat x => Rational (Rat.quotient_of_rat x)
-      | Term.Fn (s, []) => Var s
-      | Term.Fn ("+", [x, y]) => Plus [(m_tm_of_mt_tm x), (m_tm_of_mt_tm y)]
-      | Term.Fn ("*", [x, y]) => Times [(m_tm_of_mt_tm x), (m_tm_of_mt_tm y)]
+      | Term.Fn (s, []) => if (exact_pi andalso s = "pi") 
+			   then Var "Pi" else Var s
+      | Term.Fn ("+", [x, y]) => Plus [(m_tm_of_mt_tm x exact_pi), 
+				       (m_tm_of_mt_tm y exact_pi)]
+      | Term.Fn ("*", [x, y]) => Times [(m_tm_of_mt_tm x exact_pi), 
+					(m_tm_of_mt_tm y exact_pi)]
       | Term.Fn ("^", [x, Term.Rat y]) => 
 	let val (p, q) = Rat.quotient_of_rat y
-	in if (q = 1) then Power (m_tm_of_mt_tm x, p)
+	in if (q = 1) then Power (m_tm_of_mt_tm x exact_pi, p)
 	   else raise MATHEMATICA_PARSING "non-integral power" end
       | _ => raise MATHEMATICA_PARSING "cannot convert mt_tm to m_tm";
 
@@ -239,7 +245,7 @@ fun m_tm_to_str t =
 (* Given a MetiTarski term, return a string representation of a
    corresponding Mathematica term. *)
 
-fun mt_tm_to_m_tm_str t = m_tm_to_str (m_tm_of_mt_tm t);
+fun mt_tm_to_m_tm_str t exact_pi = m_tm_to_str (m_tm_of_mt_tm t exact_pi);
 
 (* Open a Mathematica MathKernel process.  Note that unlike with
    QepcadB, we need to use StreamIO here.  We are only able to reuse a
@@ -370,8 +376,9 @@ fun block_until_read s = block_until_read' s "";
 
 fun mk_handshake () =
     (mk_read();
+     mk_writeln ("SetSystemOptions[\"InequalitySolvingOptions\" -> {\"QVSPreprocessor\" -> False, \"GenericCAD\" -> True, \"CAD\" -> True, \"LinearQE\" -> True, \"Simplex\" -> True, \"ZengDecision\" -> False, \"ARSDecision\" -> False}]");
      mk_writeln ("FullForm[1+1]");
-     block_until_read "FullForm= 2\n\nIn[2]:= ");
+     block_until_read "FullForm= 2\n\nIn[3]:= ");
 
 (* Open a MathKernel process and setup the global mk_proc with I/O streams *)
 
@@ -445,8 +452,8 @@ fun m_fm_of_mk_exec_str s =
    with the variable given as an MT Skolem constant. *)
 
 fun discriminant p v = 
-    let val m_p = m_tm_to_str (m_tm_of_mt_tm p)
-	val m_v = m_tm_to_str (m_tm_of_mt_tm v)
+    let val m_p = m_tm_to_str (m_tm_of_mt_tm p false)
+	val m_v = m_tm_to_str (m_tm_of_mt_tm v false)
 	val m_c = "FullForm[Discriminant[" ^ m_p ^ ", " ^ m_v ^ "]]"
     in 
 	case m_fm_of_mk_exec_str m_c of
@@ -458,7 +465,7 @@ fun discriminant p v =
 (* Factor a MetiTarski polynomial, returning a factored MT polynomial  *)
 
 fun factor p =
-    let val m_p = m_tm_to_str (m_tm_of_mt_tm p)
+    let val m_p = m_tm_to_str (m_tm_of_mt_tm p false)
 	val m_c = "FullForm[Factor[" ^ m_p ^ "]]"
     in 
 	case m_fm_of_mk_exec_str m_c of
@@ -474,11 +481,11 @@ fun factor p =
    for Mathematica transmission. *)
 
 local open Formula in
-fun mk_qf_fm_str fm =
+fun mk_qf_fm_str fm exact_pi =
     let val m = (fn (x, y) => 
-		    ((mt_tm_to_m_tm_str x) ^ ", " ^ (mt_tm_to_m_tm_str y)))
+		    ((mt_tm_to_m_tm_str x exact_pi) ^ ", " ^ (mt_tm_to_m_tm_str y exact_pi)))
 	val n = (fn (x, y) =>
-		    ((mk_qf_fm_str x) ^ ", " ^ (mk_qf_fm_str y)))
+		    ((mk_qf_fm_str x exact_pi) ^ ", " ^ (mk_qf_fm_str y exact_pi)))
     in
 	case fm of
 	    False => "False"
@@ -493,7 +500,7 @@ fun mk_qf_fm_str fm =
 	  | Not(Atom(">=", [x,y])) => "Less[" ^ m(x,y) ^ "]"
 	  | Not(Atom("<=", [x,y])) => "Greater[" ^ m(x,y) ^ "]"
 	  | Not(Atom("<", [x,y])) => "GreaterEqual[" ^ m(x,y) ^ "]"
-	  | Not(p) => "Not[" ^ (mk_qf_fm_str p) ^ "]"
+	  | Not(p) => "Not[" ^ (mk_qf_fm_str p exact_pi) ^ "]"
 	  | And(p, q) => "And[" ^ n(p,q) ^ "]"
 	  | Or(p, q) => "Or[" ^ n(p,q) ^ "]"
 	  | Imp(p, q) => "Implies[" ^ n(p,q) ^ "]"
@@ -504,52 +511,61 @@ end;
 
 (* Convert a MetiTarski RCF sentence into a Mathematica RCF sentence *)
 
-fun mk_s_str xvars uvars fm =
-    String.concat ["Exists[{", (String.concatWith "," xvars), "}, ", 
-		   (mk_qf_fm_str fm), "]"];
+fun mk_s_str xvars uvars fm exact_pi =
+    let val vs = if exact_pi then (List.filter (fn x => not(x = "pi")) xvars)
+		 else xvars 
+(*	val _ = print ("\n exact_pi=" ^ Bool.toString(exact_pi) ^ 
+		       " vs=" ^ (String.concatWith "," vs) ^ ".\n") *)
+    in
+	String.concat ["Exists[{", (String.concatWith "," vs), "}, ", 
+		       (mk_qf_fm_str fm exact_pi), "]"]
+    end;
 
 (* Convert a MetiTarski RCF sentence into a Mathematica CAD call *)
 
-fun mk_cad_str xvars uvars fm =
+fun mk_cad_str xvars uvars fm exact_pi =
     String.concat ["CylindricalDecomposition[" ^
-		   (mk_s_str xvars uvars fm) ^
+		   (mk_s_str xvars uvars fm exact_pi) ^
 		   ", " ^ "{" ^ (String.concatWith "," xvars) ^ "}]"];
 
 (* Convert a MetiTarski RCF sentence into a Mathematica RESOLVE call *)
 
-fun mk_resolve_str xvars uvars fm =
-    String.concat ["Resolve[" ^ (mk_s_str xvars uvars fm) ^ ", Reals]"];
+fun mk_resolve_str xvars uvars fm exact_pi =
+    String.concat ["Resolve[" ^ (mk_s_str xvars uvars fm exact_pi) ^ ", Reals]"];
 
 (* Given an RCF *sentence*, run Mathematica's CAD upon it, returning
    true iff Mathematica says the sentence is FALSE. *)
 
-fun mk_s_cad _ _ Formula.False = true
-  | mk_s_cad _ _ Formula.True = false
-  | mk_s_cad [] [] _ = false (* No variables *)
-  | mk_s_cad xvars [] fm =
+fun mk_s_cad _ _ Formula.False _ = true
+  | mk_s_cad _ _ Formula.True _ = false
+  | mk_s_cad [] [] _ _ = false (* No variables *)
+  | mk_s_cad xvars [] fm exact_pi =
     let val _ = mk_open() in
-	case m_fm_of_mk_exec_str ("FullForm[" ^ (mk_cad_str xvars [] fm) ^ "]") of
+	case m_fm_of_mk_exec_str ("FullForm[" ^ (mk_cad_str xvars [] fm exact_pi) ^ "]") of
 	    SOME False => true
 	  | SOME True => false
 	  | _ => raise Useful.Error "Do not understand Mathematica CAD result"
     end
-  | mk_s_cad _ uvars _ = 
+  | mk_s_cad _ uvars _ exact_pi = 
     raise Useful.Error "Universal quantifiers not yet supported with Mathematica CAD";
 
 (* Given an RCF *sentence*, run Mathematica's RESOLVE function upon
    it, returning true iff Mathematica says the sentence is FALSE. *)
 
-fun mk_s_resolve _ _ Formula.False = true
-  | mk_s_resolve _ _ Formula.True = false
-  | mk_s_resolve [] [] _ = false (* No variables *)
-  | mk_s_resolve xvars [] fm =
-    let val _ = mk_open() in
-	case m_fm_of_mk_exec_str ("FullForm[" ^ (mk_resolve_str xvars [] fm) ^ "]") of
+fun mk_s_resolve _ _ Formula.False _ = true
+  | mk_s_resolve _ _ Formula.True _ = false
+  | mk_s_resolve [] [] _ _ = false (* No variables *)
+  | mk_s_resolve xvars [] fm exact_pi =
+    let val _ = mk_open() 
+ (*	val _ = print ("\n\n*****\n\nSending to Mathematica: \n" 
+		       ^ (mk_resolve_str xvars [] fm exact_pi) ^ "\n*****\n\n.")  *)
+    in	
+	case m_fm_of_mk_exec_str ("FullForm[" ^ (mk_resolve_str xvars [] fm exact_pi) ^ "]") of
 	    SOME False => true
 	  | SOME True => false
 	  | _ => raise Useful.Error "Do not understand Mathematica CAD result"
     end
-  | mk_s_resolve _ uvars _ = 
+  | mk_s_resolve _ uvars _ exact_pi = 
     raise Useful.Error "Universal quantifiers not yet supported with Mathematica Resolve";
 
 
@@ -571,6 +587,60 @@ fun mk_cpu_time() =
       | NONE => raise MATHEMATICA_PARSING "MathKernel process unexpectedly closed";
 
  end;
+
+(* Convert a top-level TPTP conjecture (list of clauses) to
+   Mathematica formula suitable for Reduce[]. *)
+
+fun conj_to_fm (c::[]) = LiteralSet.disjoin c
+  | conj_to_fm [] = Formula.True
+  | conj_to_fm (c::cs) = Formula.And ((LiteralSet.disjoin c),
+				      conj_to_fm cs);
+fun st_to_m_str f =
+    case f of
+	Term.Fn ("sin", [x]) => "Sin[" ^ (st_to_m_str x) ^ "]"
+      | Term.Fn ("sinh", [x]) => "Sinh[" ^ (st_to_m_str x) ^ "]"
+      | Term.Fn ("cos", [x]) => "Cos[" ^ (st_to_m_str x) ^ "]"
+      | Term.Fn ("cosh", [x]) => "Cosh[" ^ (st_to_m_str x) ^ "]"
+      | Term.Fn ("abs", [x]) => "Abs[" ^ (st_to_m_str x) ^ "]"
+      | Term.Fn ("ln", [x]) => "Log[" ^ (st_to_m_str x) ^ "]"
+      | Term.Fn ("tan", [x]) => "Tan[" ^ (st_to_m_str x) ^ "]"
+      | Term.Fn ("sqrt", [x]) => "Sqrt[" ^ (st_to_m_str x) ^ "]"
+      | Term.Fn ("arctan", [x]) => "ArcTan[" ^ (st_to_m_str x) ^ "]"
+      | Term.Fn ("exp", [x]) => "Exp[" ^ (st_to_m_str x) ^ "]"
+      | Term.Fn ("+", [x,y]) => "(" ^ (st_to_m_str x) ^ " + " ^ (st_to_m_str y) ^ ")"
+      | Term.Fn ("-", [x,y]) => "(" ^ (st_to_m_str x) ^ " - " ^ (st_to_m_str y) ^ ")"
+      | Term.Fn ("-", [x]) => "(-" ^ (st_to_m_str x) ^ ")"
+      | Term.Fn ("*", [x,y]) => "(" ^ (st_to_m_str x) ^ " * " ^ (st_to_m_str y) ^ ")"
+      | Term.Fn ("/", [x,y]) => "(" ^ (st_to_m_str x) ^ " / " ^ (st_to_m_str y) ^ ")"
+      | Term.Fn ("^", [x,n]) => "(" ^ (st_to_m_str x) ^ ")^" ^ (st_to_m_str n) ^ " "
+      | Term.Rat x => Rat.toString x
+      | Term.Fn ("pi", []) => "Pi"
+      | Term.Fn (v, []) => v
+      | _ => raise Useful.die ("Mathematica - Do not understand: " ^ (Term.toString f));
+
+fun sf_to_m_str f = 
+    case f of 
+	Formula.True => "True"
+      | Formula.False => "False"
+      | Formula.And (p, q) =>
+	(sf_to_m_str p) ^ " && " ^ (sf_to_m_str q)
+      | Formula.Or (p, q) =>
+	"(" ^ (sf_to_m_str p) ^ " || " ^ (sf_to_m_str q) ^ ")"
+      | Formula.Atom ("=", [x,y]) => "(" ^ (st_to_m_str x) ^ " == " ^ (st_to_m_str y) ^ ")"
+      | Formula.Atom (">", [x,y]) => "(" ^ (st_to_m_str x) ^ " > " ^ (st_to_m_str y) ^ ")"
+      | Formula.Atom (">=", [x,y]) => "(" ^ (st_to_m_str x) ^ " >= " ^ (st_to_m_str y) ^ ")"		
+      | Formula.Atom ("<=", [x,y]) => "(" ^ (st_to_m_str x) ^ " <= " ^ (st_to_m_str y) ^ ")"
+      | Formula.Atom ("<", [x,y]) => "(" ^ (st_to_m_str x) ^ " < " ^ (st_to_m_str y) ^ ")"
+      | Formula.Not (Formula.Atom ("<=", [x,y])) =>
+	"(" ^ (st_to_m_str x) ^ " > " ^ (st_to_m_str y) ^ ")"
+      | Formula.Not a => "!(" ^ (sf_to_m_str a) ^ ")"
+      | _ => raise Useful.die ("Mathematica - Do not understand: " ^ (Formula.toString f));
+
+  
+fun conj_to_m_reduce conj =
+    "TimeConstrained[Reduce[Exists[{}, " ^ (sf_to_m_str (conj_to_fm conj))
+    ^ "], Reals], 10]";
+
 end;
 
 

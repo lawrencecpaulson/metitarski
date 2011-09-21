@@ -9,9 +9,13 @@
 signature Mathematica =
 sig
 
-val mk_s_cad : string list -> 'a list -> Formula.formula -> bool;
-val mk_s_resolve : string list -> 'a list -> Formula.formula -> bool;
+(* Final bool argument for mk_s_cad and mk_s_resolve signifies whether or
+   not "pi" should be treated as the exact mathematical pi in Mathematica. *)
+
+val mk_s_cad : string list -> 'a list -> Formula.formula -> bool -> bool;
+val mk_s_resolve : string list -> 'a list -> Formula.formula -> bool -> bool;
 val mk_close : bool -> unit;
 val mk_cpu_time : unit -> Time.time;
+val conj_to_m_reduce : LiteralSet.set list -> string;
 
 end;
