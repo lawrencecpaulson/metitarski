@@ -45,6 +45,7 @@ open Useful;
 %pure
 %start mt_file
 %prefer RPAREN AST PLUS
+%change RPAREN ->
 
 %%
 
@@ -120,9 +121,9 @@ binop : AMPERSAND 	(Formula.And)
 
 rel : EQUALS 	(Literal.mkEq)
     | NEQUALS 	(Literal.mkNeq)
-    | LE 		(Literal.mkBinop (true,"<="))
-    | GE 		(Literal.mkBinop (true,"<=") o swap)
-    | LESS		(Literal.mkBinop (false,"<=") o swap)
+    | LE 	(Literal.mkBinop (true,"<="))
+    | GE 	(Literal.mkBinop (true,"<=") o swap)
+    | LESS	(Literal.mkBinop (false,"<=") o swap)
     | GREATER	(Literal.mkBinop (false,"<="))
 
 vars : UPPER_WORD COMMA vars  (UPPER_WORD::vars)
@@ -137,14 +138,14 @@ term_list : term COMMA term_list   (term::term_list)
 (*Parentheses are forbidden around atomic terms. Otherwise, reduce/reduce conflicts
   arise involving both formulas and literals, involving the interpretation of
   LPAREN term RPAREN  when followed by a right parenthesis.*)
-term : LPAREN term RPAREN 	(term)
+term : LPAREN term RPAREN 		(term)
      | LOWER_WORD arguments		(Term.eval_Fn (LOWER_WORD,arguments))
      | UPPER_WORD 			(Term.Var UPPER_WORD)
-     | INTEGER 				(Tptp.termOfDecimal INTEGER)
-     | REAL 				(Tptp.termOfDecimal REAL)
-     | MINUS term		%prec UNARYSIGN	(Term.Fn("-",[term]))	(*FIXME*)
-     | term PLUS term		%prec PLUS	(Term.eval_Fn("+",[term1,term2]))
-     | term MINUS term		%prec PLUS	(Term.eval_Fn("-",[term1,term2]))
-     | term AST term		%prec AST	(Term.eval_Fn("*",[term1,term2]))
-     | term SLASH term		%prec AST	(Term.eval_Fn("/",[term1,term2]))
-     | term CARET term		%prec CARET	(Term.Fn("^",[term1,term2]))   (*FIXME?*)
+     | INTEGER 				(termOfDecimal INTEGER)
+     | REAL 				(termOfDecimal REAL)
+     | MINUS term	%prec UNARYSIGN	(Term.eval_Fn("-",[term]))
+     | term PLUS term	%prec PLUS	(Term.eval_Fn("+",[term1,term2]))
+     | term MINUS term	%prec PLUS	(Term.eval_Fn("-",[term1,term2]))
+     | term AST term	%prec AST	(Term.eval_Fn("*",[term1,term2]))
+     | term SLASH term	%prec AST	(Term.eval_Fn("/",[term1,term2]))
+     | term CARET term	%prec CARET	(Term.eval_Fn("^",[term1,term2]))
