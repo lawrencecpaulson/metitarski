@@ -50,6 +50,18 @@ fun poly_of_var_id (v : var_id) = [(Rat.one, [(v, 1)])] : poly;
 
 val nou = String.translate (fn c => if c = #"_" then "" else str c);
 
+(* Expand a polynomial p^n into sum of monomials normal form *)
+
+fun expand_p_exp' (p : Algebra.poly, n : int, r : Algebra.poly) =
+    if n < 0 then 
+	raise Useful.Error 
+		  "Algebraic polynomials may have only natural number exponents."
+    else if n = 0 then r
+    else expand_p_exp' (p, n - 1, p_mult(r, p));
+
+fun expand_p_exp (p : Algebra.poly, n : int) =
+    expand_p_exp' (p, n, Algebra.p_one); 
+	
 (* Convert a MT polynomial term into canonical sparse 
    sum of monomials form.  Note, we handle also variables
    of form Term.Var here, due to the fact that these can
@@ -61,10 +73,14 @@ fun poly_of_tm (vh : mt_var_vid_ht, tm) =
 	Term.Rat q => poly_of_rat(q)
       | Term.Fn(s, []) => poly_of_var_id(var_id_of(vh, nou s))
       | Term.Var(s) => poly_of_var_id(var_id_of(vh, "V" ^ nou s))
-      | Term.Fn("+", [x,y]) => p_sum ((poly_of_tm(vh, x)), (poly_of_tm(vh, y)))
-      | Term.Fn("-", [x,y]) => p_sub ((poly_of_tm(vh, x)), (poly_of_tm(vh, y)))
+      | Term.Fn("+", [x, y]) => p_sum ((poly_of_tm(vh, x)), (poly_of_tm(vh, y)))
+      | Term.Fn("-", [x, y]) => p_sub ((poly_of_tm(vh, x)), (poly_of_tm(vh, y)))
       | Term.Fn("-", [x]) => p_neg (poly_of_tm(vh, x))
-      | Term.Fn("*", [x,y]) => p_mult ((poly_of_tm(vh, x)), (poly_of_tm(vh, y)))
+      | Term.Fn("*", [x, y]) => p_mult ((poly_of_tm(vh, x)), (poly_of_tm(vh, y)))
+      | Term.Fn("^", [x, Term.Rat n]) => 
+	(case Rat.dest_integer n of 
+	     SOME i => expand_p_exp ((poly_of_tm(vh, x)), i)
+	   | NONE => raise Useful.Error "Cannot convert Term to SM poly: non-integral exponent.")
       | _ => raise Useful.Error "Cannot convert Term to SM poly.";
 
 (* Setup hash table for MT<->SM var string / var id conversion *)
