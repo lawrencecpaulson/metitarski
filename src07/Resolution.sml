@@ -348,7 +348,9 @@ fun iterate resolution =
 			 val waiting = Waiting.add waiting (~1.0,cls)
 			 val active = Active.emptyExisting active
 			 val stack = SplitStack.newStack ()
-			 val hidden : (Literal.literal IntMap.map) = IntMap.new ()
+		         (* NB do NOT delete the existing hidden lits as they may be needed for the parents of negated left splits *)
+                         (* which may be labelled even when the negated left split itself is top level - see notes 21/9/11         *)
+			 (* val hidden : (Literal.literal IntMap.map) = IntMap.new () *)
 			 val _ = algebraic_clauses := []
 			 val _ = global_algebraic_clauses := []
 		       in
