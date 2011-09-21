@@ -55,12 +55,12 @@ datatype inferenceType =
   | Decision
   | Split
   | Cases
-  | CaseSplit 
+  | CaseSplit
 
 (* the last entry is the map from int label entry to hidden literal associated with the -ve left split   *)
 (* it is only added to the final empty clause for passing to Prove.sml etc, the structure is kept in the *)
 (* proof state up until then and only changes on splitting anyway.                                       *)
-datatype thm = Thm of SOS*clauseDistance * clauseLabel * clause * (inferenceType * thm list)  
+datatype thm = Thm of SOS*clauseDistance * clauseLabel * clause * (inferenceType * thm list)
 
 type inference = inferenceType * thm list;
 
@@ -76,7 +76,7 @@ fun clearSOS (Thm(_,d,l,cl,inf)) = Thm(false,d,l,cl,inf);
 
 fun clauseDistance (Thm (_,distance,_,_,_)) = distance;
 
-fun setClauseDistance distance (Thm(SOS,_,label,cl,inf)) = Thm(SOS,distance,label,cl,inf); 
+fun setClauseDistance distance (Thm(SOS,_,label,cl,inf)) = Thm(SOS,distance,label,cl,inf);
 
 fun clauseLabel (Thm (_,_,label,_,_)) = label;
 
@@ -97,8 +97,8 @@ let
         let
             val co = IntMap.peek h l
             val cs = case co of SOME c => LiteralSet.add cs c
-                              | NONE => raise Error ("\nmissing hidden literal in Thm.restoreHiddenLits\n" 
-                                              ^ "label entry for missing lit : " ^ (Int.toString l) ^ "\n")
+                              | NONE => raise Bug ("\nmissing hidden literal in Thm.restoreHiddenLits\n"
+                                              ^ "label entry for missing lit : " ^ (Int.toString l))
         in
             cs
         end
@@ -126,7 +126,7 @@ fun some_le0 (true, ("<=",[t,s])) = if Poly.isInt 0 s then SOME t else NONE
 fun some_lt0 (false, ("<=",[s,t])) = if Poly.isInt 0 s then SOME t else NONE
   | some_lt0 _ = NONE;
 
-(*A clause that contains literals of the form x<=0 and x>=0 is a tautology. 
+(*A clause that contains literals of the form x<=0 and x>=0 is a tautology.
   These frequently arise from the division axioms.*)
 fun isOrderTaut th =
   let val lits = (LiteralSet.toList o clause) th
@@ -221,7 +221,7 @@ fun labelToString [] = ""
   | labelToString label =
   let
     fun f [] = "}-"
-     |  f (l::ls) = ":" ^ (Int.toString l) ^ ":" ^ (f ls) 
+     |  f (l::ls) = ":" ^ (Int.toString l) ^ ":" ^ (f ls)
   in
     "{" ^ (f label)
   end
@@ -315,7 +315,7 @@ fun mergeLabels [] [] = []
       if l1 = l2 then l1 :: mergeLabels ls1 ls2
       else if (~l1) = l2 then
                    if l1 < 0 then l1 :: mergeLabels ls1 ls2
-                             else l2 :: mergeLabels ls1 ls2 
+                             else l2 :: mergeLabels ls1 ls2
          else if (Int.abs l1) > (Int.abs l2) then l1 :: mergeLabels ls1 (l2::ls2)
          else l2 :: mergeLabels (l1::ls1) ls2;
 fun mergeTheoremListLabels [] = []
@@ -376,7 +376,7 @@ fun maxDistance ths =
       maxDist ths 0.0
    end;
 
-fun maxOfPair th1 th2 = 
+fun maxOfPair th1 th2 =
     let
       val d1 = clauseDistance th1
       val d2 = clauseDistance th2
@@ -396,10 +396,10 @@ fun maxOfPair th1 th2 =
 (* NB axioms are all on the top level so have the empty list for clause labels
    their distance measure is AxiomDistance (not 0 as the distance is used as a product term
    in the clause weights *)
-fun axiom cl = Thm (false,AxiomDistance,[],cl,(Axiom,[])); 
+fun axiom cl = Thm (false,AxiomDistance,[],cl,(Axiom,[]));
 fun conjecture cl = Thm(true,AxiomDistance,[],cl,(Axiom,[])); (* conjectures are differentiated from axioms to allow SOS to be applied *)
 
-fun split cl ths = 
+fun split cl ths =
     let
        val label = mergeTheoremListLabels ths
        val dist =  maxDistance ths
@@ -409,7 +409,7 @@ fun split cl ths =
     end
 
 (* LCP case splitting with variables *)
-fun cases cl ths = 
+fun cases cl ths =
      let
         val label = mergeTheoremListLabels ths
         val dist =  maxDistance ths
@@ -490,8 +490,8 @@ fun mergeCaseSplit (Thm(SOS,dist,label,cl,inf)) leafMarker =
       in
          Thm(SOS,dist,label,cl,inf)
       end
-        
-   
+
+
 (* ------------------------------------------------------------------------- *)
 (*                                                                           *)
 (* ----------- assume L                                                      *)
@@ -500,7 +500,7 @@ fun mergeCaseSplit (Thm(SOS,dist,label,cl,inf)) leafMarker =
 (* assumptions are tautologies so can be created at the top level so given the label [] *)
 (* assumptions are NOT derived from the conjecture so SOS is false *)
 fun assume lit =
-    Thm (false,AxiomDistance,[],LiteralSet.fromList [lit, Literal.negate lit], (Assume,[])); 
+    Thm (false,AxiomDistance,[],LiteralSet.fromList [lit, Literal.negate lit], (Assume,[]));
 
 (* ------------------------------------------------------------------------- *)
 (*    C                                                                      *)
@@ -589,9 +589,9 @@ fun arith_with_flag (th as Thm (SOS,dist,label,cl,_)) =
   in
     if LiteralSet.equal cl cl' then (th,false) else (Thm (SOS,dist,label,cl',(Arith,[th])),true)
 
-  end; 
+  end;
 
-fun arith th = #1 (arith_with_flag th); 
+fun arith th = #1 (arith_with_flag th);
 
 (* ------------------------------------------------------------------------- *)
 (*                                                                           *)
@@ -601,7 +601,7 @@ fun arith th = #1 (arith_with_flag th);
 
 (*Simulated case splitting: to be deleted once the real thing is available.
   This function ensures that case labels used in the derivation are retained.*)
-fun addLabels (th, lits) = 
+fun addLabels (th, lits) =
       LiteralSet.union lits (LiteralSet.filter Literal.is_label (clause th));
 
 (* Important : cl here is simply a set of literals but it originates in a clause *)
@@ -617,18 +617,18 @@ fun addLabels (th, lits) =
 
 (* 16.8.11 Now calling RCF structure, not just QepcadB, as RCF strategy may vary. -GP *)
 
-fun decision cl ths = 
-  if RCF.call_rcf_conj cl (map clause ths) 
+fun decision cl ths =
+  if RCF.call_rcf_conj cl (map clause ths)
   then Thm (true,(maxDistance ths),(mergeTheoremListLabels ths),foldl addLabels cl ths,(Decision,ths))
   else raise Error "Thm.decision";
 
 (*
-fun decision cl ths = 
-  if Qepcad.call_qepcad_conj cl (map clause ths) 
+fun decision cl ths =
+  if Qepcad.call_qepcad_conj cl (map clause ths)
   then Thm (foldl addLabels cl ths, (Decision,ths))
   else raise Error "Thm.decision";
 *)
 
 
 end
-           
+

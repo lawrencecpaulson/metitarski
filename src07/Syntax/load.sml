@@ -7,14 +7,19 @@ use"Syntax/lib/parser2.sml";
 fun goodAtom (Term.Fn (s,_)) = size s > 0 andalso Char.isLower (String.sub (s,0))
   | goodAtom _ = false;
 
-val tptpTermtoString = Print.toString (Tptp.ppTerm Tptp.defaultMapping)
-
-val bodyToString = Print.toString (Tptp.ppFormulaBody Tptp.defaultMapping)
-
 fun fmOfAtom t =
-  if goodAtom t then Formula.Atom (Term.destFn t)
-  else (Useful.chat ("Illegal atom " ^ tptpTermtoString t ^ " in formula.");
-        Formula.Atom ("Bad_Formula",[t]));
+  Formula.Atom (if goodAtom t then Term.destFn t  else ("Bad_Formula",[t]));
+
+fun termOfDecimal s =
+  let val [uns] = String.tokens (fn c => c = #"+" orelse c = #"-") s   (*remove sign*)
+      val a::ss = String.fields (fn c => c = #".") uns                 (*integer part*)
+      val b = hd ss handle Empty => ""
+      val n = String.size b
+      val i = Option.valOf (IntInf.fromString a) handle Option => 0
+      val j = Option.valOf (IntInf.fromString b) handle Option => 0
+      val tenn = Useful.exp op* 10 n 1
+      val r = Rat.rat_of_quotient (i*tenn+j, tenn)
+  in  Term.Rat (if String.isPrefix "-" s then Rat.neg r else r)  end;
 
 use"Syntax/mt.grm.sig";
 use"Syntax/mt.grm.sml";
@@ -37,77 +42,65 @@ struct
 local open Tptp Useful
 in
 
-fun report_errors fileName [] = ()
-  | report_errors fileName errs =
-      let val dev = TextIO.openIn fileName
-          val chp = ref 1
-          val errsp = ref errs
-          fun errInLine(e,i,j) = (!chp >= j)
-      in
-        while not (TextIO.endOfStream dev orelse null (!errsp)) do
-          let val line = getOpt (TextIO.inputLine dev, "")
-          in
-	    chp := !chp + size line;
-	    while not (null (!errsp)) andalso errInLine(hd (!errsp)) do
-	      let val (e,i,j) = hd (!errsp)
-	      in
-	        TextIO.output (TextIO.stdErr, line);
-	        TextIO.output (TextIO.stdErr,
-	                       nChars #" " (j + size line - !chp - 2) ^
-	                       nChars #"^" (j-i+1) ^ " " ^ e ^ "\n");
-	        errsp := tl (!errsp)
-	      end
-          end;
-        TextIO.closeIn dev; raise Parse.NoParse
-      end;
+  fun report_errors fileName [] = ()
+    | report_errors fileName errs =
+	let val dev = TextIO.openIn fileName
+	    val chp = ref 1
+	    val errsp = ref errs
+	    fun errInLine(e,i,j) = (!chp >= j)
+	in
+	  while not (TextIO.endOfStream dev orelse null (!errsp)) do
+	    let val line = getOpt (TextIO.inputLine dev, "")
+	    in
+	      chp := !chp + size line;
+	      while not (null (!errsp)) andalso errInLine(hd (!errsp)) do
+		let val (e,i,j) = hd (!errsp)
+		in
+		  TextIO.output (TextIO.stdErr, line);
+		  TextIO.output (TextIO.stdErr,
+				 nChars #" " (j + size line - !chp - 2) ^
+				 nChars #"^" (j-i+1) ^ " " ^ e ^ "\n");
+		  errsp := tl (!errsp)
+		end
+	    end;
+	  TextIO.closeIn dev; raise Parse.NoParse
+	end;
 
-fun parse fileName =
-  let val dev = TextIO.openIn fileName
-      val errsp = ref []
-      val stream = MTParser.makeLexer(fn i => TextIO.inputN(dev,i))
-      fun error (e,i,j) =
-	  (errsp := (e,i,j) :: !errsp;
-	   print (fileName ^ "," ^ " characters " ^ Int.toString i ^ "--" ^ Int.toString j ^ ", Error: " ^ e ^ "\n"))
-   in MTParser.parse(15,stream,error,fileName)  (*lookahead = 15, recommended*)
-	before (TextIO.closeIn dev; report_errors fileName (rev (!errsp)))
-  end;
+  fun parse fileName =
+    let val dev = TextIO.openIn fileName
+	val errsp = ref []
+	val stream = MTParser.makeLexer(fn i => TextIO.inputN(dev,i))
+	fun error (e,i,j) = (errsp := (e,i,j) :: !errsp)
+     in MTParser.parse(15,stream,error,fileName)  (*lookahead = 15, recommended*)
+	  before (TextIO.closeIn dev; report_errors fileName (rev (!errsp)))
+    end;
 
-val no_single_quotes = String.translate (fn c => if c = #"'" then "" else str c);
+  val no_single_quotes = String.translate (fn c => if c = #"'" then "" else str c);
 
-fun toProblem items =
-  let fun insert (Comment s, (cs,incs,fmls)) = (s::cs, incs, fmls)
-        | insert (Include s, (cs,incs,fmls)) = (cs, no_single_quotes s :: incs, fmls)
-        | insert (Fml fm,    (cs,incs,fmls)) = (cs, incs, fm::fmls)
-      val (cs, incs, fmls) = foldl insert ([],[],[]) items
-  in
-    Problem
-      {comments = rev cs,
-       includes = rev incs,
-       formulas = rev fmls}
-  end;
+  fun toProblem items =
+    let fun insert (Comment s, (cs,incs,fmls)) = (s::cs, incs, fmls)
+	  | insert (Include s, (cs,incs,fmls)) = (cs, no_single_quotes s :: incs, fmls)
+	  | insert (Fml fm,    (cs,incs,fmls)) = (cs, incs, fm::fmls)
+	val (cs, incs, fmls) = foldl insert ([],[],[]) items
+    in
+      Problem
+	{comments = rev cs,
+	 includes = rev incs,
+	 formulas = rev fmls}
+    end;
 
-fun compare_fmls (Formula {name=FormulaName name1, role=role1, body=body1, ...},
- 	 	  Formula {name=FormulaName name2, role=role2, body=body2, ...}) =
- ignore
- (name1 = name2 orelse chat ("Names differ: " ^ name1 ^ " vs " ^ name2);
-  role1 = role2 orelse chat ("Roles differ:\n" ^ toStringRole role1 ^ "\n" ^ toStringRole role2);
-  body1 = body2 orelse (chat ("Bodies differ:\n" ^ name1 ^ "\n" ^
-    bodyToString body1 ^ "\n" ^ bodyToString body2); raise Bug "difference"));
+  val bodyToString = Print.toString (Tptp.ppFormulaBody Tptp.defaultMapping)
 
+  fun verify_fml (Formula {body, ...}) =
+    if NameAritySet.all (fn (s,_) => s <> "Bad_Formula") (Tptp.formulaBodyRelations body)
+    then ()
+    else (print ("Illegal atoms in formula.\n" ^ bodyToString body ^ "\n");
+	  raise Parse.NoParse);
 
-fun compare_probs (Problem {comments=cs1, includes=incs1, formulas=fmls1},
-	 	   Problem {comments=cs2, includes=incs2, formulas=fmls2}) =
- (cs1 = cs2 orelse true orelse
-  chat ("Comments differ:\n" ^ String.concatWith " " cs1 ^ "\n" ^ String.concatWith " " cs2);
-  incs1 = incs2 orelse
-  chat ("Includes differ:\n" ^ String.concatWith " " incs1 ^ "\n" ^ String.concatWith " " incs2);
-  List.app compare_fmls (ListPair.zip (fmls1,fmls2)))
+  fun verify_prob (p as Problem {formulas,...}) = (List.app verify_fml formulas; p);
+
 end;
 
-fun read (x as {mapping, filename}) =
-  let val p1 = toProblem (#1 (parse filename))
-      and p2 = Tptp.read x
-  in  compare_probs (p1,p2); p1
-  end;
+fun read ({mapping, filename}) = verify_prob (toProblem (#1 (parse filename)));
 
 end;

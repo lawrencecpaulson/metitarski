@@ -313,12 +313,12 @@ fun isTypedVar tm =
   but their effects on different problems vary widely.*)
 local
   fun sz n vs [] = n
-    | sz n vs (Var v :: tms) = 
+    | sz n vs (Var v :: tms) =
         if List.exists (Name.equal v) vs then sz (n+10) vs tms
         else sz (n+450) (v::vs) tms
     | sz n vs (Rat _ :: tms) = sz (n+1) vs tms
     | sz n vs (Fn (_,[]) :: tms) = sz n vs tms
-    | sz n vs (Fn (f,args) :: tms) = 
+    | sz n vs (Fn (f,args) :: tms) =
         case f of
             "+"        => sz (n+7) vs (args @ tms)
           | "-"        => sz (n+7) vs (args @ tms)
@@ -396,29 +396,18 @@ end;
 
 (*LCP:  modified parsing*)
 
-val tm_infixes_list = 
+val infixes = Print.Infixes
   [{token = " ^ ", precedence = 8, leftAssoc = false},
-       {token = " / ", precedence = 7, leftAssoc = true},
-       {token = " * ", precedence = 7, leftAssoc = true},
-       {token = " + ", precedence = 6, leftAssoc = true},
-   {token = " - ", precedence = 6, leftAssoc = true}];
-
-val tm_infixes = Print.Infixes tm_infixes_list;
-
-val infixes = Print.Infixes (tm_infixes_list @
-  [(* ML symbols *)
-       {token = " = ", precedence = 4, leftAssoc = true},
-       {token = " <> ", precedence = 4, leftAssoc = true},
-       {token = " <= ", precedence = 4, leftAssoc = true},
-       {token = " < ", precedence = 4, leftAssoc = true},
-       {token = " >= ", precedence = 4, leftAssoc = true},
-       {token = " > ", precedence = 4, leftAssoc = true},
-
-       (* Logical connectives *)
-       {token = " & ", precedence = ~1, leftAssoc = false},
-       {token = " | ", precedence = ~2, leftAssoc = false},
-       {token = " ==> ", precedence = ~3, leftAssoc = false},
-   {token = " <=> ", precedence = ~4, leftAssoc = false}]);
+   {token = " / ", precedence = 7, leftAssoc = true},
+   {token = " * ", precedence = 7, leftAssoc = true},
+   {token = " + ", precedence = 6, leftAssoc = true},
+   {token = " - ", precedence = 6, leftAssoc = true},
+  (* ML symbols *)
+   {token = " = ", precedence = 4, leftAssoc = true},
+   {token = " <= ", precedence = 4, leftAssoc = true},
+   {token = " < ", precedence = 4, leftAssoc = true},
+   {token = " >= ", precedence = 4, leftAssoc = true},
+   {token = " > ", precedence = 4, leftAssoc = true}];
 
 (* The negation symbol *)
 
@@ -453,17 +442,6 @@ fun pp inputTerm =
       val specialTokens =
           StringSet.addList iTokens (neg :: quants @ ["$","(",")"])
 
-      fun vName bv s = StringSet.member s bv
-
-      fun checkVarName bv n =
-          let
-            val s = Name.toString n
-          in
-            if vName bv s then s else "$" ^ s
-          end
-
-      fun varName bv = Print.ppMap (checkVarName bv) Print.ppString
-
       fun isI tm = Option.isSome (destI tm)
 
       fun stripNeg tm =
@@ -488,7 +466,7 @@ fun pp inputTerm =
 
       fun isQuant tm = Option.isSome (destQuant tm)
 
-      and basic bv (Var v) = varName bv v
+      and basic bv (Var v) = Print.ppString v
         | basic bv (Rat r) = Print.ppString (Rat.toString r)
         | basic bv (Fn (f,[])) = Print.ppString f
         | basic bv (Fn (f,args)) =
@@ -504,9 +482,9 @@ fun pp inputTerm =
             in
               Print.program
                 [Print.addString q,
-                 varName bv v,
+                 Print.addString v,
                  Print.program
-                   (map (Print.sequence (Print.addBreak 1) o varName bv) vs),
+                   (map (Print.sequence (Print.addBreak 1) o Print.addString) vs),
                  Print.addString ".",
                  Print.addBreak 1,
                  innerQuant bv tm]
@@ -569,8 +547,8 @@ fun eval_Fn (fname, args) =
 
 (* Parsing *)
 
-(*This special-purpose parser is necessary because the standard handling of infixes doesn't 
-  let us assign the correct precedence unary minus. We get either -x^2 = (-x)^2 or 
+(*This special-purpose parser is necessary because the standard handling of infixes doesn't
+  let us assign the correct precedence unary minus. We get either -x^2 = (-x)^2 or
   -a-b = -(a-b)! *)
 local
   open Parse;
@@ -584,10 +562,10 @@ in
     let fun sym ss = some (fn tok => mem (toStr tok) ss)
         fun leftify (u,[]) = u
           | leftify (u, (a,t)::ts) = leftify(eval_Fn(toStr a, [u,t]), ts)
-        fun factor input = 
-             (sym["-"] ++ factor >> (fn (_,t) => Fn("-",[t])) || 
-              basic ++ optional (sym["^"] ++ factor) 
-              >> (fn (t1, SOME(_,t2)) => Fn("^",[t1,t2]) | (t1, NONE) => t1) 
+        fun factor input =
+             (sym["-"] ++ factor >> (fn (_,t) => Fn("-",[t])) ||
+              basic ++ optional (sym["^"] ++ factor)
+              >> (fn (t1, SOME(_,t2)) => Fn("^",[t1,t2]) | (t1, NONE) => t1)
              ) input
         and trm input =
              (factor ++ many (sym["*","/"] ++ factor) >> leftify
@@ -595,7 +573,7 @@ in
         and exp input =
              (trm ++ many (sym["+","-"] ++ trm) >> leftify
              ) input
-    in  exp  end;    
+    in  exp  end;
 end
 
 local
@@ -679,7 +657,7 @@ local
               val var = varName bv >> (Var o Name.fromString)
 
               val const = (*parse a rational or a constant*)
-                  functionName bv >> 
+                  functionName bv >>
                    (fn f => Rat (Rat.rat_of_intinf (Option.valOf (IntInf.fromString f)))
                         handle Option => Fn (Name.fromString f, []))
 

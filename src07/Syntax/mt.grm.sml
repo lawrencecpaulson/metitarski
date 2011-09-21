@@ -380,6 +380,9 @@ val preferred_change : (term list * term list) list =
 (nil
 ,nil
  $$ (T 4))::
+(nil
+ $$ (T 15),nil
+)::
 nil
 val noShift = 
 fn (T 41) => true | _ => false
@@ -735,17 +738,17 @@ rest671)
 end
 |  ( 51, ( ( _, ( MlyValue.INTEGER INTEGER, INTEGER1left, 
 INTEGER1right)) :: rest671)) => let val  result = MlyValue.term (
-Tptp.termOfDecimal INTEGER)
+termOfDecimal INTEGER)
  in ( LrTable.NT 16, ( result, INTEGER1left, INTEGER1right), rest671)
 
 end
 |  ( 52, ( ( _, ( MlyValue.REAL REAL, REAL1left, REAL1right)) :: 
-rest671)) => let val  result = MlyValue.term (Tptp.termOfDecimal REAL)
+rest671)) => let val  result = MlyValue.term (termOfDecimal REAL)
  in ( LrTable.NT 16, ( result, REAL1left, REAL1right), rest671)
 end
 |  ( 53, ( ( _, ( MlyValue.term term, _, term1right)) :: ( _, ( _, 
 MINUS1left, _)) :: rest671)) => let val  result = MlyValue.term (
-Term.Fn("-",[term]))
+Term.eval_Fn("-",[term]))
  in ( LrTable.NT 16, ( result, MINUS1left, term1right), rest671)
 end
 |  ( 54, ( ( _, ( MlyValue.term term2, _, term2right)) :: _ :: ( _, ( 
@@ -770,7 +773,7 @@ MlyValue.term (Term.eval_Fn("/",[term1,term2]))
 end
 |  ( 58, ( ( _, ( MlyValue.term term2, _, term2right)) :: _ :: ( _, ( 
 MlyValue.term term1, term1left, _)) :: rest671)) => let val  result = 
-MlyValue.term (Term.Fn("^",[term1,term2]))
+MlyValue.term (Term.eval_Fn("^",[term1,term2]))
  in ( LrTable.NT 16, ( result, term1left, term2right), rest671)
 end
 | _ => raise (mlyAction i392)

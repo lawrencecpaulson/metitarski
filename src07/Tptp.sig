@@ -114,6 +114,8 @@ datatype formulaBody =
     CnfFormulaBody of literal list
   | FofFormulaBody of Formula.formula
 
+val formulaBodyRelations : formulaBody -> NameAritySet.set
+
 (*TPTP-style printing of terms*)
 val ppTerm : mapping -> Term.term Print.pp
 
@@ -165,8 +167,6 @@ val freeVarsListFormula : formula list -> NameSet.set
 val isCnfConjectureFormula : formula -> bool
 val isFofConjectureFormula : formula -> bool
 val isConjectureFormula : formula -> bool
-
-val termOfDecimal : string -> Term.term
 
 (* ------------------------------------------------------------------------- *)
 (* Clause information.                                                       *)
@@ -227,14 +227,10 @@ val normalize :
 
 val goal : problem -> Formula.formula
 
-val read : {mapping : mapping, filename : string} -> problem
-
 val write :
     {problem : problem,
      mapping : mapping,
      filename : string} -> unit
-
-val prove : {filename : string, mapping : mapping} -> bool
 
 (* ------------------------------------------------------------------------- *)
 (* TSTP proofs.                                                              *)

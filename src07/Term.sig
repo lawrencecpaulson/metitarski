@@ -170,7 +170,7 @@ val stripApp : term -> term * term list
 (* Infix symbols *)
 
 (*LCP:  modified parsing*)
-val infixes : Print.infixes 
+val infixes : Print.infixes
 
 val eval_Fn : functionName * term list -> term
 
@@ -194,7 +194,7 @@ val fromString : string -> term
 
 val iparser : ('a -> string) -> ('a Stream.stream -> term * 'a Stream.stream) ->
       'a Stream.stream -> term * 'a Stream.stream
-      
+
 val parse : term Parse.quotation -> term
 
 (* ------------------------------------------------------------------------- *)

@@ -175,54 +175,6 @@ end;
 fun fromString parser s = fromList parser (explode s);
 
 (* ------------------------------------------------------------------------- *)
-(* Infix operators.                                                          *)
-(* ------------------------------------------------------------------------- *)
-
-fun parseGenInfix toStr update sof toks parse inp =
-    let
-      val (e,rest) = parse inp
-
-      val continue =
-          case rest of
-            Stream.Nil => NONE
-          | Stream.Cons (h_t as (h,_)) =>
-            if StringSet.member (toStr h) toks then SOME h_t else NONE
-    in
-      case continue of
-        NONE => (sof e, rest)
-      | SOME (h,t) => parseGenInfix toStr update (update sof h e) toks parse (t ())
-    end;
-
-local
-  fun add ({leftSpaces = _, token = t, rightSpaces = _}, s) = StringSet.add s t;
-
-  fun parse toStr leftAssoc toks con =
-      let
-        val update =
-            if leftAssoc then (fn f => fn t => fn a => fn b => con (t, f a, b))
-            else (fn f => fn t => fn a => fn b => f (con (t, a, b)))
-      in
-        parseGenInfix toStr update I toks
-      end;
-in
-  fun parseLayeredInfixes toStr {tokens,leftAssoc} =
-      let
-        val toks = List.foldl add StringSet.empty tokens
-      in
-        parse toStr leftAssoc toks
-      end;
-end;
-
-fun parseInfixes toStr ops =
-    let
-      val layeredOps = Print.layerInfixes ops
-
-      val iparsers = List.map (parseLayeredInfixes toStr) layeredOps
-    in
-      fn con => fn subparser => foldl (fn (p,sp) => p con sp) subparser iparsers
-    end;
-
-(* ------------------------------------------------------------------------- *)
 (* Quotations.                                                               *)
 (* ------------------------------------------------------------------------- *)
 
