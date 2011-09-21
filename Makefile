@@ -3,7 +3,7 @@
 # Copyright (c) 2001-2004 Joe Hurd, distributed under the GNU GPL version 2
 ###############################################################################
 
-.PHONY: all build test clean 
+.PHONY: all build test clean
 
 all: build test
 
@@ -69,9 +69,13 @@ POLYDIR=
 #Otherwise, you need a line such as the following, to locate those libraries:
 #POLYDIR=-L/usr/groups/theory/isabelle/polyml/x86-linux
 
+#Create the destination directory if necessary
+$(HOME)/bin:
+	mkdir $(HOME)/bin
+
 #Note that "poly" must be on the search path!!
 #Executables are stored in $(HOME)/bin/
-build: $(MSRC) scripts/TreeLimitedRun.c
+build: $(MSRC) scripts/TreeLimitedRun.c $(HOME)/bin
 	gcc -D$(OS) scripts/TreeLimitedRun.c -o $(HOME)/bin/TreeLimitedRun
 	echo 'use"load07.ML"; cd".."; PolyML.export("metit",metis);' | poly
 	cc -o metit metit.o $(POLYDIR) -lpolymain -lpolyml $(SEGPROT)
