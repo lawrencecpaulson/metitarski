@@ -216,6 +216,7 @@ if ($stdout) {
   printf "Proved %g problems out of %g or %2.0f percent\n",
     $nproved, $nproblems, 100 * $nproved / $nproblems;
 } else {
+  print STDOUT "\nProved $nproved problems out of $nproblems\n";
   $sec = time - $BASETIME;
   use integer;
   $min  = $sec / 60;  $sec = $sec % 60;
@@ -229,24 +230,11 @@ if ($stdout) {
 
   printf "Proved %g problems out of %g or %2.0f percent\n",
     $nproved, $nproblems, 100 * $nproved / $nproblems;
-  # extra output added by JPB
-  # put in an if statement so it can be turned off
-  if (1)
-{
-  print "didn't give up on any problem, " if $ngaveup == 0;
-  print "gave up on one problem, " if $ngaveup == 1;
-  printf "gave up on %g problems, ", $ngaveup if $ngaveup > 1;
-  print "didn't time out on any problem\n" if $ntimedout == 0;
-  print "timed out on one problem\n" if $ntimedout == 1;
-  printf "timed out on %g problems\n", $ntimedout if $ntimedout > 1;
-}
-  print STDOUT "\nProved $nproved problems out of $nproblems\n";
-
-  print "\nERRORS in $nerrs problems!!\n\n" if ($nerrs);
+  print "Summary of failures: Gave Up, $ngaveup; Timed Out, $ntimedout; Error, $nerrs\n\n";
   print "Elapsed time";
   printf " %d days", $day if ($day > 0);
   printf " %d:%02d:%02d\n", $hour, $min, $sec;
 
-  # protection!
+  # protect the log file!
   system "/bin/chmod", "444", $logfilename;
 }
