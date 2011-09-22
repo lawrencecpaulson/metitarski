@@ -58,3 +58,18 @@ cnf(leq_right_mul_divide_neg,axiom,
     | Y*Z <= X
     | 0 <= Z )).
 
+%---- Intervals
+
+cnf(interval_intro,axiom,
+    ( ~ lgen(R,A,X)
+    | ~ lgen(S,X,B)
+    | interval(R,A,S,B,X) )).
+
+cnf(interval_elim1,axiom,
+    ( ~ interval(R,A,S,B,X)
+    | lgen(R,A,X) )).
+
+cnf(interval_elim2,axiom,
+    ( ~ interval(R,A,S,B,X)
+    | lgen(S,X,B) )).
+
