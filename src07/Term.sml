@@ -401,13 +401,7 @@ val infixes = Print.Infixes
    {token = " / ", precedence = 7, leftAssoc = true},
    {token = " * ", precedence = 7, leftAssoc = true},
    {token = " + ", precedence = 6, leftAssoc = true},
-   {token = " - ", precedence = 6, leftAssoc = true},
-  (* ML symbols *)
-   {token = " = ", precedence = 4, leftAssoc = true},
-   {token = " <= ", precedence = 4, leftAssoc = true},
-   {token = " < ", precedence = 4, leftAssoc = true},
-   {token = " >= ", precedence = 4, leftAssoc = true},
-   {token = " > ", precedence = 4, leftAssoc = true}];
+   {token = " - ", precedence = 6, leftAssoc = true}];
 
 (* The negation symbol *)
 
