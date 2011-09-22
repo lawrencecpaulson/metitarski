@@ -717,21 +717,21 @@ local
       | Formula.False => Print.addString "$false"
       | Formula.Forall _ => quantified mapping ("!", Formula.stripForall fm)
       | Formula.Exists _ => quantified mapping ("?", Formula.stripExists fm)
+      | Formula.Not (Formula.Atom ("<=",[t,u])) =>
+           Print.ppOp2 " <" (ppTerm mapping) (ppTerm mapping) (u,t)
+      | Formula.Not (Formula.Atom ("=",[t,u])) =>
+           Print.ppOp2 " !=" (ppTerm mapping) (ppTerm mapping) (t,u)
       | Formula.Not _ =>
-        (case total Formula.destNeq fm of
-           SOME a_b => Print.ppOp2 " !=" (ppTerm mapping) (ppTerm mapping) a_b
-         | NONE =>
-           let
-             val (n,fm) = Formula.stripNeg fm
-           in
-             Print.blockProgram Print.Inconsistent 2
-               [Print.duplicate n neg,
-                unitary mapping fm]
-           end)
-      | Formula.Atom atm =>
-        (case total Formula.destEq fm of
-           SOME a_b => Print.ppOp2 " =" (ppTerm mapping) (ppTerm mapping) a_b
-         | NONE => ppAtom mapping atm)
+	 let val (n,fm) = Formula.stripNeg fm
+	 in
+	    Print.blockProgram Print.Inconsistent 2
+	      [Print.duplicate n neg, unitary mapping fm]
+	 end
+      | Formula.Atom ("<=",[t,u]) =>
+           Print.ppOp2 " <=" (ppTerm mapping) (ppTerm mapping) (t,u)
+      | Formula.Atom ("=",[t,u]) =>
+           Print.ppOp2 " =" (ppTerm mapping) (ppTerm mapping) (t,u)
+      | Formula.Atom atm => ppAtom mapping atm
       | _ =>
         Print.blockProgram Print.Inconsistent 1
           [Print.addString "(",
