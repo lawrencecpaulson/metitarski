@@ -91,6 +91,7 @@ eol                       = ("\013\010"|"\010"|"\013");
 "=>"            => (T.IMPLIES(yypos,yypos+size yytext));
 "["             => (T.LBRKT(yypos,yypos+size yytext));
 "("             => (T.LPAREN(yypos,yypos+size yytext));
+"(="            => (T.LPARENQ(yypos,yypos+size yytext));
 "~&"            => (T.NAMPERSAND(yypos,yypos+size yytext));
 "!="            => (T.NEQUALS(yypos,yypos+size yytext));
 "<~>"           => (T.NIFF(yypos,yypos+size yytext));
@@ -99,6 +100,7 @@ eol                       = ("\013\010"|"\010"|"\013");
 "?"             => (T.QUESTION(yypos,yypos+size yytext));
 "]"             => (T.RBRKT(yypos,yypos+size yytext));
 ")"             => (T.RPAREN(yypos,yypos+size yytext));
+"=)"            => (T.RPARENQ(yypos,yypos+size yytext));
 
 {real}		=> (T.REAL(yytext,yypos,yypos+size yytext));
 {integer}	=> (T.INTEGER(yytext,yypos,yypos+size yytext));

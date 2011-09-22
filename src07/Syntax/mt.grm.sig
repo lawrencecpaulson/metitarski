@@ -28,6 +28,8 @@ val LESS:  'a * 'a -> (svalue,'a) token
 val LE:  'a * 'a -> (svalue,'a) token
 val NEQUALS:  'a * 'a -> (svalue,'a) token
 val EQUALS:  'a * 'a -> (svalue,'a) token
+val RPARENQ:  'a * 'a -> (svalue,'a) token
+val LPARENQ:  'a * 'a -> (svalue,'a) token
 val RPAREN:  'a * 'a -> (svalue,'a) token
 val LPAREN:  'a * 'a -> (svalue,'a) token
 val RBRKT:  'a * 'a -> (svalue,'a) token

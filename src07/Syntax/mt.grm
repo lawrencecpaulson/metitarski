@@ -4,7 +4,7 @@ open Useful;
 %name MT
 %term COMMENT of string | FOF | CNF | INCLUDE
     | PLUS | MINUS | UNARYSIGN | AST | SLASH | CARET | COLON | COMMA
-    | LBRKT | RBRKT | LPAREN | RPAREN
+    | LBRKT | RBRKT | LPAREN | RPAREN | LPARENQ | RPARENQ
     | EQUALS | NEQUALS | LE | LESS | GE | GREATER | EXCLAMATION
     | AMPERSAND | NAMPERSAND | IFF | NIFF | VLINE | NVLINE | IMPLIES | PERIOD | QUESTION | TILDE
     | TOK_FALSE | TOK_TRUE | REAL of string | INTEGER of string
@@ -15,6 +15,7 @@ open Useful;
        | include_line of string | name of string | formula of Formula.formula | comp_fml of Formula.formula | disjunction of Tptp.literal list
        | literal of Tptp.literal | binop of Formula.formula*Formula.formula -> Formula.formula
        | rel of Term.term * Term.term -> Literal.literal
+       | interv of int * Term.term * int * Term.term
        | quantbody of string list * Formula.formula
        | vars of string list | arguments of Term.term list | term_list of Term.term list
        | term of Term.term
@@ -26,7 +27,6 @@ open Useful;
 
 %nonassoc RPAREN
 %right COMMA
-%left COLON
 
 %nonassoc EXCLAMATION QUESTION
 %nonassoc IFF NIFF
@@ -35,7 +35,7 @@ open Useful;
 %right AMPERSAND NAMPERSAND
 %nonassoc TILDE
 
-%nonassoc EQUALS NEQUALS LE LESS GE GREATER
+%nonassoc EQUALS NEQUALS LE LESS GE GREATER COLON
 
 %left	PLUS MINUS
 %left	AST SLASH
@@ -45,7 +45,7 @@ open Useful;
 %pure
 %start mt_file
 %prefer RPAREN AST PLUS
-%change RPAREN ->
+%change RPAREN -> | ILLEGAL_CHARACTER ->
 
 %%
 
@@ -82,6 +82,7 @@ include_line: INCLUDE LPAREN SINGLE_QUOTED RPAREN PERIOD	(SINGLE_QUOTED)
 name : LOWER_WORD	(LOWER_WORD)
      | UPPER_WORD	(UPPER_WORD)		(*TPTP doesn't allow these!*)
      | INTEGER		(INTEGER)
+     | SINGLE_QUOTED 	(SINGLE_QUOTED)
 
 (** Formulas **)
 
@@ -93,6 +94,7 @@ formula : LPAREN comp_fml RPAREN (comp_fml)
 
 comp_fml: TILDE formula 	(Formula.Not formula)
 	| term rel term 	%prec EQUALS	(Literal.toFormula (rel (term1,term2)))
+ 	| term COLON interv 	%prec EQUALS	(Literal.toFormula (litOfInterval (term,interv)))
 	| formula binop formula %prec AMPERSAND	(binop (formula1,formula2))
         | EXCLAMATION quantbody %prec QUESTION 	(Formula.listMkForall quantbody)
         | QUESTION quantbody	%prec QUESTION 	(Formula.listMkExists quantbody)
@@ -103,8 +105,9 @@ disjunction : literal VLINE disjunction (literal::disjunction)
 	    | literal			([literal])
 
 (*No syntax is provided for atoms. Semantically, x<y is a negative literal.*)
-literal : term					(Tptp.Literal (Literal.fromFormula (fmOfAtom term)))
+literal : term				(Tptp.Literal (Literal.fromFormula (fmOfAtom term)))
  	| term rel term 	%prec EQUALS	(Tptp.Literal (rel (term1,term2)))
+ 	| term COLON interv 	%prec EQUALS	(Tptp.Literal (litOfInterval (term,interv)))
 	| TILDE literal 			(Tptp.negateLiteral literal)
 	| TILDE LPAREN term rel term RPAREN  %prec EQUALS
 				(Tptp.negateLiteral (Tptp.Literal (rel (term1,term2))))
@@ -125,6 +128,11 @@ rel : EQUALS 	(Literal.mkEq)
     | GE 	(Literal.mkBinop (true,"<=") o swap)
     | LESS	(Literal.mkBinop (false,"<=") o swap)
     | GREATER	(Literal.mkBinop (false,"<="))
+
+interv : LPAREN  term COMMA term RPAREN		((1,term1,1,term2))
+       | LPARENQ term COMMA term RPAREN		((0,term1,1,term2))
+       | LPAREN  term COMMA term RPARENQ	((1,term1,0,term2))
+       | LPARENQ term COMMA term RPARENQ	((0,term1,0,term2))
 
 vars : UPPER_WORD COMMA vars  (UPPER_WORD::vars)
      | UPPER_WORD             ([UPPER_WORD])
