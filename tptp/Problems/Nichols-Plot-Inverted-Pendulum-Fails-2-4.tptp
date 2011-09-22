@@ -1,6 +1,9 @@
 %---- Analysis of an Inverted Pendulum that Fails to Meet its Requirements
 
-fof(Nichols_Plot_Inverted_Pendulum_Fails_2_4,conjecture,(! [X] : (( 231/512 <= X & X <= 633/512) => (-2*10^-3 - pi/4 <= arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660)) & arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660)) <= 5.5*10^-5) ))).
+fof('Nichols_Plot_Inverted_Pendulum_Fails_2_4', conjecture,
+ ! [X] : (X : (=231/512, 633/512=) =>
+          arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660))
+            : (= -2*10^-3 - pi/4, 5.5*10^-5 =) )).
 
 % The original problem is incorrect. The expression is supposed to range from -pi/4 to 0.
 % Actually, it ranges from -1.68*10^-3 - pi/4 to 5.26*10^-5 !

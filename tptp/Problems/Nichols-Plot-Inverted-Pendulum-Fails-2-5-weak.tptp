@@ -1,6 +1,10 @@
 %---- Analysis of an Inverted Pendulum that Fails to Meet its Requirements
 
-fof(Nichols_Plot_Inverted_Pendulum_Fails_2_5,conjecture, ! [X] : ((X = 57/128) => ((4.3 * ln(4250^2*(15132100*X^10 + 1024027285*X^8 + 21404723599*X^6 + 129098541721*X^4 + 15328072984*X^2 + 277555600) / (3783025*X^6 + 217230815*X^4 + 3120782021*X^2 + 69388900)^2) >= ((-12/pi)*(-pi - arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660))) - 18)) & (4.3 * ln (4250^2*(15132100*X^10 + 1024027285*X^8 + 21404723599*X^6 + 129098541721*X^4 + 15328072984*X^2 + 277555600) / (3783025*X^6 + 217230815*X^4 + 3120782021*X^2 + 69388900)^2) <= ((12/pi)*(-pi - arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660))) + 18)))) ).
+fof('Nichols_Plot_Inverted_Pendulum_Fails_2_5',conjecture,
+ ! [X] : (X = 57/128 =>
+          4.3 * ln(4250^2*(15132100*X^10 + 1024027285*X^8 + 21404723599*X^6 + 129098541721*X^4 + 15328072984*X^2 + 277555600) / (3783025*X^6 + 217230815*X^4 + 3120782021*X^2 + 69388900)^2)
+          : (= (-12/pi)*(-pi - arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660))) - 18,
+               (12/pi)*(-pi - arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660))) + 18 =) )).
 
 % The weak version eliminates a logarithm and a square root from the key expression.
 % We eliminate the square root by squaring the argument of logarithm and halving the result.

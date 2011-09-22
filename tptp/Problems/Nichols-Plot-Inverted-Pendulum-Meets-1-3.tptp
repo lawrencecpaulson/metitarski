@@ -1,8 +1,7 @@
 %---- Analysis of an Inverted Pendulum that Meets its Requirements
 
-
-fof(Nichols_Plot_Inverted_Pendulum_Meets_1_3,conjecture,(! [X] : ((0 <= X & X <= 0.198) => (-pi <= (-arctan((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98))) ) ))).
-
+fof('Nichols_Plot_Inverted_Pendulum_Meets_1_3', conjecture,
+  ! [X] : ((0 <= X & X <= 0.198) => -pi <= -arctan((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) )).
 
 % Source 1: Applications of Real Number Theorem Proving in PVS
 % Author: H. Gottliebsen, R. Hardy, O. Lightfoot, and U. Martin
@@ -22,7 +21,6 @@ fof(Nichols_Plot_Inverted_Pendulum_Meets_1_3,conjecture,(! [X] : ((0 <= X & X <=
 
 % The denominator goes to zero
 %      when u = +/- 0.19876!   (There are also two imaginary roots.)
-
 
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').

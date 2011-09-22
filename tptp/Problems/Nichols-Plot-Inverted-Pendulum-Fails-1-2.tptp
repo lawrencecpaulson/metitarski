@@ -1,6 +1,7 @@
 %---- Analysis of an Inverted Pendulum that Fails to Meet its Requirements
 
-fof(Nichols_Plot_Inverted_Pendulum_Fails_1_2,conjecture,(! [X] : ((0.21 <= X & X <= 79/64) => (arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660)) <= 0) ))).
+fof('Nichols_Plot_Inverted_Pendulum_Fails_1_2', conjecture,
+  ! [X] : ((0.21 <= X & X <= 79/64) => arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660)) <= 0)).
 
 % proved in 2035.730 seconds
 

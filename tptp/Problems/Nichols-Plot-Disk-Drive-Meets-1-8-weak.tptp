@@ -1,6 +1,6 @@
 %---- Analysis of a Disk Drive Reader that Meets its Requirements
 
-fof(Nichols_Plot_Disk_Drive_Meets_1_8,conjecture, ! [X] : ((X = 354991/512) => ((10/2.30) * ln (((28*130)*10^10)^2 / (9*X^10 + 3.09*10^8*X^8 + 1.03*10^16*X^6 + 10^22*X^4 + 4*10^24*X^2)) < ((-12/pi)*(-pi - arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000)))) - 18)) ) ).
+fof('Nichols_Plot_Disk_Drive_Meets_1_8', conjecture, ! [X] : (X = 354991/512 => ((10/2.30) * ln (((28*130)*10^10)^2 / (9*X^10 + 3.09*10^8*X^8 + 1.03*10^16*X^6 + 10^22*X^4 + 4*10^24*X^2)) < ((-12/pi)*(-pi - arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000)))) - 18)) ) ).
 
 % The weak version eliminates a logarithm and a square root from the left-hand side.
 

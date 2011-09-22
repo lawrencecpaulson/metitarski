@@ -1,6 +1,6 @@
 %----  Exp Lower Bound Problem
 
-fof(FOCUS,conjecture, ! [X,Y] : ((0 <= X & X <= 0.35 & 2.5 <= Y & Y <= 3) => 2 < Y*exp(X)*cos(X))).
+fof('FOCUS', conjecture, ! [X,Y] : ((0 <= X & X <= 0.35 & 2.5 <= Y & Y <= 3) => 2 < Y*exp(X)*cos(X))).
 
 % Source: 
 %   Benchmarks for Safety Verification of Hybrid Systems

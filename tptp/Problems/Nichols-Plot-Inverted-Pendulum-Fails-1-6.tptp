@@ -1,6 +1,11 @@
 %---- Analysis of an Inverted Pendulum that Fails to Meet its Requirements
 
-fof(Nichols_Plot_Inverted_Pendulum_Fails_1_6,conjecture, ! [X,Y] : ((X = 265/128 & 0 <= Y & Y^2 = 15132100*X^10 + 1024027285*X^8 + 21404723599*X^6 + 129098541721*X^4 + 15328072984*X^2 + 277555600) => (20/ln(10) * ln (4250*Y / (3783025*X^6 + 217230815*X^4 + 3120782021*X^2 + 69388900)) + 1.5 <= ((12/pi)*(-pi - arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660))) + 18))) ).
+fof('Nichols_Plot_Inverted_Pendulum_Fails_1_6', conjecture,
+ ! [X,Y] : ((X = 265/128 & 0 <= Y &
+             Y^2 = 15132100*X^10 + 1024027285*X^8 + 21404723599*X^6 + 129098541721*X^4 + 15328072984*X^2 + 277555600) =>
+        20/ln(10) * ln (4250*Y / (3783025*X^6 + 217230815*X^4 + 3120782021*X^2 + 69388900)) + 1.5
+         : (= (-12/pi)*(-pi - arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660))) - 18,
+              (12/pi)*(-pi - arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660))) + 18 =) )).
 
 % The argument of sqrt is around 4.5*10^12, so we replace it by a variable.
 

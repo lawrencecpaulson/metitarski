@@ -1,10 +1,9 @@
 %---- Analysis of an Inverted Pendulum that Meets its Requirements
 
-
-fof(Nichols_Plot_Disk_Drive_Meets_3_2,conjecture, ! [X] : ((0 < X & X <= 1347/128) => (28*130)*10^10 / sqrt(9*X^10 + 3.09*10^8*X^8 + 1.03*10^16*X^6 + 10^22*X^4 + 4*10^24*X^2) >= 1.41)).
+fof('Nichols_Plot_Disk_Drive_Meets_3_2', conjecture, ! [X] : ((0 < X & X <= 1347/128) => (28*130)*10^10 / sqrt(9*X^10 + 3.09*10^8*X^8 + 1.03*10^16*X^6 + 10^22*X^4 + 4*10^24*X^2) >= 1.41)).
 
 % This problem formulation is difficult because the argument of sqrt reaches 5.66*10^26
-%	 and our bounds become extremely inaccurate. 
+%	 and our bounds become extremely inaccurate.
 % It becomes trivial with accurate scaling.
 
 % It also becomes trivial with sqrt-general.ax, which eliminates the sqrt function.

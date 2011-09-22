@@ -10,7 +10,7 @@
 % replaced the terms sin(wt) and cos(wt) by new variables S and C 
 % constrained to satisfy  S^2 + C^2 = 1. Similarly we have SB and CB.
 
-fof(Mixer,conjecture, ! [X,S,C,SB,CB] : ((0 <= X & X <= 10^-7 & S^2 + C^2 = 1 & SB^2 + CB^2 = 1) => 0.0228*C + 0.104*S - 0.0228*exp(-2.75*10^8*X) + 0.00305 + 0.392*10^-3*CB + 0.520*10^-3*SB + 7330*exp(-5.50*10^8*X)*X - 0.354*10^-2*exp(-5.5000*10^8*X) + 0.102*10^-3*exp(-2.75*10^8*X)*C + 0.22149*10^-3*exp(-2.75*10^8*X)*S <= 0.13)).
+fof('Mixer', conjecture, ! [X,S,C,SB,CB] : ((0 <= X & X <= 10^-7 & S^2 + C^2 = 1 & SB^2 + CB^2 = 1) => 0.0228*C + 0.104*S - 0.0228*exp(-2.75*10^8*X) + 0.00305 + 0.392*10^-3*CB + 0.520*10^-3*SB + 7330*exp(-5.50*10^8*X)*X - 0.354*10^-2*exp(-5.5000*10^8*X) + 0.102*10^-3*exp(-2.75*10^8*X)*C + 0.22149*10^-3*exp(-2.75*10^8*X)*S <= 0.13)).
 
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').

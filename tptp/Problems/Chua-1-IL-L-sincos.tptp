@@ -8,7 +8,7 @@
 
 %We want to check that the oscillation is bounded: 0 < VC1 < 5, -1 < VC2 < 1, -2 < IL < 5
 
-fof(Chua,conjecture, ! [X] : ((0 <= X & X <= 289) => 1.51 - 0.023*exp(-0.019*X) - (2.35*cos(0.019*X) + 0.42*sin(0.019*X)) * exp(0.00024*X) > -2)).
+fof('Chua', conjecture, ! [X] : ((0 <= X & X <= 289) => 1.51 - 0.023*exp(-0.019*X) - (2.35*cos(0.019*X) + 0.42*sin(0.019*X)) * exp(0.00024*X) > -2)).
 
 % 2011-09-01: simplified the formula
 
