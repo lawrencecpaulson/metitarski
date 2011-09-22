@@ -159,6 +159,13 @@ Please note some quirks of the grammar:
 2. The syntax for formulas only allows parentheses around a non-trivial formula.
     In particular, (p(x)) and ((x=y)) are forbidden.
 
+A special syntax for intervals is available.
+	t : (a,b)
+This formula is logically equivalent to the conjunction a < t & t < b. Here, t, a and b
+are all terms. Membership in a closed interval is written
+	t : (=a,b=)
+The brackets can also be mixed. For example, X : (=0,1) means 0 <= X & X < 1.
+
 The approximations for the sine and cosine functions become extremely inaccurate
 once their argument exceeds 6 in absolute value. Proofs concerning those
 functions outside of this range will almost certainly fail. For many
