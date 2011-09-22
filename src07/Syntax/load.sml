@@ -17,9 +17,14 @@ fun termOfDecimal s =
       val n = String.size b
       val i = Option.valOf (IntInf.fromString a) handle Option => 0
       val j = Option.valOf (IntInf.fromString b) handle Option => 0
-      val tenn = Useful.exp op* 10 n 1
+      val tenn = Useful.exp IntInf.* 10 n 1
       val r = Rat.rat_of_quotient (i*tenn+j, tenn)
   in  Term.Rat (if String.isPrefix "-" s then Rat.neg r else r)  end;
+
+fun litOfInterval (x, (il,lower,iu,upper)) =
+  (true, ("interval",
+          [Term.Rat (Rat.rat_of_int il), lower,
+           Term.Rat (Rat.rat_of_int iu), upper, x]));
 
 use"Syntax/mt.grm.sig";
 use"Syntax/mt.grm.sml";
@@ -71,8 +76,10 @@ in
 	val errsp = ref []
 	val stream = MTParser.makeLexer(fn i => TextIO.inputN(dev,i))
 	fun error (e,i,j) = (errsp := (e,i,j) :: !errsp)
+	fun cleanup errs = (TextIO.closeIn dev; report_errors fileName (rev (!errsp)))
      in MTParser.parse(15,stream,error,fileName)  (*lookahead = 15, recommended*)
-	  before (TextIO.closeIn dev; report_errors fileName (rev (!errsp)))
+	  before cleanup (rev (!errsp))
+	handle LrParser.ParseError => (cleanup (rev (!errsp)); raise Parse.NoParse)
     end;
 
   val no_single_quotes = String.translate (fn c => if c = #"'" then "" else str c);
