@@ -230,7 +230,8 @@ if ($stdout) {
 
   printf "Proved %g problems out of %g or %2.0f percent\n",
     $nproved, $nproblems, 100 * $nproved / $nproblems;
-  print "Summary of failures: Gave Up, $ngaveup; Timed Out, $ntimedout; Error, $nerrs\n\n";
+  print "Summary of failures: Gave Up, $ngaveup; Timed Out, $ntimedout; Error, $nerrs\n\n"
+    if ($nproved < $nproblems);
   print "Elapsed time";
   printf " %d days", $day if ($day > 0);
   printf " %d:%02d:%02d\n", $hour, $min, $sec;
