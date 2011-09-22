@@ -1,6 +1,8 @@
-* New parser with greatly improved error recovery
+* New parser with greatly improved error recovery. However, the syntax of cnf is now strictly enforced, so existing problems may need some additional parentheses.
 
-* New option --rerun on/off
+* Notation for intervals
+
+* New option --rerun on/off (Reruns unsuccessful proofs with more liberal search settings)
 
 MetiTarski release 1.9 2011-08-05
 
