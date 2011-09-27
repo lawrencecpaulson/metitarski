@@ -1,0 +1,3 @@
+fof(max2,conjecture, ![X,Y,Z] : max(X, max(Y,Z)) = max(max(X,Y), Z) ).
+
+include('Axioms/minmax.ax').

@@ -1,0 +1,4 @@
+fof(max1,conjecture, ![X] : abs(X) = max(X,-X) ).
+
+include('Axioms/minmax.ax').
+include('Axioms/abs.ax').

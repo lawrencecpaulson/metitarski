@@ -1,0 +1,3 @@
+fof(max_min,conjecture, ![X,Y] : max(X,Y) >= min(X,Y) ).
+
+include('Axioms/minmax.ax').
