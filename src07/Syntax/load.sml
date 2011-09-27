@@ -52,7 +52,8 @@ in
 	let val dev = TextIO.openIn fileName
 	    val chp = ref 1
 	    val errsp = ref errs
-	    fun errInLine(e,i,j) = (!chp >= j)
+	    (*(i,j) identify character positions in the file, save that for EOF we have (0,0)*)
+	    fun errInLine(e,i,j) = (if i=0 then TextIO.endOfStream dev else !chp >= j)
 	in
 	  while not (TextIO.endOfStream dev orelse null (!errsp)) do
 	    let val line = getOpt (TextIO.inputLine dev, "")
@@ -60,11 +61,12 @@ in
 	      chp := !chp + size line;
 	      while not (null (!errsp)) andalso errInLine(hd (!errsp)) do
 		let val (e,i,j) = hd (!errsp)
+		    val arrow =
+		      if i=0 then (nChars #" " (size line - 1)) ^ "^"
+		      else nChars #" " (i + size line - !chp - 1) ^ nChars #"^" (j-i+1)
 		in
 		  TextIO.output (TextIO.stdErr, line);
-		  TextIO.output (TextIO.stdErr,
-				 nChars #" " (j + size line - !chp - 2) ^
-				 nChars #"^" (j-i+1) ^ " " ^ e ^ "\n");
+		  TextIO.output (TextIO.stdErr, arrow ^ " " ^ e ^ "\n");
 		  errsp := tl (!errsp)
 		end
 	    end;
@@ -79,7 +81,8 @@ in
 	fun cleanup errs = (TextIO.closeIn dev; report_errors fileName (rev (!errsp)))
      in MTParser.parse(15,stream,error,fileName)  (*lookahead = 15, recommended*)
 	  before cleanup (rev (!errsp))
-	handle LrParser.ParseError => (cleanup (rev (!errsp)); raise Parse.NoParse)
+	handle LrParser.ParseError =>  (*Catch and report internal parser errors*)
+	       (cleanup (rev (!errsp)); raise Parse.NoParse)
     end;
 
   val no_single_quotes = String.translate (fn c => if c = #"'" then "" else str c);
