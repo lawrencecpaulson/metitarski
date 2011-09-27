@@ -311,6 +311,7 @@ fun isTypedVar tm =
   the number of distinct variables is more important than repetitions of variables.
   Much is arbitrary in the settings of these parameters. They have been determined empirically,
   but their effects on different problems vary widely.*)
+(*
 local
   fun sz n vs [] = n
     | sz n vs (Var v :: tms) =
@@ -330,6 +331,32 @@ local
           in
   fun typedSymbols tm = sz 0 [] [tm];
           end;
+*)
+(* Depth aware version - JPB 25.5.11 *)
+(* Modified 31.5.11 to restrict increase in weighting to only the arguments of "*" that are also special functions *)
+val DEPTH_TOP_LEVEL = 1;
+val DEPTH_FACTOR = 1; (* 0 means no extra depth weight *)
+val DEPTH_DIVISOR = 1;
+local
+  fun sz depth nTotal n vs [] [] = nTotal + n
+    | sz depth nTotal n vs [] lower_level = sz (depth+DEPTH_FACTOR) (nTotal+n) 0 vs lower_level []
+    | sz depth nTotal n vs (Var v :: tms) lower_level = 
+        if List.exists (Name.equal v) vs then sz depth nTotal (n+10) vs tms lower_level
+        else sz depth nTotal (n+450) (v::vs) tms lower_level
+    | sz depth nTotal n vs (Rat _ :: tms) lower_level = sz depth nTotal (n+1) vs tms lower_level
+    | sz depth nTotal n vs (Fn (_,[]) :: tms) lower_level = sz depth nTotal n vs tms lower_level
+    | sz depth nTotal n vs (Fn (f,args) :: tms) lower_level= 
+        case f of
+            "+"        => sz depth nTotal (n+7) vs (args @ tms) (lower_level)
+          | "-"        => sz depth nTotal (n+7) vs (args @ tms) (lower_level)
+          | "*"        => sz depth nTotal (n+12) vs  tms (args @ lower_level)
+          | "^"        => sz depth nTotal (n+7) vs ((tl args) @ tms) ((hd args) :: lower_level)
+          | "/"        => sz depth nTotal (n+25) vs (args @ tms) (lower_level)
+          | "abs"      => sz depth nTotal (n+450) vs (args @ tms) (lower_level)
+          | _          => sz depth nTotal (n+100*depth) vs (args @ tms) (lower_level)
+in
+  fun typedSymbols tm = (sz DEPTH_TOP_LEVEL 0 0 [] [tm] []) div DEPTH_DIVISOR;
+end;
 
 local
   fun subtms [] acc = acc

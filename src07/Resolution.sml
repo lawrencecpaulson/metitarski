@@ -30,7 +30,7 @@ fun rerunWithHighMaxAlg b = reRunWithHighMaxAlg := b;
 
 (* Optional limit on the maximum run of given clauses outside of SOS before giving up *)
 val outsideSOSCount = ref 0;
-val maxRunOutsideSOS = ref 140;
+val maxRunOutsideSOS = ref 150; (* ground-problem-21 requires 142 so increased from 140 to 150 *)
 fun setMaxRunOutsideSOS k = maxRunOutsideSOS := k;
 
 
