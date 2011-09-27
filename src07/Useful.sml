@@ -480,7 +480,7 @@ in
       else c;
 end;
 
-fun nChars x n = CharVector.tabulate(n, fn _ => x) : string;
+fun nChars x n = if n<0 then "" else CharVector.tabulate(n, fn _ => x) : string;
 
 fun chomp s =
     let
