@@ -11,7 +11,7 @@ fof(abs_problem_16,conjecture, ! [X] : abs (exp(abs(X))-(1+(abs(X))/2)^2) <= X^2
 %Can be solved in about 11 minutes with --maxweight 60
 %Can be solved in under 20 seconds provided we constrain u to be negative or >=0.
 
-include('Axioms/general-no-div.ax').
+include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').
 include('Axioms/exp-upper.ax').
 include('Axioms/abs.ax').
