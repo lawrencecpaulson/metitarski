@@ -1,5 +1,5 @@
 =========================================================================
-    Some Notes on a MetiTarski/Mathematica Connection  ::  03-Oct-2011
+   Some Notes on a MetiTarski/Mathematica Connection  ::  04-Oct-2011
 =========================================================================
 
  I - Setup
@@ -66,11 +66,10 @@
       denotation of "sin" is not the actual Sin function!  But, if we set 
       "sin" to be ``algebraic'' using make_algebraic, then "sin" will be  
       interpreted as the ``actual'' Sin in Mathematica, i.e., taken to be
-      Sin of our intended model.
-
+      Sin of our intended model.)
 
       Example:
-        make_algebraic ["sin", "cos", "/"]
+        Poly.make_algebraic ["sin", "cos", "/"]
 
       Supported symbols:
         ["sin", "cos", "sinh", "cosh", "abs", "ln", "tan", "sqrt", 
@@ -78,7 +77,8 @@
 
  iii.  This brings up many interesting questions as to how, for
        instance, our approximate axioms for "sin" should be used when
-       "sin" is being taken to be algebraic with Mathematica as the EADM.
+       "sin" is being taken to be algebraic, and hence treated as the
+       ``actual'' mathematican Sin within Mathematica.
  
 
 
@@ -154,6 +154,8 @@
   iv. To set the Mathematica options, use
  
         RCF.set_mk_active_options : Mathematica.mk_opts -> unit.
+
+
 
 
  VI - Decision Making
