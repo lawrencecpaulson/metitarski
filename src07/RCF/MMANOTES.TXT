@@ -87,8 +87,8 @@
  V - Inequality System Solving Options
 
    i. Mathematica exposes many different algebraic proof procedures,
-      and a record of options determines the strategy underlying their
-      combination.
+      and we use a record of type mk_opts to determine the strategy 
+      underlying their combination.
 
   ii. The types for controlling Mathematica solving options are the
       following, found within the structure Mathematica:
