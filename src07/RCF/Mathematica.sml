@@ -691,7 +691,7 @@ fun factor p =
 (* Given a factored MT polynomial, return its list of factors *)
 (* ... TODO *)
 
-(* Givan an RCF *sentence*, construct a string representation suitable
+(* Given an RCF *sentence*, construct a string representation suitable
    for Mathematica transmission. *)
 
 local open Formula in
@@ -854,10 +854,6 @@ fun sf_to_m_str f exact_pi =
 	"(" ^ (st_to_m_str x exact_pi) ^ " > " ^ (st_to_m_str y exact_pi) ^ ")"
       | Formula.Not a => "!(" ^ (sf_to_m_str a exact_pi) ^ ")"
       | _ => raise Useful.die ("Mathematica - Do not understand: " ^ (Formula.toString f));
-
-fun conj_to_m_reduce conj exact_pi =
-    "TimeConstrained[Reduce[Exists[{}, " ^ (sf_to_m_str (conj_to_fm conj) exact_pi)
-    ^ "], Reals], 10]";
 
 fun mk_taut_reduce_str xvars fm exact_pi =
     String.concat ["Reduce[Exists[{", (String.concatWith "," xvars), "}, ", 

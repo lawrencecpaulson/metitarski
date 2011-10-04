@@ -52,6 +52,5 @@ val mk_s_taut_reduce : string list -> Formula.formula -> bool -> bool;
 val mk_decision_time_limit : Time.time ref;
 val mk_close : bool -> unit;
 val mk_cpu_time : unit -> Time.time;
-val conj_to_m_reduce : LiteralSet.set list -> bool -> string;
 
 end;
