@@ -9,10 +9,79 @@
 structure Mathematica :> Mathematica =
 struct
 
-(* Note: When building public binaries, the val use_mk_hc_bin should
-    be set to (ref false). *)
+(* Note: When building public binaries, the val use_mk_hc_bin below
+    should be set to (ref false).  It is set this way by default. *)
 
 open Algebra;
+
+(* Datatypes for handling Mathematica RCF strategy options *)
+
+datatype mk_tfa = O_True | O_False | O_Automatic;
+
+type mk_opts = 
+     { Exact_Pi : bool,
+       ARS_Decision : bool,
+       Brown_Projection : bool,
+       CAD : bool,
+       CAD_Default_Precision : real,
+       CAD_Sort_Variables : bool,
+       Equational_Constraints_CAD : mk_tfa,
+       FGLM_Basis_Conversion : bool,
+       FGLM_Elimination : mk_tfa,
+       Generic_CAD : bool,
+       Groebner_CAD : bool,
+       Linear_Equations : bool,
+       Linear_QE : mk_tfa,
+       LW_Decision : bool,
+       LW_Preprocessor : mk_tfa,
+       Project_Algebraic : mk_tfa,
+       Prove_Multiplicities : mk_tfa,
+       Quadratic_QE : mk_tfa,
+       QVS_Preprocessor : mk_tfa,
+       Reduce_Powers : bool,
+       Root_Reduced : bool,
+       Simplex : bool,
+       Thread_Or : bool,
+       Zeng_Decision : bool};
+
+(* A default set of options used for invoking MathKernel inequality
+   decision methods *)
+
+val mk_default_options =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = true,
+      CAD = true,
+      CAD_Default_Precision = 30.103,
+      CAD_Sort_Variables = true,
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = true,
+      Groebner_CAD = true,
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = true,
+      LW_Preprocessor = O_Automatic,
+      Project_Algebraic = O_Automatic,
+      Prove_Multiplicities = O_Automatic,
+      Quadratic_QE = O_Automatic,
+      QVS_Preprocessor = O_False,
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = false};
+
+(* Active Mathematica inequality decision method configuration *)
+
+val mk_active_options = ref mk_default_options;
+
+(* Time limit for each Mathematica decision.  Note that this is on a
+   `per decision' basis.  A limit of Time.zeroTime means there is no
+   limit. *)
+
+val mk_decision_time_limit = ref Time.zeroTime;
 
 (* Note that when interacting with Mathematica's MathKernel, we need
    to always wrap function calls with the Mathematica function
@@ -92,9 +161,20 @@ datatype m_tm = Int of int
 	      | Plus of m_tm list
 	      | Times of m_tm list
 	      | Power of m_tm * int
-	      | Rational of int * int;
+	      | Rational of int * int
+	      | Sin of m_tm
+	      | Cos of m_tm
+	      | Cosh of m_tm
+	      | Abs of m_tm
+	      | Log of m_tm
+	      | Tan of m_tm
+	      | Sqrt of m_tm
+	      | ArcTan of m_tm
+	      | ArcSin of m_tm
+	      | Exp of m_tm
+	      | UnaryMinus of m_tm;
 
-datatype m_fm = Tm of m_tm | True | False;
+datatype m_fm = Tm of m_tm | True | False | Aborted;
 
 (* Exception for non-parsing *)
 
@@ -146,7 +226,7 @@ and parse_m_tm' l =
 	     SOME i => (Int i, r)
 	   | NONE => 
 	     if List.all alpha_num (explode x) then (Var x, r)
-	     else raise MATHEMATICA_PARSING "bad expression");
+	     else raise MATHEMATICA_PARSING ("bad expression: " ^ (String.concatWith " " l)));
 
 (* Parse a lex'd representation of a Mathematica FullForm term into
    our internal m_tm syntax tree. *)
@@ -160,6 +240,7 @@ fun parse_m_fm l =
 	[] => raise MATHEMATICA_PARSING "expected non-empty token list"
       | ["True"] => True
       | ["False"] => False
+      | ["$", "Aborted"] => Aborted
       | _ => Tm (parse_m_tm l);
 
 (* Given a string representation of a Mathematica term, construct a
@@ -217,6 +298,18 @@ fun m_tm_of_mt_tm t exact_pi =
 				       (m_tm_of_mt_tm y exact_pi)]
       | Term.Fn ("*", [x, y]) => Times [(m_tm_of_mt_tm x exact_pi), 
 					(m_tm_of_mt_tm y exact_pi)]
+      | Term.Fn ("/", [x, y]) => Times [(m_tm_of_mt_tm x exact_pi),
+					Power ((m_tm_of_mt_tm y exact_pi), ~1)]
+      | Term.Fn ("sin", [x]) => Sin (m_tm_of_mt_tm x exact_pi)
+      | Term.Fn ("cos", [x]) => Cos (m_tm_of_mt_tm x exact_pi)
+      | Term.Fn ("cosh", [x]) => Cosh (m_tm_of_mt_tm x exact_pi)
+      | Term.Fn ("abs", [x]) => Abs (m_tm_of_mt_tm x exact_pi)
+      | Term.Fn ("ln", [x]) => Log (m_tm_of_mt_tm x exact_pi)
+      | Term.Fn ("tan", [x]) => Tan (m_tm_of_mt_tm x exact_pi)
+      | Term.Fn ("sqrt", [x]) => Sqrt (m_tm_of_mt_tm x exact_pi)
+      | Term.Fn ("arctan", [x]) => ArcTan (m_tm_of_mt_tm x exact_pi)
+      | Term.Fn ("arcsin", [x]) => ArcSin (m_tm_of_mt_tm x exact_pi)
+      | Term.Fn ("exp", [x]) => Exp (m_tm_of_mt_tm x exact_pi)
       | Term.Fn ("^", [x, Term.Rat y]) => 
 	let val (p, q) = Rat.quotient_of_rat y
 	in if (q = 1) then Power (m_tm_of_mt_tm x exact_pi, p)
@@ -239,6 +332,16 @@ fun m_tm_to_str t =
 	 | Plus [x, y] => "Plus[" ^ m_tm_to_str x ^ ", " ^ m_tm_to_str y ^ "]"
 	 | Times [x, y] => "Times[" ^ m_tm_to_str x ^ ", " ^ m_tm_to_str y ^ "]"
 	 | Power (x, y) => "Power[" ^ m_tm_to_str x ^ ", " ^ int_to_str y ^ "]"
+	 | Sin x => "Sin[" ^ m_tm_to_str x ^ "]"
+	 | Cos x => "Cos[" ^ m_tm_to_str x ^ "]"
+	 | Cosh x => "Cosh[" ^ m_tm_to_str x ^ "]"
+	 | Abs x => "Abs[" ^ m_tm_to_str x ^ "]"
+	 | Log x => "Log[" ^ m_tm_to_str x ^ "]"
+	 | Tan x => "Tan[" ^ m_tm_to_str x ^ "]"
+	 | Sqrt x => "Sqrt[" ^ m_tm_to_str x ^ "]"
+	 | ArcTan x => "ArcTan[" ^ m_tm_to_str x ^ "]"
+	 | ArcSin x => "ArcSin[" ^ m_tm_to_str x ^ "]"
+	 | Exp x => "Exp[" ^ m_tm_to_str x ^ "]"
 	 | _ => raise MATHEMATICA_PARSING "cannot convert Mathematica tm to string"
     end;
 
@@ -247,15 +350,30 @@ fun m_tm_to_str t =
 
 fun mt_tm_to_m_tm_str t exact_pi = m_tm_to_str (m_tm_of_mt_tm t exact_pi);
 
-(* Open a Mathematica MathKernel process.  Note that unlike with
-   QepcadB, we need to use StreamIO here.  We are only able to reuse a
-   little bit of code from QepcadB.sml (this reuse happens with the
-   closing and most of the opening of the MK proc), as reading and
-   writing for us is quite different due to the use of StreamIO.
-   Also, opening an MK proc requires we do a bit of handshaking. *)
+(* Open a Mathematica MathKernel process.  
+   As of September 27th, 2011, we now have our own line-based REPL for Mathematica.
+   This makes interacting with Mathematica *much* more efficient!  
+
+   The following note is then deprecated, but left here for historical
+   reasons:
+   
+   Note that unlike with QepcadB, we need to use StreamIO here.  We
+   are only able to reuse a little bit of code from QepcadB.sml (this
+   reuse happens with the closing and most of the opening of the MK
+   proc), as reading and writing for us is quite different due to the
+   use of StreamIO.  Also, opening an MK proc requires we do a bit of
+   handshaking. *)
+
+
+(* Old mk_proc for when StreamIO was required 
 
 val mk_proc = ref (NONE : ((TextIO.instream, TextIO.outstream) Unix.proc 
 			   * TextIO.StreamIO.instream * TextIO.StreamIO.outstream) option);
+
+*)
+
+val mk_proc = ref (NONE : ((TextIO.instream, TextIO.outstream) Unix.proc 
+			   * TextIO.instream * TextIO.outstream) option);
 
 (* Update the MK instream to a new value (used for applicative I/O) *)
 
@@ -270,7 +388,7 @@ fun update_mk_is new_is =
    and testing this module in the SML toplevel. *)
 
 val mk_hc_bin = "/Applications/Mathematica.app/Contents/MacOS/MathKernel";
-val use_mk_hc_bin = ref true; (* <- Change to false when building MT binaries *)
+val use_mk_hc_bin = ref false; (* <- Should be false when building MT binaries *)
 
 fun string_of_signal s =
     if s = Posix.Signal.hup then "Hangup"
@@ -323,6 +441,21 @@ fun mk_os () =
 	SOME (_, _, z) => SOME z
       | NONE => NONE;
 
+(* Finally, with our own custom Mathematica REPL, we can now do
+   QepcadB-style line-based reading and writing! *)
+
+fun stream_strings_until_prompt is prompt_str acc =
+    case mk_is() of 
+	SOME is => (case TextIO.inputLine is of
+			NONE => raise Useful.Error "Mathematica has unexpectedly terminated"
+		      | SOME line => 
+			(Useful.chatting 3 andalso Useful.chat ("MathKernel: " ^ line);
+			 if String.isSubstring prompt_str line 
+			 then  List.rev acc
+			 else stream_strings_until_prompt is prompt_str (line :: acc)))
+      | NONE => raise Useful.Error "No MathKernel process yet spawned.";
+
+(* Deprecated StreamIO read and write functions: 
 (* Read as many chars as possible from mk_proc (for now, up to 10,000) *)
 
 local open TextIO.StreamIO in
@@ -366,6 +499,54 @@ fun block_until_read' s c =
       | NONE => block_until_read' s c;
 
 fun block_until_read s = block_until_read' s "";
+*)
+
+(* Write a line to mk_proc *)
+
+fun mk_writeln (s) = 
+    case mk_os() of 
+	SOME os => TextIO.output (os, (s ^ "\n"))
+      | NONE => raise Useful.Error "No MathKernel process spawned.";
+
+(* Make Mathematica inequality options string *)
+
+fun mk_opt_str (opt_rec : mk_opts) = 
+    let val mk_bool_str = (fn x => if x then "True" else "False")
+	val mk_tfa_str = (fn x => case x of
+				      O_True => "True"
+				    | O_False => "False"
+				    | O_Automatic => "Automatic")
+    in
+	String.concat["SetSystemOptions[\"InequalitySolvingOptions\" -> {",
+		      "\"ARSDecision\" -> ", (mk_bool_str (#ARS_Decision opt_rec)), ", ",
+		      "\"BrownProjection\" -> ", (mk_bool_str (#Brown_Projection opt_rec)), ", ",
+		      "\"CAD\" -> ", (mk_bool_str (#CAD opt_rec)), ", ",
+		      "\"CADDefaultPrecision\" -> ", (Real.toString (#CAD_Default_Precision opt_rec)), ", ",
+		      "\"CADSortVariables\" -> ", (mk_bool_str (#CAD_Sort_Variables opt_rec)), ", ",
+		      (* "\"ContinuedFractionRootIsolation\" -> True, ", *)
+		      "\"EquationalConstraintsCAD\" -> ", (mk_tfa_str (#Equational_Constraints_CAD opt_rec)), ", ",
+		      "\"FGLMBasisConversion\" -> ", (mk_bool_str (#FGLM_Basis_Conversion opt_rec)), ", ",
+		      "\"FGLMElimination\" -> ", (mk_tfa_str (#FGLM_Elimination opt_rec)), ", ",
+		      "\"GenericCAD\" -> ", (mk_bool_str (#Generic_CAD opt_rec)), ", ",
+		      "\"GroebnerCAD\" -> ", (mk_bool_str (#Groebner_CAD opt_rec)), ", ",
+		      "\"LinearDecisionMethodCrossovers\" -> {0,30,20}, ",
+		      "\"LinearEquations\" -> ", (mk_bool_str (#Linear_Equations opt_rec)), ", ",
+		      "\"LinearQE\" -> ", (mk_tfa_str (#Linear_QE opt_rec)), ", ",
+		      "\"LWDecision\" -> ", (mk_bool_str (#LW_Decision opt_rec)), ", ",
+		      "\"LWPreprocessor\" -> ", (mk_tfa_str (#LW_Preprocessor opt_rec)), ", ",
+		      "\"ProjectAlgebraic\" -> ", (mk_tfa_str (#Project_Algebraic opt_rec)), ", ",
+		      "\"ProveMultiplicities\" -> ", (mk_tfa_str (#Prove_Multiplicities opt_rec)), ", ",
+		      "\"QuadraticQE\" -> ", (mk_tfa_str (#Quadratic_QE opt_rec)), ", ",
+		      "\"QVSPreprocessor\" -> ", (mk_tfa_str (#QVS_Preprocessor opt_rec)), ", ",
+		      "\"ReducePowers\" -> ", (mk_bool_str (#Reduce_Powers opt_rec)), ", ",
+		      "\"RootReduced\" -> ", (mk_bool_str (#Root_Reduced opt_rec)), ", ",
+		      "\"Simplex\" -> ", (mk_bool_str (#Simplex opt_rec)), ", ",
+		      "\"ThreadOr\" -> ", (mk_bool_str (#Thread_Or opt_rec)), ", ",
+		      (* No internal comma after the final setting! *)
+		      "\"ZengDecision\" -> ", (mk_bool_str (#Zeng_Decision opt_rec)), 
+		      "}]"]
+    end;
+
 
 (* A simple handshaking function.  This should be run immediately
    after opening up an MK process.  It just does a simple check to
@@ -375,10 +556,15 @@ fun block_until_read s = block_until_read' s "";
    '...' being numbers. *)
 
 fun mk_handshake () =
-    (mk_read();
-     mk_writeln ("SetSystemOptions[\"InequalitySolvingOptions\" -> {\"QVSPreprocessor\" -> False, \"GenericCAD\" -> True, \"CAD\" -> True, \"LinearQE\" -> True, \"Simplex\" -> True, \"ZengDecision\" -> False, \"ARSDecision\" -> False}]");
-     mk_writeln ("FullForm[1+1]");
-     block_until_read "FullForm= 2\n\nIn[3]:= ");
+    ( mk_writeln (mk_opt_str (!mk_active_options));
+      mk_writeln ("InitTime = TimeUsed[]");
+      
+      (* mk_writeln ("FullForm[1+1]");
+      block_until_read "FullForm= 2\n\nIn[4]:= " *)
+      
+      (*** Setup our custom Mathematica REPL so we can use line-based I/O ***)
+      mk_writeln ("While[True, NV = Input[\"InMT>\\n\"]; Print[NV]; If[NV == Quit, Quit[]]]")
+    );
 
 (* Open a MathKernel process and setup the global mk_proc with I/O streams *)
 
@@ -386,17 +572,18 @@ fun mk_open() = case !mk_proc of
     SOME pio => pio
   | NONE =>
     let val mk_bin_str = if !use_mk_hc_bin then mk_hc_bin 
-			 else case OS.Process.getEnv"MATH_KERNEL_BIN" of
-				  NONE => Useful.die ("Environment variable MATH_KERNEL_BIN must " ^ 
+			 else case OS.Process.getEnv"MK" of
+				  NONE => Useful.die ("Environment variable MK must " ^ 
 						      "point to Mathematica MathKernel binary")
 				| SOME s => s
 	val proc = Unix.execute(mk_bin_str, ["-noinit"]) : (TextIO.instream, TextIO.outstream) Unix.proc
 	val (instr, outstr) = Unix.streamsOf proc
-	val (instr', outstr') = (TextIO.getInstream instr, TextIO.getOutstream outstr)
+	(* val (instr', outstr') = (TextIO.getInstream instr, TextIO.getOutstream outstr) *)
     in 
-      	mk_proc := SOME (proc, instr', outstr');
+      	mk_proc := SOME (proc, instr, outstr);
 	mk_handshake();
-	(proc, instr', outstr')
+	stream_strings_until_prompt instr "InMT>" [];
+	(proc, instr, outstr)
     end;
 
 (* Extract result token list from Mathematica:
@@ -410,6 +597,7 @@ fun mk_open() = case !mk_proc of
    "Power[Plus[-1, x], 2]".  We also do some checks to ensure we are
    interpreting the string correctly. *)
 
+(*
 local open List in
 
 fun take_between' l from to sub_l count =
@@ -425,6 +613,7 @@ fun take_between l from to =
     
 fun mk_result_tokens () =
     let val s = block_until_read ":= " 
+ (*	val _ = print ("\nread: " ^ s) *)
 	val l = lex (explode s)
 	val len_l = length l
     in 
@@ -436,6 +625,31 @@ fun mk_result_tokens () =
 	    SOME (take_between l 8 (len_l - 7))
 	else NONE
     end;
+*)
+
+(* September 27, 2011: New machinery for interfacing with
+   Mathematica more efficiently, based upon our own Mathematica
+   REPL which adds carriage returns after input prompt. 
+   This makes it so that we need not do our own blocking via
+   readStream.
+
+   Our Mathematica REPL is as follows:
+
+   While[True, NV = Input["In>\n"]; 
+               Print[NV]
+               If[NV == Quit, 
+                  Quit[]]]
+ *)
+
+fun mk_result_tokens () =
+    case mk_is() of
+	SOME is => 
+	let val s = stream_strings_until_prompt is "InMT>" []
+	    val s' = String.concat s
+	    (* val _ = print ("Read: " ^ s' ^ "\n") *)
+	    val l = lex (explode s')
+	in SOME l end
+      | NONE => NONE;
 
 (* Send a command string to MK and parse back the result.
    We use the m_fm parser, so this works for also QE results. *)
@@ -544,7 +758,7 @@ fun mk_s_cad _ _ Formula.False _ = true
 	case m_fm_of_mk_exec_str ("FullForm[" ^ (mk_cad_str xvars [] fm exact_pi) ^ "]") of
 	    SOME False => true
 	  | SOME True => false
-	  | _ => raise Useful.Error "Do not understand Mathematica CAD result"
+	  | _ => false
     end
   | mk_s_cad _ uvars _ exact_pi = 
     raise Useful.Error "Universal quantifiers not yet supported with Mathematica CAD";
@@ -560,33 +774,36 @@ fun mk_s_resolve _ _ Formula.False _ = true
  (*	val _ = print ("\n\n*****\n\nSending to Mathematica: \n" 
 		       ^ (mk_resolve_str xvars [] fm exact_pi) ^ "\n*****\n\n.")  *)
     in	
-	case m_fm_of_mk_exec_str ("FullForm[" ^ (mk_resolve_str xvars [] fm exact_pi) ^ "]") of
+	case m_fm_of_mk_exec_str 
+		 (if Time.>(!mk_decision_time_limit, Time.zeroTime) then 
+		      ("TimeConstrained[FullForm[" ^ (mk_resolve_str xvars [] fm exact_pi) ^ "]," 
+		       ^ (Time.toString (!mk_decision_time_limit)) ^ "]") 
+		  else ("FullForm[" ^ (mk_resolve_str xvars [] fm exact_pi) ^ "]"))
+	 of
 	    SOME False => true
 	  | SOME True => false
-	  | _ => raise Useful.Error "Do not understand Mathematica CAD result"
+	  | _ => false
     end
   | mk_s_resolve _ uvars _ exact_pi = 
     raise Useful.Error "Universal quantifiers not yet supported with Mathematica Resolve";
-
 
 (* Get total CPU time from Mathematica process *)
 
 fun mk_cpu_time() =
     case mk_is() of
-	SOME _ => let val _ = mk_writeln("FullForm[TimeUsed[]]")
+	SOME _ => let val _ = mk_writeln("FullForm[Chop[TimeUsed[] - InitTime, 0.0001]]")
 		      val t_toks = mk_result_tokens()
 		  (* t_toks of the form SOME ["NNNN", ".", "NNNNN", "`"] *)
 		  in 
 		      case t_toks of
-			  SOME [l, ".", r, "`"] =>
+			  SOME ["0"] => Time.fromReal 0.0
+			| SOME [l, ".", r, "`"] =>
 			  (case Real.fromString (l ^ "." ^ r) of
 			       SOME r => Time.fromReal r
-			     | NONE => raise MATHEMATICA_PARSING "Cannot parse CPU time used")
-			| _ => raise MATHEMATICA_PARSING "Cannot parse CPU time used"
+			     | NONE => raise MATHEMATICA_PARSING ("Cannot parse CPU time used:"))
+			| _ => raise MATHEMATICA_PARSING "Cannot parse CPU time used:"
 		  end
       | NONE => raise MATHEMATICA_PARSING "MathKernel process unexpectedly closed";
-
- end;
 
 (* Convert a top-level TPTP conjecture (list of clauses) to
    Mathematica formula suitable for Reduce[]. *)
@@ -595,51 +812,82 @@ fun conj_to_fm (c::[]) = LiteralSet.disjoin c
   | conj_to_fm [] = Formula.True
   | conj_to_fm (c::cs) = Formula.And ((LiteralSet.disjoin c),
 				      conj_to_fm cs);
-fun st_to_m_str f =
+fun st_to_m_str f exact_pi =
     case f of
-	Term.Fn ("sin", [x]) => "Sin[" ^ (st_to_m_str x) ^ "]"
-      | Term.Fn ("sinh", [x]) => "Sinh[" ^ (st_to_m_str x) ^ "]"
-      | Term.Fn ("cos", [x]) => "Cos[" ^ (st_to_m_str x) ^ "]"
-      | Term.Fn ("cosh", [x]) => "Cosh[" ^ (st_to_m_str x) ^ "]"
-      | Term.Fn ("abs", [x]) => "Abs[" ^ (st_to_m_str x) ^ "]"
-      | Term.Fn ("ln", [x]) => "Log[" ^ (st_to_m_str x) ^ "]"
-      | Term.Fn ("tan", [x]) => "Tan[" ^ (st_to_m_str x) ^ "]"
-      | Term.Fn ("sqrt", [x]) => "Sqrt[" ^ (st_to_m_str x) ^ "]"
-      | Term.Fn ("arctan", [x]) => "ArcTan[" ^ (st_to_m_str x) ^ "]"
-      | Term.Fn ("exp", [x]) => "Exp[" ^ (st_to_m_str x) ^ "]"
-      | Term.Fn ("+", [x,y]) => "(" ^ (st_to_m_str x) ^ " + " ^ (st_to_m_str y) ^ ")"
-      | Term.Fn ("-", [x,y]) => "(" ^ (st_to_m_str x) ^ " - " ^ (st_to_m_str y) ^ ")"
-      | Term.Fn ("-", [x]) => "(-" ^ (st_to_m_str x) ^ ")"
-      | Term.Fn ("*", [x,y]) => "(" ^ (st_to_m_str x) ^ " * " ^ (st_to_m_str y) ^ ")"
-      | Term.Fn ("/", [x,y]) => "(" ^ (st_to_m_str x) ^ " / " ^ (st_to_m_str y) ^ ")"
-      | Term.Fn ("^", [x,n]) => "(" ^ (st_to_m_str x) ^ ")^" ^ (st_to_m_str n) ^ " "
+	Term.Fn ("sin", [x]) => "Sin[" ^ (st_to_m_str x exact_pi) ^ "]"
+      | Term.Fn ("sinh", [x]) => "Sinh[" ^ (st_to_m_str x exact_pi) ^ "]"
+      | Term.Fn ("cos", [x]) => "Cos[" ^ (st_to_m_str x exact_pi) ^ "]"
+      | Term.Fn ("cosh", [x]) => "Cosh[" ^ (st_to_m_str x exact_pi) ^ "]"
+      | Term.Fn ("abs", [x]) => "Abs[" ^ (st_to_m_str x exact_pi) ^ "]"
+      | Term.Fn ("ln", [x]) => "Log[" ^ (st_to_m_str x exact_pi) ^ "]"
+      | Term.Fn ("tan", [x]) => "Tan[" ^ (st_to_m_str x exact_pi) ^ "]"
+      | Term.Fn ("sqrt", [x]) => "Sqrt[" ^ (st_to_m_str x exact_pi) ^ "]"
+      | Term.Fn ("arctan", [x]) => "ArcTan[" ^ (st_to_m_str x exact_pi) ^ "]"
+      | Term.Fn ("arcsin", [x]) => "ArcSin[" ^ (st_to_m_str x exact_pi) ^ "]"
+      | Term.Fn ("exp", [x]) => "Exp[" ^ (st_to_m_str x exact_pi) ^ "]"
+      | Term.Fn ("+", [x,y]) => "(" ^ (st_to_m_str x exact_pi) ^ " + " ^ (st_to_m_str y exact_pi) ^ ")"
+      | Term.Fn ("-", [x,y]) => "(" ^ (st_to_m_str x exact_pi) ^ " - " ^ (st_to_m_str y exact_pi) ^ ")"
+      | Term.Fn ("-", [x]) => "(-" ^ (st_to_m_str x exact_pi) ^ ")"
+      | Term.Fn ("*", [x,y]) => "(" ^ (st_to_m_str x exact_pi) ^ " * " ^ (st_to_m_str y exact_pi) ^ ")"
+      | Term.Fn ("/", [x,y]) => "(" ^ (st_to_m_str x exact_pi) ^ " / " ^ (st_to_m_str y exact_pi) ^ ")"
+      | Term.Fn ("^", [x,n]) => "(" ^ (st_to_m_str x exact_pi) ^ ")^" ^ (st_to_m_str n exact_pi) ^ " "
       | Term.Rat x => Rat.toString x
-      | Term.Fn ("pi", []) => "Pi"
+      | Term.Fn ("pi", []) => if exact_pi then "Pi" else "pi"
       | Term.Fn (v, []) => v
+      | Term.Var v => Common.varname v
       | _ => raise Useful.die ("Mathematica - Do not understand: " ^ (Term.toString f));
 
-fun sf_to_m_str f = 
+fun sf_to_m_str f exact_pi = 
     case f of 
 	Formula.True => "True"
       | Formula.False => "False"
       | Formula.And (p, q) =>
-	(sf_to_m_str p) ^ " && " ^ (sf_to_m_str q)
+	(sf_to_m_str p exact_pi) ^ " && " ^ (sf_to_m_str q exact_pi)
       | Formula.Or (p, q) =>
-	"(" ^ (sf_to_m_str p) ^ " || " ^ (sf_to_m_str q) ^ ")"
-      | Formula.Atom ("=", [x,y]) => "(" ^ (st_to_m_str x) ^ " == " ^ (st_to_m_str y) ^ ")"
-      | Formula.Atom (">", [x,y]) => "(" ^ (st_to_m_str x) ^ " > " ^ (st_to_m_str y) ^ ")"
-      | Formula.Atom (">=", [x,y]) => "(" ^ (st_to_m_str x) ^ " >= " ^ (st_to_m_str y) ^ ")"		
-      | Formula.Atom ("<=", [x,y]) => "(" ^ (st_to_m_str x) ^ " <= " ^ (st_to_m_str y) ^ ")"
-      | Formula.Atom ("<", [x,y]) => "(" ^ (st_to_m_str x) ^ " < " ^ (st_to_m_str y) ^ ")"
+	"(" ^ (sf_to_m_str p exact_pi) ^ " || " ^ (sf_to_m_str q exact_pi) ^ ")"
+      | Formula.Atom ("=", [x,y]) => "(" ^ (st_to_m_str x exact_pi) ^ " == " ^ (st_to_m_str y exact_pi) ^ ")"
+      | Formula.Atom (">", [x,y]) => "(" ^ (st_to_m_str x exact_pi) ^ " > " ^ (st_to_m_str y exact_pi) ^ ")"
+      | Formula.Atom (">=", [x,y]) => "(" ^ (st_to_m_str x exact_pi) ^ " >= " ^ (st_to_m_str y exact_pi) ^ ")"		
+      | Formula.Atom ("<=", [x,y]) => "(" ^ (st_to_m_str x exact_pi) ^ " <= " ^ (st_to_m_str y exact_pi) ^ ")"
+      | Formula.Atom ("<", [x,y]) => "(" ^ (st_to_m_str x exact_pi) ^ " < " ^ (st_to_m_str y exact_pi) ^ ")"
       | Formula.Not (Formula.Atom ("<=", [x,y])) =>
-	"(" ^ (st_to_m_str x) ^ " > " ^ (st_to_m_str y) ^ ")"
-      | Formula.Not a => "!(" ^ (sf_to_m_str a) ^ ")"
+	"(" ^ (st_to_m_str x exact_pi) ^ " > " ^ (st_to_m_str y exact_pi) ^ ")"
+      | Formula.Not a => "!(" ^ (sf_to_m_str a exact_pi) ^ ")"
       | _ => raise Useful.die ("Mathematica - Do not understand: " ^ (Formula.toString f));
 
-  
-fun conj_to_m_reduce conj =
-    "TimeConstrained[Reduce[Exists[{}, " ^ (sf_to_m_str (conj_to_fm conj))
+fun conj_to_m_reduce conj exact_pi =
+    "TimeConstrained[Reduce[Exists[{}, " ^ (sf_to_m_str (conj_to_fm conj) exact_pi)
     ^ "], Reals], 10]";
+
+fun mk_taut_reduce_str xvars fm exact_pi =
+    String.concat ["Reduce[Exists[{", (String.concatWith "," xvars), "}, ", 
+		   (sf_to_m_str fm exact_pi), "]]"];
+
+(* Given an RCF+special function *sentence*, run Mathematica's REDUCE
+   function upon it, returning true iff Mathematica says the sentence
+   is FALSE.  We use this for tautology checking.  *)
+
+fun mk_s_taut_reduce _ Formula.False _ = true
+  | mk_s_taut_reduce _ Formula.True _ = false
+  | mk_s_taut_reduce [] _ _ = false (* No variables *)
+  | mk_s_taut_reduce xvars fm exact_pi =
+    let val _ = mk_open() 
+    (* val _ = print ("\n\n*****\n\nSending to Mathematica for Tautology checking: \n" 
+		      ^ (mk_taut_reduce_str xvars fm false) ^ "\n*****\n\n.")  *)
+    in	
+	case m_fm_of_mk_exec_str 
+		 (if Time.>(!mk_decision_time_limit, Time.zeroTime) 
+		  then ("TimeConstrained[FullForm[" ^ 
+			(mk_taut_reduce_str xvars fm false) ^ "]," 
+			^ (Time.toString (!mk_decision_time_limit)) ^ "]")
+		  else ("FullForm[" ^
+			(mk_taut_reduce_str xvars fm false) ^ "]"))
+	 of
+	    SOME False => ( (* print ("\n                  !!! Mathematica eliminated tautologous clause !!!\n"); *)
+			  true)
+	  | SOME True => false
+	  | _ => false
+    end;
 
 end;
 

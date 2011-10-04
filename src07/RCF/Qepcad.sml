@@ -36,7 +36,7 @@ fun qepcad_abs_term t =
   | Term.Fn("/", _) => t
   | Term.Fn("^",[t1,t2]) => if Poly.is_natural t2 then Term.Fn("^", [qepcad_abs_term t1, t2]) 
                             else qepcad_pn_term t
-  | Term.Fn(f,args) => if mem f Poly.algebraic_ops then Term.Fn(f, map qepcad_abs_term args) 
+  | Term.Fn(f,args) => if mem f (!Poly.algebraic_ops) then Term.Fn(f, map qepcad_abs_term args) 
                        else qepcad_pn_term t;
 
 local open Formula

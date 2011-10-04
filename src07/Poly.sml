@@ -339,7 +339,22 @@ fun simplify_Atom (fname, args) =
        else map (make_eqzero_atom o arith_simplify_term) divs)  
   end;
 
-val algebraic_ops = ["*","+","-"];
+(* GOP: Modified to be a ref and allow extension. *)
+
+val algebraic_ops = ref ["*","+","-"];
+
+(* Make each op in a list of ops algebraic *)
+
+fun make_algebraic [] = ()
+  | make_algebraic (x :: xs) = 
+    (algebraic_ops := (x :: !algebraic_ops);
+     make_algebraic xs);
+
+(* Remove a (list of op)'s algebraic statuses *)
+
+fun make_non_algebraic l =
+    algebraic_ops := 
+    List.filter (fn x => not(List.exists (fn y => (x = y)) l)) (!algebraic_ops);
 
 (*if gnd = true, term must be ground as well as algebraic*)
 fun is_algebraic gnd = 
@@ -347,7 +362,7 @@ fun is_algebraic gnd =
 	| algeb (Rat _) = true 
 	| algeb (Fn (_,[])) = true   (*Skolem var*)
 	| algeb (Fn ("^",[t,u])) = algeb t andalso is_natural u
-	| algeb (Fn (f,args)) = mem f algebraic_ops andalso List.all algeb args
+	| algeb (Fn (f,args)) = mem f (!algebraic_ops) andalso List.all algeb args
   in algeb end;
   
 fun is_algebraic_literal gnd (_, (a,ts)) = 

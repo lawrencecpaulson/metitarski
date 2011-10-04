@@ -1,6 +1,6 @@
-(* -------------------------------------------------------------------------- *)
-(* Analysis of RCF formulas using decision methods (QEPCAD, Mathematica, ICP) *)
-(* -------------------------------------------------------------------------- *)
+(* --------------------------------------------------------------------------- *)
+(* Analysis of RCF+ formulas using decision methods (QEPCAD, Mathematica, ICP) *)
+(* --------------------------------------------------------------------------- *)
 
 signature RCF =
 sig
@@ -11,17 +11,26 @@ val close_with_time : bool -> unit;
 val extra_cpu_time : Time.time ref;
 val kill_in_progress : bool ref;
 
-datatype rcf_st = CAD_ONLY | ICP_THEN_CAD | ICP_ONLY;
-datatype cad_pt = QEPCAD | MATHEMATICA;
-type opts = {exact_pi : bool}; 
+val isArithTaut : LiteralSet.set -> bool;
 
-val set_rcf_strategy : rcf_st -> unit;
-val set_cad_proc : cad_pt -> unit;
+(* Glossary -- 
+
+   ADM:  Algebraic Decision Method,
+   EADM: External ADM. *)
+
+datatype adm_coop = EADM_ONLY | ICP_THEN_EADM | ICP_ONLY;
+datatype eadm = QEPCAD | MATHEMATICA;
+
+val set_adm_coop_method : adm_coop -> unit;
+val set_eadm : eadm -> unit;
+val set_d_time_limit : Time.time -> unit;
+val set_mk_active_options : Mathematica.mk_opts -> unit;
+
 val icp_enabled : unit -> bool;
 val cad_enabled : unit -> bool;
 
-val rcf_refuted_cad : int ref;
-val rcf_refuted_icp : int ref;
+val num_refuted_by_eadm : int ref;
+val num_refuted_by_icp : int ref;
 val proj_order : bool ref;
 val set_proj_order : bool -> unit;
 

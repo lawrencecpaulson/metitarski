@@ -160,19 +160,18 @@ in
       description = "switch CAD projection ordering off (default is on)",
       processor = beginOpt (enumOpt ["off","on"] endOpt)
                     (fn _ => fn s => RCF.set_proj_order (s="on"))},
-(* --------------- This enables polynomial ICP before CAD -------------- *)
+(* --------------- This enables polynomial ICP before EADM -------------- *)
      {switches = ["--icp_cad"], arguments = [],
-      description = "enable polynomial ICP before CAD",
-      processor = beginOpt endOpt (fn _  => RCF.set_rcf_strategy(RCF.ICP_THEN_CAD))},
-(* -------------- This enables only polynomial ICP, no CAD ------------- *)
+      description = "enable polynomial ICP before EADM",
+      processor = beginOpt endOpt (fn _  => RCF.set_adm_coop_method(RCF.ICP_THEN_EADM))},
+(* -------------- This enables only polynomial ICP, no EADM ------------- *)
      {switches = ["--icp"], arguments = [],
-      description = "enable only polynomial ICP, no CAD",
-      processor = beginOpt endOpt (fn _  => RCF.set_rcf_strategy(RCF.ICP_ONLY))},
-(* ------------------------------------------------------------------------ *)
-(* -------------- This enables Mathematica CAD instead of QepcadB --------- *)
+      description = "enable only polynomial ICP, no EADM",
+      processor = beginOpt endOpt (fn _  => RCF.set_adm_coop_method(RCF.ICP_ONLY))},
+(* ------- This enables Mathematica instead of QepcadB as the EADM -------- *)
      {switches = ["-m", "--mathematica"], arguments = [],
-      description = "(for Grant only right now) use Mathematica as RCF engine",
-      processor = beginOpt endOpt (fn _  => RCF.set_cad_proc(RCF.MATHEMATICA))},
+      description = "use Mathematica as EADM",
+      processor = beginOpt endOpt (fn _  => RCF.set_eadm(RCF.MATHEMATICA))},
      {switches = ["--unsafe_divisors"], arguments = [],
       description = "don't verify that divisors are nonzero",
       processor = beginOpt endOpt (fn _ => Poly.unsafe_divisors := true)},
@@ -231,11 +230,12 @@ exception Timeout;
   otherwise its runtime will appear to be zero.*)
 fun runtime_msg () =
   let val {utime,cutime, ...} = Posix.ProcEnv.times()
-      val rcf_time = Time.+(cutime, !RCF.extra_cpu_time)
+      val rcf_time = if Time.>(!RCF.extra_cpu_time, Time.zeroTime) then !RCF.extra_cpu_time
+		     else cutime
       val tot_utime = Time.+(utime, rcf_time)
   in  "Processor time: " ^
       Time.toString tot_utime ^ " = " ^
-      Time.toString utime ^ " (Metis) + " ^ Time.toString rcf_time ^ " (RCF)\n"
+      Time.toString utime ^ " (Metis) + " ^ (Time.toString rcf_time) ^ " (RCF)\n"
   end;
 
 (*Prevents the printing of multiple exit messages, caused by exceptions raised
@@ -689,8 +689,8 @@ in
   RCF.close_with_time false;
   print (runtime_msg());
   if RCF.icp_enabled() then
-      print ("# RCF formulas refuted by:  CAD = " ^ Int.toString(!RCF.rcf_refuted_cad)
-	     ^ ", ICP = " ^ Int.toString(!RCF.rcf_refuted_icp) ^ ".\n")
+      print ("# RCF+ formulas refuted by:  EADM = " ^ Int.toString(!RCF.num_refuted_by_eadm)
+	     ^ ", ICP = " ^ Int.toString(!RCF.num_refuted_by_icp) ^ ".\n")
   else ();
   print ("Maximum weight in proof search: " ^ Int.toString (Real.floor (!Waiting.maxweight_used)) ^ "\n");
   exit {message = NONE, usage = false, success = success}

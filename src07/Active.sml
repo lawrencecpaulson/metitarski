@@ -84,10 +84,16 @@ fun make_split (cl, (pol,atm), lits) =
       open Poly
   in 
       if is_special_function_term t then
-	List.mapPartial (new_split cl)
-	  [((pol, ("<=",[t, mk_quo(v,u)])) :: leLit(u,zero) :: lits),
-	   ((pol, ("<=",[mk_quo(v,u), t])) :: leLit(zero,u) :: lits),
-	   ((pol, ("<=",[zero,v])) :: Literal.negate (leLit(u,zero)) :: Literal.negate (leLit(zero,u)) :: lits)]
+	  let val branches = [((pol, ("<=",[t, mk_quo(v,u)])) :: leLit(u,zero) :: lits),
+			      ((pol, ("<=",[mk_quo(v,u), t])) :: leLit(zero,u) :: lits),
+			      ((pol, ("<=",[zero,v])) :: Literal.negate (leLit(u,zero)) :: Literal.negate (leLit(zero,u)) :: lits)]
+	      (* val branches' = List.filter (fn c => not (RCF.isArithTaut (LiteralSet.fromList c))) branches
+		 val branches'' = if (List.length branches' < 3) then branches' else branches *)
+	      val branches'' = branches
+(*	      val _ = if List.length branches'' < 3 then 
+			  print ("\n *** " ^ (Int.toString (3 - (List.length branches'))) 
+				 ^ " quotient splitting branch(es) eliminated.\n") else () *)
+	  in List.mapPartial (new_split cl) branches'' end
       else raise Bug "make_split: not elementary function"
   end;
 		   

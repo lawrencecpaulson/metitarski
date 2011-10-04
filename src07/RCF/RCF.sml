@@ -1,75 +1,95 @@
 (* ========================================================================= *)
-(* THE INTERFACE TO RCF PROOF PROCEDURES                                     *)
-(* Copyright (c) 2008 University of Cambridge, distributed under the GNU GPL version 2 *)
+(* THE INTERFACE TO EXTERNAL ALGEBRAIC DECISION METHODS / PROOF PROCEDURES   *)
+(* (c) 2011 University of Cambridge, distributed under the GNU GPL version 2 *)
 (* ========================================================================= *)
 
 structure RCF :> RCF =
 struct
 
-(* Datatype for ICP / CAD cooperation setting *)
-
-datatype rcf_st = CAD_ONLY | ICP_THEN_CAD | ICP_ONLY;
-
-(* Datatype for CAD procedure: Do we use QepcadB or Mathematica? *)
-
-datatype cad_pt = QEPCAD | MATHEMATICA;
-
-(* RCF option type *)
-
-type opts = {exact_pi : bool};
-
-val rcf_opts = ref {exact_pi = true,
-		    qvs_preprocess = true};
-
-val rcf_strategy = ref CAD_ONLY;
-
-val proj_order = ref true;
-
-val cad_proc = ref QEPCAD;
-
-val extra_cpu_time = ref (Time.fromReal 0.0);
-
-val kill_in_progress = ref false;
-
 open Useful;
 open Common;
 
-fun set_rcf_strategy (x) = 
-    (if ((x = ICP_THEN_CAD orelse x = ICP_ONLY) 
+(* Glossary -- 
+
+   ADM:  Algebraic Decision Method,
+   EADM: External ADM. *)
+
+(* Datatype for ADM / EADM cooperation setting. *)
+
+datatype adm_coop = EADM_ONLY | ICP_THEN_EADM | ICP_ONLY;
+
+(* Datatype for External Algebraic Decision Method;
+   Currently choices are between QepcadB and Mathematica. *)
+
+datatype eadm = QEPCAD | MATHEMATICA;
+
+val adm_coop_setting = ref EADM_ONLY;
+
+val proj_order = ref true;
+
+val eadm = ref QEPCAD;
+
+val extra_cpu_time = ref Time.zeroTime;
+
+val kill_in_progress = ref false;
+
+(* Set the time limit of each EADM decision call.
+   Note that this currently only affects Mathematica. *)
+
+fun set_d_time_limit t =
+    (Mathematica.mk_decision_time_limit := t);
+
+(* Set Mathematica active options record. *)
+
+fun set_mk_active_options opts =
+    (Mathematica.mk_active_options := opts);
+
+fun set_adm_coop_method (x) = 
+    (if ((x = ICP_THEN_EADM orelse x = ICP_ONLY) 
 	 andalso not(IntvlsFP.check_fp_rm_works())) then	 
 	 die "To use ICP, you must use Poly/ML version 5.4.1 or later."
      else
 	 case x of
-	     CAD_ONLY => chat "Enabled CAD only (no ICP).\n"
-	   | ICP_THEN_CAD => chat "Enabled ICP followed by CAD.\n"
-	   | ICP_ONLY => chat "Enabled ICP only (no CAD).\n";
-     rcf_strategy := x);
+	     EADM_ONLY => chat "Enabled EADM only (no ICP).\n"
+	   | ICP_THEN_EADM => chat "Enabled ICP followed by EADM.\n"
+	   | ICP_ONLY => chat "Enabled ICP only (no EADM).\n";
+     adm_coop_setting := x);
 
-fun set_cad_proc QEPCAD = (chat "Using QepcadB CAD.\n"; 
-			   cad_proc := QEPCAD)
-  | set_cad_proc MATHEMATICA = (chat ("Using Mathematica CAD (linear lw-qe = true, quadratic vts(@ R^6) = true, exact_pi = " 
-				      ^ (Bool.toString (#exact_pi (!rcf_opts))) ^ ").\n");
-				cad_proc := MATHEMATICA);
+fun set_eadm QEPCAD = (chatting 1 andalso chat "EADM := QepcadB.\n"; 
+		       eadm := QEPCAD)
+  | set_eadm MATHEMATICA = (chatting 1 andalso chat "EADM := Mathematica.\n";
+			    eadm := MATHEMATICA);
     
 fun icp_enabled () = 
-    !rcf_strategy = ICP_THEN_CAD orelse !rcf_strategy = ICP_ONLY;
+    !adm_coop_setting = ICP_THEN_EADM orelse !adm_coop_setting = ICP_ONLY;
+
+(* Is CAD enabled?  Note that the CAD procedure could be provided by
+   any number of EADM tools.  Some EADM tools which provide CAD may
+   have their CAD machinery disabled; this is possible with
+   Mathematica, for instance.  Currently, the following logic suffices
+   to determine whether or not CAD is enabled. *)
 
 fun cad_enabled () = 
-    !rcf_strategy = CAD_ONLY orelse !rcf_strategy = ICP_THEN_CAD;
+    (!adm_coop_setting = EADM_ONLY orelse !adm_coop_setting = ICP_THEN_EADM)
+    andalso 
+    (!eadm = QEPCAD orelse 
+     (!eadm = MATHEMATICA andalso (#CAD (!Mathematica.mk_active_options))));
 
 fun set_proj_order b = 
     (chatting 1 andalso chat ("CAD projection ordering := " ^ Bool.toString b);
      proj_order := b);
 
+fun mathematica_rcf () = !eadm = MATHEMATICA;
+
 val write_trace_file = false;
 
-(* Total number of RCF formulas refuted by CAD *)
+(* Total number of RCF+ formulas refuted by CAD *)
 
-val rcf_refuted_cad = ref 0;
+val num_refuted_by_eadm = ref 0;
 
-(* Total number of RCF formulas refuted by ICP *)
+(* Total number of RCF+ formulas refuted by ICP *)
 
-val rcf_refuted_icp = ref 0;
+val num_refuted_by_icp = ref 0;
 
 (* Attempt ICP on a formula: We return TRUE iff ICP refutes the formula. *)
 
@@ -81,7 +101,7 @@ fun try_icp fm =
 	 case result of
 	     BAP_EMPTY => (chatting 1 andalso 
 			   chat("\n\n\n*** Branch-and-prune ICP refuted an RCF formula! ***\n\n\n");
-			   rcf_refuted_icp := !rcf_refuted_icp + 1;
+			   num_refuted_by_icp := !num_refuted_by_icp + 1;
 			   true)
 	   | _ => false 
      end)
@@ -90,10 +110,10 @@ end;
 (* Call the activated CAD procedure: We return TRUE iff CAD refutes the formula. *)
 
 fun call_cad opn xvars uvars fm = 
-    if !cad_proc = QEPCAD then 
+    if !eadm = QEPCAD then 
 	Qepcad.call_qepcad' opn xvars uvars fm
     else (* Mathematica.mk_s_cad xvars uvars fm; *)
-	Mathematica.mk_s_resolve xvars uvars fm (#exact_pi (!rcf_opts));
+	Mathematica.mk_s_resolve xvars uvars fm false;
 
 fun non_label (_, (_,ts)) = not (null ts);
 
@@ -186,6 +206,7 @@ fun call_rcf_conj cl ths =
 	    (* spo: Should we compute a projection ordering? *)
 	    val spo = !proj_order andalso cad_enabled() andalso 
 		      null uvars andalso length xvars > 1
+		      andalso not(mathematica_rcf())
 	    val xvars' = if spo then CADProjO.proj_order_fm(fm) else xvars
 	    val _ = spo andalso chatting 2 andalso xvars <> xvars' andalso
 		    chat ("Default CAD projection order: " ^ string_tuple(xvars) ^ ", \n"
@@ -211,7 +232,7 @@ fun call_rcf_conj cl ths =
 
 fun close_with_time ignore_outcome =
     if cad_enabled() 
-    then case !cad_proc of
+    then case !eadm of
 	     QEPCAD => Qepcad.close_qepcad ignore_outcome
 	   | MATHEMATICA => if not(!kill_in_progress) then
 				let val mk_time = Mathematica.mk_cpu_time()
@@ -222,5 +243,22 @@ fun close_with_time ignore_outcome =
 			    else Mathematica.mk_close ignore_outcome
     else ();
 
+(* Is a literal's relation symbol `<='? *)
+
+fun is_lit_leq (_, ("<=", _)) = true
+  | is_lit_leq _ = false;
+
+(* Is a clause arithmetically tautologous?  We check this by
+   attempting to refute the (conjunctive) negation of the clause.
+   Note that we allow special functions in cl here! *)
+
+fun isArithTaut cl =
+    let val ncl = map Literal.negate (List.filter (is_lit_leq) (LiteralSet.toList cl))
+	val lits_ncl = LiteralSet.fromList ncl
+	val fm_vars = map varname (NameSet.toList (varsInLits lits_ncl))
+	val fm = simpkConj (map Literal.toFormula ncl)
+	val fm_skos = rev (NameSet.toList (Formula.freeSkos fm))
+	val xvars = (fm_skos @ fm_vars)	
+    in Mathematica.mk_s_taut_reduce xvars fm false end;
 		   
 end
