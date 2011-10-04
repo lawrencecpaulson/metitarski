@@ -78,7 +78,7 @@
  iii.  This brings up many interesting questions as to how, for
        instance, our approximate axioms for "sin" should be used when
        "sin" is being taken to be algebraic, and hence treated as the
-       ``actual'' mathematican Sin within Mathematica.
+       ``actual'' mathematical Sin within Mathematica.
  
 
 
