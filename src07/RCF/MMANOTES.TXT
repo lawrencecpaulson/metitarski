@@ -35,7 +35,7 @@
    i. When Mathematica is used, there are a number of ways in which
       its execution may be time constrained.
 
-  ii. We currently support a time limit on ``per decision'' basis.
+  ii. We currently support a time limit on a ``per decision'' basis.
       The value which handles this is 
  
         Mathematica.mk_decision_time_limit : Time.time ref.
