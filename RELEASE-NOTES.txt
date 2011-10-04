@@ -1,3 +1,7 @@
+* Additional problems (including PolyPaver benchmarks)
+
+* Mathematica can be used as external algebraic decision method
+
 * New parser with greatly improved error recovery. However, the syntax of cnf is now strictly enforced, so existing problems may need some additional parentheses.
 
 * Notation for intervals
