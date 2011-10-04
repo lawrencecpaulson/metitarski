@@ -1,0 +1,17 @@
+% Source: Jan Duracz and Michal Konecny
+
+fof(benchsqrt3d2, conjecture, 
+    ! [X,Y] : 
+    (
+            (1 <= X & X <= 2 & 
+             1 <= Y & Y <= 2 &
+             1 <= Z & Z <= 2)
+            =>
+            (sqrt(X * Y * Z) <= (sqrt(X) * sqrt(Y) * sqrt(Z))+(2^(-2)))
+    )).
+
+include('Axioms/general.ax').
+include('Axioms/sqrt-extended.ax').
+include('Axioms/sqrt-general.ax').
+include('Axioms/sqrt-lower.ax').
+include('Axioms/sqrt-upper.ax').

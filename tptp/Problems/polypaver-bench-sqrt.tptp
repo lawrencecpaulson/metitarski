@@ -1,0 +1,16 @@
+% Source: Jan Duracz and Michal Konecny
+
+fof(benchsqrt8, conjecture, 
+    ! [X,Y] : 
+    (
+            (1 <= X & X <= 2 & 
+             1 <= Y & Y <= 2)
+            =>
+            (sqrt(X * Y) <= (sqrt(X) * sqrt(Y))+(2^(-8)))
+    )).
+
+include('Axioms/general.ax').
+include('Axioms/sqrt-extended.ax').
+include('Axioms/sqrt-general.ax').
+include('Axioms/sqrt-lower.ax').
+include('Axioms/sqrt-upper.ax').
