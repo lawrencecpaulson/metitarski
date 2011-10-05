@@ -56,17 +56,18 @@
  IV - Extending the Set of ``Algebraic'' Operators
 
    i. Given a list of function symbols (strings) L, we can extend our
-      list of ``algebraic'' operators by each function symbol represented
-      in L.  
+      list of ``algebraic'' operators by each function symbol
+      represented in L.
 
-  ii. These ``algebraic'' symbols are then interpreted as the ``actual'' 
-      mathematical functions to which we ``wish'' them to correspond.  
-      (Note that this correspondence is indeed wishful thinking, as there 
-      exist uncountably many models of our axioms for "sin" in which the 
-      denotation of "sin" is not the actual Sin function!  But, if we set 
-      "sin" to be ``algebraic'' using make_algebraic, then "sin" will be  
-      interpreted as the ``actual'' Sin in Mathematica, i.e., taken to be
-      Sin of our intended model.)
+  ii. These ``algebraic'' symbols will then be interpreted in
+      Mathematica as the ``actual'' mathematical functions to which we
+      ``wish'' them to correspond.  (Note that this correspondence is
+      indeed wishful thinking, as there exist uncountably many models
+      of our axioms for "sin" in which the denotation of "sin" is not
+      the actual Sin function!  But, if we set "sin" to be
+      ``algebraic'' using make_algebraic, then "sin" will be
+      interpreted as the ``actual'' Sin in Mathematica, i.e., taken to
+      be Sin of our intended model.)
 
       Example:
         Poly.make_algebraic ["sin", "cos", "/"]
