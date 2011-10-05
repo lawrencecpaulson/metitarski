@@ -155,6 +155,12 @@
  
         RCF.set_mk_active_options : Mathematica.mk_opts -> unit.
 
+   v. For more information on these options, see:
+
+       http://reference.wolfram.com/mathematica/tutorial/RealPolynomialSystems.html
+
+
+
 
 
 
