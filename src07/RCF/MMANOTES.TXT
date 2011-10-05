@@ -25,7 +25,7 @@
       Currently, the choice is between Mathematica and QepcadB.  To
       make Mathematica the EADM, invoke:
      
-        RCF.set_eadm MATHEMATICA.
+        RCF.set_eadm RCF.MATHEMATICA.
 
 
 
