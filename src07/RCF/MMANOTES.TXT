@@ -1,5 +1,5 @@
 =========================================================================
-   Some Notes on a MetiTarski/Mathematica Connection  ::  04-Oct-2011
+   Some Notes on a MetiTarski/Mathematica Connection  ::  05-Oct-2011
 =========================================================================
 
  I - Setup
