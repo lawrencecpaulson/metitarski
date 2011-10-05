@@ -11,6 +11,7 @@ fof(atan_problem_2,conjecture, ! [T,S] : ((abs(T) > 0.01 & 0 <= S & S^2 = (9+T^2
 
 % SUPER SLOW, Processor time: 845.329 = 15.375 (Metis) + 829.954 (QEPCAD)
 % 2011-08-05: now including absolute value, same as atan-problem-2-weakest21
+% 2011-10-05: Provable using MetiTarski+Mathematica.
 
 include('Axioms/general.ax').
 include('Axioms/abs.ax').

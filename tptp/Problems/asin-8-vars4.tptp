@@ -6,6 +6,7 @@ fof(asin_8,conjecture, ! [X,S2,SP,SM] : ((0 < X & X < 1 & 0 < S2 & S2^2 = 2 & 0 
 % Journal of Inequalities and Applications (2008). doi:10.1155/2008/368275
 
 % With four variables, QEPCAD simply never returns.
+% 2011-10-05: Provable using MetiTarski+Mathematica.
 
 include('Axioms/general.ax').
 include('Axioms/asin-upper.ax').
