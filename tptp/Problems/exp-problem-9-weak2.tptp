@@ -2,7 +2,7 @@
 
 fof(exp_problem_9,conjecture, ! [X] : ((0 < X & X < 50) => (1 - exp(-2*X)) / (2*X*(1 - 2*exp(-X) + exp(-2*X))) - 1/(X^2) <= 1/12)).
 
-% Obtained from two-variable-problem-3 by identitying X=Y.
+% Obtained from two-variable-problem-3 by identifying X=Y.
 % 24-Nov-2010: made easier by expanding out (1-exp(-X))^2.
 
 % Source: Analytic Inequalities, D.S.Mitrinovic

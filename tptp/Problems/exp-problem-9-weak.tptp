@@ -1,9 +1,10 @@
 %----  Exp inequality
 
-fof(exp_problem_9,conjecture, ! [X] : (1 < X => (1 - exp(-2*X)) / (2*X*(1-exp(-X))^2) - 1/(X^2) <= 1/12 + 2.5*10^-3)).
+fof(exp_problem_9,conjecture, ! [X] : (5/6 < X => (1 - exp(-2*X)) / (2*X*(1-exp(-X))^2) - 1/(X^2) <= 1/12)).
 
-% Obtained from two-variable-problem-3 by identitying X=Y.
-% 18-Aug-2010: made easier by restricting the range of X away from 1.
+% Obtained from two-variable-problem-3 by identifying X=Y.
+% 2010-08-18: made easier by restricting the range of X away from 1.
+% 2011-10-05: made slightly harder. Can solve full version by including Axioms/exp-extended.ax
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.13: If 0 < x and 0 < y, then (1-e^(-x-y))/(x+y)(1-e^(-x))(1-e^(-y))-1/xy <= 1/12

@@ -2,7 +2,7 @@
 
 fof(exp_problem_9,conjecture, ! [X] : (0 < X => (1 - exp(-2*X)) / (2*X*(1-exp(-X))^2) - 1/(X^2) <= 1/12)).
 
-% Obtained from two-variable-problem-3 by identitying X=Y.
+% Obtained from two-variable-problem-3 by identifying X=Y.
 % Extremely sharp near zero, with an absolute difference of 1.39*10^(-5) for X = 0 .. .1
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
