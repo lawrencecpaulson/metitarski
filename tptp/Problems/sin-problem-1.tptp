@@ -6,7 +6,8 @@ fof(sin_problem_1,conjecture, ! [X] : ((abs(X) < pi/2 & X != 0) => 2/pi < sin(X)
 % 4.3.79 sin x/x > 2/pi (-pi/2 < x < pi/2)
 
 % Cannot work due to division by zero, so we exclude that point.
-% In fact the true difficulty is when abs(X) = pi/2, because then sin(X) / X = 2/pi.
+% Not provable: pi is not known exactly, and the inequality is sharp away from zero:
+%   sin(X)/X = 2/pi when abs(X) = pi/2.
 
 include('Axioms/general.ax').
 include('Axioms/abs.ax').
