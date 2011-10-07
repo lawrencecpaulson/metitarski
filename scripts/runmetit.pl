@@ -77,7 +77,7 @@ my $proofpresent=0;
 
 #MetiTarski has a time-limit option...
 #    but if it fails, this script checks both processor and clock time.
-my $timelimElapsed = 2*$timelim+5;
+my $timelimElapsed = 2*$timelim+15;
 
 #Signal handling
 $SIG{'HUP'} = 'IGNORE';
@@ -91,13 +91,21 @@ sub clean_up {
   exit;
 }
 
+#Insert a call to limitcmd provided that utility can be found
+chomp (my $limitcmd = `which timeout` || `which gtimeout`);
+if ($limitcmd) {
+  $limitcmd .= " $timelimElapsed ";
+} else {
+  $limitcmd = "";
+  print "[Unable to find the (g)timeout program. Consider installing GNU coreutils.]\n";
+}
+
 #Insert a call to Geoff Sutcliffe's TreeLimitedRun provided that utility can be found
 chomp (my $TreeLimitedRun = `which TreeLimitedRun`);
-my $limitcmd;
 if ($TreeLimitedRun) {
-  $limitcmd = "$TreeLimitedRun $timelim $timelimElapsed";
+  $limitcmd .= "$TreeLimitedRun $timelim $timelimElapsed";
 } else {
-  $limitcmd = "ulimit -S -t $timelim;";
+  $limitcmd .= "ulimit -S -t $timelim;";
   print "[Unable to find the TreeLimitedRun program. Will control CPU time using ulimit.]\n";
 }
 
@@ -110,8 +118,10 @@ my $manager = new Parallel::ForkManager( $maxthreads );
 
 foreach my $file (@ARGV) {
   my (@pathcomps)=split(/\//, $file);   #components of pathname: last is filename
-  my ($probname)=split(/\./, $pathcomps[-1]);   #problem name is filename minus extension
-  my $outcome = "UNKNOWN";  my $cputime=0;  my $qepcadtime=0;  my $wgt=0;
+  my (@fncomps)=split(/\./, $pathcomps[-1]);
+  pop (@fncomps);                       #delete filename extension
+  my ($probname)=join(".", @fncomps);    #problem name is filename minus extension
+  my $outcome = "UNKNOWN";  my $cputime=0;  my $rcftime=0;  my $wgt=0;
   #Re-use of an old temporary file from an aborted run
   my $entry = defined($oldtmpfile) ? `strings $oldtmpfile | grep '^$probname;'` : "";
   if ($entry =~ /[^;\s]+;[\w\s]+;[\d.]+;[\d.]+;[\d]+/) {
@@ -129,7 +139,7 @@ foreach my $file (@ARGV) {
       $outcome = "*satisfiable*" if (/status CounterSatisfiable/ || /status Satisfiable/);
       $outcome = "ERROR" if (/status \w*Error/ || /ERROR/);
       $cputime = "$1" if (/Processor time:\s+([0-9.]+)/);
-      $qepcadtime = "$1" if (/\s+([0-9.]+) \(QEPCAD\)/ || /\s+([0-9.]+) \(RCF\)/);
+      $rcftime = "$1" if (/\s+([0-9.]+) \(QEPCAD\)/ || /\s+([0-9.]+) \(RCF\)/);
       $wgt = $1 if (/Maximum weight in proof search:\s+([0-9]+)/);
       if (/SZS output start CNFRefutation/) {
 	$proofpresent=1;
@@ -145,10 +155,10 @@ foreach my $file (@ARGV) {
     }
     close Metit;
     #If QEPCAD crashed after exceeding the time limit, the outcome is a timeout!
-    $outcome = "timed out" if ($outcome eq "ERROR" && $qepcadtime * 1.1 > $timelim);
+    $outcome = "timed out" if ($outcome eq "ERROR" && $rcftime * 1.1 > $timelim);
     print STDOUT ($outcome eq "proved" ? "$probname " : "($probname) ");
     #syswrite: trying to prevent a race condition
-    syswrite TMPFILE, "$probname;$outcome;$cputime;$qepcadtime;$wgt\n";
+    syswrite TMPFILE, "$probname;$outcome;$cputime;$rcftime;$wgt\n";
     $manager->finish;
   }
 }
@@ -187,12 +197,12 @@ open TmpLog, "sort --ignore-case --ignore-nonprinting $tmpfilename |"
 my $maxweightUsed=0;
 while (<TmpLog>) {
   tr/\x00\x80-\xFF//d;  #delete any non-printing characters! (caused by file corruption)
-  my ($probname,$outcome,$cputime,$qepcadtime,$wgt) =
+  my ($probname,$outcome,$cputime,$rcftime,$wgt) =
       /([^;\s]+);([\w\s]+);([\d.]+);([\d.]+);([\d]+)/;
   next if (not (defined($probname)));
   print $probname, "; ", $outcome;
   printf $cputime_fmt, $cputime if ($outcome eq "proved");
-  printf "$cputime_fmt (QEPCAD)", $qepcadtime if (defined $cputime and $qepcadtime > 1 + $cputime/3);
+  printf "$cputime_fmt (RCF)", $rcftime if (defined $cputime and $rcftime > 1 + $cputime/3);
   print ", max weight = $wgt" if ($wgt >= $weightLimit);
   print "\n";
   $nproblems++;
@@ -202,7 +212,7 @@ while (<TmpLog>) {
   if ($outcome eq "proved") {
     $nproved++;
     $totalTime+=$cputime;
-    $totalRCFTime+=$qepcadtime;
+    $totalRCFTime+=$rcftime;
     $maxweightUsed = $wgt if ($wgt > $maxweightUsed);
     $maxTime = $cputime if (defined $cputime and $cputime > $maxTime);
   }
@@ -225,7 +235,7 @@ if ($stdout) {
 
   print "\n";
   print "Maximum weight in successful proofs: $maxweightUsed\n";
-  printf "Total cputime for proofs: %7.1f; %7.1f (QEPCAD)\n", $totalTime, $totalRCFTime;
+  printf "Total cputime for proofs: %7.1f; %7.1f (RCF)\n", $totalTime, $totalRCFTime;
   printf "Maximum cputime: %7.1f\n", $maxTime;
 
   printf "Proved %g problems out of %g or %2.0f percent\n",
