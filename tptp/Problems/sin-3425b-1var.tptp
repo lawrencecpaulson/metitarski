@@ -1,6 +1,6 @@
 %---- Sine Problem
 
-fof(sin_problem_3425,conjecture, ! [X] : ((0 < X & X < sqrt(6)) => sin(X)/sin(X/2) < (X - (X^3)/6 + (X^5)/120)/(X/2 - (X/2^3)/6 + (X/2^5)/120))).
+fof(sin_problem_3425,conjecture, ! [X] : ((0 < X & X < sqrt(6)) => sin(X)/sin(X/2) < (X - (X^3)/6 + (X^5)/120)/(X/2 - (X/2)^3/6 + (X/2)^5/120))).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.4.25, page 244:
 % S_{4n-1}(x2) / S_{4n-1}(x1) < sin(x2)/sin(x1) < S_{4n+1}(x2) / S_{4n+1}(x1)
@@ -9,8 +9,7 @@ fof(sin_problem_3425,conjecture, ! [X] : ((0 < X & X < sqrt(6)) => sin(X)/sin(X/
 
 % We eliminate a variable by setting X1 = X2/2.
 
-% Can be proved in 14 seconds if simplification is modified to assume sin(x) > 0.
-% Otherwise apparently impossible. So, a test case for interval arithmetic.
+% 2011-10-06: Corrected misplaced parentheses. Now an easy problem.
 
 include('Axioms/general.ax').
 include('Axioms/sqrt-upper.ax').
