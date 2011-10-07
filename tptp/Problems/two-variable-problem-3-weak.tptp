@@ -1,14 +1,14 @@
 %---- Two Variable Problem
 
-fof(two_variable_problem_3,conjecture, ! [X,Y] : ((0.7 < X & 0.7 < Y & X < 50 & Y < 50) => (1-exp(-X-Y)) / ((X+Y)*(1-exp(-X))*(1-exp(-Y))) - 1/(X*Y) <= 0.8)).
-
-%0 fof(two_variable_problem_3,conjecture, ! [X,Y] : ((0.7 < X & 0.7 < Y & X < 50 & Y < 50) => (1-exp(-X-Y)) / ((X+Y)*(1-exp(-X))*(1-exp(-Y))) - 1/(X*Y) <= 0.75)).
-
-%0 fof(two_variable_problem_3,conjecture, ! [X,Y] : ((0.7 < X & 0.7 < Y & X < 2 & Y < 2) => (1-exp(-X-Y)) / ((X+Y)*(1-exp(-X))*(1-exp(-Y))) - 1/(X*Y) <= 0.55)).
+fof(two_variable_problem_3,conjecture, ! [X,Y] : ((1/8 < X & 1/8 < Y) => (1-exp(-X-Y)) / ((X+Y)*(1-exp(-X))*(1-exp(-Y))) - 1/(X*Y) <= 1/12)).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.6.13: If 0 < x and 0 < y, then (1-e^(-x-y))/(x+y)(1-e^(-x))(1-e^(-y))-1/xy <= 1/12
 
+% 2011-10-05: Using Mathematica, restored to nearly full difficulty
+%   Processor time: 296 = 23 (Metis) + 273 (RCF)
+
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').
 include('Axioms/exp-upper.ax').
+include('Axioms/exp-extended.ax').
