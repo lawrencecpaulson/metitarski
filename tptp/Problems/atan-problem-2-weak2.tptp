@@ -1,0 +1,15 @@
+%---- Inverse Tangent Problem
+
+fof(atan_problem_2,conjecture, ! [A,B,T] : ((-B < A & A < B & 1 < T) => 0.3 + (arctan(B/T) - arctan(A/T))/T >= (B-A) / (B^2+T^2)) ).
+
+% The American Mathematical Monthly, Vol. 73, No. 4 (Apr., 1966), p. 424
+% via P. S. Bullen [The version in his Dictionary of Inequalities contains many errors]
+
+% If a<b and t<>0 then arctan(b/t)-arctan(a/t))/t > (b-a)/sqrt((a^2+t^2)*(b^2+t^2))
+
+% This very weak version eliminates the sqrt function.
+% SLOW, Processor time: 97.6 = 0.6 (Metis) + 97 (RCF). QEPCAD dies.
+
+include('Axioms/general.ax').
+include('Axioms/atan-lower.ax').
+include('Axioms/atan-upper.ax').
