@@ -340,12 +340,12 @@ val DEPTH_DIVISOR = 1;
 local
   fun sz depth nTotal n vs [] [] = nTotal + n
     | sz depth nTotal n vs [] lower_level = sz (depth+DEPTH_FACTOR) (nTotal+n) 0 vs lower_level []
-    | sz depth nTotal n vs (Var v :: tms) lower_level = 
+    | sz depth nTotal n vs (Var v :: tms) lower_level =
         if List.exists (Name.equal v) vs then sz depth nTotal (n+10) vs tms lower_level
         else sz depth nTotal (n+450) (v::vs) tms lower_level
     | sz depth nTotal n vs (Rat _ :: tms) lower_level = sz depth nTotal (n+1) vs tms lower_level
     | sz depth nTotal n vs (Fn (_,[]) :: tms) lower_level = sz depth nTotal n vs tms lower_level
-    | sz depth nTotal n vs (Fn (f,args) :: tms) lower_level= 
+    | sz depth nTotal n vs (Fn (f,args) :: tms) lower_level=
         case f of
             "+"        => sz depth nTotal (n+7) vs (args @ tms) (lower_level)
           | "-"        => sz depth nTotal (n+7) vs (args @ tms) (lower_level)
@@ -421,14 +421,16 @@ end;
 
 (* Operators parsed and printed infix *)
 
-(*LCP:  modified parsing*)
-
+(*This table is used in the printing of terms and formulas.*)
 val infixes = Print.Infixes
   [{token = " ^ ", precedence = 8, leftAssoc = false},
    {token = " / ", precedence = 7, leftAssoc = true},
    {token = " * ", precedence = 7, leftAssoc = true},
    {token = " + ", precedence = 6, leftAssoc = true},
-   {token = " - ", precedence = 6, leftAssoc = true}];
+   {token = " - ", precedence = 6, leftAssoc = true},
+   {token = " = ", precedence = 4, leftAssoc = true},
+   {token = " <= ", precedence = 4, leftAssoc = true},
+   {token = " | ", precedence = ~2, leftAssoc = false}];
 
 (* The negation symbol *)
 

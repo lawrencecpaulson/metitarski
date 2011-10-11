@@ -727,10 +727,6 @@ local
 	    Print.blockProgram Print.Inconsistent 2
 	      [Print.duplicate n neg, unitary mapping fm]
 	 end
-      | Formula.Atom ("<=",[t,u]) =>
-           Print.ppOp2 " <=" (ppTerm mapping) (ppTerm mapping) (t,u)
-      | Formula.Atom ("=",[t,u]) =>
-           Print.ppOp2 " =" (ppTerm mapping) (ppTerm mapping) (t,u)
       | Formula.Atom atm => ppAtom mapping atm
       | _ =>
         Print.blockProgram Print.Inconsistent 1
