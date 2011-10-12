@@ -1,12 +1,11 @@
 %---- Vega's rule: arctan(X) + arctan(Y) = arctan((X+Y) / (1 - X*Y)) for -1 < X,Y < 1
 % [A consequence of the tangent addition formula, tan(A+B) = (tan(A) + tan(B))/(1-tan(A)tan(B))]
 
-fof(atan_vega,conjecture, ! [X,Y] : ((-0.85 < X & X < Y & Y < 0.85) => arctan(X) + arctan(Y) <= arctan(1 + (X+Y) / (1 - X*Y)) )).
+fof(atan_vega,conjecture, ! [X,Y] : ((-1 < X & X < Y & Y < 1) => arctan(X) + arctan(Y) <= .22 + arctan((X+Y) / (1 - X*Y)) )).
 
 % Source: LCP
-% SUPER SLOW, 447s = 2s (Metis) + 445s (QEPCAD)
-% 2011-06-17: 305s = 1s (Metis) + 304s (QEPCAD)
 
 include('Axioms/general.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/atan-lower.ax').
+include('Axioms/atan-extended.ax').
