@@ -1,7 +1,8 @@
 %---- Cube Root Problem (3 variables)
-% Proof requires backtracking or variant heuristics (such as var weight = 0.3)
+% 2011-10-13: Extended ranges of variables. Requires Mathematica.
+% SLOW: 240s = 3 (Metis) + 237 (RCF)
 
-fof(cbrt_problem_3,conjecture, ![X,Y,Z] : ((0.1 < X & X < 3 & 0.1 < Y & Y < 3 & 0.1 < Z & Z < 3) => cbrt(X+Y+Z) <= cbrt(X) + cbrt(Y) + cbrt(Z))).
+fof(cbrt_problem_3,conjecture, ![X,Y,Z] : ((0.05 < X & X < 15 & 0.05 < Y & Y < 15 & 0.05 < Z & Z < 15) => cbrt(X+Y+Z) <= cbrt(X) + cbrt(Y) + cbrt(Z))).
 
 include('Axioms/general.ax').
 include('Axioms/cbrt-lower.ax').
