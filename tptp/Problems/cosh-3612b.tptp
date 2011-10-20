@@ -1,9 +1,8 @@
-%---- cosh (and sinh) problem
-
-fof(cosh_3612, conjecture, (0 < X & X < 5) => (3 + X^2/10)*sinh(X) / (2 + cosh(X) + X^2/10) > X ).
+fof(cosh_3612, conjecture, 0 < X => (3 + X^2/10)*sinh(X) / (2 + cosh(X) + X^2/10) > X ).
 
 % Analytic Inequalities, D.S.Mitrinovic, 3.6.12, page 270.
-% Actually valid for 0 < X & X < 5 (FIXME)
+% Apparently valid for all X>0, but our bounds aren't good enough.
+% The expanded version, exp-hyperbolic-2, is easy.
 
 include('Axioms/general.ax').
 include('Axioms/cosh-lower.ax').
