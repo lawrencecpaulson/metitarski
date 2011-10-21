@@ -8,7 +8,8 @@ fof(exp_361,conjecture, 0 <= X => 2.2 + exp(X) >= (exp(1)*X/a) ^ a).
 % We must weaken the problem, because the inequality is exact when x=a.
 % Since exp(6) > 403, the relative error is approximately 0.005
 
-% We get a simply enormous proof: over 1400 steps!
+%2011-10-20: provable with Mathematica, Processor time: 251 = 53 (Metis) + 198 (RCF)
+%2011-10-20: faster with --icp_cad, Processor time: 78 = 62 (Metis) + 16 (RCF)
 
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').
