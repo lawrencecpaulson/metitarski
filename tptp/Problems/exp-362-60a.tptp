@@ -7,7 +7,7 @@ fof(t, axiom, abs(t) <= a).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.6.2, page 266.
 % 0 <= exp(-t)-(1-t/a)^a <= t^2*exp(-t)/a if a>=1 and |t| <= a
-% 2011-06-21: NEVER PROVED
+% Impossible given our bounds. Even exp_lower_taylor_5_cubed only allows -15 <= t <= 60.
 
 include('Axioms/general.ax').
 include('Axioms/abs.ax').

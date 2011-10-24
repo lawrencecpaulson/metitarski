@@ -1,0 +1,28 @@
+% Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
+% Exponential Function Inequalities.
+% (b) for x>0, x^(1/x) <= 3^(1/3)  [ = 1.4422... ]
+% Exact at x = 2.47805
+
+% 1000-step proof!
+
+fof(efi_b,conjecture, ! [X] : (0 < X => exp(ln(X)/X) <= 0.1 + cbrt(3) )).
+
+include('Axioms/general.ax').
+include('Axioms/exp-upper.ax').
+include('Axioms/cbrt-lower.ax').
+
+cnf(log_upper_bound_cf1, axiom,
+    (X <= 0 | ~ lgen(R, X - 1, Y) | lgen(R, ln(X), Y))).
+
+cnf(log_upper_bound_cf3, axiom,
+    (X <= 0 | ~ lgen(R, 1/2 * (X + 5) * (X - 1) / (2 * X + 1), Y) |
+     lgen(R, ln(X), Y))).
+
+cnf(log_upper_bound_cf5, axiom,
+    (X <= 0 |
+     ~ lgen(R,
+            1/3 * (X ^ 2 + 19 * X + 10) * (X - 1) /
+            (3 * X ^ 2 + 6 * X + 1), Y) | lgen(R, ln(X), Y))).
+
+cnf(log_lower_bound_cf1, axiom,
+    (X <= 0 | ~ lgen(R, Y, (X - 1) / X) | lgen(R, Y, ln(X)))).
