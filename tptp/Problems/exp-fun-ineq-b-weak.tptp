@@ -6,9 +6,13 @@
 fof(efi_b,conjecture, ! [X] : (0 < X => exp(ln(X)/X) <= 1.445)).
 
 %2011-10-21: 1611-step proof. Processor time: 425 = 150 (Metis) + 275 (RCF)
+%2011-10-25:  828-step proof. Processor time: 239 = 180 (Metis) + 59 (RCF), with exp_upper_bound_cf1
 
 include('Axioms/general.ax').
 include('Axioms/exp-upper.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/ln-lower.ax').
 
+cnf(exp_upper_bound_cf1, axiom,
+    (X < 0 | 1.2 < X |
+     ~ lgen(R, -(X+2)/(X-2), Y) | lgen(R, exp(X), Y))).

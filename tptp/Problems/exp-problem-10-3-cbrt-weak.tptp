@@ -1,0 +1,16 @@
+%----  Exp inequality
+
+fof(exp_problem_10_3,conjecture, ! [X] : (2 < X => exp (1/cbrt(X-1)) - 2 * exp (1/cbrt(X)) + exp (1/cbrt(X+1)) > -2/3)).
+
+% Source: LCP. Related to exp_problem_10. Similarly holds by Jensen's inequality.
+% The function exp(1/cbrt(x)) is convex for x>=1.
+
+include('Axioms/general.ax').
+include('Axioms/exp-lower.ax').
+include('Axioms/exp-upper.ax').
+include('Axioms/cbrt-lower.ax').
+include('Axioms/cbrt-upper.ax').
+
+cnf(exp_upper_bound_cf1, axiom,
+    (X < 0 | 3/2 < X |
+     ~ lgen(R, -(X+2)/(X-2), Y) | lgen(R, exp(X), Y))).

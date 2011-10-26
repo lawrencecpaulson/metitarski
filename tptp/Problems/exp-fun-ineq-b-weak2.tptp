@@ -8,14 +8,9 @@ fof(efi_b,conjecture, ! [X] : (0 < X => exp(ln(X)/X) <= 0.05 + exp(0.3662) )).
 include('Axioms/general.ax').
 include('Axioms/exp-lower.ax').
 include('Axioms/exp-upper.ax').
+include('Axioms/ln-lower.ax').
+include('Axioms/ln-upper.ax').
 
-cnf(log_upper_bound_cf1, axiom,
-    (X <= 0 | ~ lgen(R, X - 1, Y) | lgen(R, ln(X), Y))).
-
-% Using this upper bound, exp(ln(X)/X) can be bounded below 1.463820.
-cnf(log_upper_bound_cf3, axiom,
-    (X <= 0 | ~ lgen(R, 1/2 * (X + 5) * (X - 1) / (2 * X + 1), Y) |
-     lgen(R, ln(X), Y))).
-
-cnf(log_lower_bound_cf1, axiom,
-    (X <= 0 | ~ lgen(R, Y, (X - 1) / X) | lgen(R, Y, ln(X)))).
+cnf(exp_upper_bound_cf1, axiom,
+    (X < 0 | 1.2 < X |
+     ~ lgen(R, -(X+2)/(X-2), Y) | lgen(R, exp(X), Y))).
