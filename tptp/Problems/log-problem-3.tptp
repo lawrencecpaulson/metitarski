@@ -4,9 +4,9 @@
 
 % This problem is obtained by taking the ln of both sides of the inequality.
 
-% Since bounds are exact at 1, the problem can only be solved if we weaken the inequality.
+% NOT PROVABLE: our ln bounds are only exact at 1. The problem must be weakened.
 
-fof(log_problem_2,conjecture, ! [X] : (0 < X => ln(X)/X <= ln(3)/3)).
+fof(log_problem_3,conjecture, ! [X] : (0 < X => ln(X)/X <= ln(3)/3)).
 
 include('Axioms/general.ax').
 include('Axioms/ln-extended.ax').
