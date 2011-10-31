@@ -1,5 +1,5 @@
-% W. Denman, M. H. Zaki, S. Tahar and L. Rodrigues. 
-% Towards Flight Control Verification using Automated Theorem Proving. 
+% W. Denman, M. H. Zaki, S. Tahar and L. Rodrigues.
+% Towards Flight Control Verification using Automated Theorem Proving.
 % In M. Bobaruet al., editors, Nasa Formal Methods, Springer LNCS 6617 (2011), pages 89-100.
 
 %---- Rudder input and response  ---  Lower right bound of the elliptical exclusion region
