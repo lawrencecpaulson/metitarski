@@ -5,9 +5,10 @@ fof(sin_problem_344,conjecture, ! [X,Y] : ((0.1 < X & X < 3 & 0.1 < Y & Y < 3) =
 % Source: Analytic Inequalities, D.S.Mitrinovic
 % 3.4.4: If 0 < x_i < pi, then |sin(x_1 + ... + x_n)| < sin(x_1) + ... + sin(x_n)
 
-% Very difficult to prove even with restricted variable ranges. Slow QEPCAD calls.
+% Hard to prove even with restricted variable ranges. Very slow RCF calls, with huge formulas.
 
 include('Axioms/general.ax').
 include('Axioms/abs.ax').
 include('Axioms/sin.ax').
+include('Axioms/sin-extended.ax').
 
