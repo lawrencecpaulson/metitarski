@@ -1,0 +1,16 @@
+%---- Sine Problem
+
+fof(sin_problem_10_3,conjecture, ! [X] : (2 <= X => sin (1/cbrt(X-1)) - 2 * sin (1/cbrt(X)) + sin (1/cbrt(X+1)) > -0.6)).
+
+% Source: LCP. Related to sin_problem_10. Similarly holds by Jensen's inequality.
+
+include('Axioms/general.ax').
+include('Axioms/sin.ax').
+include('Axioms/cbrt-lower.ax').
+include('Axioms/cbrt-upper.ax').
+
+cnf(sin_lower_bound_linear,axiom,
+    ( ~ 0 <= X
+    | ~ X <= 3.14159
+    | ~ lgen(R, Y, 2*X/3.1416)
+    | lgen(R, Y, sin(X)) )).
