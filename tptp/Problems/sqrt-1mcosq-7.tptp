@@ -1,6 +1,7 @@
-%---- Derived from sqrt-problem-7
-
 fof(sqrt_1mcosq_7,conjecture, ! [X,Y] : ((0.05 <= X & X < Y & Y <= pi/2) => X/Y <= 0.1 + sqrt((1 - cos(X)^2)) / sqrt((1 - cos(Y)^2)) )).
+
+% Source   : Derived from sin-problem-7, simply via sin(X) = sqrt(1 - cos(X)^2).
+% VERY HARD because sin-problem-7 is already hard!
 
 include('Axioms/general.ax').
 include('Axioms/sqrt-general.ax').

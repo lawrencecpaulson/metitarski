@@ -1,25 +1,10 @@
-%---- Derived from sqrt-problem-7
+fof(sqrt_1mcosq_7,conjecture, ! [X,Y] : ((2/3 < X & X < Y & Y < 1.57) => X/Y <= 1/2 + sqrt(1 - cos(X)^2) / sqrt(1 - cos(Y)^2) )).
 
-fof(sqrt_1mcosq_7,conjecture, ! [X,Y] : ((0.2 < X & X < Y & Y < 1.5) => X/Y <= 0.1 + sqrt((1 - cos(X)^2)) / sqrt((1 - cos(Y)^2)) )).
+% Source   : Derived from sin-problem-7, simply via sin(X) = sqrt(1 - cos(X)^2).
+% 2011-11-04: Weakened still further.
 
 include('Axioms/general.ax').
-include('Axioms/sqrt-general.ax').
 include('Axioms/sqrt-upper.ax').
 include('Axioms/sqrt-lower.ax').
 include('Axioms/cos.ax').
 include('Axioms/cos-extended.ax').
-
-%---- Sqrt Upper Bound Definitions (n=1)
-
-cnf(sqrt_upper_bound_case_1,axiom,
-    ( ~ 0 <= X
-    | ~ lgen(R, (1/4)*(X^2+6*X+1)/(X+1), Y)
-    | lgen(R,sqrt(X),Y) )).
-
-%---- Sqrt Lower Bound Definitions (n=1)
-
-cnf(sqrt_lower_bound_case_1,axiom,
-    ( ~ 0 <= X
-    | ~ lgen(R, Y, 4*X*(X+1)/(X^2+6*X+1))
-    | lgen(R,Y,sqrt(X)) )).
-

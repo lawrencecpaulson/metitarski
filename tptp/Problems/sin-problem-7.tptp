@@ -2,7 +2,7 @@
 
 fof(sin_problem_7,conjecture, ! [X,Y] : ((0 <= X & X < Y & Y <= pi/2) => X/Y <= sin(X) / sin(Y) )).
 
-% Not provable because pi is not known exactly.
+% NOT PROVABLE because pi is not known exactly.
 % Has three variables (X, Y, pi)
 
 % Source: Analytic Inequalities, D.S.Mitrinovic

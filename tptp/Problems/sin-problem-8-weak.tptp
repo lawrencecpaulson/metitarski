@@ -6,7 +6,7 @@ fof(sin_problem_8,conjecture, ! [X,Y] : ((0 < X & X < Y & Y < pi/2 - 0.0005) => 
 % 3.4.1: If 0 <= a < b <= pi/2, then a/b <= sin a / sin b <= pi/2 a/b
 
 % 2011-05-31:  increased the precision and the difficulty
-% SLOW: 69.7s = 0.1 (Metis) + 69.6 (QEPCAD)
+% SLOW: 85s with QEPCAD, 22s with ICP but only 3s with Mathematica!
 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').
