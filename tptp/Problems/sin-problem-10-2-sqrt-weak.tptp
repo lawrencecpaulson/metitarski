@@ -12,7 +12,7 @@ include('Axioms/sqrt-extended.ax').
 
 cnf(sin_lower_bound_linear,axiom,
     ( ~ 0 <= X
-    | ~ X <= 3.14159
-    | ~ lgen(R, Y, 2*X/3.1416)
+    | ~ X <= 1.5707
+    | ~ lgen(R, Y, X/1.5708)
     | lgen(R, Y, sin(X)) )).
 
