@@ -3,10 +3,10 @@
 
 fof(sqrt_problem_Melquiond, conjecture, ! [X,Y] : ((3/2 < X & X < 2 & 1 < Y & Y < 33/32) => abs(sqrt(1 + X/sqrt(X+Y)) - 0.144*X - 1.18) <= 71/32768)).
 
-% Apparently very difficult and never proved (10/2010).
+%2011-11-07: Very difficult and never proved. Nested functions seem to be the culprit.
 
 include('Axioms/abs.ax').
 include('Axioms/general.ax').
 include('Axioms/sqrt-upper.ax').
 include('Axioms/sqrt-lower.ax').
-
+include('Axioms/sqrt-extended.ax').
