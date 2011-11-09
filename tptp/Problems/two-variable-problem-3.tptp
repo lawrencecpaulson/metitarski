@@ -2,7 +2,7 @@
 
 fof(two_variable_problem_3,conjecture, ! [X,Y] : ((0 < X & 0 < Y) => (1-exp(-X-Y))/((X+Y)*(1-exp(-X))*(1-exp(-Y)))-1/(X*Y) <= 1/12)).
 
-% Apparently very difficult and never proved (10/2010).
+% Extremely sharp near zero. Never proved as of 2011-11-09.
 % exp-problem-9 was obtained from two-variable-problem-3 by identifying X=Y.
 
 % Source: Analytic Inequalities, D.S.Mitrinovic
