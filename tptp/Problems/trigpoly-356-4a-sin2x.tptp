@@ -7,6 +7,7 @@ fof(trig_poly_356,conjecture, (0 < X & X < pi) => sin(X) + sin(2*X)/2 + 2*sin(3*
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.5.6, page 249. (n=4)
 % 0 < sum_{k=1}^n sin(kx) / k < pi - x     (for 0 < x < pi)
 % ...transformed using sin 2x = 2 sin(x) cos(x)
+% Maple plots suggest that it is exact when X = pi, so "padding" is necessary.
 
 include('Axioms/general.ax').
 include('Axioms/pi.ax').

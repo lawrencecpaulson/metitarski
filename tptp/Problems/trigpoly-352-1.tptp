@@ -3,7 +3,7 @@
 fof(trig_poly_352,conjecture, (0 < X & X < 6.2831) => abs(1/2 + cos(X)) <= 10^-2 + 1 / (2*sin(X/2))).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.5.2, page 247. (n=1)
-% abs(\sum_{k=1}^n cos(k*x)) <= abs(cosec(x/4) / 2)
+% abs(1/2 + \sum_{k=1}^n cos(k*x)) <= abs(cosec(x/2) / 2)
 
 % Cannot be proved exactly because the inequality is sharp away from zero.
 % Adding (rather than multiplying) a margin for error complicates the problem considerably.
