@@ -1,18 +1,16 @@
-%---- Log Upper Bound Problem
+%---- Actually requires both upper AND lower bounds, because X-1 crosses zero.
 
-fof(log_upper_bound_problem_20,conjecture, ! [X,Y] : ((0.01 < X & X != 1 & X < 175 & Y^3 = X) => ln(X)/(X-1) <= (1+Y) / (X+Y)) ).
+fof(log_upper_bound_problem_20,conjecture, ! [X,Y] : ((0.0057 < X & X != 1 & X < 176.74 & Y^3 = X) => ln(X)/(X-1) <= (1+Y) / (X+Y)) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.
 % (c) If x > 0, x # 1, log x / (x - 1) <= (1 + x^1/3) / (x + x^1/3)
 
-% Related to log-lower-20
+% The full version of log-lower-20
 
-% Checked via gnuplot, 21-12-2007. Graphs show it to be difficult.
 % (x-1)*(1+x^(1/3)) / (x+x^(1/3)) is a very sharp upper bound on ln(x)!
 % 2011-05-31: rewritten for better conformity to the original problem.
-
-% Seems impossible to prove for 0 < X & X != 1 and with no upper limit on X.
+% NOT PROVABLE with current ln bounds as X. Lines cross around X = 0.0057 and X = 176.74
 
 include('Axioms/general.ax').
 include('Axioms/ln-upper.ax').

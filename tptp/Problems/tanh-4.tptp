@@ -3,7 +3,7 @@
 fof(tanh_4,conjecture, ! [X] : -tanh(X) <= tanh(1-X) ).
 
 % Source: LCP
-% Not provable because X is unbounded
+% NOT PROVABLE for unbounded X with any continued-fraction upper bounds for tanh
 % More generally, tanh(a-X) >= -tanh(X)    for a>=0
 
 include('Axioms/general.ax').

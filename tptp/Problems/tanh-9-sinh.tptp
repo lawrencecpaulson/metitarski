@@ -1,8 +1,8 @@
 %---- tanh Problem
 
 fof(tanh_9,conjecture, ! [X] : abs((1 - tanh(X)^2)*sinh(X)*cosh(X)) <= 1 ).
-% Not provable because X is unbounded
 
+% NOT PROVABLE for unbounded X with any continued-fraction upper bounds for tanh
 % Because sinh(2*X) = sinh(X)*cosh(X),  this problem is linked to tanh-8.
 
 % Source: LCP

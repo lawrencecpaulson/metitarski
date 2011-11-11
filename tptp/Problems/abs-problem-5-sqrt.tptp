@@ -1,6 +1,6 @@
 %---- Absolute Value Problem
 
-fof(abs_problem_5,conjecture, ! [X] : ((-1 < X) => abs(ln(1+X)) <= abs(X)/sqrt(1+X)) ).
+fof(abs_problem_5,conjecture, ! [X] : (-1 < X => abs(ln(1+X)) <= abs(X)/sqrt(1+X)) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.
@@ -8,8 +8,7 @@ fof(abs_problem_5,conjecture, ! [X] : ((-1 < X) => abs(ln(1+X)) <= abs(X)/sqrt(1
 
 % Related to log-lower-17 and log-upper-18
 
-% Not provable with our current bounds: 
-%   the argument of ln approaches zero, and can also be arbitrarily large
+% NOT PROVABLE with current ln bounds as 1+X approaches zero. Lines cross around X = -.99972
 
 include('Axioms/general.ax').
 include('Axioms/ln-extended.ax').

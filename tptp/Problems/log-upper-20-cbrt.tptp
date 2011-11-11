@@ -1,4 +1,4 @@
-%---- Log Upper Bound Problem
+%---- Actually requires both upper AND lower bounds, because X-1 crosses zero.
 
 fof(log_upper_bound_problem_20,conjecture, ! [X] : ((0.02 < X & X != 1 & X < 70) => ln(X)/(X-1) <= 1.005 * (1 + cbrt(X)) / (X + cbrt(X))) ).
 

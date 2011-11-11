@@ -1,9 +1,9 @@
 %---- tanh problem
 
-fof(tanh_2,conjecture, ! [X] : abs(tanh(X)) <= 1 ).
+fof(tanh_2,conjecture, ! [X] : abs(tanh(X)) <= 1).
 
 % Source: LCP
-% Not provable with any continued-fraction upper bounds for tanh
+% NOT PROVABLE for unbounded X with any continued-fraction upper bounds for tanh
 
 include('Axioms/general.ax').
 include('Axioms/tanh-lower.ax').

@@ -5,7 +5,7 @@ fof(sin_cos_problem_5,conjecture, ! [X] : (0 < X => X*(2 + cos(X)) > 3*sin(X))).
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.23. (b) Establish the following inequalities: x (2+cos x) > 3 sin x for x > 0.
 
-% Not provable: no hope of proving a result for all X>0 with sin, cos bounds!
+% NOT PROVABLE: no hope of proving a result for all X>0 with sin, cos bounds!
 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').

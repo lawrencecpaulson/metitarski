@@ -2,7 +2,7 @@
 
 fof(tan_problem_6,conjecture, ![X] : (abs(X) <= pi/2 => tan(X/2)^2 <= 1 - cos(X)) ).
 
-% Not provable because pi is not known exactly.
+% NOT PROVABLE except with exact value of pi.
 % Source: LCP
 
 include('Axioms/general.ax').

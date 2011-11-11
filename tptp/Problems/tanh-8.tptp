@@ -1,7 +1,7 @@
 %---- tanh Problem
 
-fof(tanh_8,conjecture, ! [X] : abs((1 - tanh(X)^2)*sinh(2*X)) <= 2 ).
-% Not provable because X is unbounded
+fof(tanh_8,conjecture, ! [X] : abs((1 - tanh(X)^2)*sinh(2*X)) <= 2).
+% NOT PROVABLE for unbounded X with any continued-fraction upper bounds for tanh
 
 % Source: LCP
 
