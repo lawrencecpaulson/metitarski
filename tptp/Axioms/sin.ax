@@ -4,7 +4,7 @@
 
 cnf(sin_upper_bound_0_neg,axiom,
     ( ~ X <= 0
-    | ~ lgen(R, X - (X^3)/6, Y) 
+    | ~ lgen(R, X - (X^3)/6, Y)
     | lgen(R, sin(X), Y) )).
 
 cnf(sin_upper_bound_0_pos,axiom,
@@ -17,7 +17,7 @@ cnf(sin_upper_bound_0_pos,axiom,
 % accurate to .104 for x = 0 .. 4.8
 cnf(sin_upper_bound_2_neg,axiom,
     ( ~ X <= 0
-    | ~ lgen(R, X - (X^3)/6 + (X^5)/120 - (X^7)/5040 + (X^9)/362880 - (X^11)/39916800, Y) 
+    | ~ lgen(R, X - (X^3)/6 + (X^5)/120 - (X^7)/5040 + (X^9)/362880 - (X^11)/39916800, Y)
     | lgen(R, sin(X), Y) )).
 
 % accurate to .095 for x = 0 .. 4
@@ -31,7 +31,7 @@ cnf(sin_upper_bound_2_pos,axiom,
 
 cnf(sin_lower_bound_0_neg,axiom,
     ( ~ X <= 0
-    | ~ lgen(R, Y, X) 
+    | ~ lgen(R, Y, X)
     | lgen(R, Y, sin(X)) )).
 
 cnf(sin_lower_bound_0_pos,axiom,
@@ -50,5 +50,5 @@ cnf(sin_lower_bound_2_neg,axiom,
 % accurate to .104 for x = -4.8 .. 0
 cnf(sin_lower_bound_2_pos,axiom,
     ( ~ 0 <= X
-    | ~ lgen(R, Y, X - (X^3)/6 + (X^5)/120 - (X^7)/5040 + (X^9)/362880 - (X^11)/39916800) 
+    | ~ lgen(R, Y, X - (X^3)/6 + (X^5)/120 - (X^7)/5040 + (X^9)/362880 - (X^11)/39916800)
     | lgen(R, Y, sin(X)) )).

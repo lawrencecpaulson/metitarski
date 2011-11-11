@@ -2,7 +2,7 @@
 
 %---- Sqrt Upper Bound (n=1)
 
-cnf(sqrt_upper_bound_case_1,axiom,
+cnf(sqrt_upper_bound_1,axiom,
     ( ~ 0 <= X
     | ~ lgen(R, (1/4)*(X^2+6*X+1)/(X+1), Y)
     | lgen(R,sqrt(X),Y) )).
@@ -17,7 +17,7 @@ cnf(sqrt_upper_bound_4,axiom,
 
 %---- Sqrt Lower Bound (n=1)
 
-cnf(sqrt_lower_bound_case_1,axiom,
+cnf(sqrt_lower_bound_1,axiom,
     ( ~ 0 <= X
     | ~ lgen(R, Y, 4*X*(X+1)/(X^2+6*X+1))
     | lgen(R,Y,sqrt(X)) )).
