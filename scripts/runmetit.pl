@@ -175,7 +175,7 @@ unlink $metit;
 my $nproblems=0;  #total number of problems
 my $nproved=0;    #number proved
 my $ngaveup=0;    #number given up on
-my $ntimedout=0;   #number timed out
+my $ntimedout=0;  #number timed out
 my $nerrs=0;      #number of errors
 my $cputime_fmt = ";%7.$decimals" . "f seconds";
 my $maxTime=0;
@@ -201,8 +201,10 @@ while (<TmpLog>) {
       /([^;\s]+);([\w\s]+);([\d.]+);([\d.]+);([\d]+)/;
   next if (not (defined($probname)));
   print $probname, "; ", $outcome;
-  printf $cputime_fmt, $cputime if ($outcome eq "proved");
-  printf "$cputime_fmt (RCF)", $rcftime if (defined $cputime and $rcftime > 1 + $cputime/3);
+  if ($outcome ne "timed out") {
+    printf $cputime_fmt, $cputime;
+    printf "$cputime_fmt (RCF)", $rcftime if (defined $cputime and $rcftime > 1 + $cputime/3);
+  }
   print ", max weight = $wgt" if ($wgt >= $weightLimit);
   print "\n";
   $nproblems++;
