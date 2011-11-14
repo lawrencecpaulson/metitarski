@@ -552,16 +552,27 @@ local
                 false
               end
         end;
+
+  val filename_p = ref "???";
 in
   fun prove mapping filename =
       let
+	(*For the Poly/ML signal structure, not the SML/NJ one. It will run AS A SEPARATE THREAD*)
+	fun sig_xcpu_handler _ =
+	      (display_status filename Tptp.TimeoutStatus;
+    	       fail_cleanly "Processor time limit exceeded.\n");
+	fun sig_int_handler _  = fail_cleanly "Interrupt signal received.\n";
+	fun sig_alrm_handler _ = fail_cleanly "Alarm signal received.\n";
         val () = display_sep ()
         val () = display_name filename
         val tptp = read mapping filename
         val () = display_goal tptp
         val problems = Tptp.normalize tptp
+	val _ = Signal.signal (RCF.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
+	val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
+	val _ = Signal.signal (Posix.Signal.alrm, Signal.SIG_HANDLE sig_alrm_handler);
       in
-        refuteAll filename tptp problems []
+        filename_p := filename; refuteAll filename tptp problems []
       end
     handle
        IO.Io {name,function,cause} =>
@@ -593,35 +604,32 @@ in
         (if !QUIET then prove mapping
          else fn filename => prove mapping filename orelse true)
         filenames;
+
+  (*Creates a new thread that monitors the cpu usage quits within a second of detecting that
+    the total usage has exceeded the limit. Also checks wall clock time (with twice the limit)
+    because sometimes QEPCAD gets stuck. Thanks to DCJM for help.*)
+  fun monitor_cpu secs =
+    let val t = Time.fromSeconds secs and tw = Time.fromSeconds (2*secs)
+	fun poll (cpuT,realT) =
+	  let val {usr, sys} = Timer.checkCPUTimer cpuT
+	      and wall       = Timer.checkRealTimer realT
+	  in
+	    if wall > tw orelse usr > t   (*or, usr+sys to include system kernel time*)
+	    then (display_status (!filename_p) Tptp.TimeoutStatus;
+		  fail_cleanly "Processor time limit exceeded.\n")
+	    else sleeping (cpuT, realT, Time.fromSeconds 1)
+	  end
+	and sleeping (cpuT,realT,w) = (OS.Process.sleep w; poll (cpuT,realT))
+    in
+       (*The initial sleep is for the full t seconds, further ones are one second part.*)
+       Thread.Thread.fork(fn () => sleeping(Timer.startCPUTimer(), Timer.startRealTimer(), t), [])
+    end;
+
 end;
 
 (* ------------------------------------------------------------------------- *)
 (* Top level. LCP                                                            *)
 (* ------------------------------------------------------------------------- *)
-
-(*For the Poly/ML signal structure, not the SML/NJ one. It will run AS A SEPARATE THREAD*)
-fun sig_xcpu_handler _ = fail_cleanly "SZS status Timeout\nProcessor time limit exceeded.\n";
-fun sig_int_handler _  = fail_cleanly "Interrupt signal received.\n";
-fun sig_alrm_handler _ = fail_cleanly "Alarm signal received.\n";
-
-(*Creates a new thread that monitors the cpu usage quits within a second of detecting that
-  the total usage has exceeded the limit. Also checks wall clock time (with twice the limit)
-  because sometimes QEPCAD gets stuck. Thanks to DCJM for help.*)
-fun monitor_cpu secs =
-  let val t = Time.fromSeconds secs and tw = Time.fromSeconds (2*secs)
-      fun poll (cpuT,realT) =
-        let val {usr, sys} = Timer.checkCPUTimer cpuT
-            and wall       = Timer.checkRealTimer realT
-        in
-	  if wall > tw orelse usr > t   (*or, usr+sys to include system kernel time*)
-	  then fail_cleanly ("SZS status Timeout\nProcessor time limit exceeded.\n")
-	  else sleeping (cpuT, realT, Time.fromSeconds 1)
-        end
-      and sleeping (cpuT,realT,w) = (OS.Process.sleep w; poll (cpuT,realT))
-  in
-     (*The initial sleep is for the full t seconds, further ones are one second part.*)
-     Thread.Thread.fork(fn () => sleeping(Timer.startCPUTimer(), Timer.startRealTimer(), t), [])
-  end;
 
 (*LCP: export from Poly/ML requires these declarations to be made within a function!
    also our version performs process communication.*)
@@ -677,9 +685,6 @@ let
   val w = !Waiting.maxweight
   val w = if !Waiting.maxweightSet then w else w * (!Waiting.SOSweightFactor)
   val _ = Waiting.maxweight := w
-  val _ = Signal.signal (RCF.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
-  val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
-  val _ = Signal.signal (Posix.Signal.alrm, Signal.SIG_HANDLE sig_alrm_handler);
 
   val _ = if null work then usage "no input problem files"
           else monitor_cpu (!cpu_limit);
