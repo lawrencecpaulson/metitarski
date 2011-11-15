@@ -73,21 +73,21 @@ fun quotient_of_rat (Rat (a, p, q)) = (if a then p else ~p, q);
 fun is_integer (Rat (_,_,q)) = (q=1);
 
 fun dest_integer (Rat (a, p, q)) =
-  if q=1 then SOME (if a then p else ~p) 
+  if q=1 then SOME (if a then p else ~p)
   else NONE;
 
-fun string_of_int n = 
+fun string_of_int n =
   if n<0 then "-" ^ IntInf.toString (~n) else IntInf.toString n;
 
 fun string_of_rat_aux (p,1) = string_of_int p
-  | string_of_rat_aux (p,q) = 
+  | string_of_rat_aux (p,q) =
      if p<0 then "-" ^ IntInf.toString (~p) ^ "/" ^ IntInf.toString q
      else IntInf.toString p ^ "/" ^ IntInf.toString q;
 
 fun toString r = string_of_rat_aux (quotient_of_rat r);
 
 fun hashw (r, w) =
-  let val (n,d) = quotient_of_rat r 
+  let val (n,d) = quotient_of_rat r
   in  Polyhash.hashw_int (n, Polyhash.hashw_int (d, w))  end;
 
 fun compare (Rat (false, _, _), Rat (true, _, _)) = LESS
@@ -129,7 +129,7 @@ fun inv (Rat (_, 0, _)) = zero
 (*Integer powers, positive or negative.*)
 fun exp (r, Rat (true, n, 1))  = Useful.exp mult r n one
   | exp (r, Rat (false, n, 1)) = Useful.exp mult (inv r) n one
-  | exp _ = raise Useful.Error "rat.exp";
+  | exp (r,s) = raise Useful.Error ("Rat.exp " ^ toString r ^ " " ^ toString s);
 
 fun ge0 (Rat (a, _, _)) = a;
 fun gt0 (Rat (a, p, _)) = a andalso p > 0;
