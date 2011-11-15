@@ -862,7 +862,7 @@ MlyValue.term (Term.eval_Fn("/",[term1,term2]))
 end
 |  ( 65, ( ( _, ( MlyValue.term term2, _, term2right)) :: _ :: ( _, ( 
 MlyValue.term term1, term1left, _)) :: rest671)) => let val  result = 
-MlyValue.term (Term.eval_Fn("^",[term1,term2]))
+MlyValue.term (Term.Fn("^",[term1,term2]))
  in ( LrTable.NT 17, ( result, term1left, term2right), rest671)
 end
 | _ => raise (mlyAction i392)

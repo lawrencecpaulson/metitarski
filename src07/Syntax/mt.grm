@@ -156,4 +156,9 @@ term : LPAREN term RPAREN 		(term)
      | term MINUS term	%prec PLUS	(Term.eval_Fn("-",[term1,term2]))
      | term AST term	%prec AST	(Term.eval_Fn("*",[term1,term2]))
      | term SLASH term	%prec AST	(Term.eval_Fn("/",[term1,term2]))
-     | term CARET term	%prec CARET	(Term.eval_Fn("^",[term1,term2]))
+     | term CARET term	%prec CARET	(Term.Fn("^",[term1,term2]))
+
+(*If we use eval_Fn in the CARET case, an exception can be raised in Rat.exp
+  for syntactically incorrect input such as 3 <= 0.2+X). Conceivably, the parser
+  is substituting a caret character in an attempt to correct the syntax error,
+  and then exponentiation fails.*)
