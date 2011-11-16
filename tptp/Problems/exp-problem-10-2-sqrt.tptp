@@ -11,7 +11,3 @@ include('Axioms/exp-upper.ax').
 include('Axioms/sqrt-lower.ax').
 include('Axioms/sqrt-upper.ax').
 include('Axioms/sqrt-extended.ax').
-
-cnf(exp_upper_bound_cf1, axiom,
-    (X < 0 | 3/2 < X |
-     ~ lgen(R, -(X+2)/(X-2), Y) | lgen(R, exp(X), Y))).

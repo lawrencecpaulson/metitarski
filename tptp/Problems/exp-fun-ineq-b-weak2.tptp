@@ -10,7 +10,3 @@ include('Axioms/exp-lower.ax').
 include('Axioms/exp-upper.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
-
-cnf(exp_upper_bound_cf1, axiom,
-    (X < 0 | 1.2 < X |
-     ~ lgen(R, -(X+2)/(X-2), Y) | lgen(R, exp(X), Y))).
