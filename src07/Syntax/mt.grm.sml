@@ -592,12 +592,12 @@ comp_fml)
 
 end
 |  ( 15, ( ( _, ( _, TOK_FALSE1left, TOK_FALSE1right)) :: rest671)) =>
- let val  result = MlyValue.formula (Formula.True)
+ let val  result = MlyValue.formula (Formula.False)
  in ( LrTable.NT 6, ( result, TOK_FALSE1left, TOK_FALSE1right), 
 rest671)
 end
 |  ( 16, ( ( _, ( _, TOK_TRUE1left, TOK_TRUE1right)) :: rest671)) =>
- let val  result = MlyValue.formula (Formula.False)
+ let val  result = MlyValue.formula (Formula.True)
  in ( LrTable.NT 6, ( result, TOK_TRUE1left, TOK_TRUE1right), rest671)
 
 end

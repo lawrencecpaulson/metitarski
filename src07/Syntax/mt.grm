@@ -88,8 +88,8 @@ name : LOWER_WORD	(LOWER_WORD)
 
 formula : LPAREN comp_fml RPAREN (comp_fml)
         | comp_fml 		(comp_fml)
-        | TOK_FALSE 		(Formula.True)
-        | TOK_TRUE  		(Formula.False)
+        | TOK_FALSE 		(Formula.False)
+        | TOK_TRUE  		(Formula.True)
         | term			(fmOfAtom term)
 
 comp_fml: TILDE formula 	(Formula.Not formula)
