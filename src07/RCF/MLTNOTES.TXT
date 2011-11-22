@@ -184,7 +184,7 @@
   i. The Mathematica setting options can be found near the top of
      RCF/Mathematica.sml.  Please experiment with changing them.
      The key value over which the tracing mechanism iterates
-     is opts_lst : mk_opts.
+     is opts_lst : mk_opts list.
 
   ii. To modify the formatting of the data printed to the trace
       files (to make them easier to parse, for instance) modify
