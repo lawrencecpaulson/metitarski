@@ -18,7 +18,9 @@ type mk_opts =
        ARS_Decision : bool,
        Brown_Projection : bool,
        CAD : bool,
+       CAD_Combine_Cells : mk_tfa,
        CAD_Default_Precision : real,
+       CAD_Extra_Precision : real,
        CAD_Sort_Variables : bool,
        Equational_Constraints_CAD : mk_tfa,
        FGLM_Basis_Conversion : bool,
@@ -48,9 +50,15 @@ val mk_active_options : mk_opts ref;
    not "pi" should be treated as the exact mathematical pi in Mathematica. *)
 
 val mk_s_resolve : string list -> string list -> Formula.formula -> bool -> bool;
+
+(* Version of mk_s_resolve for machine learning experiments. *)
+
+val mk_s_resolve_ml : string list -> string list -> Formula.formula -> bool -> Common.tv -> Common.tv -> Time.time -> Time.time -> bool;
+
 val mk_s_taut_reduce : string list -> Formula.formula -> bool -> bool;
 val mk_decision_time_limit : Time.time ref;
 val mk_close : bool -> unit;
 val mk_cpu_time : unit -> Time.time;
+val calibrate : int -> Time.time * Time.time * Time.time;
 
 end;

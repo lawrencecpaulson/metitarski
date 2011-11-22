@@ -41,6 +41,7 @@ use"RCF/CADProjO.sig"; use"RCF/CADProjO.sml";
 use"RCF/IntvlsFP.sig"; use"RCF/IntvlsFP.sml";
 use"RCF/Mathematica.sig"; use"RCF/Mathematica.sml";
 use"RCF/Qepcad.sig"; use"RCF/Qepcad.sml";
+use"RCF/Calibrate.sig"; use"RCF/Calibrate.sml";
 use"RCF/RCF.sig"; use"RCF/RCF.sml";
 use"Thm.sig"; use"Thm.sml";
 use"Proof.sig"; use"Proof.sml";

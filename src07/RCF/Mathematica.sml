@@ -1,6 +1,6 @@
 (* ======================================================================== *)
 (*       Interface between MetiTarski and Mathematica's MathKernel          *)
-(*                version 0.0a, last updated 04-October-2011                *)
+(*               version 0.1a, last updated 17-November-2011                *)
 (*                                                                          *)
 (* by G.O.Passmore, Cambridge Computer Laboratory and LFCS, Edinburgh, 2011 *)
 (* Contact: (e) grant.passmore@cl.cam.ac.uk   (w) www.cl.cam.ac.uk/~gp351/. *)
@@ -13,6 +13,7 @@ struct
     should be set to (ref false).  It is set this way by default. *)
 
 open Algebra;
+open Common;
 
 (* Datatypes for handling Mathematica RCF strategy options *)
 
@@ -23,7 +24,9 @@ type mk_opts =
        ARS_Decision : bool,
        Brown_Projection : bool,
        CAD : bool,
+       CAD_Combine_Cells : mk_tfa,
        CAD_Default_Precision : real,
+       CAD_Extra_Precision : real,
        CAD_Sort_Variables : bool,
        Equational_Constraints_CAD : mk_tfa,
        FGLM_Basis_Conversion : bool,
@@ -52,6 +55,8 @@ val mk_default_options =
       ARS_Decision = false,
       Brown_Projection = true,
       CAD = true,
+      CAD_Combine_Cells = O_True,
+      CAD_Extra_Precision = 30.103,
       CAD_Default_Precision = 30.103,
       CAD_Sort_Variables = true,
       Equational_Constraints_CAD = O_Automatic,
@@ -73,15 +78,535 @@ val mk_default_options =
       Thread_Or = true,
       Zeng_Decision = false};
 
+(* Ten experimental Mathematica options. *)
+
+val mk_options_1 = mk_default_options;
+
+val mk_options_2 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = true,
+      CAD = true,
+      CAD_Combine_Cells = O_True,
+      CAD_Default_Precision = 30.103,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = true, (* change from n-1 *)
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = true,
+      Groebner_CAD = true,
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = true,
+      LW_Preprocessor = O_Automatic,
+      Project_Algebraic = O_Automatic,
+      Prove_Multiplicities = O_Automatic,
+      Quadratic_QE = O_Automatic,
+      QVS_Preprocessor = O_True,
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = false};
+
+val mk_options_2 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = true,
+      CAD = true,
+      CAD_Combine_Cells = O_False,
+      CAD_Default_Precision = 20.0,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = false, 
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = true,
+      Groebner_CAD = true,
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = true,
+      LW_Preprocessor = O_Automatic,
+      Project_Algebraic = O_Automatic,
+      Prove_Multiplicities = O_Automatic,
+      Quadratic_QE = O_Automatic,
+      QVS_Preprocessor = O_False,
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = false};
+
+val mk_options_3 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = true,
+      CAD = true,
+      CAD_Combine_Cells = O_True,
+      CAD_Default_Precision = 16.0,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = false,
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = false, (**)
+      Groebner_CAD = false, (**)
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = true,
+      LW_Preprocessor = O_Automatic,
+      Project_Algebraic = O_Automatic,
+      Prove_Multiplicities = O_Automatic,
+      Quadratic_QE = O_Automatic,
+      QVS_Preprocessor = O_True, (**)
+      Reduce_Powers = false, (**)
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = false};
+
+val mk_options_4 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = true,
+      CAD = true,
+      CAD_Combine_Cells = O_True,
+      CAD_Default_Precision = 16.0,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = false, (* change from n-1 *)
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = true,
+      Groebner_CAD = true,
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = true,
+      LW_Preprocessor = O_Automatic,
+      Project_Algebraic = O_Automatic,
+      Prove_Multiplicities = O_Automatic,
+      Quadratic_QE = O_Automatic,
+      QVS_Preprocessor = O_False,
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = false};
+
+val mk_options_5 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = true,
+      CAD = true,
+      CAD_Combine_Cells = O_Automatic,
+      CAD_Default_Precision = 30.103,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = true,
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = true,
+      Groebner_CAD = true,
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = true,
+      LW_Preprocessor = O_Automatic,
+      Project_Algebraic = O_Automatic,
+      Prove_Multiplicities = O_Automatic,
+      Quadratic_QE = O_Automatic,
+      QVS_Preprocessor = O_True, (* change from n-2 *)
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = false};
+
+val mk_options_6 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = true,
+      CAD = true,
+      CAD_Combine_Cells = O_True,
+      CAD_Default_Precision = 30.103,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = true,
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = true,
+      Groebner_CAD = true,
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = true,
+      LW_Preprocessor = O_Automatic,
+      Project_Algebraic = O_Automatic,
+      Prove_Multiplicities = O_Automatic,
+      Quadratic_QE = O_Automatic,
+      QVS_Preprocessor = O_True,
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = false,
+      Thread_Or = false,
+      Zeng_Decision = false};
+
+val mk_options_7 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = false,
+      CAD = true,
+      CAD_Combine_Cells = O_True,
+      CAD_Default_Precision = 30.103,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = true,
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = true,
+      Groebner_CAD = true,
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = true,
+      LW_Preprocessor = O_Automatic,
+      Project_Algebraic = O_Automatic,
+      Prove_Multiplicities = O_Automatic,
+      Quadratic_QE = O_Automatic,
+      QVS_Preprocessor = O_False,
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = false};
+
+val mk_options_8 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = false,
+      CAD = true,
+      CAD_Combine_Cells = O_Automatic,
+      CAD_Default_Precision = 30.103,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = true,
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = false,
+      Groebner_CAD = true,
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = true,
+      LW_Preprocessor = O_Automatic,
+      Project_Algebraic = O_Automatic,
+      Prove_Multiplicities = O_Automatic,
+      Quadratic_QE = O_Automatic,
+      QVS_Preprocessor = O_False,
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = false};
+
+val mk_options_9 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = false,
+      CAD = true,
+      CAD_Combine_Cells = O_False,
+      CAD_Default_Precision = 30.103,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = false,
+      Equational_Constraints_CAD = O_True,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_True,
+      Generic_CAD = true,
+      Groebner_CAD = true,
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = false,
+      LW_Preprocessor = O_Automatic,
+      Project_Algebraic = O_Automatic,
+      Prove_Multiplicities = O_Automatic,
+      Quadratic_QE = O_False,
+      QVS_Preprocessor = O_False,
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = false};
+
+val mk_options_10 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = false,
+      CAD = true,
+      CAD_Combine_Cells = O_True,
+      CAD_Default_Precision = 20.0,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = true,
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = true,
+      Groebner_CAD = true,
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = false,
+      LW_Preprocessor = O_Automatic,
+      Project_Algebraic = O_Automatic,
+      Prove_Multiplicities = O_Automatic,
+      Quadratic_QE = O_True,
+      QVS_Preprocessor = O_True,
+      Reduce_Powers = false,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = false};
+
+val mk_options_11 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = false,
+      CAD = true,
+      CAD_Combine_Cells = O_Automatic,
+      CAD_Default_Precision = 25.0,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = true,
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = true,
+      Groebner_CAD = true,
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = false,
+      LW_Preprocessor = O_False,
+      Project_Algebraic = O_True,
+      Prove_Multiplicities = O_Automatic,
+      Quadratic_QE = O_True,
+      QVS_Preprocessor = O_True,
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = false};
+
+val mk_options_12 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = true,
+      CAD = true,
+      CAD_Combine_Cells = O_True,
+      CAD_Default_Precision = 30.103,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = true, 
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = true,
+      Groebner_CAD = true,
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = true,
+      LW_Preprocessor = O_Automatic,
+      Project_Algebraic = O_Automatic,
+      Prove_Multiplicities = O_Automatic,
+      Quadratic_QE = O_Automatic,
+      QVS_Preprocessor = O_False,
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = true};
+
+val mk_options_13 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = true,
+      CAD = false,
+      CAD_Combine_Cells = O_True,
+      CAD_Default_Precision = 30.103,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = false, (* change from n-1 *)
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = true,
+      Groebner_CAD = true,
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = true,
+      LW_Preprocessor = O_Automatic,
+      Project_Algebraic = O_Automatic,
+      Prove_Multiplicities = O_Automatic,
+      Quadratic_QE = O_Automatic,
+      QVS_Preprocessor = O_False,
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = true};
+
+val mk_options_14 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = true,
+      CAD = false,
+      CAD_Combine_Cells = O_True,
+      CAD_Default_Precision = 30.103,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = true,
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = true,
+      Groebner_CAD = true,
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = true,
+      LW_Preprocessor = O_Automatic,
+      Project_Algebraic = O_Automatic,
+      Prove_Multiplicities = O_Automatic,
+      Quadratic_QE = O_True,
+      QVS_Preprocessor = O_False,
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = false};
+
+val mk_options_15 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = false,
+      CAD = false,
+      CAD_Combine_Cells = O_True,
+      CAD_Default_Precision = 30.103,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = true,
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = false,
+      Groebner_CAD = false,
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = true,
+      LW_Preprocessor = O_False,
+      Project_Algebraic = O_False,
+      Prove_Multiplicities = O_False,
+      Quadratic_QE = O_True,
+      QVS_Preprocessor = O_True,
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = false};
+
+val mk_options_16 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = false,
+      CAD = false,
+      CAD_Combine_Cells = O_True,
+      CAD_Default_Precision = 30.103,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = true,
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = false,
+      Groebner_CAD = false,
+      Linear_Equations = true,
+      Linear_QE = O_False,
+      LW_Decision = true,
+      LW_Preprocessor = O_False,
+      Project_Algebraic = O_False,
+      Prove_Multiplicities = O_False,
+      Quadratic_QE = O_False,
+      QVS_Preprocessor = O_False,
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = true};
+
+val mk_options_17 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = false,
+      CAD = false,
+      CAD_Combine_Cells = O_True,
+      CAD_Default_Precision = 30.103,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = true,
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = false,
+      Groebner_CAD = false,
+      Linear_Equations = true,
+      Linear_QE = O_True,
+      LW_Decision = true,
+      LW_Preprocessor = O_False,
+      Project_Algebraic = O_False,
+      Prove_Multiplicities = O_False,
+      Quadratic_QE = O_False,
+      QVS_Preprocessor = O_False,
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = true};
+
+val mk_options_18 =
+    { Exact_Pi = false,
+      ARS_Decision = false,
+      Brown_Projection = true,
+      CAD = true,
+      CAD_Combine_Cells = O_True,
+      CAD_Default_Precision = 16.0,
+      CAD_Extra_Precision = 30.103,
+      CAD_Sort_Variables = true,
+      Equational_Constraints_CAD = O_Automatic,
+      FGLM_Basis_Conversion = false,
+      FGLM_Elimination = O_Automatic,
+      Generic_CAD = true,
+      Groebner_CAD = true,
+      Linear_Equations = true,
+      Linear_QE = O_Automatic,
+      LW_Decision = true,
+      LW_Preprocessor = O_Automatic,
+      Project_Algebraic = O_Automatic,
+      Prove_Multiplicities = O_Automatic,
+      Quadratic_QE = O_Automatic,
+      QVS_Preprocessor = O_Automatic,
+      Reduce_Powers = true,
+      Root_Reduced = false,
+      Simplex = true,
+      Thread_Or = true,
+      Zeng_Decision = false};
+
+
+(* [Options record] list for machine learning experiments *)
+
+val opts_lst = [mk_options_1, mk_options_2, (* mk_options_3, *)
+    mk_options_4, mk_options_5, mk_options_6, mk_options_7,
+    mk_options_8, mk_options_9, mk_options_10, mk_options_11,
+    mk_options_12, mk_options_13, mk_options_14, (* mk_options_15, *)
+    mk_options_16, mk_options_17, mk_options_18];
+
 (* Active Mathematica inequality decision method configuration *)
 
 val mk_active_options = ref mk_default_options;
+
+(* val mk_active_options = ref mk_options_2; *)
 
 (* Time limit for each Mathematica decision.  Note that this is on a
    `per decision' basis.  A limit of Time.zeroTime means there is no
    limit. *)
 
-val mk_decision_time_limit = ref Time.zeroTime;
+val mk_decision_time_limit = (* ref Time.zeroTime; *)
+    ref (Time.fromSeconds 60);
 
 (* Note that when interacting with Mathematica's MathKernel, we need
    to always wrap function calls with the Mathematica function
@@ -327,11 +852,11 @@ fun m_tm_to_str t =
 				 else "-" ^ Int.toString (~i)) 
     in case t of
 	   Rational (p, 1) => int_to_str p
-	 | Rational (p, q) => "Rational[" ^ int_to_str p ^ ", " ^ int_to_str q ^ "]"
+	 | Rational (p, q) => "Rational[" ^ int_to_str p ^ "," ^ int_to_str q ^ "]"
 	 | Var s => s
-	 | Plus [x, y] => "Plus[" ^ m_tm_to_str x ^ ", " ^ m_tm_to_str y ^ "]"
-	 | Times [x, y] => "Times[" ^ m_tm_to_str x ^ ", " ^ m_tm_to_str y ^ "]"
-	 | Power (x, y) => "Power[" ^ m_tm_to_str x ^ ", " ^ int_to_str y ^ "]"
+	 | Plus [x, y] => "Plus[" ^ m_tm_to_str x ^ "," ^ m_tm_to_str y ^ "]"
+	 | Times [x, y] => "Times[" ^ m_tm_to_str x ^ "," ^ m_tm_to_str y ^ "]"
+	 | Power (x, y) => "Power[" ^ m_tm_to_str x ^ "," ^ int_to_str y ^ "]"
 	 | Sin x => "Sin[" ^ m_tm_to_str x ^ "]"
 	 | Cos x => "Cos[" ^ m_tm_to_str x ^ "]"
 	 | Cosh x => "Cosh[" ^ m_tm_to_str x ^ "]"
@@ -450,6 +975,7 @@ fun stream_strings_until_prompt is prompt_str acc =
 			NONE => raise Useful.Error "Mathematica has unexpectedly terminated"
 		      | SOME line => 
 			(Useful.chatting 3 andalso Useful.chat ("MathKernel: " ^ line);
+			 (* print ("MathKernel: " ^ line); *)
 			 if String.isSubstring prompt_str line 
 			 then  List.rev acc
 			 else stream_strings_until_prompt is prompt_str (line :: acc)))
@@ -521,7 +1047,9 @@ fun mk_opt_str (opt_rec : mk_opts) =
 		      "\"ARSDecision\" -> ", (mk_bool_str (#ARS_Decision opt_rec)), ", ",
 		      "\"BrownProjection\" -> ", (mk_bool_str (#Brown_Projection opt_rec)), ", ",
 		      "\"CAD\" -> ", (mk_bool_str (#CAD opt_rec)), ", ",
+		      "\"CADCombineCells\" -> ", (mk_tfa_str (#CAD_Combine_Cells opt_rec)), ", ",
 		      "\"CADDefaultPrecision\" -> ", (Real.toString (#CAD_Default_Precision opt_rec)), ", ",
+		      "\"CADExtraPrecision\" -> ", (Real.toString (Real.abs (#CAD_Extra_Precision opt_rec))), ", ",
 		      "\"CADSortVariables\" -> ", (mk_bool_str (#CAD_Sort_Variables opt_rec)), ", ",
 		      (* "\"ContinuedFractionRootIsolation\" -> True, ", *)
 		      "\"EquationalConstraintsCAD\" -> ", (mk_tfa_str (#Equational_Constraints_CAD opt_rec)), ", ",
@@ -544,9 +1072,8 @@ fun mk_opt_str (opt_rec : mk_opts) =
 		      "\"ThreadOr\" -> ", (mk_bool_str (#Thread_Or opt_rec)), ", ",
 		      (* No internal comma after the final setting! *)
 		      "\"ZengDecision\" -> ", (mk_bool_str (#Zeng_Decision opt_rec)), 
-		      "}]"]
+		      "}];"]
     end;
-
 
 (* A simple handshaking function.  This should be run immediately
    after opening up an MK process.  It just does a simple check to
@@ -557,6 +1084,7 @@ fun mk_opt_str (opt_rec : mk_opts) =
 
 fun mk_handshake () =
     ( mk_writeln (mk_opt_str (!mk_active_options));
+      (* print ("\n" ^ (mk_opt_str (!mk_active_options)) ^ "\n"); *)
       mk_writeln ("InitTime = TimeUsed[]");
       
       (* mk_writeln ("FullForm[1+1]");
@@ -583,6 +1111,7 @@ fun mk_open() = case !mk_proc of
       	mk_proc := SOME (proc, instr, outstr);
 	mk_handshake();
 	stream_strings_until_prompt instr "InMT>" [];
+	(* ^^^ This ignored all characters in stream until our custom REPL prompt is read. *)
 	(proc, instr, outstr)
     end;
 
@@ -697,9 +1226,9 @@ fun factor p =
 local open Formula in
 fun mk_qf_fm_str fm exact_pi =
     let val m = (fn (x, y) => 
-		    ((mt_tm_to_m_tm_str x exact_pi) ^ ", " ^ (mt_tm_to_m_tm_str y exact_pi)))
+		    ((mt_tm_to_m_tm_str x exact_pi) ^ "," ^ (mt_tm_to_m_tm_str y exact_pi)))
 	val n = (fn (x, y) =>
-		    ((mk_qf_fm_str x exact_pi) ^ ", " ^ (mk_qf_fm_str y exact_pi)))
+		    ((mk_qf_fm_str x exact_pi) ^ "," ^ (mk_qf_fm_str y exact_pi)))
     in
 	case fm of
 	    False => "False"
@@ -747,45 +1276,19 @@ fun mk_cad_str xvars uvars fm exact_pi =
 fun mk_resolve_str xvars uvars fm exact_pi =
     String.concat ["Resolve[" ^ (mk_s_str xvars uvars fm exact_pi) ^ ", Reals]"];
 
-(* Given an RCF *sentence*, run Mathematica's CAD upon it, returning
-   true iff Mathematica says the sentence is FALSE. *)
+(* Code to generate trace output in a separate file: taken from Qepcad.sml *)
 
-fun mk_s_cad _ _ Formula.False _ = true
-  | mk_s_cad _ _ Formula.True _ = false
-  | mk_s_cad [] [] _ _ = false (* No variables *)
-  | mk_s_cad xvars [] fm exact_pi =
-    let val _ = mk_open() in
-	case m_fm_of_mk_exec_str ("FullForm[" ^ (mk_cad_str xvars [] fm exact_pi) ^ "]") of
-	    SOME False => true
-	  | SOME True => false
-	  | _ => false
-    end
-  | mk_s_cad _ uvars _ exact_pi = 
-    raise Useful.Error "Universal quantifiers not yet supported with Mathematica CAD";
+val qe_trace = ref (NONE : TextIO.outstream option);
+val write_trace_file = true;
 
-(* Given an RCF *sentence*, run Mathematica's RESOLVE function upon
-   it, returning true iff Mathematica says the sentence is FALSE. *)
-
-fun mk_s_resolve _ _ Formula.False _ = true
-  | mk_s_resolve _ _ Formula.True _ = false
-  | mk_s_resolve [] [] _ _ = false (* No variables *)
-  | mk_s_resolve xvars [] fm exact_pi =
-    let val _ = mk_open() 
- (*	val _ = print ("\n\n*****\n\nSending to Mathematica: \n" 
-		       ^ (mk_resolve_str xvars [] fm exact_pi) ^ "\n*****\n\n.")  *)
-    in	
-	case m_fm_of_mk_exec_str 
-		 (if Time.>(!mk_decision_time_limit, Time.zeroTime) then 
-		      ("TimeConstrained[FullForm[" ^ (mk_resolve_str xvars [] fm exact_pi) ^ "]," 
-		       ^ (Time.toString (!mk_decision_time_limit)) ^ "]") 
-		  else ("FullForm[" ^ (mk_resolve_str xvars [] fm exact_pi) ^ "]"))
-	 of
-	    SOME False => true
-	  | SOME True => false
-	  | _ => false
-    end
-  | mk_s_resolve _ uvars _ exact_pi = 
-    raise Useful.Error "Universal quantifiers not yet supported with Mathematica Resolve";
+fun open_qe_trace() = case !qe_trace of
+    SOME os => os
+  | NONE =>
+      let val {base,...} = OS.Path.splitBaseExt
+                             (List.last (CommandLine.arguments ()) handle Empty => "XXX")
+          val os = TextIO.openOut(base ^ ".trace");
+      in  qe_trace := SOME os; os
+      end;
 
 (* Get total CPU time from Mathematica process *)
 
@@ -801,9 +1304,183 @@ fun mk_cpu_time() =
 			  (case Real.fromString (l ^ "." ^ r) of
 			       SOME r => Time.fromReal r
 			     | NONE => raise MATHEMATICA_PARSING ("Cannot parse CPU time used:"))
+			| SOME [l, ".", r] =>
+			  (case Real.fromString (l ^ "." ^ r) of
+			       SOME r => Time.fromReal r
+			     | NONE => raise MATHEMATICA_PARSING ("Cannot parse CPU time used:"))			  
 			| _ => raise MATHEMATICA_PARSING "Cannot parse CPU time used:"
 		  end
       | NONE => raise MATHEMATICA_PARSING "MathKernel process unexpectedly closed";
+
+(* Given an RCF *sentence*, run Mathematica's RESOLVE function upon
+   it, returning true iff Mathematica says the sentence is FALSE. *)
+
+fun mk_s_resolve _ _ Formula.False _ = true
+  | mk_s_resolve _ _ Formula.True _ = false
+  | mk_s_resolve [] [] _ _ = false (* No variables *)
+  | mk_s_resolve xvars [] fm exact_pi =
+    let val result = ref false
+	val core_str = (mk_resolve_str xvars [] fm exact_pi)
+	val _ = mk_open() 
+ 	(* val _ = print ("\n\n*****\n\nSending to Mathematica: \n" 
+			  ^ (mk_resolve_str xvars [] fm exact_pi) ^ "\n*****\n\n.") *)
+    in	
+	((case m_fm_of_mk_exec_str 
+		   (if Time.>(!mk_decision_time_limit, Time.zeroTime) then 
+			("TimeConstrained[FullForm[" ^ core_str ^ "]," 
+			 ^ (Time.toString (!mk_decision_time_limit)) ^ "]") 
+		    else ("FullForm[" ^ core_str ^ "]"))
+	   of
+	      SOME False => result := true
+	    | SOME True => result := false
+	    | _ => result := false);
+	  (* if write_trace_file then
+		 TextIO.output(open_qe_trace(), 
+			       (core_str ^ "\nREFUTED? = " ^ Bool.toString(!result) ^ "\n"))
+	     else (); *)
+	 !result)
+    end
+  | mk_s_resolve _ uvars _ exact_pi = 
+    raise Useful.Error "Universal quantifiers not yet supported with Mathematica Resolve";
+
+(* A version of MK_S_RESOLVE for performing machine learning
+   experiments. *)
+
+fun ignore_until_prompt () =
+    case mk_is() of
+	SOME instr => let val _ = stream_strings_until_prompt instr "InMT>" [] in () end
+      | NONE => ();
+    
+fun mk_reset_time () = 
+    mk_writeln ("InitTime = TimeUsed[]");
+
+
+(* Extract all atoms from a formula *)
+
+local open Formula in
+  fun atoms' a [] = a
+    | atoms' a (Atom a' :: fms) = atoms' (a' :: a) fms
+    | atoms' a (Not p :: fms) = atoms' a (p :: fms)
+    | atoms' a (And (p,q) :: fms) = atoms' a (p :: q :: fms)
+    | atoms' a (Or (p,q) :: fms) = atoms' a (p :: q :: fms)
+    | atoms' a (Imp (p,q) :: fms) = atoms' a (p :: q :: fms)
+    | atoms' a (Iff (p,q) :: fms) = atoms' a (p :: q :: fms)
+    | atoms' a (Forall (_,p) :: fms) = atoms' a (p :: fms)
+    | atoms' a (Exists (_,p) :: fms) = atoms' a (p :: fms);
+
+  fun atoms fm = atoms' [] [fm]
+end;
+
+(* Extract all polynomials from a formula and compute some stats *)
+
+local open Algebra MTAlgebra in
+
+fun fm_stats (fm : Formula.formula) =
+    let val vh = mk_vv_ht 10
+	val ps = polys_of_fm (vh, fm)
+	val max_tdeg = 
+	    foldl Int.max 0 (map (fn (p : poly) => 
+				     case p of
+					 m :: ps => m_deg m
+				       | _ => 0)
+				 ps)
+	val num_ms =
+	    foldl (+) 0 (map List.length ps)
+    in
+	(max_tdeg, num_ms)
+    end;
+
+end;
+
+fun decision_to_str Sat = "Sat"
+  | decision_to_str Unsat = "Unsat"
+  | decision_to_str Unknown = "Unknown";
+
+(* ($$$) Note to Team: If you want to modify the tracing
+   output, modify the function mk_s_resolve_ml below. *)
+
+fun mk_s_resolve_ml _ _ Formula.False _ _ _ _ _ = true
+  | mk_s_resolve_ml _ _ Formula.True _ _ _ _ _ = false
+  | mk_s_resolve_ml [] [] _ _ _ _ _ _ = false (* No variables *)
+  | mk_s_resolve_ml xvars [] fm exact_pi qepcad_result qepcad_result_proj_ord qepcad_time qepcad_time_proj_ord =
+
+    (* Only do machine learning logging for problems which
+       are sufficiently complicated. *)
+    (* if length(xvars) <= 3 andalso Formula.symbols fm < 200
+    then mk_s_resolve xvars [] fm exact_pi 
+    else *)
+
+    let val result = ref false
+	val core_str = (mk_resolve_str xvars [] fm exact_pi)
+	val opts_id = ref 0
+	val _ = mk_open();
+	val refute_with_opts =
+	    (fn opts =>
+		((* mk_close(true); *)
+		 mk_active_options := opts;
+		 let val {cutime, ...} = Posix.ProcEnv.times()
+		     val prev_cutime = cutime
+		     val _ = mk_open();
+		     val decision = 
+			 case m_fm_of_mk_exec_str 
+				  (if Time.>(!mk_decision_time_limit, Time.zeroTime) then 
+				       ("TimeConstrained[FullForm[" ^ core_str ^ "]," 
+					^ (Time.toString (!mk_decision_time_limit)) ^ "]") 
+				   else ("FullForm[" ^ core_str ^ "]"))
+			  of
+			     SOME False => Unsat
+			   | SOME True => Sat
+			   | _ => Unknown
+		     val _ = mk_close(true);
+		     val {cutime, ...} = Posix.ProcEnv.times()
+		  (* val time_spent = mk_cpu_time () *)
+		     val time_spent = cutime - prev_cutime
+		 in 
+		     (decision, time_spent)
+		 end))
+	val do_it = 
+	    (fn opts =>
+		let val _ = print "."
+		    val (decision, time_spent) = refute_with_opts opts
+		in (TextIO.output(open_qe_trace(),
+				  (" Mathematica Setting #" ^ (Int.toString (!opts_id + 1)) ^ 
+				   ": (Decision, Time_Spent) = ("
+				   ^ (decision_to_str decision)
+				   ^ ", " ^ (Time.toString time_spent) ^ ")\n"));
+		    opts_id := !opts_id + 1;
+		    decision = Unsat)
+		end)
+	val (max_tdeg, num_ms) = fm_stats fm
+    in 
+	(* Write trace file for machine learning data. *)
+
+	(TextIO.output(open_qe_trace(), 
+		       (">>>[new problem record]--->>>\n"
+			^ "Problem: " ^ core_str ^ "\n"
+			^ "Features: \n"
+			^ " Dim: " ^ (Int.toString (length xvars)) ^ "\n"
+			^ " Symbols: " ^ (Int.toString (Formula.symbols fm)) ^ "\n"
+			^ " Atoms: " ^ (Int.toString (List.length (atoms fm))) ^ "\n"
+			^ " Monomials: " ^ (Int.toString num_ms) ^ "\n"
+			^ " Max MVTDeg: " ^ (Int.toString max_tdeg) ^ "\n"
+			^ "Results:\n"
+			^ " QepcadB: (Decision, Time_Spent) = ("
+			^ (decision_to_str qepcad_result) 
+			^ ", " ^ (Time.toString qepcad_time) ^ ")\n" 
+			^ " QepcadB with Proj_Ord: (Decision, Time_Spent) = (" 
+			^ (decision_to_str qepcad_result_proj_ord)
+			^ ", " ^ (Time.toString qepcad_time_proj_ord) ^ ")\n"));
+	 print (" - Analysing Mathematica: ");
+	 let val refuted = List.hd (map do_it opts_lst)
+	 in 
+	     (TextIO.output(open_qe_trace(), 
+			    "<<<[end problem record]---<<<\n\n");
+	      print ("\n ----------------------------------------------------\n");
+	      refuted)
+	 end)
+    end
+  | mk_s_resolve_ml _ uvars _ exact_pi _ _ _ _ = 
+    raise Useful.Error "Universal quantifiers not yet supported with Mathematica Resolve";
 
 (* Convert a top-level TPTP conjecture (list of clauses) to
    Mathematica formula suitable for Reduce[]. *)
@@ -884,6 +1561,37 @@ fun mk_s_taut_reduce _ Formula.False _ = true
 	  | SOME True => false
 	  | _ => false
     end;
+
+
+(* Calibrate Mathematica timing: Attempt to determine the average CPU time
+   taken by Mathematica initialisation. *)
+
+fun calibrate n =
+    let fun calibrate_once () =
+	    let val {cutime, ...} = Posix.ProcEnv.times()
+		val prev_cutime = cutime
+		val _ = mk_open();
+		val _ = mk_close(true)
+		val {cutime, ...} = Posix.ProcEnv.times()
+	    in (print "."; (cutime - prev_cutime)) end
+	fun time_list n l =
+	    if (n <= 0) then l
+	    else time_list (n - 1) ((calibrate_once()) :: l)
+	val l = time_list n []
+	val sum = foldl (Time.+) Time.zeroTime l
+	val ave = (Time.toReal sum) / (Real.fromInt n)
+	val l' = map (fn x => 
+			 let val y = Time.toReal x in
+			     ((ave - y) * (ave - y)) end) l
+	val sum' = foldl (op +) 0.0 l'
+	val var = (sum' / (Real.fromInt n))
+	val std = Math.sqrt var
+	(* Finally, bcd, which is std with Bessel's correction *)
+	val bcd = std * ( (Real.fromInt n) / (Real.fromInt (n - 1)) )
+    in 
+	(Time.fromReal ave, Time.fromReal std, Time.fromReal bcd)
+    end;
+
 
 end;
 

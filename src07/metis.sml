@@ -161,7 +161,7 @@ in
       processor = beginOpt (enumOpt ["off","on"] endOpt)
                     (fn _ => fn s => RCF.set_proj_order (s="on"))},
 (* --------------- This enables polynomial ICP before EADM -------------- *)
-     {switches = ["--icp_cad"], arguments = [],
+     {switches = ["--icp_eadm"], arguments = [],
       description = "enable polynomial ICP before EADM",
       processor = beginOpt endOpt (fn _  => RCF.set_adm_coop_method(RCF.ICP_THEN_EADM))},
 (* -------------- This enables only polynomial ICP, no EADM ------------- *)
@@ -183,7 +183,13 @@ in
       processor = beginOpt endOpt (fn _ => (traceLevel := 0; QUIET := true))},
      {switches = ["--test"], arguments = [],
       description = "Skip the proof search for the input problems",
-      processor = beginOpt endOpt (fn _ => TEST := true)}];
+      processor = beginOpt endOpt (fn _ => TEST := true)},
+     {switches = ["--ml_calibrate"], arguments = [],
+      description = "Calibrate EADM initialisation CPU time for machine learning",
+      processor = beginOpt endOpt (fn _ => (Calibrate.calibrate_eadms 50; TEST := true))},
+     {switches = ["--ml_trace"], arguments = [],
+      description = "Perform EADM strategy tracing for machine learning",
+      processor = beginOpt endOpt (fn _ => (RCF.trace_machine_learning := true))}];
 end;
 
 (*LCP:  version numbering and date stamp*)
@@ -237,7 +243,7 @@ fun runtime_msg () =
       Time.toString tot_utime ^ " = " ^
       Time.toString utime ^ " (Metis) + " ^ (Time.toString rcf_time) ^ " (RCF)\n"
   end;
-
+    
 (*Prevents the printing of multiple exit messages, caused by exceptions raised
   by the killing of the subprocess. Oddly, exception handlers don't catch these.*)
 val exitr = ref false;

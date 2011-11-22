@@ -33,6 +33,10 @@ val extra_cpu_time = ref Time.zeroTime;
 
 val kill_in_progress = ref false;
 
+(* Should we generate traces for machine learning? *)
+
+val trace_machine_learning = ref false;
+
 (* Set the time limit of each EADM decision call.
    Note that this currently only affects Mathematica. *)
 
@@ -55,9 +59,9 @@ fun set_adm_coop_method (x) =
 	   | ICP_ONLY => chat "Enabled ICP only (no EADM).\n";
      adm_coop_setting := x);
 
-fun set_eadm QEPCAD = (chatting 1 andalso chat "EADM := QepcadB.\n"; 
+fun set_eadm QEPCAD = (chatting 2 andalso chat "EADM := QepcadB.\n"; 
 		       eadm := QEPCAD)
-  | set_eadm MATHEMATICA = (chatting 1 andalso chat "EADM := Mathematica.\n";
+  | set_eadm MATHEMATICA = (chatting 2 andalso chat "EADM := Mathematica.\n";
 			    eadm := MATHEMATICA);
     
 fun icp_enabled () = 
@@ -74,6 +78,9 @@ fun cad_enabled () =
     andalso 
     (!eadm = QEPCAD orelse 
      (!eadm = MATHEMATICA andalso (#CAD (!Mathematica.mk_active_options))));
+
+fun eadm_enabled () =
+    !adm_coop_setting = EADM_ONLY orelse !adm_coop_setting = ICP_THEN_EADM;
 
 fun set_proj_order b = 
     (chatting 1 andalso chat ("CAD projection ordering := " ^ Bool.toString b);
@@ -107,13 +114,46 @@ fun try_icp fm =
      end)
 end;
 
-(* Call the activated CAD procedure: We return TRUE iff CAD refutes the formula. *)
+(* Call the activated EADM: We return TRUE iff EADM refutes the formula. *)
 
-fun call_cad opn xvars uvars fm = 
-    if !eadm = QEPCAD then 
-	Qepcad.call_qepcad' opn xvars uvars fm
-    else (* Mathematica.mk_s_cad xvars uvars fm; *)
-	Mathematica.mk_s_resolve xvars uvars fm false;
+(* If machine learning traces are being generated, then we have to actually
+   open a new QepcadB session every time we encounter a problem.  This is so
+   that we can get timing information, which requires that the QepcadB
+   process be closed before its timing can be obtained.  
+				
+   Moreover, the cutime measurement is cummulative for all previous child
+   processes.  Hence, we must do a little arithmetic on cutime to find out
+   the time taken by the most recent QepcadB call.
+
+   Tricky! *)
+
+fun call_eadm _ _ _ Formula.True = false
+  | call_eadm _ _ _ Formula.False = true
+  | call_eadm opn xvars uvars fm = 
+    if !trace_machine_learning then
+	let val _ = (print ("\n ----------------------------------------------------");
+		     print ("\n  Gathering machine learning data for an RCF problem\n");
+		     print (" ----------------------------------------------------\n");
+		     (* print (" F: " ^ (Formula.toString fm) ^ "\n"); *)
+		     print (" - Analysing QepcadB:     "))
+	    val {cutime, ...} = Posix.ProcEnv.times()
+	    val prev_cutime = cutime
+	    val q = Qepcad.call_qepcad'_ml opn xvars uvars fm
+	    val _ = Qepcad.close_qepcad true
+	    val {cutime, ...} = Posix.ProcEnv.times()
+	    val qtime = cutime - prev_cutime
+	    val _ = print (".")
+	    val prev_time' = cutime
+	    val q' = Qepcad.call_qepcad'_ml opn (CADProjO.proj_order_fm fm) uvars fm
+	    val _ = Qepcad.close_qepcad true
+	    val {cutime, ...} = Posix.ProcEnv.times()
+	    val qtime_proj_ord = cutime - prev_time'
+	    val _ = print (".\n")
+	in Mathematica.mk_s_resolve_ml xvars uvars fm false q q' qtime qtime_proj_ord end
+    else 	
+	if !eadm = QEPCAD then 
+	    Qepcad.call_qepcad' opn xvars uvars fm
+	else Mathematica.mk_s_resolve xvars uvars fm false;
 
 fun non_label (_, (_,ts)) = not (null ts);
 
@@ -212,7 +252,7 @@ fun call_rcf_conj cl ths =
 		    chat ("Default CAD projection order: " ^ string_tuple(xvars) ^ ", \n"
 			  ^ "Revised CAD projection order: " ^ string_tuple(xvars') ^ ".\n") 
 	    val b = (icp_enabled() andalso try_icp(fm)) orelse 
-		    (cad_enabled() andalso call_cad opn xvars' uvars fm)
+		    (eadm_enabled() andalso call_eadm opn xvars' uvars fm)
 	in  Polyhash.insert rcf_full_ht (lits_ncl::ths, b); 
 	    if b then Polyhash.insert rcf_fml_ht ([lits_ncl], ths) else (); 
 	    b

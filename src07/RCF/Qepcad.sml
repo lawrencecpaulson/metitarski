@@ -177,10 +177,13 @@ fun close_qepcad ignore_outcome = case !qe_proc of
 	val _ = Unix.kill (proc, Posix.Signal.kill)
 	val status = Unix.fromStatus (Unix.reap proc)
       in 
-	if ignore_outcome orelse mem status [Unix.W_EXITED, Unix.W_SIGNALED 9] then () 
-	else if status = Unix.W_SIGNALED sigxcpu
-	then print "Processor time limit exceeded for QEPCAD\n"
-	else print ("****ERROR: exit status = " ^ stringOfStatus status ^ "\n")
+	  (if ignore_outcome orelse mem status [Unix.W_EXITED, Unix.W_SIGNALED 9] then () 
+	   else if status = Unix.W_SIGNALED sigxcpu
+	   then print "Processor time limit exceeded for QEPCAD\n"
+	   else print ("****ERROR: exit status = " ^ stringOfStatus status ^ "\n");
+	   (* Added by Grant on 15-11-2011: Make !qe_proc NONE for restart,
+   	      used for machine learning. *)
+	   qe_proc := NONE)
       end
   | NONE => ();
 
@@ -257,6 +260,80 @@ fun call_qepcad' _ xvars uvars Formula.False = true
       let val res = (result = "FALSE")
       in res end
    end;
+
+(* A variant of call_qepcad' used for machine learning data gathering.
+   This variant ensures QepcadB is closed after each decision. *)
+
+(*Returns true (for success) iff QEPCAD returns FALSE*)
+fun call_qepcad'_ml _ xvars uvars Formula.False = Common.Unsat
+  | call_qepcad'_ml _ xvars uvars Formula.True = Common.Sat
+  | call_qepcad'_ml _ [] [] _ = Common.Sat    (*no variables, so abandon*)
+  | call_qepcad'_ml opn xvars uvars fm = 
+   let
+     val varlist = string_tuple (xvars@uvars)
+     and qnt = if opn then fexquant xvars else exquant xvars ^ uquant uvars
+     val fml = qnt :: fml_lines (fm, ["."])
+     val _ = chatting 2 andalso chat ("Calling QEPCAD " ^ qnt ^ "\n " ^ 
+                                      Formula.toString fm)
+     val (proc,from_qep,to_qep) = open_qepcad();
+     fun respond_to_prompt p ss = 
+	  (chatting 3 andalso chat ("Prompt: " ^ p);
+	   await_string_in_stream p from_qep;
+	   out_lines (to_qep,ss))
+     val result = (respond_to_prompt "Enter an informal description  between" ["[]"];
+                   respond_to_prompt "Enter a variable list" [varlist];
+                   respond_to_prompt "Enter the number of free variables" ["0"];
+                   respond_to_prompt "Enter a prenex formula" fml;
+                   respond_to_prompt "Before Normalization" ["go"];
+                   respond_to_prompt "rojection" ["go"];
+                   	(*covers "At the end of projection phase" and "Before Projection"*)
+                   respond_to_prompt "Before Choice" ["go"];
+                   respond_to_prompt "Before Solution" ["solution T"];
+                   strings_in_stream ["FALSE","TRUE"] from_qep)
+   in
+       (respond_to_prompt "Before Solution" ["finish"];
+(*	let val _ = strings_in_stream ["SPACE."] from_qep
+	    val _ = TextIO.inputLine from_qep
+	    val time_str = case TextIO.inputLine from_qep of
+			       SOME s => s
+			     | NONE => ""
+	in print ("\n\n QepcadB Time string: " ^ time_str ^ "\n") end; *)
+	case result of
+	    "TRUE" => Common.Sat
+	  | "FALSE" => Common.Unsat
+	  | _ => Common.Unknown)
+   end;
+
+(* Calibrate QepcadB timing: Attempt to determine the average CPU time
+   taken by QepcadB initialisation. *)
+
+fun calibrate n =
+    let fun calibrate_once () =
+	    let val {cutime, ...} = Posix.ProcEnv.times()
+		val prev_cutime = cutime
+		val (proc,from_qep,to_qep) = open_qepcad();
+		val _ = await_string_in_stream "Enter" from_qep
+		val _ = close_qepcad(true)
+		val {cutime, ...} = Posix.ProcEnv.times()
+	    in (print "."; (cutime - prev_cutime)) end
+	fun time_list n l =
+	    if (n <= 0) then l
+	    else time_list (n - 1) ((calibrate_once()) :: l)
+	val l = time_list n []
+	val sum = foldl (Time.+) Time.zeroTime l
+	val ave = (Time.toReal sum) / (Real.fromInt n)
+	val l' = map (fn x => 
+			 let val y = Time.toReal x in
+			     ((ave - y) * (ave - y)) end) l
+	val sum' = foldl (+) 0.0 l'
+	val var = (sum' / (Real.fromInt n))
+	val std = Math.sqrt var
+	(* Finally, bcd, which is std with Bessel's correction *)
+	val bcd = std * ( (Real.fromInt n) / (Real.fromInt (n - 1)) )
+    in 
+	(Time.fromReal ave, Time.fromReal std, Time.fromReal bcd)
+    end;
+
 
 
 end;

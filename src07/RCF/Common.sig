@@ -12,4 +12,6 @@ val varname : string -> string;
 
 val string_tuple : string list -> string;
 
+datatype tv = Sat | Unsat | Unknown;
+
 end;

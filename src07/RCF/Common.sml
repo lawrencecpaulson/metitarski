@@ -17,4 +17,6 @@ fun varname x = "V" ^ no_underscores (Name.toString x);
 fun string_tuple [] = "()"
   | string_tuple ss = "(" ^ String.concatWith "," ss ^ ")";
 
+datatype tv = Sat | Unsat | Unknown;
+
 end;
