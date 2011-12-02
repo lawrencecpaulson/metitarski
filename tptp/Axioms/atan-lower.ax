@@ -9,7 +9,7 @@
 % valid for all X, but omitting the first literal harms performance
 cnf(atan_lower_bound_case_11,axiom,
      ( ~ X < -1
-     | ~ lgen(R, Y, -1.58 - 3*X/(1+3*X^2))
+     | ~ lgen(R, Y, -1.57080 - 3*X/(1+3*X^2))
      | lgen(R,Y,arctan(X)) )).
 
 % the first approximant
@@ -25,10 +25,10 @@ cnf(atan_lower_bound_case_13,axiom,
      | lgen(R,Y,arctan(X)) )).
 
 % the first approximant (reciprocal)
-% valid for all X<0, but relaxing the first literal harms performance
+% valid for all X>0, but relaxing the first literal harms performance
 cnf(atan_lower_bound_case_14,axiom,
      ( ~ 1 < X
-     | ~ lgen(R, Y, 1.57 - 1/X)
+     | ~ lgen(R, Y, 1.57079 - 1/X)
      | lgen(R,Y,arctan(X)) )).
 
 %---- More Accurate Continued Fractions
@@ -47,13 +47,14 @@ cnf(atan_lower_bound_case_32,axiom,
      | lgen(R,Y,arctan(X)) )).
 
 % the sixth approximant
+% not great for X > 5/2
 cnf(atan_lower_bound_case_33,axiom,
      ( ~ 0 <= X
      | ~ lgen(R, Y, (7/5)*(33*X^4+170*X^2+165)*X/(5*X^6+105*X^4+315*X^2+231))
      | lgen(R,Y,arctan(X)) )).
 
 % the fifth approximant (reciprocal)
-% valid for all X<0, but relaxing the first literal harms performance
+% valid for all X>0, but relaxing the first literal harms performance
 cnf(atan_lower_bound_case_34,axiom,
      ( ~ 1 < X
      | ~ lgen(R, Y, 1.57079 - (1/15)*(64+735*X^2+945*X^4)/(X*(15+70*X^2+63*X^4)))
