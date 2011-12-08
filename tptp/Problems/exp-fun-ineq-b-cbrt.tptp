@@ -1,7 +1,7 @@
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Exponential Function Inequalities.
 % (b) for x>0, x^(1/x) <= 3^(1/3)  [ = 1.4422... ]
-% Exact at x = 2.47805
+% JPB points out that this is wrong: it should be x^(1/x) <= e^(1/e)! [ = 1.4447... ]
 
 % 1000-step proof!
 
