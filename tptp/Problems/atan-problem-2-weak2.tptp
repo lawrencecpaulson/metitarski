@@ -9,6 +9,7 @@ fof(atan_problem_2,conjecture, ! [A,B,T] : ((-B < A & A < B & 1 < T) => 0.3 + (a
 
 % This very weak version eliminates the sqrt function.
 % SLOW, Processor time: 97.6 = 0.6 (Metis) + 97 (RCF). QEPCAD dies.
+% 2011-12-13: Requires Mathematica, 138 seconds.
 
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').

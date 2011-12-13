@@ -4,6 +4,7 @@
 fof(atan_vega,conjecture, ! [X,Y,Z] : ((-1 < X & X < Y & Y < 1 & 0 < Z) => arctan(X) + arctan(Y) <= .25 + arctan(Z + (X+Y) / (1 - X*Y)) )).
 
 % Source: LCP. Revised 2011-10-12. SLOW: 94.5 = 1.9 (Metis) + 92.6 (RCF)
+% 2011-12-13: Requires Mathematica; 49 seconds.
 
 include('Axioms/general.ax').
 include('Axioms/atan-upper.ax').

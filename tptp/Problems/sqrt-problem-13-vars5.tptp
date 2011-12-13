@@ -6,5 +6,6 @@ fof(sqrt_13,conjecture, ! [X,S2,SP,SM,SS] : ((0 < X & X < 0.8 & 0 <= S2 & S2^2 =
 % Journal of Inequalities and Applications (2008). doi:10.1155/2008/368275
 
 % With five variables. SLOW: 79.8 seconds;   79.8 seconds (QEPCAD)
+% 2011-12-13: with Mathematica, 0.4 secs!! 27-step proof.
 
 include('Axioms/general.ax').

@@ -5,7 +5,7 @@ fof(sin_problem_10_2,conjecture, ! [X,SM1,S,SP1] : ((1.4 < X & 0 <= SM1 & SM1^2 
 % Source: LCP. Related to sin_problem_10. Similarly holds by Jensen's inequality.
 % The function sin(1/sqrt(x)) is convex for x>=1.
 
-% 2011-11-03: Corrected the problem and extended the range of X. Requires Mathematica!
+% 2011-11-03: Corrected; extended the range of X. Requires Mathematica, 36.4 seconds.
 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').

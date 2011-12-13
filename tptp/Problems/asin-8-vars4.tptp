@@ -8,6 +8,7 @@ fof(asin_8,conjecture, ! [X,S2,SP,SM] : ((0 < X & X < 1 & 0 < S2 & S2^2 = 2 & 0 
 % With four variables, QEPCAD simply never returns.
 % 2011-10-05: Provable using MetiTarski+Mathematica.
 % 2011-11-01: Strengthened slightly. Even "1/100 + ..." works, but it needs over 10 min!
+% 2011-12-13: Requires Mathematica. 128 secs.
 
 include('Axioms/general.ax').
 include('Axioms/asin-upper.ax').

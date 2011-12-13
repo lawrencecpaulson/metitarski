@@ -9,7 +9,7 @@ fof(benchsqrt8, conjecture,
             (sqrt(X * Y) <= (sqrt(X) * sqrt(Y))+(2^(-8)))
     )).
 
-% 2011-12-12: needs --icp_eadm and 110 sec, 104 (RCF)
+% 2011-12-12: needs --icp_eadm and 110 sec, 104 (RCF). Or Mathematica, 113 sec.
 
 include('Axioms/general.ax').
 include('Axioms/sqrt-extended.ax').
