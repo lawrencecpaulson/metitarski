@@ -146,6 +146,12 @@ in
      {switches = ["--tstp"], arguments = [],
       description = "generate standard TSTP: no infixes, etc.",
       processor = beginOpt endOpt (fn _ => Tptp.standardTSTP := true)},
+(* ------------------- Paramodulation --------------------- *)
+     {switches = ["--paramodulation"], arguments = ["off/ON"],
+      description = "turn full paramodulation off (default is on)",
+      processor =
+        beginOpt (enumOpt ["off","on"] endOpt) (fn _ => fn s => Clause.useParamodulation := (s="on"))},
+(* -------------------------------------------------------- *)
      {switches = ["--cases"], arguments = ["#cases+weight"],
       description = "max permitted active case splits/nonSOS weighting factor in tenths (10 = neutral weighting)",
       processor =

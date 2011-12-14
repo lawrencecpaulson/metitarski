@@ -31,6 +31,8 @@ type clause
 
 val useSOS : bool ref  (* Determines whether or not Set Of Support constraints are applied *)
 
+val useParamodulation : bool ref (* Determines if full paramodulation, rather than demodulation is used *)
+
 (* ------------------------------------------------------------------------- *)
 (* Basic operations.                                                         *)
 (* ------------------------------------------------------------------------- *)

@@ -5,7 +5,7 @@
 (* Modified to add splitting with backtracking and to include a split stack  *)
 (* in the active data structure.                                JPB 31/1/11  *)
 (* ========================================================================= *)
-(* this version 31.8.11 *)
+(* this version 29.11.11 *)
 
 structure Active :> Active =
 struct
@@ -1049,7 +1049,10 @@ fun deduceParamodulationWith subterms cl ((lit,ort,tm),acc) =
             SOME cl' => cl' :: acc
           | NONE => acc
     in
-      foldl para acc (TermNet.unify subterms tm)
+      if (!Clause.useParamodulation) then
+         foldl para acc (TermNet.unify subterms tm)
+      else
+         foldl para acc (TermNet.matched subterms tm) 
     end;
 
 fun deduceParamodulationInto equations cl ((lit,path,tm),acc) =
@@ -1059,7 +1062,10 @@ fun deduceParamodulationInto equations cl ((lit,path,tm),acc) =
             SOME cl' => cl' :: acc
           | NONE => acc
     in
-      foldl para acc (TermNet.unify equations tm)
+      if(!Clause.useParamodulation) then
+        foldl para acc (TermNet.unify equations tm)
+      else
+        foldl para acc (TermNet.match equations tm) 
     end;
 
 fun deduce active cl =

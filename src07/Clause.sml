@@ -13,6 +13,11 @@ struct
 (* A reference variable that determines if Set Of Support is used or not *)
 (* --------------------------------------------------------------------- *)
 val useSOS = ref false;
+(* ------------------------------------------------------------------- *)
+(* referenced variable that determines if full paramodulation is used  *)
+(* rather than demodulation                                            *)
+(* ------------------------------------------------------------------- *)
+val useParamodulation = ref true;
 
 open Useful;
 
@@ -392,6 +397,8 @@ fun resolve (cl1,lit1) (cl2,lit2) =
       cl
     end;
 
+(* NB if useParamodulation is false then "paramodulate" is altered to "demodulate" *)
+
 fun paramodulate (cl1,lit1,ort1,tm1) (cl2,lit2,path2,tm2) =
     let
 (*MetisTrace5
@@ -409,7 +416,12 @@ fun paramodulate (cl1,lit1,ort1,tm1) (cl2,lit2,path2,tm2) =
 
       val Clause {parameters, thm = th1, ...} = cl1
       and Clause {thm = th2, ...} = cl2
-      val sub = Subst.unify Subst.empty tm1 tm2
+      (* Choose between paramodulation and demodulation *)
+      val sub = if (!useParamodulation) then 
+                     Subst.unify Subst.empty tm1 tm2
+                 else
+                     Subst.match Subst.empty tm1 tm2
+      (* ---------------------------------------------- *)
       val lit1 = Literal.subst sub lit1
       and lit2 = Literal.subst sub lit2
       and th1 = Thm.subst sub th1
