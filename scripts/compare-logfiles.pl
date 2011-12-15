@@ -18,7 +18,7 @@ foreach my $logfile (@ARGV) {
   my (@fnamecomps)=split(/\./, $pathcomps[-1]);
   pop (@fnamecomps);                       #delete filename extension
   my ($logname)=join(".", @fnamecomps);    #rebuild filename (including other full stops)
-  print $logname, " ";
+  print $logname, "\n";
   open LOG, "$logfile" or die "Can't open file $logfile: $!";
   while (<LOG>) {
     my ($probname,$cputime) = /([^;\s]+); proved; *([\d.]+) seconds/;
@@ -46,7 +46,7 @@ foreach my $logfile (@ARGV) {
 ##MINIMUM RUNTIMES AND BEST LOGFILES
 my %num_best;
 
-print "Problem; minumum runtimes [number of proofs], ID of best proof\n";
+print "\nProblem; minumum runtimes [number of proofs], ID of best proof\n";
 foreach my $probname (sort {lc $a cmp lc $b} keys %num_proofs) {
   print $probname, ";";
   printf "%7.1f seconds", $min_time{$probname};
@@ -63,7 +63,7 @@ my $nproblems=0;  #total number of problems
 
 ##FINAL SUMMARY STATISTICS
 
-print STDOUT "\nNumber of Fastest or Unique Proofs by Log File\n";
+print STDOUT "\nNumber of Fastest or Unique Proofs by Log File (margin = $margin)\n";
 foreach my $logfile (sort {lc $a cmp lc $b} keys %num_best) {
   printf "%4u: ", $num_best{$logfile};
   print $logfile, "\n";
