@@ -40,7 +40,7 @@ val non_uniformWeight_map =
   StringMap.fromList
    [("ln", 2500),
     ("exp", 2500),
-    ("pow", 7500),
+    ("pow", 5500),
     ("sin", 3500),
     ("cos", 3500),
     ("tan", 3500),
@@ -63,12 +63,13 @@ fun non_uniformWeight s =
 
 (*LCP: Extended KBO has a subterm coefficient function. From
   M. Ludwig and U. Waldmann. An extension of the Knuth-Bendix ordering with
-  LPO-like properties. In N. Dershowitz and A. Voronkov, editors, LPAR 2007, 
+  LPO-like properties. In N. Dershowitz and A. Voronkov, editors, LPAR 2007,
   Springer LNCS 4790, pages 348Ð362.*)
 val subterm_coeff_map =
   StringMap.fromList
    [("ln", 100),
     ("exp", 100),
+    ("pow", 10000),
     ("sin", 100),
     ("cos", 100),
     ("tan", 100),
@@ -81,7 +82,7 @@ val subterm_coeff_map =
     ("sqrt", 100),
     ("cbrt", 100)];
 
-fun subterm_coeff s = 
+fun subterm_coeff s =
   case StringMap.peek subterm_coeff_map s of
       SOME n => n
     | NONE => 1;
@@ -98,8 +99,8 @@ val arityPrecedence : Term.function * Term.function -> order =
 (* The default order *)
 
 (*LCP: Metis-RCF requires high weights for some functions.*)
-val default : kbo = {weight = non_uniformWeight, 
-                     subterm_coeff = subterm_coeff, 
+val default : kbo = {weight = non_uniformWeight,
+                     subterm_coeff = subterm_coeff,
                      precedence = arityPrecedence};
 
 (* ------------------------------------------------------------------------- *)
@@ -129,7 +130,7 @@ fun compare {weight,subterm_coeff,precedence} =
 
       fun wt t = addWt (t,0)
 
-      fun coeffsum pv t = 
+      fun coeffsum pv t =
         let fun addCoeffs (Term.Var v, w) = if pv v then w+1 else w
               | addCoeffs (Term.Rat _, w) = w
               | addCoeffs (Term.Fn (f,ts), w) = w + (subterm_coeff f * foldl addCoeffs 0 ts)
@@ -155,7 +156,7 @@ fun compare {weight,subterm_coeff,precedence} =
 	      | precedenceCmp _ _ = NONE
           in
             case Int.compare (wt tm1, wt tm2) of
-                LESS => 
+                LESS =>
                     if vars_less (tm1, vars tm1) (tm2, vars tm2)
                     then SOME LESS else NONE
               | EQUAL => precedenceCmp tm1 tm2
