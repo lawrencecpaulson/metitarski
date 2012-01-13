@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* Routines for operating the Split Stack                                    *)
-(* This version 31.8.11                                                      *)
+(* This version 13.1.11                                                      *)
 (* ========================================================================= *)
 
 signature SplitStack =
@@ -10,7 +10,7 @@ sig
 (* types of deleted clauses and split stack *)
 (* ---------------------------------------- *)
 
-type deletedClauses = (Clause.clause * Clause.clause) list
+type deletedClauses = (Thm.clauseLabel * Clause.clause) list
 
 (* the set B of blocked clauses can contain zero (if it is a right branch), *)
 (* one (just the right branch clause) or two (right branch clause plus the  *)

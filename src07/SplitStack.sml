@@ -2,7 +2,7 @@
 (* Code to operate the split stack               JPB 31/1/11                   *)
 (* The split stack is in two parts with the deleted clauses and their          *)
 (* associated levels kept separately from the main split stack.                *)
-(* This version  31.8.11                                                       *)
+(* This version  13.1.12                                                       *)
 (* =========================================================================== *)
 (* 1st March 2011 - changed the deletedClauses to contain the subsuming clause *)
 (* rather than the level, with appropriate changes to the reinstatement        *)
@@ -27,7 +27,7 @@ open Useful; (* don't know if this is needed yet *)
 (* types of deleted clauses and split stack *)
 (* ---------------------------------------- *)
 
-type deletedClauses = (Clause.clause * Clause.clause) list
+type deletedClauses = (Thm.clauseLabel * Clause.clause) list
 
 (* the set B of blocked clauses can contain zero (if it is a right branch), *)
 (* one (just the right branch clause) NB blocked negated left clause is kept*)
@@ -268,7 +268,7 @@ fun printDeleted (ProofState {deleted,...}) =
   let
      val s = "\n*************************\nCurrently saved deleted clauses : \n"
      fun pd [] = "\n************************\n"
-      |  pd ((scl,cl)::rest) = "\nSubsuming clause : " ^ Print.toString Clause.pp scl ^
+      |  pd ((scl,cl)::rest) = "\nSubsuming clause label : " ^  (Thm.labelToString scl) ^
                             "\nSubsumed clause : " ^ Print.toString Clause.pp cl ^ pd rest
      val s = s ^ (pd deleted)
   in
@@ -401,6 +401,7 @@ end
 (* of the label generated from the current stack. It should never be the case   *)
 (* that they aren't as this would indicate that the clause deletion on          *)
 (* backtracking had gone wrong.                                                 *)
+(* Further modified 13.1.12 to only store the subsuming clause's label.         *)
 fun transferDeletedClauses (ProofState {active,waiting,deleted,stack,restored,negated,hidden}) =
    let
       val stackLabel = stackToLabel stack
@@ -423,7 +424,7 @@ fun transferDeletedClauses (ProofState {active,waiting,deleted,stack,restored,ne
                     if  skip then
                        transfer rest dc
                     else
-                       transfer rest ((scl,cl)::dc)
+                       transfer rest (((Clause.clauseLabel scl),cl)::dc)
                  else
                     raise Error "label problem in SplitStack.transferDeletedClauses "
              end
@@ -449,7 +450,7 @@ fun addToDeletedClauses (cl,dcl) deleted stack =
            if  skip then
                 deleted
             else
-                ((cl,dcl)::deleted)
+                (((Clause.clauseLabel cl),dcl)::deleted)
         else
             raise Error "label problem in SplitStack.addToDeletedClauses "
      end
@@ -567,18 +568,15 @@ fun deleteActive active stackLabel =
   (* Function to restore all kept deleted clauses. The deleted clause     *)
    (* list is reversed in the process but this doesn't matter as it simply *)
    (* restores the list that was reversed by deleteKeptDeletedClauses.     *)
+   (* 13.1.12 simplified as DeletedClauses now stores only the label of the subsuming clause *)
    fun restoreKeptDeletedClauses deleted restored stackLabel =
       let
          fun process [] done waitQ = (done,waitQ)
-           | process ((scl,cl)::rest) done waitQ =
-             let
-                val label = Clause.clauseLabel scl
-             in
+           | process ((label,cl)::rest) done waitQ =
                 if isSubLabel label stackLabel then
-                   process rest ((scl,cl)::done) waitQ
+                   process rest ((label,cl)::done) waitQ
                 else
                    process rest done (cl::waitQ)
-             end
          val (deleted,restored) = process deleted [] restored
       in
          (deleted,restored)
