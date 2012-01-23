@@ -178,6 +178,14 @@ in
      {switches = ["-m", "--mathematica"], arguments = [],
       description = "use Mathematica as EADM",
       processor = beginOpt endOpt (fn _  => RCF.set_eadm(RCF.MATHEMATICA))},
+(* -------------- This enables ICP-based SAT search for RCF formulas------- *)
+     {switches = ["--icp_sat"], arguments = [],
+      description = "use ICP to search for RCF counter-example before refutation",
+      processor = beginOpt endOpt (fn _  => RCF.check_icp_sat := true)},
+(* ----- This enables univ. relaxation for SAT filtration on RCF formulas ----- *)
+     {switches = ["--univ_sat"], arguments = [],
+      description = "use univariate relaxations for RCF SAT checks (EADM only)",
+      processor = beginOpt endOpt (fn _  => RCF.check_univ_rcf_sat := true)},
      {switches = ["--unsafe_divisors"], arguments = [],
       description = "don't verify that divisors are nonzero",
       processor = beginOpt endOpt (fn _ => Poly.unsafe_divisors := true)},

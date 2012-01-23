@@ -37,6 +37,19 @@ val kill_in_progress = ref false;
 
 val trace_machine_learning = ref false;
 
+(* Should we use ICP to search for an RCF counter-example
+   before calling any RCF refutation procedures? *)
+
+val check_icp_sat = ref false;
+
+(* Should we check univariate relaxations of RCF problems
+   for satisfiability (trusting only SAT answers) before
+   attempting to full multivariate problems? The idea is
+   to only do expensive SAT checking on full multivariate
+   problems if the univariate relaxion is UNSAT. *)
+
+val check_univ_rcf_sat = ref false;
+
 (* Set the time limit of each EADM decision call.
    Note that this currently only affects Mathematica. *)
 
@@ -54,9 +67,9 @@ fun set_adm_coop_method (x) =
 	 die "To use ICP, you must use Poly/ML version 5.4.1 or later."
      else
 	 case x of
-	     EADM_ONLY => chat "Enabled EADM only (no ICP).\n"
-	   | ICP_THEN_EADM => chat "Enabled ICP followed by EADM.\n"
-	   | ICP_ONLY => chat "Enabled ICP only (no EADM).\n";
+	     EADM_ONLY => chatting 1 andalso chat "Enabled EADM only (no ICP).\n"
+	   | ICP_THEN_EADM => chatting 1 andalso chat "Enabled ICP followed by EADM.\n"
+	   | ICP_ONLY => chatting 1 andalso chat "Enabled ICP only (no EADM).\n";
      adm_coop_setting := x);
 
 fun set_eadm QEPCAD = (chatting 2 andalso chat "EADM := QepcadB.\n"; 
@@ -151,9 +164,50 @@ fun call_eadm _ _ _ Formula.True = false
 	    val _ = print (".\n")
 	in Mathematica.mk_s_resolve_ml xvars uvars fm false q q' qtime qtime_proj_ord end
     else 	
-	if !eadm = QEPCAD then 
-	    Qepcad.call_qepcad' opn xvars uvars fm
-	else Mathematica.mk_s_resolve xvars uvars fm false;
+	let val result = if !eadm = QEPCAD then 
+			     Qepcad.call_qepcad' opn xvars uvars fm
+			 else Mathematica.mk_s_resolve xvars uvars fm false
+	    val _ = if result then num_refuted_by_eadm := !num_refuted_by_eadm + 1 else ()
+	in result end;
+
+(* Compute a univariate relaxation of a purely existential RCF
+   formula.  We return a quantifier-free formula which only uses the
+   Skolem constant "x".  *)
+
+local open Formula Term in
+
+fun univ_relax_tm (Var _) = raise (Useful.Error "Can only univ_relax purely existential RCF sentences.")
+  | univ_relax_tm (Rat q) = (Rat q)
+  | univ_relax_tm (Fn (_, [])) = (Fn ("x", []))
+  | univ_relax_tm (Fn (func_sym, [t1, t2])) = (Fn (func_sym, [univ_relax_tm t1, univ_relax_tm t2]))
+  | univ_relax_tm (Fn (func_sym, [t])) = (Fn (func_sym, [univ_relax_tm t]));
+
+fun univ_relax_fm True = True
+  | univ_relax_fm False = False
+  | univ_relax_fm (Atom (p, [t])) = Atom (p, [univ_relax_tm t])
+  | univ_relax_fm (Atom (p, [t1, t2])) = Atom (p, [univ_relax_tm t1, univ_relax_tm t2])
+  | univ_relax_fm (Not f) = Not (univ_relax_fm f)
+  | univ_relax_fm (And (f1, f2)) = And (univ_relax_fm f1, univ_relax_fm f2)
+  | univ_relax_fm (Or (f1, f2)) = Or (univ_relax_fm f1, univ_relax_fm f2)
+  | univ_relax_fm (Imp (f1, f2)) = Imp (univ_relax_fm f1, univ_relax_fm f2)
+  | univ_relax_fm (Iff (f1, f2)) = Iff (univ_relax_fm f1, univ_relax_fm f2)
+  | univ_relax_fm (Exists (_, f)) = univ_relax_fm f
+  | univ_relax_fm (Forall _) = raise Useful.Error "Can only univ_relax purely existential RCF sentences.";
+end;
+
+(* Version of Call_EADM for using univariate relaxations to check SAT
+   of multivariate RCF formulae.  Note that unlike call_eadm above, we
+   return TRUE iff we recognize (univ. relaxation of) FM to be SAT. *)
+
+fun call_eadm_univ_sat Formula.True = true
+  | call_eadm_univ_sat Formula.False = false
+  | call_eadm_univ_sat fm = 
+    let val univ_relaxation = univ_relax_fm fm 
+	val result = if !eadm = QEPCAD then 
+			 Qepcad.call_qepcad_sat univ_relaxation
+		     else Mathematica.mk_s_resolve_sat univ_relaxation
+	val _ = if result then (chatting 2 andalso chat(">>> Univ_Relax filtered out SAT RCF formula!\n")) else true
+    in result end;
 
 fun non_label (_, (_,ts)) = not (null ts);
 
@@ -229,6 +283,9 @@ fun cache_call_rcf (ncl,ths) doit =
   Variables in the global algebraic clauses (ths) are taken as universal.
   qepcad_abs_fm could be inserted here...
 *)
+
+val last_witness = ref ([], []) : ((string list) * IntvlsFP.vr_map) ref;
+
 fun call_rcf_conj cl ths = 
   let val ths = List.filter no_constdefs (map (LiteralSet.filter non_label) ths)
       val ncl = map Literal.negate (List.filter non_label (LiteralSet.toList cl))
@@ -250,9 +307,25 @@ fun call_rcf_conj cl ths =
 	    val xvars' = if spo then CADProjO.proj_order_fm(fm) else xvars
 	    val _ = spo andalso chatting 2 andalso xvars <> xvars' andalso
 		    chat ("Default CAD projection order: " ^ string_tuple(xvars) ^ ", \n"
-			  ^ "Revised CAD projection order: " ^ string_tuple(xvars') ^ ".\n") 
-	    val b = (icp_enabled() andalso try_icp(fm)) orelse 
-		    (eadm_enabled() andalso call_eadm opn xvars' uvars fm)
+			  ^ "Revised CAD projection order: " ^ string_tuple(xvars') ^ ".\n")
+	    val sat_j = if !check_icp_sat andalso (length xvars') > 1 andalso uvars = [] 
+			andalso fms_vars = [] then 
+			    let val (vs, b) = !last_witness in
+				if (vs = xvars') andalso IntvlsFP.eval_qf_fml fm b
+				then (IntvlsFP.J_Sat b) else IntvlsFP.icp_sat_on_fml fm
+			    end
+			else IntvlsFP.J_Unknown
+	    val sat_j' = case sat_j of
+			     IntvlsFP.J_Unknown => if !check_univ_rcf_sat andalso length xvars > 1
+						   andalso call_eadm_univ_sat fm then 
+						       IntvlsFP.J_Sat [] else IntvlsFP.J_Unknown
+			   | _ => sat_j
+	    val b = case sat_j' of
+			IntvlsFP.J_Sat b => (if not(null b) then last_witness := (xvars', b) else (); false)
+		      | IntvlsFP.J_Unsat => true
+		      | IntvlsFP.J_Unknown =>
+			(icp_enabled() andalso try_icp(fm)) orelse 
+			(eadm_enabled() andalso call_eadm opn xvars' uvars fm)
 	in  Polyhash.insert rcf_full_ht (lits_ncl::ths, b); 
 	    if b then Polyhash.insert rcf_fml_ht ([lits_ncl], ths) else (); 
 	    b

@@ -66,7 +66,7 @@ fun pp_update_sa (pp : pp, sa : vf_stats array) =
     update SA based on m. *)    
 
 fun m_update_sa (m : mono, sa : vf_stats array) =
-    case m of (c, pp) => pp_update_sa(pp, sa);
+    case m of (_, pp) => pp_update_sa(pp, sa);
 
 (* Given a polynomial p in Q[x_0, ..., x_{n-1}], compute an
     SA for each variable x_i w.r.t. p *)
@@ -100,7 +100,7 @@ fun merge_vf_stats (sa, sa' : vf_stats array) =
 (* Given a vf_stats array, clear it. *)
 
 fun clear_vf_stats (sa : vf_stats array) =
-    Array.modify (fn x => {max_deg = 0, max_tdeg = 0, num_tms = 0}) sa;
+    Array.modify (fn _ => {max_deg = 0, max_tdeg = 0, num_tms = 0}) sa;
 
 (* Given a lists of polynomials P in Q[x_0, ..., x_{n-1}], compute an
     array of vf_stats for each variable x_i w.r.t. P.  

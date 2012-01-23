@@ -36,4 +36,7 @@ val set_proj_order : bool -> unit;
 
 val trace_machine_learning : bool ref;
 
+val check_icp_sat : bool ref;
+val check_univ_rcf_sat : bool ref;
+
 end

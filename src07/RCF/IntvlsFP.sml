@@ -1,7 +1,10 @@
 (* ======================================================================== *)
 (*               Core Arithmetical and Narrowing Machinery for              *)
 (*                  Generalised (Non-Compact) Real Intervals                *)
-(*                  version 0.01a, last updated 13-July-2011                *)
+(*                             -including an-                               *)
+(*  ICP-based technique for finding rational witnesses for SAT RCF formulas *)
+(*                                                                          *)
+(*                  version 0.02a, last updated 3-Dec-2011                  *)
 (*                                                                          *)
 (*    with interval endpoints taken over FP_ext = (FP union {-inf, +inf})   *)
 (*       (our +-inf are distinct from the floating point infinities)        *)
@@ -43,7 +46,9 @@ fun trace (i, s) =
 
 val traceb = ref (!trace_lvl > 0);
 
-fun set_icp_trace(i) = trace_lvl := i;
+fun set_icp_trace(i) = 
+    (trace_lvl := i;
+     traceb := i > 0);
 
 (* Exception for bad endpoint arithmetic *)
 
@@ -232,7 +237,7 @@ fun ep_str (Infty POS_INFTY) = "+inf"
   | ep_str (Infty NEG_INFTY) = "-inf"
   | ep_str (Num q) = real_to_string q;
 
-fun toString (i : intvl) =
+fun intvl_toString (i : intvl) =
     if isEmpty(i) then "empty" else
     case i of 
 	(bl, el, er, br) =>
@@ -753,7 +758,7 @@ fun ic_lst (ic : intvl_ctxt) = Polyhash.listItems(ic);
 
 fun print_ic (ic : intvl_ctxt) = 
     (app (fn (v, i) => 
-	     (if !traceb then trace(1, "\n v" ^ Int.toString(v) ^ " in " ^ toString(i) ^ ".")
+	     (if !traceb then trace(1, "\n v" ^ Int.toString(v) ^ " in " ^ intvl_toString(i) ^ ".")
 	      else ()))
 	 (ic_lst(ic));
      if !traceb then trace(1,"\n") else ());
@@ -769,7 +774,7 @@ fun update_ic (ic : intvl_ctxt, v : var_id, i : intvl) =
 	    let val new_i = intsct(old_i, i) in
 		if not(eq(old_i, new_i)) then
 		    (Polyhash.insert ic (v, new_i);
-		     if !traceb then trace(2, "\n IC(v" ^ Int.toString(v) ^ ") := " ^ toString(new_i) ^ ".")
+		     if !traceb then trace(2, "\n IC(v" ^ Int.toString(v) ^ ") := " ^ intvl_toString(new_i) ^ ".")
 		     else ();
 		     if isEmpty(new_i) then raise EMPTY_INTVL_IN_IC else true)
 		else false
@@ -1506,6 +1511,15 @@ fun tc_rcf_vids' ([] : (Term.term * var_id) list) = []
 
 fun tc_rcf_vids (tc : tmv_ctxt) = tc_rcf_vids'(tc_lst tc);
 
+(* Given a TC, extract the (str . var_id) pairs for RCF variables *)
+
+fun tc_rcf_svid_pairs' ([] : (Term.term * var_id) list) = []
+  | tc_rcf_svid_pairs' ((Term.Fn(str, []), vid) :: rst) = (str, vid) :: tc_rcf_svid_pairs'(rst)
+  | tc_rcf_svid_pairs' (_ :: rst) = tc_rcf_svid_pairs'(rst);
+
+fun tc_rcf_svid_pairs (tc : tmv_ctxt) = tc_rcf_svid_pairs'(tc_lst tc);
+
+
 (* Print the contents of a TC *)
 
 fun print_tc (tc : tmv_ctxt) = 
@@ -1574,9 +1588,208 @@ fun bap_on_al(al, clim, slim, aslim) =
 	   BAP_RESULT result end)
     end;
 
+(* Convert a floating point number to an exact rational.  We use the
+   decimal representation provided by the Real structure as a basis
+   for this conversion (does this result in an efficiency penalty?).
+   The auxiliary function make_num computes the numerator of our
+   rational representation. *)
+
+fun make_num digits =
+    let fun make_num' digits pow_of_ten result =
+	    case digits of 
+		[] => result
+	      | (x :: xs) => 
+		make_num' xs (Int.*(pow_of_ten, 10)) (Int.+(result, Int.*(x, pow_of_ten)))
+    in make_num' (List.rev digits) 1 0 end;
+
+fun rat_of_float r =
+    let val {exp, sign, class, digits} = Real.toDecimal r
+	fun int_pow x y =
+	    case (x,y) of (_, 0) => 1
+			| (0, _) => 0
+			| (a, 1) => a
+			| (a, b) => 
+			  if b > 1 then a * (int_pow a (b-1))
+			  else raise Useful.Error "rat_of_float/int_pow: negative integer exponent"
+	val num = make_num digits
+	val d =  (List.length digits) - exp
+	val num' = if d<0 then num * int_pow 10 (~d)
+		   else num
+	val den = if d<0 then 1
+		  else int_pow 10 ((List.length digits) - exp)
+    in if sign then Rat.neg(Rat.rat_of_quotient (num', den)) else
+       Rat.rat_of_quotient (num', den) end;
+
+(* Given an RCF atom and a mapping of Skolem constants to rationals,
+   evaluate the truth of the atom under the substitution mapping. 
+   Note that we can use floating point numbers here, as a judgment
+   of SAT will only cause MetiTarski to skip some inferences, and
+   even if rounding caused an incorrect SAT judgment, no unsoundness
+   would result. *)
+
+type vr_map = (string * Rat.rat) list;
+
+fun get_vr v vrs =
+    case List.find (fn (v', _) => v' = v) vrs of
+	SOME (_, q) => q
+      | NONE => raise Useful.Error ("var " ^ v ^ " not bound to rational; Binding list = "
+				    ^ (String.concatWith 
+					   "\n" 
+					   (map (fn (v, q) => (v ^ " => " ^ (Rat.toString q))) vrs)));
+
+fun eval_term (tm : Term.term) (vrs : vr_map) =
+     case tm of
+	 Term.Rat q => q
+       | Term.Fn (v, []) => get_vr v vrs
+       | Term.Fn ("+", [tm1, tm2]) => Rat.add (eval_term tm1 vrs, eval_term tm2 vrs)
+       | Term.Fn ("-", [tm1, tm2]) => Rat.add (eval_term tm1 vrs, Rat.neg(eval_term tm2 vrs))
+       | Term.Fn ("*", [tm1, tm2]) => Rat.mult (eval_term tm1 vrs, eval_term tm2 vrs)
+       | _ => raise Useful.Error "Unsupported term evaluation.";
+
+fun eval_atom (a : Atom.atom) (vrs : vr_map) =
+    case a of	
+	(reln, [tm1, tm2]) => 
+	let val e_tm1 = eval_term tm1 vrs
+	    val e_tm2 = eval_term tm2 vrs
+	in (case reln of
+		"=" => Rat.eq (e_tm1, e_tm2)
+	      | ">=" => Rat.le (e_tm2, e_tm1)
+	      | ">" => Rat.lt (e_tm2, e_tm1)
+	      | "<" => Rat.lt (e_tm1, e_tm2)
+	      | "<=" => Rat.le (e_tm1, e_tm2)
+	      | _ => raise Useful.Error "eval_atom: unsupported reln")
+	end
+      | _ => raise Useful.Error "eval_atom: unsupported atom";
+
+fun eval_qf_fml (fm : Formula.formula) (vrs : vr_map) =
+    case fm of
+	(Formula.Atom a) => eval_atom a vrs
+      | (Formula.And (fm1, fm2)) =>
+	(eval_qf_fml fm1 vrs) andalso (eval_qf_fml fm2 vrs)
+      | (Formula.Or (fm1, fm2)) =>
+	(eval_qf_fml fm1 vrs) orelse (eval_qf_fml fm2 vrs)
+      | (Formula.Not fm1) =>
+	not (eval_qf_fml fm1 vrs)
+      | _ => raise Useful.Error "eval_qf_fml: Cannot evaluate formula.";
+
+(* Given a floating point interval, return a list of rational points
+   inside of it. *)
+
+local open Real in
+fun pts_in_intvl (i as (bl, l, r, br) : intvl) =
+    if isEmpty i then [] else
+    let val prepend_zero = case (l, r) of
+			       (Num i, Num j) => i < 0.0 andalso 0.0 < j
+			     | (Infty NEG_INFTY, Num j) => j > 0.0
+			     | (Num i, Infty POS_INFTY) => i < 0.0
+			     | _ => false
+	val pts =
+	    case (bl, l, r, br) of
+		(RIGHT_CLOSED, Infty NEG_INFTY, Infty POS_INFTY, LEFT_CLOSED) 
+		=> map Rat.rat_of_int [0, 1, ~1, 10, ~10, 100, ~100]
+	      | (LEFT_CLOSED, Num l, Num r, RIGHT_CLOSED)
+		=> if Real.==(l, r) then [rat_of_float l]
+		   else [rat_of_float l, rat_of_float ((l + r)  / 2.0), 
+			 rat_of_float r]
+	      | (_, Infty NEG_INFTY, Num r, RIGHT_CLOSED)
+		=> [rat_of_float (r - 10.0), rat_of_float (r - 1.0), 
+		    rat_of_float (r - 0.5), rat_of_float r]
+	      | (_, Infty NEG_INFTY, Num r, LEFT_CLOSED)
+		=> [rat_of_float (r - 10.0), rat_of_float (r - 1.0),
+		    rat_of_float (r - 0.5)]
+	      | (LEFT_CLOSED, Num l, Infty POS_INFTY, _) 
+		=> [rat_of_float l, rat_of_float (l + 0.5),
+		    rat_of_float (l + 10.0)]
+	      | (LEFT_CLOSED, Num l, Num r, LEFT_CLOSED)
+		=> [rat_of_float l, rat_of_float ((l + r) / 2.0)]
+	      | (RIGHT_CLOSED, Num l, Num r, RIGHT_CLOSED)
+		=> [rat_of_float ((l + r) / 2.0), rat_of_float r]
+	      | (RIGHT_CLOSED, Num l, Num r, LEFT_CLOSED)
+		=> [rat_of_float ((l + r) / 2.0)]
+	      | _ => [Rat.zero, Rat.neg Rat.one, Rat.one]
+    in if prepend_zero andalso not(List.exists (fn x => Rat.eq(x, Rat.zero)) pts) 
+       then Rat.zero :: pts else pts 
+    end
+end;
+
+(* Given an IC and a term context, extract a list of the form
+    [(RCF-var-str, rational-sample-pts-in-IC[RCF-var-str]), ...]. *)
+
+fun rcf_var_sample_pts ic tc =
+    let val rcf_svid_pairs = tc_rcf_svid_pairs tc
+	fun make_str_i_pair (str, vid) = (str, get_i_from_ic (ic, vid))
+	val str_i_pairs = map make_str_i_pair rcf_svid_pairs
+	fun make_str_spts_pair (str, i) = (str, pts_in_intvl i)
+    in
+	map make_str_spts_pair str_i_pairs
+    end;
+
+(* ICP SAT-search judgment datatype *)
+
+datatype icp_sat_j = J_Unsat | J_Sat of vr_map | J_Unknown;
+
+(* Given a list of the form
+     [(RCF-var-str, rational-sample-pts-in-IC[RCF-var-str]), ...],
+   check to see if any combination of the induced bindings
+   results in a SATisfying assignment for our atom list. *)
+
+exception Q_Judgment of icp_sat_j;
+
+fun rcf_check_sat l bindings al =
+    case l of 
+	[] => if List.all (fn a => eval_atom a bindings) al
+	      then raise Q_Judgment (J_Sat bindings) else J_Unknown
+      | ((str, pts) :: ls) =>
+	((map (fn p =>
+		  let val new_bindings = ((str, p) :: bindings)
+		  in rcf_check_sat ls new_bindings al end)
+	      pts);
+	 J_Unknown);
+
+(* ICP-SAT: Variant of BAP on AL for finding rational witnesses. *)
+
+fun icp_sat al =
+    let val ic = mk_intvl_ctxt 200
+	val tc = mk_tmv_ctxt(List.length(al) * 10)
+	val pcl = List.concat (map (fn a => atom_to_pcl(tc, a)) al)
+	val al_proved_unsat = ref false
+	val _ = fixed_pt_icp_pcl(ic, pcl, 5, 0)
+	    handle EMPTY_INTVL_IN_IC => (al_proved_unsat := true; false)
+	val result = ref J_Unknown
+    in ( (* print("------------------------------------------------\n"); *)
+	 (* print ("Atoms: \n"); *)
+	 (* List.app (fn x => print ("  " ^ (Atom.toString x) ^ "\n")) al; *)
+
+	 if !al_proved_unsat then 
+	     ((* print "ICP_Sat refuted AL, so no witness search\n"; *)
+	      (* print "------------------------------------------------\n"; *)
+	      J_Unsat)
+	 else 
+	     ((* print(":: Looking for SAT witness in contracted intervals ::\n"); *)
+	      let val str_pts_pairs = rcf_var_sample_pts ic tc
+	      in
+		  ((* print("Computed sample points:\n"); *)
+		   (* map (fn (s, l) => print (" " ^ s ^ ": [" ^  *)
+		   (* 			   (String.concatWith ", " (map Rat.toString l))  *)
+		   (* 			   ^ "]\n")) *)
+		   (*     str_pts_pairs; *)
+		   (* print("Checking for satisfying vector...\n"); *)
+		   result := (rcf_check_sat str_pts_pairs [] al
+			      handle Q_Judgment (J_Sat b) =>
+				     (* let val _ = print "--->Satisfying vector found!\n" *)
+				     (*     val _ = print "------------------------------------------------\n" *)
+				     (* in *) (J_Sat b) (* end *) ))
+	      end;
+	      !result)
+       )
+    end;
+		     
 (* Convert input formula to DNF *)
 
 local open Formula in
+
+exception DNF_TOO_LARGE;
+val distrib_limit = 32; (* <--- should make this command-line configurable *)
 
 fun psimplify' fm =
     case fm of
@@ -1632,8 +1845,13 @@ fun distrib s1 s2 = Useful.setify(allpairs Useful.union s1 s2);
 
 fun purednf fm =
     case fm of
-	And(p, q) => distrib (purednf p) (purednf q)
-      | Or(p, q) => Useful.union (purednf p) (purednf q)
+	And(p, q) => (let val d = distrib (purednf p) (purednf q)
+			  (* val _ = print ("\ndistrib length: " ^ (Int.toString (length d))) *)
+			  val _ = if (length d) > distrib_limit then raise DNF_TOO_LARGE else ()
+		      in d end)
+      | Or(p, q) => (let val u = Useful.union (purednf p) (purednf q)
+			 (* val _ = print ("\nunion length: " ^ (Int.toString (length u))) *)
+		     in u end)
       | _ => [[fm]];
 
 fun psubset s1 s2 =
@@ -1643,12 +1861,15 @@ fun psubset s1 s2 =
 fun dnf fm = 
     let val enf = elim_negs (psimplify (nnf fm))
 	val dnf' = purednf enf
-    	val dnf'' = if (List.length(dnf') = 1) then
+	(* val _ = print ("length of purednf: " ^ (Int.toString (length dnf')) ^ ".\n") *)
+	val l = List.length dnf'
+    	val dnf'' = if (l = 1 orelse l >= 4096) then
 			dnf' 
 		    else List.filter 
 			(fn d => 
 			    not(List.exists (fn d' => psubset d' d) dnf'))
 			dnf'
+	(* val _ = print ("!!!finished filtering.\n\n") *)
 	val _ = if !traceb andalso (List.length(dnf'') < List.length(dnf')) then
 		    trace(1, "\nDNF subset subsumption: " ^
 			  Int.toString(List.length dnf') ^ " to " ^
@@ -1700,9 +1921,12 @@ end;
 fun icp_friendly (f) = 
     case icp_qfm f of
 	SOME qfm => 
-	let val qfm_dnf = dnf qfm
+	let val ex = ref false
+	    val qfm_dnf = dnf qfm
+		handle DNF_TOO_LARGE => (ex := true; [])
 	    val qfm_dnf_al = map (icp_atom_lst) qfm_dnf
-	in ICP_FRIENDLY qfm_dnf_al end
+	    (* val _ = print ("\n DNF length: " ^ (Int.toString (List.length qfm_dnf_al)) ^ " -- ") *)
+	in if !ex then ICP_UNFRIENDLY else ICP_FRIENDLY qfm_dnf_al end
       | NONE => ICP_UNFRIENDLY;
 
 (* Run branch and prune ICP on a list of conjunctive cases *)
@@ -1715,6 +1939,40 @@ fun bap_on_cases (dnf_al, clim, slim, aslim) =
 	    BAP_EMPTY => bap_on_cases (als, clim, slim, aslim)
 	  | _ => BAP_RESULT [];
 
+(* Combine J_ judgment values for DNF formulas. *)
+
+fun j_co x y =
+    case (x, y) of
+	(J_Unknown, J_Unsat) => J_Unknown
+      | (J_Unsat, J_Unknown) => J_Unknown
+      | (_, J_Sat b) => J_Sat b
+      | (J_Sat b, _) => J_Sat b
+      | (J_Unsat, J_Unsat) => J_Unsat
+      | (J_Unknown, J_Unknown) => J_Unknown;
+
+(* Convert a SAT witness to a string. *)
+
+fun witness_to_string w =
+    "[" ^ 
+    (String.concatWith "," (map (fn (s, q) => s ^ "=" ^ (Rat.toString q)) w))
+     ^ "]";
+
+(* Run ICP-based rational model finding procedure on a list of
+   conjunctive cases *)
+
+fun icp_sat_on_cases dnf_al =
+    case dnf_al of
+	[] => J_Unsat
+      | (al::als) =>
+	let val r = icp_sat al
+	in 
+	    case r of J_Sat b => 
+		      ((* print "sat! : ";
+			print ((witness_to_string b) ^ "\n"); *)
+		       J_Sat b)
+		    | _ => j_co r (icp_sat_on_cases als)
+	end;
+			   
 (* Run branch and prune ICP on ``ICP friendly'' formulas. *)
 
 fun bap_on_fml (f, clim, slim, aslim) =
@@ -1728,6 +1986,15 @@ fun bap_on_fml (f, clim, slim, aslim) =
 	 let val result = bap_on_cases (dnf_al, clim, slim, aslim)
 	 in result end)
       | ICP_UNFRIENDLY => BAP_NO_PROGRESS;
+
+(* Run ICP-based rational model-finding technique on ``ICP friendly'' formulas. *)
+
+fun icp_sat_on_fml f =
+    if (f = Formula.True) then J_Sat [] else
+    if (f = Formula.False) then J_Unsat else
+    case icp_friendly f of
+	ICP_FRIENDLY dnf_al => icp_sat_on_cases dnf_al	
+      | ICP_UNFRIENDLY => J_Unknown;
 
 (* Check to make sure that Poly/ML is changing rounding mode. *)
 

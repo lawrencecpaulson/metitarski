@@ -38,7 +38,6 @@ fun gcd (x, y) =
     if y = 0 then x else gxd y (x mod y)
   in if x < y then gxd y x else gxd x y end;
 
-
 fun lcm (x, y) = (x * y) div gcd (x, y);
 
 val zero = Rat (true, 0, 1);

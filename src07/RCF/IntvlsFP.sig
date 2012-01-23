@@ -64,4 +64,15 @@ val bap_on_fml : Formula.formula * int * int * int -> bap_r;
 
 val check_fp_rm_works : unit -> bool;
 
+(* ICP SAT-search judgment datatype *)
+
+type vr_map = (string * Rat.rat) list;
+datatype icp_sat_j = J_Unsat | J_Sat of vr_map | J_Unknown;
+
+(* ICP-based SAT witness finding procedure. *)
+
+val icp_sat_on_fml : Formula.formula -> icp_sat_j;
+
+val eval_qf_fml : Formula.formula -> vr_map -> bool;
+
 end;

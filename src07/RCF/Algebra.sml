@@ -63,21 +63,21 @@ fun m_neg (m : mono) =
 fun pp_deg' (pp : pp, result) =
     case pp of
 	[] => result
-      | (vid, pow) :: s => pp_deg' (s, pow + result);
+      | (_, pow) :: s => pp_deg' (s, pow + result);
 
 fun pp_deg (pp : pp) = pp_deg' (pp, 0);
 
 (* Multivariate total degree of a monomial *)
 
-fun m_deg ((c, p) : mono) = pp_deg p;
+fun m_deg ((_, p) : mono) = pp_deg p;
 
 (* Deg-diff: The first place in which two monomials disagree *)
 
 fun m_deg_diff' (pp : pp, pp' : pp) =
     case (pp, pp') of
 	([], []) => NONE
-      | ([], (v, p) :: s') => SOME (0, p)
-      | ((v, p) :: s, []) => SOME (p, 0)
+      | ([], (_, p) :: _) => SOME (0, p)
+      | ((_, p) :: _, []) => SOME (p, 0)
       | ((v, p) :: s, (v', p') :: s') =>
 	if (v > v') then SOME (p, 0) else
 	if (v < v') then SOME (0, p') else
@@ -106,7 +106,7 @@ fun m_lt (m : mono, m' : mono) =
 
 fun poly_of_mono (m : mono) = 
     case m of 
-	(c, pp) =>
+	(c, _) =>
 	if c = Rat.zero then [] else [m];
 
 (* Turn a rational into a polynomial *)
@@ -182,7 +182,7 @@ fun mp_mult (m : mono, p : poly) = mp_mult' (m, p, []) : poly;
 
 fun p_mult' (p : poly, p' : poly, result : poly) =
     case (p, p') of
-	([], p') => result
+	([], _) => result
       | (m :: s, p') =>
 	p_mult'(s, p', p_sum(result, mp_mult(m, p')));
 
@@ -193,7 +193,7 @@ fun p_mult (p : poly, p' : poly) =
 (* Make a polynomial monic (used when it is implicitly = 0) *)
 
 fun p_monic (p : poly) =
-    let val (c, hpp) = List.hd p
+    let val (c, _) = List.hd p
 	val c' = ((Rat.inv c), []) : mono
     in mp_mult (c', p) end;
 
@@ -261,7 +261,7 @@ fun p_hm (p : poly) : mono =
 
 (* Given a polynomial, return its head power-product. *)
 
-fun p_hpp (p : poly) : pp = case p of [] => [] | (c, pp) :: _ => pp;
+fun p_hpp (p : poly) : pp = case p of [] => [] | (_, pp) :: _ => pp;
 
 (* Are two monomials equal? *)
 

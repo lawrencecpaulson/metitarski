@@ -1343,6 +1343,28 @@ fun mk_s_resolve _ _ Formula.False _ = true
   | mk_s_resolve _ uvars _ exact_pi = 
     raise Useful.Error "Universal quantifiers not yet supported with Mathematica Resolve";
 
+(* A version of MK_S_RESOLVE for univ_relax / SAT filtration. 
+   This version returns TRUE iff Mathematica shows the formula to be SAT. *)
+
+fun mk_s_resolve_sat Formula.False = false
+  | mk_s_resolve_sat Formula.True = true
+  | mk_s_resolve_sat fm =
+    let val result = ref false
+	val core_str = (mk_resolve_str ["x"] [] fm false)
+	val _ = mk_open() 
+    in	
+	((case m_fm_of_mk_exec_str 
+		   (if Time.>(!mk_decision_time_limit, Time.zeroTime) then 
+			("TimeConstrained[FullForm[" ^ core_str ^ "]," 
+			 ^ (Time.toString (!mk_decision_time_limit)) ^ "]") 
+		    else ("FullForm[" ^ core_str ^ "]"))
+	   of
+	      SOME False => result := false
+	    | SOME True => result := true
+	    | _ => result := false);
+	 !result)
+    end;
+
 (* A version of MK_S_RESOLVE for performing machine learning
    experiments. *)
 

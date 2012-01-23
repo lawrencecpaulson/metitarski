@@ -51,6 +51,10 @@ val mk_active_options : mk_opts ref;
 
 val mk_s_resolve : string list -> string list -> Formula.formula -> bool -> bool;
 
+(* Version of mk_s_resolve for univariate relaxations and SAT filtration. *)
+
+val mk_s_resolve_sat : Formula.formula -> bool;
+
 (* Version of mk_s_resolve for machine learning experiments. *)
 
 val mk_s_resolve_ml : string list -> string list -> Formula.formula -> bool -> Common.tv -> Common.tv -> Time.time -> Time.time -> bool;

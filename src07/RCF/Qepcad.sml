@@ -7,6 +7,7 @@ open Useful;
 open Common;
 
 val write_trace_file = false;
+val smt_trace = ref false;
 
 (* ---------------------------------------------------------------------- *)
 (* Abstraction of a Formula for qepcad.                                   *)
@@ -119,6 +120,56 @@ in
   and qquant qname (x,p) lns = cons ("(" ^ qname ^ Name.toString x ^ ") ") (fml_lines(p,lns));
 end;
 
+(* ------------------------------------------------------------------------- *)
+(* Printing of RCF formulas in SMT-Lib 2.0 format.                           *)
+(* ------------------------------------------------------------------------- *)
+
+fun smt_print_rat (q : Rat.rat) =
+    let fun smt_print_int i = 
+	    if (i < 0) then 
+		("(- " ^ (Int.toString (abs i)) ^ ".)") 
+	    else ((Int.toString i) ^ ".") in
+	let val (a, b) = Rat.quotient_of_rat q in
+	    if (b = 1) then smt_print_int a else
+	    ("(/ " ^ (smt_print_int a) ^ " " ^ (smt_print_int b) ^ ")")
+	end
+    end;
+
+fun smt_print_term t =
+  case t of
+    Term.Var x => Common.varname x
+  | Term.Rat r => smt_print_rat r
+  | Term.Fn (s,[]) => Common.no_underscores s
+  | Term.Fn("-", [tm]) => "(- " ^ (smt_print_term tm) ^ ")"
+  | Term.Fn("^", [tm1, tm2]) => "(^ " ^ (smt_print_term tm1) ^ " " ^ (smt_print_term tm2) ^ ")"
+  | Term.Fn("*", [tm1, tm2]) => "(* " ^ (smt_print_term tm1) ^ " " ^ (smt_print_term tm2) ^ ")"
+  | Term.Fn("-", [tm1, tm2]) => "(- " ^ (smt_print_term tm1) ^ " " ^ (smt_print_term tm2) ^ ")"
+  | Term.Fn("+", [tm1, tm2]) => "(+ " ^ (smt_print_term tm1) ^ " " ^ (smt_print_term tm2) ^ ")"
+  | Term.Fn(a,_) => raise Useful.Error ("smt_print_term: no match for " ^ a);
+
+fun smt_print_atom ((reln, [x, y]) : Atom.atom) =
+    "(" ^ reln ^ " " ^ (smt_print_term x) ^ " " ^ (smt_print_term y) ^ ")"
+  | smt_print_atom _ = raise Useful.Error "smt_print_atom: atom's reln must be binary";
+
+local open Formula
+in
+  fun smt_print_fml False = "false"
+    | smt_print_fml True  = "true"
+    | smt_print_fml (Atom a) = smt_print_atom a
+    | smt_print_fml (Not p)  = "(not " ^ (smt_print_fml p) ^ ")"
+    | smt_print_fml (And(p,q)) = "(and " ^ (smt_print_fml p) ^ " " ^ (smt_print_fml q) ^ ")"
+    | smt_print_fml (Or(p,q))  = "(or " ^ (smt_print_fml p) ^ " " ^ (smt_print_fml q) ^ ")"
+    | smt_print_fml (Imp(p,q)) = "(=> " ^ (smt_print_fml p) ^ " " ^ (smt_print_fml q) ^ ")"
+    | smt_print_fml (Iff(p,q)) = "(<=> " ^ (smt_print_fml p) ^ " " ^ (smt_print_fml q) ^ ")"
+    | smt_print_fml (Forall(x,p)) = smt_qquant "forall" (x,p)
+    | smt_print_fml (Exists(x,p)) = smt_qquant "exists" (x,p) 
+  and smt_qquant qname (x,p) = "(" ^ qname ^ " ((" ^ (Name.toString x) ^ " Real)) " ^ (smt_print_fml p) ^ ")"
+end;
+
+fun smt_print_fml_with_consts xvars fml =
+    (String.concatWith "\n" (map (fn v => "(declare-fun " ^ v ^ " () Real)") xvars))
+    ^ "\n" ^ "(assert " ^ (smt_print_fml fml) ^ ")";
+
 (* ---------------------------------------------------------------------- *)
 (* Calling qepcad from ML.                                                *)
 (* ---------------------------------------------------------------------- *)
@@ -224,7 +275,7 @@ fun out_lines (ost,[]) = TextIO.output (ost, "\n")
 fun string_tuple [] = "()"
   | string_tuple ss = "(" ^ String.concatWith "," ss ^ ")";
 
-(*Returns true (for success) iff QEPCAD returns FALSE*)
+(* Returns true (for success) iff QEPCAD returns FALSE *)
 fun call_qepcad' _ xvars uvars Formula.False = true
   | call_qepcad' _ xvars uvars Formula.True = false
   | call_qepcad' _ [] [] _ = false    (*no variables, so abandon*)
@@ -253,13 +304,54 @@ fun call_qepcad' _ xvars uvars Formula.False = true
    in
       if write_trace_file then
 	  TextIO.output(open_qe_trace(), 
-			Formula.toString (Formula.listMkExists(map Name.fromString xvars,fm)) ^ 
-			"\nRESULT = " ^ result ^ "\n")
+			(if !smt_trace then 
+			     smt_print_fml_with_consts xvars fm
+			 else Formula.toString (Formula.listMkExists(map Name.fromString xvars,fm)))
+			^ 
+			(if !smt_trace then 
+			     ("\n(set-info :status " ^ (if (result="TRUE") then "sat)\n" else "unsat)\n")
+			      ^ "(check-sat)\n(reset)\n\n")
+			 else ("\n RESULT = " ^ result ^ "\n\n")))
       else ();
       respond_to_prompt "Before Solution" ["continue"];  
       let val res = (result = "FALSE")
       in res end
    end;
+
+(* A variant of call_qepcad' for SAT checking using univariate
+   relaxations.  Returns TRUE iff QepcadB says the given formula is
+   indeed SAT. Expects a quantifier-free formula whose only Skolem
+   constant is "x". *)
+
+fun call_qepcad_sat Formula.False = false
+  | call_qepcad_sat Formula.True = true
+  | call_qepcad_sat fm = 
+   let
+     val fml = "(E x)" :: fml_lines (fm, ["."])
+     val _ = chatting 2 andalso chat ("Calling QEPCAD with univ_relaxation: (E x)" ^ 
+                                      Formula.toString fm)
+     val (proc,from_qep,to_qep) = open_qepcad();
+     fun respond_to_prompt p ss = 
+	  (chatting 3 andalso chat ("Prompt: " ^ p);
+	   await_string_in_stream p from_qep;
+	   out_lines (to_qep,ss))
+     val result = (respond_to_prompt "Enter an informal description  between" ["[]"];
+                   respond_to_prompt "Enter a variable list" ["(x)"];
+                   respond_to_prompt "Enter the number of free variables" ["0"];
+                   respond_to_prompt "Enter a prenex formula" fml;
+                   respond_to_prompt "Before Normalization" ["go"];
+                   respond_to_prompt "rojection" ["go"];
+                   	(*covers "At the end of projection phase" and "Before Projection"*)
+                   respond_to_prompt "Before Choice" ["go"];
+                   respond_to_prompt "Before Solution" ["solution T"];
+                   strings_in_stream ["FALSE","TRUE"] from_qep)
+   in
+       respond_to_prompt "Before Solution" ["continue"];  
+       let val res = (result = "TRUE")
+       in res end
+   end;
+
+
 
 (* A variant of call_qepcad' used for machine learning data gathering.
    This variant ensures QepcadB is closed after each decision. *)
