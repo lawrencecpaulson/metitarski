@@ -2,7 +2,7 @@
 
 fof(nichols_plot_4,conjecture, ! [X] : (X = 0.776 =>
     55 + 8 * arctan((797*X^6 + 14382*X^4 + 755*X^2 - 3194) / (800*X^8 + 4803*X^6 + 12054*X^4 - 1597*X^2 + 55)) >
-     10/2.30 * ln((640000*X^16+7684800*X^14+42990418*X^12 + 136160432*X^10+338091528*X^8 - 21346562*X^6 - 87425842*X^4 - 4998610*X^2+10204661) / (X^6+5*X^4+60*X^2+16)^2) )).
+     10 * log((640000*X^16+7684800*X^14+42990418*X^12 + 136160432*X^10+338091528*X^8 - 21346562*X^6 - 87425842*X^4 - 4998610*X^2+10204661) / (X^6+5*X^4+60*X^2+16)^2) )).
 
 % This problem formulation is difficult because the argument of ln is around 9664
 %	 and our bounds become extremely inaccurate. It becomes easy with scaling.

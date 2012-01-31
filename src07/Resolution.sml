@@ -312,7 +312,7 @@ fun iterate resolution =
             (chatting 1 andalso chat ("OutsideSOSCount has reached " ^ Int.toString (!outsideSOSCount) ^
              " which exceeds the limit " ^ Int.toString (!maxRunOutsideSOS) ^ " so giving up.\n"); NONE)
           else Waiting.removeIfValid waiting
-      
+
 (*MetisTrace2
       val () = Print.trace Active.pp "Resolution.iterate: active" active
       val () = Print.trace Waiting.pp "Resolution.iterate: waiting" waiting

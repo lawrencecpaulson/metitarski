@@ -14,7 +14,7 @@ fof(log_upper_bound_problem_18,conjecture, ! [X] : ((0 < X & X <= 150) => ln(1+X
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.
-% (d) If x > -1, then 2 |x| / (2 + x) <= |log (1+x)| <= |x| / sqrt (1+x)
+% (d) If x > -1, then 2 |x| / (2 + x) <= |ln (1+x)| <= |x| / sqrt (1+x)
 
 % Related to log-lower-17
 

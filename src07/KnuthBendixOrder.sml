@@ -39,6 +39,7 @@ val uniformWeight : string -> int = K 1;
 val non_uniformWeight_map =
   StringMap.fromList
    [("ln", 2500),
+    ("log", 3000),
     ("exp", 2500),
     ("pow", 5500),
     ("sin", 3500),
@@ -68,6 +69,7 @@ fun non_uniformWeight s =
 val subterm_coeff_map =
   StringMap.fromList
    [("ln", 100),
+    ("log", 100),  (*Needed to match that of ln.*)
     ("exp", 100),
     ("pow", 10000),
     ("sin", 100),

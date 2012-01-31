@@ -4,12 +4,12 @@ fof(abs_problem_5,conjecture, ! [X] : ((-0.999 < X & X < 1200) => abs(ln(1+X)) <
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.
-% (d) If x > -1, then 2 |x| / (2 + x) <= |log (1+x)| <= |x| / sqrt (1+x)
+% (d) If x > -1, then 2 |x| / (2 + x) <= |ln (1+x)| <= |x| / sqrt (1+x)
 
 % Related to log-lower-17 and log-upper-18
 
 % 05-Aug-2010 and 10-Oct-2010: widened range of X.
-% Easier than abs-problem-5-sqrt-weak2 but proof takes longer! 
+% Easier than abs-problem-5-sqrt-weak2 but proof takes longer!
 % See comment in log-upper-18-sqrt-weak2.tptp
 
 include('Axioms/general.ax').
