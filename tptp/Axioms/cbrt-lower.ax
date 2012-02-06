@@ -3,7 +3,7 @@
 % Source: F. Backeljauw, A. Cuyt, A Continued Fractions Package for Special Functions
 % Powers, with alpha = 1/3
 
-% Needed: scaling. Negative arguments are not handled; are they necessary
+% Needed: scaling. Negative arguments? Monotonicity laws?
 
 %---- Cube Root Lower Bound (n=1)
 
