@@ -159,6 +159,10 @@ Please note some quirks of the grammar:
 2. The syntax for formulas only allows parentheses around a non-trivial formula.
     In particular, (p(x)) and ((x=y)) are forbidden.
 
+The natural logarithm is written as ln. In contrast, the common logarithm (base
+10) is written as log. Note that many problem files with Òlog" in their name
+still refer to the natural logarithm.
+
 A special syntax for intervals is available.
 	t : (a,b)
 This formula is logically equivalent to the conjunction a < t & t < b. Here, t, a and b

@@ -4,6 +4,8 @@
 
 * New parser with greatly improved error recovery. However, the syntax of cnf is now strictly enforced, so existing problems may need some additional parentheses.
 
+* function "log" (common logarithms)
+
 * Notation for intervals
 
 * New option --rerun on/off (Reruns unsuccessful proofs with more liberal search settings)
