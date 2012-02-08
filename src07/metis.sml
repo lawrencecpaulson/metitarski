@@ -174,10 +174,14 @@ in
      {switches = ["--icp"], arguments = [],
       description = "enable only polynomial ICP, no EADM",
       processor = beginOpt endOpt (fn _  => RCF.set_adm_coop_method(RCF.ICP_ONLY))},
-(* ------- This enables Mathematica instead of QepcadB as the EADM -------- *)
+(* ------- This enables Mathematica as the EADM -------- *)
      {switches = ["-m", "--mathematica"], arguments = [],
       description = "use Mathematica as EADM",
       processor = beginOpt endOpt (fn _  => RCF.set_eadm(RCF.MATHEMATICA))},
+(* ------- This enables SMT solver (Z3_nonlin) as the EADM -------- *)
+     {switches = ["--smt"], arguments = [],
+      description = "use SMT solver (Z3_nonlin) as EADM",
+      processor = beginOpt endOpt (fn _  => RCF.set_eadm(RCF.SMT_Z3))},
 (* -------------- This enables ICP-based SAT search for RCF formulas------- *)
      {switches = ["--icp_sat"], arguments = [],
       description = "use ICP to search for RCF counter-example before refutation",

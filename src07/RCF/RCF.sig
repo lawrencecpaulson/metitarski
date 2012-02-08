@@ -19,7 +19,7 @@ val isArithTaut : LiteralSet.set -> bool;
    EADM: External ADM. *)
 
 datatype adm_coop = EADM_ONLY | ICP_THEN_EADM | ICP_ONLY;
-datatype eadm = QEPCAD | MATHEMATICA;
+datatype eadm = QEPCAD | MATHEMATICA | SMT_Z3;
 
 val set_adm_coop_method : adm_coop -> unit;
 val set_eadm : eadm -> unit;

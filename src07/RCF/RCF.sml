@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* THE INTERFACE TO EXTERNAL ALGEBRAIC DECISION METHODS / PROOF PROCEDURES   *)
-(* (c) 2011 University of Cambridge, distributed under the GNU GPL version 2 *)
+(* (c) 2012 University of Cambridge, distributed under the GNU GPL version 2 *)
 (* ========================================================================= *)
 
 structure RCF :> RCF =
@@ -21,7 +21,7 @@ datatype adm_coop = EADM_ONLY | ICP_THEN_EADM | ICP_ONLY;
 (* Datatype for External Algebraic Decision Method;
    Currently choices are between QepcadB and Mathematica. *)
 
-datatype eadm = QEPCAD | MATHEMATICA;
+datatype eadm = QEPCAD | MATHEMATICA | SMT_Z3;
 
 val adm_coop_setting = ref EADM_ONLY;
 
@@ -75,7 +75,9 @@ fun set_adm_coop_method (x) =
 fun set_eadm QEPCAD = (chatting 2 andalso chat "EADM := QepcadB.\n"; 
 		       eadm := QEPCAD)
   | set_eadm MATHEMATICA = (chatting 2 andalso chat "EADM := Mathematica.\n";
-			    eadm := MATHEMATICA);
+			    eadm := MATHEMATICA)
+  | set_eadm SMT_Z3 = (chatting 2 andalso chat "EADM := SMT (Z3-nonlinear).\n";
+		       eadm := SMT_Z3);
     
 fun icp_enabled () = 
     !adm_coop_setting = ICP_THEN_EADM orelse !adm_coop_setting = ICP_ONLY;
@@ -89,7 +91,8 @@ fun icp_enabled () =
 fun cad_enabled () = 
     (!adm_coop_setting = EADM_ONLY orelse !adm_coop_setting = ICP_THEN_EADM)
     andalso 
-    (!eadm = QEPCAD orelse 
+    (!eadm = QEPCAD orelse
+     !eadm = SMT_Z3 orelse
      (!eadm = MATHEMATICA andalso (#CAD (!Mathematica.mk_active_options))));
 
 fun eadm_enabled () =
@@ -164,9 +167,10 @@ fun call_eadm _ _ _ Formula.True = false
 	    val _ = print (".\n")
 	in Mathematica.mk_s_resolve_ml xvars uvars fm false q q' qtime qtime_proj_ord end
     else 	
-	let val result = if !eadm = QEPCAD then 
-			     Qepcad.call_qepcad' opn xvars uvars fm
-			 else Mathematica.mk_s_resolve xvars uvars fm false
+	let val result = case !eadm of 
+			     QEPCAD => Qepcad.call_qepcad' opn xvars uvars fm
+			   | MATHEMATICA => if (uvars=[]) then Mathematica.mk_s_resolve xvars [] fm false else false
+			   | SMT_Z3 => if (uvars=[]) then SMT.smt_unsat xvars fm else false
 	    val _ = if result then num_refuted_by_eadm := !num_refuted_by_eadm + 1 else ()
 	in result end;
 
@@ -354,6 +358,7 @@ fun close_with_time ignore_outcome =
 				    extra_cpu_time := Time.+(!extra_cpu_time, mk_time)
 				end
 			    else Mathematica.mk_close ignore_outcome
+	   | SMT_Z3 => SMT.smt_close ignore_outcome
     else ();
 
 (* Is a literal's relation symbol `<='? *)

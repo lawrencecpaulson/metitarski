@@ -7,7 +7,6 @@ open Useful;
 open Common;
 
 val write_trace_file = false;
-val smt_trace = ref false;
 
 (* ---------------------------------------------------------------------- *)
 (* Abstraction of a Formula for qepcad.                                   *)
@@ -119,56 +118,6 @@ in
   and qinfix sym p q (lns) = cons "[" (fml_lines (p, sym :: fml_lines (q, cons "]" lns)))
   and qquant qname (x,p) lns = cons ("(" ^ qname ^ Name.toString x ^ ") ") (fml_lines(p,lns));
 end;
-
-(* ------------------------------------------------------------------------- *)
-(* Printing of RCF formulas in SMT-Lib 2.0 format.                           *)
-(* ------------------------------------------------------------------------- *)
-
-fun smt_print_rat (q : Rat.rat) =
-    let fun smt_print_int i = 
-	    if (i < 0) then 
-		("(- " ^ (Int.toString (abs i)) ^ ".)") 
-	    else ((Int.toString i) ^ ".") in
-	let val (a, b) = Rat.quotient_of_rat q in
-	    if (b = 1) then smt_print_int a else
-	    ("(/ " ^ (smt_print_int a) ^ " " ^ (smt_print_int b) ^ ")")
-	end
-    end;
-
-fun smt_print_term t =
-  case t of
-    Term.Var x => Common.varname x
-  | Term.Rat r => smt_print_rat r
-  | Term.Fn (s,[]) => Common.no_underscores s
-  | Term.Fn("-", [tm]) => "(- " ^ (smt_print_term tm) ^ ")"
-  | Term.Fn("^", [tm1, tm2]) => "(^ " ^ (smt_print_term tm1) ^ " " ^ (smt_print_term tm2) ^ ")"
-  | Term.Fn("*", [tm1, tm2]) => "(* " ^ (smt_print_term tm1) ^ " " ^ (smt_print_term tm2) ^ ")"
-  | Term.Fn("-", [tm1, tm2]) => "(- " ^ (smt_print_term tm1) ^ " " ^ (smt_print_term tm2) ^ ")"
-  | Term.Fn("+", [tm1, tm2]) => "(+ " ^ (smt_print_term tm1) ^ " " ^ (smt_print_term tm2) ^ ")"
-  | Term.Fn(a,_) => raise Useful.Error ("smt_print_term: no match for " ^ a);
-
-fun smt_print_atom ((reln, [x, y]) : Atom.atom) =
-    "(" ^ reln ^ " " ^ (smt_print_term x) ^ " " ^ (smt_print_term y) ^ ")"
-  | smt_print_atom _ = raise Useful.Error "smt_print_atom: atom's reln must be binary";
-
-local open Formula
-in
-  fun smt_print_fml False = "false"
-    | smt_print_fml True  = "true"
-    | smt_print_fml (Atom a) = smt_print_atom a
-    | smt_print_fml (Not p)  = "(not " ^ (smt_print_fml p) ^ ")"
-    | smt_print_fml (And(p,q)) = "(and " ^ (smt_print_fml p) ^ " " ^ (smt_print_fml q) ^ ")"
-    | smt_print_fml (Or(p,q))  = "(or " ^ (smt_print_fml p) ^ " " ^ (smt_print_fml q) ^ ")"
-    | smt_print_fml (Imp(p,q)) = "(=> " ^ (smt_print_fml p) ^ " " ^ (smt_print_fml q) ^ ")"
-    | smt_print_fml (Iff(p,q)) = "(<=> " ^ (smt_print_fml p) ^ " " ^ (smt_print_fml q) ^ ")"
-    | smt_print_fml (Forall(x,p)) = smt_qquant "forall" (x,p)
-    | smt_print_fml (Exists(x,p)) = smt_qquant "exists" (x,p) 
-  and smt_qquant qname (x,p) = "(" ^ qname ^ " ((" ^ (Name.toString x) ^ " Real)) " ^ (smt_print_fml p) ^ ")"
-end;
-
-fun smt_print_fml_with_consts xvars fml =
-    (String.concatWith "\n" (map (fn v => "(declare-fun " ^ v ^ " () Real)") xvars))
-    ^ "\n" ^ "(assert " ^ (smt_print_fml fml) ^ ")";
 
 (* ---------------------------------------------------------------------- *)
 (* Calling qepcad from ML.                                                *)
@@ -304,14 +253,8 @@ fun call_qepcad' _ xvars uvars Formula.False = true
    in
       if write_trace_file then
 	  TextIO.output(open_qe_trace(), 
-			(if !smt_trace then 
-			     smt_print_fml_with_consts xvars fm
-			 else Formula.toString (Formula.listMkExists(map Name.fromString xvars,fm)))
-			^ 
-			(if !smt_trace then 
-			     ("\n(set-info :status " ^ (if (result="TRUE") then "sat)\n" else "unsat)\n")
-			      ^ "(check-sat)\n(reset)\n\n")
-			 else ("\n RESULT = " ^ result ^ "\n\n")))
+			Formula.toString (Formula.listMkExists(map Name.fromString xvars,fm))
+			^ ("\n RESULT = " ^ result ^ "\n\n"))
       else ();
       respond_to_prompt "Before Solution" ["continue"];  
       let val res = (result = "FALSE")
