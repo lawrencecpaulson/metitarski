@@ -4,10 +4,10 @@
 % Towards Flight Control Verification using Automated Theorem Proving.
 % In M. Bobaruet al., editors, Nasa Formal Methods, Springer LNCS 6617 (2011), pages 89-100.
 
-fof(aeronautical,conjecture,! [X] : ((0 < X & X < 23080/32333) => 10*log(0.8*10^-25*(1419938695*X^10+0.178*10^39*X^8+0.22*10^40*X^6-0.28*10^40*X^4+0.59*10^40*X^2+659465876)/(X^2*(0.185*10^14*X^8+0.51*10^14*X^6-0.19*10^15*X^4+0.48*10^15*X^2+1959239727+0.1*10^13*X^10))) > 3)).
+fof(aeronautical,conjecture,! [X] : ((0 < X & X < 36442/51063) => 10*log(0.8*10^-25*(1419938695*X^10+0.178*10^39*X^8+0.22*10^40*X^6-0.28*10^40*X^4+0.59*10^40*X^2+659465876)/(X^2*(0.185*10^14*X^8+0.51*10^14*X^6-0.19*10^15*X^4+0.48*10^15*X^2+1959239727+0.1*10^13*X^10))) > 3)).
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
-include('Axioms/ln-general.ax').
+include('Axioms/ln-extended.ax').
 
