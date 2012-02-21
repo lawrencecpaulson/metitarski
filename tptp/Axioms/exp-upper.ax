@@ -28,16 +28,18 @@ cnf(exp_upper_bound_case_5,axiom,
 
 %----  Exp Continued Fractions
 
-% This very simple bound is beneficial especially with nested functions.
+% This simple bound is beneficial with nested functions. Diverges at X = 2.
 cnf(exp_upper_bound_cf1, axiom,
     (X < 0 | 3/2 < X |
      ~ lgen(R, -(X+2)/(X-2), Y) | lgen(R, exp(X), Y))).
 
+% Valid for X<0.
 cnf(exp_upper_bound_cf2,axiom,
     ( 0 <= X
     | ~ lgen(R, (X^2 + 6*X + 12) / (X^2 - 6*X + 12), Y)
     | lgen(R,exp(X),Y) )).
 
+% Actually diverges at X = 4.644.
 cnf(exp_upper_bound_cf3,axiom,
     ( ~ 0 <= X
     | ~ X <= 4
