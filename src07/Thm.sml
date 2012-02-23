@@ -166,8 +166,8 @@ local
         SOME _ => false
       | NONE => true;
 in
-  fun isTautology th = 
-      isPropTautology th orelse isLinearTaut th orelse isOrderTaut th 
+  fun isTautology th =
+      isPropTautology th orelse isLinearTaut th orelse isOrderTaut th
       (* *** *)
       (* GOP: Using Mathematica for recognising `semantic tautologies.' *)
       (* orelse inSOS th andalso RCF.isArithTaut (clause th) *)
@@ -624,16 +624,11 @@ fun addLabels (th, lits) =
 
 fun decision cl ths =
   if RCF.call_rcf_conj cl (map clause ths)
-  then Thm (true,(maxDistance ths),(mergeTheoremListLabels ths),foldl addLabels cl ths,(Decision,ths))
+  then Thm (true, maxDistance ths,
+            mergeTheoremListLabels ths,
+            foldl addLabels cl ths,
+            (Decision,ths))
   else raise Error "Thm.decision";
-
-(*
-fun decision cl ths =
-  if Qepcad.call_qepcad_conj cl (map clause ths)
-  then Thm (foldl addLabels cl ths, (Decision,ths))
-  else raise Error "Thm.decision";
-*)
-
 
 end
 
