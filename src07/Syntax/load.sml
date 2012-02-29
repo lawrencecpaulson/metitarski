@@ -99,13 +99,25 @@ in
 	 formulas = rev fmls}
     end;
 
+  fun interFreeBound (CnfFormulaBody _) = NameSet.empty
+    | interFreeBound (FofFormulaBody fm) =
+        NameSet.intersect (Formula.boundVars fm) (Formula.freeVars fm);
+
   val bodyToString = Print.toString (Tptp.ppFormulaBody Tptp.defaultMapping)
 
   fun verify_fml (Formula {body, ...}) =
-    if NameAritySet.all (fn (s,_) => s <> "Bad_Formula") (Tptp.formulaBodyRelations body)
-    then ()
-    else (print ("Illegal atoms in formula.\n" ^ bodyToString body ^ "\n");
-	  raise Parse.NoParse);
+    if NameAritySet.exists (fn (s,_) => s = "Bad_Formula") (Tptp.formulaBodyRelations body)
+    then (print ("Illegal atoms in formula.\n" ^ bodyToString body ^ "\n");
+	  raise Parse.NoParse)
+    else
+      let val vs = NameSet.toList (interFreeBound body)
+      in
+	 if not (null vs)
+	 then (print ("Overlapping free and bound variables in formula: " ^
+	              Useful.join ", " vs ^ "\n" ^ bodyToString body ^ "\n");
+	       raise Parse.NoParse)
+	 else ()
+      end;
 
   fun verify_prob (p as Problem {formulas,...}) = (List.app verify_fml formulas; p);
 
