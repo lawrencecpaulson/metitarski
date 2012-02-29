@@ -34,9 +34,9 @@ fun qepcad_abs_term t =
   | Term.Rat _ => t
   | Term.Fn (s,[]) => t
   | Term.Fn("/", _) => t
-  | Term.Fn("^",[t1,t2]) => if Poly.is_natural t2 then Term.Fn("^", [qepcad_abs_term t1, t2]) 
+  | Term.Fn("^",[t1,t2]) => if Poly.is_natural t2 then Term.Fn("^", [qepcad_abs_term t1, t2])
                             else qepcad_pn_term t
-  | Term.Fn(f,args) => if mem f (!Poly.algebraic_ops) then Term.Fn(f, map qepcad_abs_term args) 
+  | Term.Fn(f,args) => if mem f (!Poly.algebraic_ops) then Term.Fn(f, map qepcad_abs_term args)
                        else qepcad_pn_term t;
 
 local open Formula
@@ -52,10 +52,10 @@ fun qepcad_abs_fm False = False
 end;
 
 val qepcad_abs_fm =
-  (fn fm => 
+  (fn fm =>
      let val fm' = qepcad_abs_fm fm;
-         val _ = chatting 3 andalso 
-                 chat ("qepcad_abs_fm (" ^ Formula.toString fm ^ ") = " ^ 
+         val _ = chatting 3 andalso
+                 chat ("qepcad_abs_fm (" ^ Formula.toString fm ^ ") = " ^
                        Formula.toString fm' ^ "\n")
      in fm' end);
 
@@ -114,7 +114,7 @@ in
     | fml_lines (Imp(p,q), lns)    = qinfix "==> " p q lns
     | fml_lines (Iff(p,q), lns)    = qinfix "<=> " p q lns
     | fml_lines (Forall(x,p), lns) = qquant "A" (x,p) lns
-    | fml_lines (Exists(x,p), lns) = qquant "E" (x,p) lns 
+    | fml_lines (Exists(x,p), lns) = qquant "E" (x,p) lns
   and qinfix sym p q (lns) = cons "[" (fml_lines (p, sym :: fml_lines (q, cons "]" lns)))
   and qquant qname (x,p) lns = cons ("(" ^ qname ^ Name.toString x ^ ") ") (fml_lines(p,lns));
 end;
@@ -149,7 +149,7 @@ fun open_qe_trace() = case !qe_trace of
       let val {base,...} = OS.Path.splitBaseExt
                              (List.last (CommandLine.arguments ()) handle Empty => "XXX")
           val os = TextIO.openOut(base ^ ".trace");
-      in  qe_trace := SOME os; os  
+      in  qe_trace := SOME os; os
       end;
 
 (** Code to manage the separate process that runs QEPCAD **)
@@ -166,7 +166,7 @@ fun open_qepcad() = case !qe_proc of
 	val proc = Unix.execute(qexec,["+N18000000","-noecho"]) : (TextIO.instream, TextIO.outstream) Unix.proc
 	             handle OS.SysErr _ => die ("Please install a QEPCAD executable at " ^ qexec)
 	val (instr,outstr) = Unix.streamsOf proc
-      in 
+      in
       	qe_proc := SOME (proc,instr,outstr); (proc,instr,outstr)
       end;
 
@@ -176,8 +176,8 @@ fun close_qepcad ignore_outcome = case !qe_proc of
       let
 	val _ = Unix.kill (proc, Posix.Signal.kill)
 	val status = Unix.fromStatus (Unix.reap proc)
-      in 
-	  (if ignore_outcome orelse mem status [Unix.W_EXITED, Unix.W_SIGNALED 9] then () 
+      in
+	  (if ignore_outcome orelse mem status [Unix.W_EXITED, Unix.W_SIGNALED 9] then ()
 	   else if status = Unix.W_SIGNALED sigxcpu
 	   then print "Processor time limit exceeded for QEPCAD\n"
 	   else print ("****ERROR: exit status = " ^ stringOfStatus status ^ "\n");
@@ -188,17 +188,17 @@ fun close_qepcad ignore_outcome = case !qe_proc of
   | NONE => ();
 
 fun first_substring [] line = NONE
-  | first_substring (s::ss) line = 
-      if String.isSubstring s line then SOME s 
+  | first_substring (s::ss) line =
+      if String.isSubstring s line then SOME s
       else first_substring ss line;
 
 (*Return the first matched string in QEPCAD's output*)
 fun strings_in_stream ss is =
    case TextIO.inputLine is of
        NONE => raise Error "QEPCAD has unexpectedly terminated"
-     | SOME line => 
+     | SOME line =>
         (chatting 3 andalso chat ("QEPCAD: " ^ line);
-         if String.isSubstring "Error" line 
+         if String.isSubstring "Error" line
          then raise Bug ("QEPCAD ERROR MSG: " ^ line) else ();
          case first_substring ss line of
              SOME s => s
@@ -214,7 +214,7 @@ fun fexquant vars = String.concat (map (fn v => "(F " ^ v ^ ") ") vars);
 fun uquant vars = String.concat (map (fn v => "(A " ^ v ^ ") ") vars);
 
 fun out_lines (ost,[]) = TextIO.output (ost, "\n")
-  | out_lines (ost,s::ss) = 
+  | out_lines (ost,s::ss) =
       (chatting 3 andalso chat s; TextIO.output (ost, s); out_lines (ost,ss));
 
 (* ------------------------------------------------------------------------- *)
@@ -228,15 +228,14 @@ fun string_tuple [] = "()"
 fun call_qepcad' _ xvars uvars Formula.False = true
   | call_qepcad' _ xvars uvars Formula.True = false
   | call_qepcad' _ [] [] _ = false    (*no variables, so abandon*)
-  | call_qepcad' opn xvars uvars fm = 
+  | call_qepcad' opn xvars uvars fm =
    let
      val varlist = string_tuple (xvars@uvars)
      and qnt = if opn then fexquant xvars else exquant xvars ^ uquant uvars
      val fml = qnt :: fml_lines (fm, ["."])
-     val _ = chatting 2 andalso chat ("Calling QEPCAD " ^ qnt ^ "\n " ^ 
-                                      Formula.toString fm)
+     val _ = chatting 2 andalso chat ("Calling QEPCAD\n  " ^ String.concat fml)
      val (proc,from_qep,to_qep) = open_qepcad();
-     fun respond_to_prompt p ss = 
+     fun respond_to_prompt p ss =
 	  (chatting 3 andalso chat ("Prompt: " ^ p);
 	   await_string_in_stream p from_qep;
 	   out_lines (to_qep,ss))
@@ -252,11 +251,11 @@ fun call_qepcad' _ xvars uvars Formula.False = true
                    strings_in_stream ["FALSE","TRUE"] from_qep)
    in
       if write_trace_file then
-	  TextIO.output(open_qe_trace(), 
+	  TextIO.output(open_qe_trace(),
 			Formula.toString (Formula.listMkExists(map Name.fromString xvars,fm))
 			^ ("\n RESULT = " ^ result ^ "\n\n"))
       else ();
-      respond_to_prompt "Before Solution" ["continue"];  
+      respond_to_prompt "Before Solution" ["continue"];
       let val res = (result = "FALSE")
       in res end
    end;
@@ -268,13 +267,13 @@ fun call_qepcad' _ xvars uvars Formula.False = true
 
 fun call_qepcad_sat Formula.False = false
   | call_qepcad_sat Formula.True = true
-  | call_qepcad_sat fm = 
+  | call_qepcad_sat fm =
    let
      val fml = "(E x)" :: fml_lines (fm, ["."])
-     val _ = chatting 2 andalso chat ("Calling QEPCAD with univ_relaxation: (E x)" ^ 
-                                      Formula.toString fm)
+     val _ = chatting 2 andalso
+             chat ("Calling QEPCAD with univ_relaxation\n  " ^ String.concat fml)
      val (proc,from_qep,to_qep) = open_qepcad();
-     fun respond_to_prompt p ss = 
+     fun respond_to_prompt p ss =
 	  (chatting 3 andalso chat ("Prompt: " ^ p);
 	   await_string_in_stream p from_qep;
 	   out_lines (to_qep,ss))
@@ -289,7 +288,7 @@ fun call_qepcad_sat Formula.False = false
                    respond_to_prompt "Before Solution" ["solution T"];
                    strings_in_stream ["FALSE","TRUE"] from_qep)
    in
-       respond_to_prompt "Before Solution" ["continue"];  
+       respond_to_prompt "Before Solution" ["continue"];
        let val res = (result = "TRUE")
        in res end
    end;
@@ -303,15 +302,14 @@ fun call_qepcad_sat Formula.False = false
 fun call_qepcad'_ml _ xvars uvars Formula.False = Common.Unsat
   | call_qepcad'_ml _ xvars uvars Formula.True = Common.Sat
   | call_qepcad'_ml _ [] [] _ = Common.Sat    (*no variables, so abandon*)
-  | call_qepcad'_ml opn xvars uvars fm = 
+  | call_qepcad'_ml opn xvars uvars fm =
    let
      val varlist = string_tuple (xvars@uvars)
      and qnt = if opn then fexquant xvars else exquant xvars ^ uquant uvars
      val fml = qnt :: fml_lines (fm, ["."])
-     val _ = chatting 2 andalso chat ("Calling QEPCAD " ^ qnt ^ "\n " ^ 
-                                      Formula.toString fm)
+     val _ = chatting 2 andalso chat ("Calling QEPCAD'\n  " ^ String.concat fml)
      val (proc,from_qep,to_qep) = open_qepcad();
-     fun respond_to_prompt p ss = 
+     fun respond_to_prompt p ss =
 	  (chatting 3 andalso chat ("Prompt: " ^ p);
 	   await_string_in_stream p from_qep;
 	   out_lines (to_qep,ss))
@@ -357,7 +355,7 @@ fun calibrate n =
 	val l = time_list n []
 	val sum = foldl (Time.+) Time.zeroTime l
 	val ave = (Time.toReal sum) / (Real.fromInt n)
-	val l' = map (fn x => 
+	val l' = map (fn x =>
 			 let val y = Time.toReal x in
 			     ((ave - y) * (ave - y)) end) l
 	val sum' = foldl (+) 0.0 l'
@@ -365,7 +363,7 @@ fun calibrate n =
 	val std = Math.sqrt var
 	(* Finally, bcd, which is std with Bessel's correction *)
 	val bcd = std * ( (Real.fromInt n) / (Real.fromInt (n - 1)) )
-    in 
+    in
 	(Time.fromReal ave, Time.fromReal std, Time.fromReal bcd)
     end;
 
