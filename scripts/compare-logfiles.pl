@@ -2,30 +2,42 @@
 #Input: any number of logfiles.
 #Output: (1) A list of solved problems with minumum proof times
 #        (2) A count of problems solved significantly faster
-#              (by some given margin) than in any other logfile.
+#              (by some given margin or factor) than in any other logfile.
 
 use strict;
 use Getopt::Long;
 
 my $margin=5;  #minimum difference in processor time regarded as significant
-GetOptions ('margin=i' => \$margin)
-  or die "usage: [--margin=i] <files>\n";
+my $factor=1;  #minimum ratio in processor times regarded as significant
+GetOptions ('margin=i' => \$margin, 'factor=f' => \$factor)
+  or die "usage: [--margin=i] [--factor=f] <files>\n";
+
+#We don't use both a factor and a margin.
+unless ($factor==1) {
+  $margin=0;
+  die "factor must exceed 1.0" if ($factor <= 1);
+}
 
 my (%min_time, %best_file, %num_proofs);
+
+sub too_close {
+  my ($x, $y) = @_;
+  $factor == 1 ? abs ($x - $y) < $margin :
+  $x > $y     ? $x < $factor*$y : $y < $factor*$x;
+}
 
 foreach my $logfile (@ARGV) {
   my (@pathcomps)=split(/\//, $logfile);   #components of pathname: last is filename
   my (@fnamecomps)=split(/\./, $pathcomps[-1]);
   pop (@fnamecomps);                       #delete filename extension
   my ($logname)=join(".", @fnamecomps);    #rebuild filename (including other full stops)
-  print $logname, "\n";
   open LOG, "$logfile" or die "Can't open file $logfile: $!";
   while (<LOG>) {
     my ($probname,$cputime) = /([^;\s]+); proved; *([\d.]+) seconds/;
     next if (not (defined($probname)));
     if (exists $num_proofs{$probname}) {
       $num_proofs{$probname}++;
-      if (abs ($min_time{$probname} - $cputime) < $margin) { #difference NOT significant
+      if (too_close ($min_time{$probname}, $cputime)) { #difference NOT significant
         $best_file{$probname} = undef;
         $min_time{$probname} = $cputime if ($cputime < $min_time{$probname});
       } else {
@@ -63,7 +75,12 @@ my $nproblems=0;  #total number of problems
 
 ##FINAL SUMMARY STATISTICS
 
-print STDOUT "\nNumber of Fastest or Unique Proofs by Log File (margin = $margin)\n";
+print STDOUT "\nNumber of Fastest or Unique Proofs by Log File";
+if ($factor == 1) {
+  print STDOUT " (margin = $margin)\n";
+} else {
+  print STDOUT " (factor = $factor)\n";
+}
 foreach my $logfile (sort {lc $a cmp lc $b} keys %num_best) {
   printf "%4u: ", $num_best{$logfile};
   print $logfile, "\n";
