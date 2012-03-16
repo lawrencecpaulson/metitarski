@@ -39,6 +39,10 @@ val TPTP : string option ref = ref NONE;
 
 val cpu_limit = ref 600;
 
+val autoInclude = ref false;
+val extended = ref false;
+val superExtended = ref false;
+
 val ITEMS = ["name","goal","clauses","size","category","proof","saturation"];
 
 val extended_items = "all" :: ITEMS;
@@ -111,6 +115,22 @@ in
       description = "show ITEM (see below for list)",
       processor =
         beginOpt (enumOpt extended_items endOpt) (fn _ => fn s => show s)},
+
+
+     {switches = ["--autoInclude"], arguments = [],
+      description = "Automatically select axiom files to include",
+      processor = beginOpt endOpt (fn _ => (autoInclude := true; extended := false; superExtended := false))},
+
+     {switches = ["--autoIncludeExtended"], arguments = [],
+      description = "auto includes extended axioms",
+      processor = beginOpt endOpt (fn _ => (autoInclude := true; extended := true; superExtended := false))},
+
+     {switches = ["--autoIncludeSuperExtended"], arguments = [],
+      description = "auto includes super extended axioms",
+      processor = beginOpt endOpt (fn _ => (autoInclude := true;extended := false; superExtended := true))},
+
+
+
      {switches = ["--hide"], arguments = ["ITEM"],
       description = "hide ITEM (see below for list)",
       processor =
@@ -496,11 +516,215 @@ local
             readIncludes mapping seen formulas includes
           end;
 
+(* -------------------------------------------------------------------- *)
+(* Utility functions for code to automatically determine axiom includes *)
+(* -------------------------------------------------------------------- *)
+
+  fun writeOutIncludes [] = print "\n"
+    | writeOutIncludes (inc::includes) = 
+          let
+             val _ = print(inc ^ "\n")
+          in
+             writeOutIncludes includes
+          end;
+
+  fun getThmList' [] acc = acc
+    | getThmList' ({problem={axioms,conjecture},...}::rest) acc =
+           let
+               val axioms = map Thm.axiom axioms
+               val conjecture = map Thm.conjecture conjecture
+               val acc = acc @ axioms
+               val acc = acc @ conjecture
+           in
+               getThmList' rest acc
+           end
+
+   fun getThmList probs = getThmList' probs []
+
+  fun printThmList' [] output = print (output ^ "\n")
+    | printThmList' (th::ths) output =
+           let
+               val output  = output ^ Print.toString Thm.pp th ^ "\n"
+           in
+               printThmList' ths output
+           end;
+  fun printThmList thmList = printThmList' thmList "\nConjecture Clause List\n";
+
+  fun getFunctionSet [] fx = fx
+    | getFunctionSet (th::ths) fx =
+           let
+                fun addLits [] fx = fx
+                 |  addLits (lit::lits) fx =
+                       let
+                            fun onlyArity1plus nameArity =
+                                (NameArity.arity nameArity > 0) orelse
+                                (NameArity.arity nameArity = 0 andalso 
+                                 NameArity.name nameArity= "pi")
+                                
+                            val name_arity_set = Literal.functions lit
+                            val name_arity_set = NameAritySet.filter onlyArity1plus name_arity_set
+                            val fx = NameAritySet.union name_arity_set fx
+                       in
+                            addLits lits fx
+                       end
+                val literals = LiteralSet.toList (Thm.clause th)
+                val fx = addLits literals fx
+            in
+                getFunctionSet ths fx
+            end;
+  fun getFunctionNames thmList =
+      let
+         val fx = getFunctionSet thmList (NameAritySet.empty)
+      in
+         NameAritySet.toList fx
+      end;
+
+  fun printFunctionNames thmList =
+      let
+         fun printNameList [] output = print (output ^ "\n")
+          |  printNameList (name::names) output =
+                  let
+                       val output = output ^ (NameArity.name name) ^ "\n"
+                  in
+                       printNameList names output
+                  end
+          fun printAll names = printNameList names "List of function names\n"
+          val nameList = getFunctionNames thmList
+      in
+          printAll nameList
+      end;
+
+(* Long and rather messy function to actually add the includes *)
+   fun addIncludes fx =
+       let
+          val incs = ["Axioms/general.ax","Axioms/minmax.ax"]
+          val incs = if (NameAritySet.member ("abs",1) fx) then
+                  incs @
+                       ["Axioms/abs.ax"]
+                  else incs
+          val incs = if (NameAritySet.member ("acos",1) fx) then
+                  incs @
+                       ["Axioms/acos.ax"]
+                  else incs
+          val incs = if (NameAritySet.member ("asin",1) fx) then
+                  incs @
+                       ["Axioms/asin-lower.ax","Axioms/asin-upper.ax"]
+                  else incs
+          val incs = if (NameAritySet.member ("atan",1) fx) then
+                         if(!extended) then
+                             incs @["Axioms/atan-extended.ax"]
+                         else if (!superExtended) then
+                             incs @["Axioms/atan-extended2.ax"]
+                         else
+                             incs @["Axioms/atan-lower.ax","Axioms/atan-upper.ax"]
+                  else incs
+          val incs = if (NameAritySet.member ("cbrt",1) fx) then
+                  incs @
+                       ["Axioms/cbrt-lower.ax","Axioms/cbrt-upper.ax"]
+                  else incs
+          val incs = if (NameAritySet.member ("cos",1) fx) then
+                        if(!extended)then
+                            incs @ ["Axioms/cos-extended.ax"]
+                        else if(!superExtended) then
+                            incs @ ["Axioms/cos-extended2.ax"]
+                         else
+                            incs @ ["Axioms/cos.ax"]
+                   else incs
+          val incs = if (NameAritySet.member ("cosh",1) fx) then
+                   incs @
+                       ["Axioms/cosh-lower.ax","Axioms/cosh-upper.ax"]
+                   else incs
+          val incs = if (NameAritySet.member ("exp",1) fx) then
+                         if(!extended orelse !superExtended)then
+                             incs @ ["Axioms/exp-extended.ax","Axioms/exp-general.ax"]
+                         else
+                             incs @ ["Axioms/exp-general.ax","Axioms/exp-lower.ax","Axioms/exp-upper.ax"]
+                   else incs
+          val incs = if (NameAritySet.member ("ln",1) fx) then
+                         if(!extended orelse !superExtended)then
+                             incs @ ["Axioms/ln-extended.ax","Axioms/ln-general.ax"]
+                         else
+                             incs @ ["Axioms/ln-general.ax","Axioms/ln-lower.ax","Axioms/ln-upper.ax"]
+                   else incs
+          val incs = if (NameAritySet.member ("pi",0) fx) then
+                   incs @
+                       ["Axioms/pi.ax"]
+                   else incs
+          val incs = if (NameAritySet.member ("pow",2) fx) then
+                   incs @
+                       ["Axioms/pow.ax"]
+                   else incs
+          val incs = if (NameAritySet.member ("sin",1) fx) then
+                         if(!extended)then
+                               incs @ ["Axioms/sin-extended.ax"]
+                         else if(!superExtended)then
+                               incs @ ["Axioms/sin-extended2.ax"]
+                         else
+                               incs @ ["Axioms/sin.ax"]
+                   else incs
+          val incs = if (NameAritySet.member ("sinh",1) fx) then
+                   incs @
+                       ["Axioms/sinh-lower.ax","Axioms/sinh-upper.ax"]
+                   else incs
+          val incs = if (NameAritySet.member ("sqrt",1) fx) then
+                         if(!extended orelse !superExtended)then
+                            incs @ ["Axioms/sqrt-extended.ax","Axioms/sqrt-general.ax"]
+                         else
+                            incs @ ["Axioms/sqrt-general.ax","Axioms/sqrt-lower.ax","Axioms/sqrt-upper.ax"]
+                   else incs
+          val incs = if (NameAritySet.member ("tan",1) fx) then
+                   incs @
+                       ["Axioms/tan-lower.ax","Axioms/tan-upper.ax",
+                        "Axioms/tan.ax"]
+                   else incs
+          val incs = if (NameAritySet.member ("tanh",1) fx) then
+                   incs @
+                       ["Axioms/tanh-lower.ax","Axioms/tanh-upper.ax"]
+                   else incs
+       in
+          incs
+       end;
+
+(* ------------------------------------------- *)
+(* End of utility functions for axiom includes *)
+(* ------------------------------------------- *)
+
+
   fun read mapping filename =
       let
         val problem = MT_Tptp.read {filename = filename, mapping = mapping}
 
         val Tptp.Problem {comments,includes,formulas} = problem
+	
+        (* ------------------------------------------------------------- *)
+	(* code to generate includes automatically from the forumalas    *)
+        (* ignore formulas in existing includes - doing this is a design *)
+        (* decision - it means that automatic axiom selection can only   *)
+        (* apply to conjectures in the main file.                        *)
+        (* ------------------------------------------------------------- *)
+        val problemMinusIncludes = Tptp.Problem
+                                   {comments = comments,
+                                    includes = [],formulas = formulas}
+        val probs = Tptp.normalize problemMinusIncludes
+        val thmList = getThmList probs
+        (* val _ = printThmList thmList
+        val _ = printFunctionNames thmList *)
+        val fx = getFunctionSet thmList (NameAritySet.empty)
+        val generatedIncludes = addIncludes fx
+        (*
+        val _ = print("Generated Include List\n")
+        val _ = writeOutIncludes generatedIncludes
+        val _ = print("\n")
+        *)
+        (* ---------------------------------------------------------------------- *)
+        (* If autoInclude is set then add the generated includes to the existing  *)
+        (* list of includes. This may lead to duplication but this doesn't matter *)
+        (* as duplicates are removed in function readIncludes.                    *)
+        (* ---------------------------------------------------------------------- *)
+        val includes = if(!autoInclude) then (generatedIncludes @ includes) else includes
+        (* ---------------------------------------------- *)
+	(* end of code to automatically generate includes *)
+        (* ---------------------------------------------- *)
       in
         if null includes then problem
         else
@@ -508,6 +732,8 @@ local
             val seen = StringSet.empty
 
             val includes = rev includes
+
+            (* val _ = writeOutIncludes includes *)
 
             val formulas = readIncludes mapping seen formulas includes
           in
