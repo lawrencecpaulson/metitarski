@@ -602,15 +602,23 @@ local
                   incs @
                        ["Axioms/abs.ax"]
                   else incs
-          val incs = if (NameAritySet.member ("acos",1) fx) then
-                  incs @
-                       ["Axioms/acos.ax"]
+          val incs = if (NameAritySet.member ("arccos",1) fx) then
+                         if(!extended orelse !superExtended)then
+                            incs @ ["Axioms/acos.ax","Axioms/asin-lower.ax","Axioms/asin-upper.ax",
+                                    "Axioms/pi.ax","Axioms/sqrt-extended.ax","Axioms/sqrt-general.ax"]
+                         else
+                            incs @ ["Axioms/acos.ax","Axioms/asin-lower.ax","Axioms/asin-upper.ax",
+                                  "Axioms/pi.ax","Axioms/sqrt-general.ax","Axioms/sqrt-lower.ax","Axioms/sqrt-upper.ax"]
                   else incs
-          val incs = if (NameAritySet.member ("asin",1) fx) then
-                  incs @
-                       ["Axioms/asin-lower.ax","Axioms/asin-upper.ax"]
+          val incs = if (NameAritySet.member ("arcsin",1) fx) then
+                          if(!extended orelse !superExtended)then
+                            incs @ ["Axioms/asin-lower.ax","Axioms/asin-upper.ax",
+                                    "Axioms/sqrt-extended.ax","Axioms/sqrt-general.ax"]
+                         else
+                            incs @ ["Axioms/asin-lower.ax","Axioms/asin-upper.ax",
+                                 "Axioms/sqrt-general.ax","Axioms/sqrt-lower.ax","Axioms/sqrt-upper.ax"]
                   else incs
-          val incs = if (NameAritySet.member ("atan",1) fx) then
+          val incs = if (NameAritySet.member ("arctan",1) fx) then
                          if(!extended) then
                              incs @["Axioms/atan-extended.ax"]
                          else if (!superExtended) then
