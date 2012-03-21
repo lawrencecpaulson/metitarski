@@ -3,7 +3,7 @@ fof(sq2pos, axiom, sq2^2 = 2).
 
 fof(exp_ln,conjecture, exp(ln(2) * sq2) < exp(1) ).
 % Strange: if we weaken the right-hand side by adding 0.2, it's NOT PROVED after 3000s!
-%   compare with exp-ln-2-weak1 (which has 1.41421 instead of sq2).
+%   compare with exp-ln-2-weak (which has 1.41421 instead of sq2).
 
 % Source: W.J.Kaczor, M.T.Nowak, Problems in Mathematical Analysis II, Continuity and Differentiation, American Mathematical Society, 1998.
 % 2.5.16 (b) 2^sqrt(2) < e
