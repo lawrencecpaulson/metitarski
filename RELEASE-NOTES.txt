@@ -1,12 +1,15 @@
-* Additional problems (including PolyPaver benchmarks)
+* Additional problems (including PolyPaver benchmarks), and revisions to problems
 
 * Mathematica can be used as external algebraic decision method
 
-* New parser with greatly improved error recovery. However, the syntax of cnf is now strictly enforced, so existing problems may need some additional parentheses.
+* New parser (built using ML-YACC) with greatly improved error recovery. However, the syntax of cnf is now strictly enforced, so existing problems may need some additional parentheses.
 
-* function "log" (common logarithms)
+* function "log" (common logarithms) and axiom file log.ax
 
 * Notation for intervals
+
+* Problems with non-disjoint free and bound variables are rejected
+  (as probably missing parentheses after a quantifier).
 
 * New option --rerun on/off (Reruns unsuccessful proofs with more liberal search settings)
 
