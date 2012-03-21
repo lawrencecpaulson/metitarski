@@ -2,15 +2,12 @@ Please note that this software is in a preliminary state! Hints and bug reports 
 
 BUILDING METITARSKI
 
-This version requires QEPCAD B version 1.49 (released 29-02-2008) or later, which can be
+This version requires QEPCAD B version 1.69 (released 16-03-2012) or later, which can be
 obtained from
 	http://www.cs.usna.edu/~qepcad/B/QEPCAD.html
-To build QEPCAD on a 64-bit machine, you must download version 1.54 or later.
 Instructions for building QEPCAD are available from the website above.
 
-To build MetiTarski, first install Poly/ML version 5.4.1 or later. This version
-was only released in August 2011. Any existing version of Poly/ML that you may
-have is out of date.
+To build MetiTarski, first install Poly/ML version 5.4.1 (released 21-07-2011) or later.
 
 The Makefile for MetiTarski will probably require modification to work on your system.
 (Tips on how to make the Makefile portable are requested!)
@@ -85,6 +82,8 @@ below are only for advanced users.
 --rerun off/on (default on)
       controls whether to try again (with maxalg = 1001) after running out of clauses,
       instead of just giving up.
+--paramodulation off/on (default on)
+      disables/enables the paramodulation rule.
 --maxweight <positive integer>
       sets the maximum weight of a retained clause, default 1000 * (.5 + .5 * SOS_factor).
       Smaller values save memory but may cause MetiTarski to quit prematurely because
@@ -150,7 +149,7 @@ INPUT SYNTAX AND PROBLEM PREPARATION
 Problem syntax uses TPTP format extended with infix notation for arithmetic formulas.
 Decimal notation is accepted: a decimal such as .23 abbreviates the fraction 23/100.
 To express a floating point number, write an expression such as 1.8*10^-18.
-Please note some quirks of the grammar:
+Parsing is done using ML-YACC. Please note some quirks of the grammar:
 
 1. A cnf line introduces a clause, which MUST be enclosed within a pair of parentheses
    even if it consists of a single literal. Example:
@@ -160,8 +159,8 @@ Please note some quirks of the grammar:
     In particular, (p(x)) and ((x=y)) are forbidden.
 
 The natural logarithm is written as ln. In contrast, the common logarithm (base
-10) is written as log. Note that many problem files with Òlog" in their name
-still refer to the natural logarithm.
+10) is written as log.  It is defined in the axiom file log.ax.
+Note that many problem files with Òlog" in their name refer to the natural logarithm.
 
 A special syntax for intervals is available.
 	t : (a,b)
@@ -216,4 +215,4 @@ MetiTarski can solve them or not.
 
 Lawrence C Paulson
 Computer Laboratory, University of Cambridge
-August 2011
+March 2012
