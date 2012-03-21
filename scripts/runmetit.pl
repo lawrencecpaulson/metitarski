@@ -201,7 +201,7 @@ while (<TmpLog>) {
       /([^;\s]+);([\w\s]+);([\d.]+);([\d.]+);([\d]+)/;
   next if (not (defined($probname)));
   print $probname, "; ", $outcome;
-  if ($outcome ne "timed out") {
+  if ($outcome eq "proved" || $outcome eq "gave up") {
     printf $cputime_fmt, $cputime;
     printf "$cputime_fmt (RCF)", $rcftime if (defined $cputime and $rcftime > 1 + $cputime/3);
   }
