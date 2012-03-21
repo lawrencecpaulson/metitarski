@@ -4,12 +4,12 @@
 (*                             -including an-                               *)
 (*  ICP-based technique for finding rational witnesses for SAT RCF formulas *)
 (*                                                                          *)
-(*                  version 0.02a, last updated 3-Dec-2011                  *)
+(*                  version 0.03a, last updated 11-Feb-2012                 *)
 (*                                                                          *)
 (*    with interval endpoints taken over FP_ext = (FP union {-inf, +inf})   *)
 (*       (our +-inf are distinct from the floating point infinities)        *)
 (*                                                                          *)
-(* by G.O.Passmore, Cambridge Computer Laboratory and LFCS, Edinburgh, 2011 *)
+(* by G.O.Passmore, Cambridge Computer Laboratory and LFCS, Edinburgh, 2012 *)
 (* Contact: (e) grant.passmore@cl.cam.ac.uk   (w) www.cl.cam.ac.uk/~gp351/. *)
 (* ======================================================================== *)
 
@@ -19,6 +19,7 @@ struct
 (* Open floating point control package *)
 
 open IEEEReal;
+open Common;
 
 (* Boundary type: Either left closed ('[') or right closed (']') *)
 
@@ -1294,6 +1295,29 @@ fun sel_widest (ic, []) = NONE
 	SOME (sel_widest' (ic, rst, (s, (ep_sub(r, l, HI)))))
       | NONE => SOME (sel_widest' (ic, rst, (s, Infty POS_INFTY)));
 
+(* Given an IC and a list of variable IDs SVS, return the member
+   of SVS whose width is the smallest (non-zero).  If there is a tie, 
+   we just pick one based upon the order in SVS. *)
+
+fun sel_smallest' (ic : intvl_ctxt, [], (c, d)) = c
+  | sel_smallest' (ic, s :: rst, (c, d)) =
+    let val diff = case Polyhash.peek ic s of
+		       SOME (btl, l, r, btr) => ep_sub(r, l, HI)
+		     | NONE => Infty POS_INFTY
+    in 
+	if (not(ep_eq(diff, ep_zero)) andalso 
+	    (ep_lt(diff, d) orelse (ep_eq(d, ep_zero)))) 
+	then sel_smallest'(ic, rst, (s, diff))
+	else sel_smallest'(ic, rst, (c, d))
+    end;
+
+fun sel_smallest (ic, []) = NONE
+  | sel_smallest (ic, s :: rst) = 
+    case Polyhash.peek ic s of
+	SOME (btl, l, r, btr) => 
+	SOME (sel_smallest' (ic, rst, (s, (ep_sub(r, l, HI)))))
+      | NONE => SOME (sel_smallest' (ic, rst, (s, Infty POS_INFTY)));
+
 (* Given an IC and a var_id for splitting, return two new ICs obtained
     by splitting IC at IC(var_id)'s midpoint. 
 
@@ -1370,7 +1394,8 @@ fun branch_and_prune(ic, pcl, svs, clim, slim, aslim) =
     in
 	if !prune then [] else
 	if (slim <= 0) then [ic] else
-	let val split_vid = case sel_widest(ic, svs) of
+	(* Can either select widest or smallest interval for splitting *)
+	let val split_vid = case sel_smallest(ic, svs) of
 				SOME vid => vid
 			      | _ => raise BAD_VAR_SPLIT_LIST "in branch_and_prune"
 	    val _ = if !traceb then trace(1, "\n *** Splitting on v" ^ Int.toString(split_vid) 
@@ -1418,7 +1443,7 @@ fun mk_tmv_ctxt n = Polyhash.mkTable(Word.toInt o (fn x => Term.hashw(x, 0w0)),
    of the tmv_ctxt, and return also a list of additional primitive
    constraints derived from the new association. *)
 
-exception BAD_TERM;
+exception BAD_TERM of string;
 
 fun tm_var_id_and_pcs(tc : tmv_ctxt, tm : Term.term) : var_id * prim_con list =
     case (Polyhash.peek tc tm) of 
@@ -1463,7 +1488,7 @@ fun tm_var_id_and_pcs(tc : tmv_ctxt, tm : Term.term) : var_id * prim_con list =
 					       p2_var_id,
 					       EQ,
 					       new_var_id)]]))
-			| _ => raise BAD_TERM)
+			| _ => raise BAD_TERM (Term.toString tm))
 		  end)
 	   | (Term.Fn ("-", [p])) => 
 	     let val (z_vid, z_pc) = 
@@ -1477,7 +1502,7 @@ fun tm_var_id_and_pcs(tc : tmv_ctxt, tm : Term.term) : var_id * prim_con list =
 		   [z_pc, p_pc, 
 		    [Diff(z_vid, p_vid, EQ, new_var_id)]]))
 	     end
-	   | _ => raise BAD_TERM)
+	   | _ => raise BAD_TERM (Term.toString tm))
       | SOME v => (v, []);
 
 (* Convert an RCF atom into a list of primitive interval constraints.
@@ -1588,38 +1613,6 @@ fun bap_on_al(al, clim, slim, aslim) =
 	   BAP_RESULT result end)
     end;
 
-(* Convert a floating point number to an exact rational.  We use the
-   decimal representation provided by the Real structure as a basis
-   for this conversion (does this result in an efficiency penalty?).
-   The auxiliary function make_num computes the numerator of our
-   rational representation. *)
-
-fun make_num digits =
-    let fun make_num' digits pow_of_ten result =
-	    case digits of 
-		[] => result
-	      | (x :: xs) => 
-		make_num' xs (Int.*(pow_of_ten, 10)) (Int.+(result, Int.*(x, pow_of_ten)))
-    in make_num' (List.rev digits) 1 0 end;
-
-fun rat_of_float r =
-    let val {exp, sign, class, digits} = Real.toDecimal r
-	fun int_pow x y =
-	    case (x,y) of (_, 0) => 1
-			| (0, _) => 0
-			| (a, 1) => a
-			| (a, b) => 
-			  if b > 1 then a * (int_pow a (b-1))
-			  else raise Useful.Error "rat_of_float/int_pow: negative integer exponent"
-	val num = make_num digits
-	val d =  (List.length digits) - exp
-	val num' = if d<0 then num * int_pow 10 (~d)
-		   else num
-	val den = if d<0 then 1
-		  else int_pow 10 ((List.length digits) - exp)
-    in if sign then Rat.neg(Rat.rat_of_quotient (num', den)) else
-       Rat.rat_of_quotient (num', den) end;
-
 (* Given an RCF atom and a mapping of Skolem constants to rationals,
    evaluate the truth of the atom under the substitution mapping. 
    Note that we can use floating point numbers here, as a judgment
@@ -1663,14 +1656,17 @@ fun eval_atom (a : Atom.atom) (vrs : vr_map) =
 
 fun eval_qf_fml (fm : Formula.formula) (vrs : vr_map) =
     case fm of
-	(Formula.Atom a) => eval_atom a vrs
+	Formula.True => true
+      | Formula.False => false
+      | (Formula.Atom a) => eval_atom a vrs
       | (Formula.And (fm1, fm2)) =>
 	(eval_qf_fml fm1 vrs) andalso (eval_qf_fml fm2 vrs)
       | (Formula.Or (fm1, fm2)) =>
 	(eval_qf_fml fm1 vrs) orelse (eval_qf_fml fm2 vrs)
       | (Formula.Not fm1) =>
 	not (eval_qf_fml fm1 vrs)
-      | _ => raise Useful.Error "eval_qf_fml: Cannot evaluate formula.";
+      | _ => raise Useful.Error ("eval_qf_fml: Cannot evaluate formula: "
+				 ^ Formula.toString fm);
 
 (* Given a floating point interval, return a list of rational points
    inside of it. *)
@@ -1783,7 +1779,96 @@ fun icp_sat al =
 	      !result)
        )
     end;
-		     
+
+(* Variant of ICP-SAT for integration with Z3.
+   This either returns NONE if a formula was recognised to be UNSAT,
+   else it returns a list of variable's and intervals containing them. *)
+
+fun var_intervals_from_al al =
+    let val ic = mk_intvl_ctxt 200
+	val tc = mk_tmv_ctxt(List.length(al) * 10)
+	val pcl = List.concat (map (fn a => atom_to_pcl(tc, a)) al)
+	val al_proved_unsat = ref false
+	val _ = fixed_pt_icp_pcl(ic, pcl, 5, 0)
+	    handle EMPTY_INTVL_IN_IC => (al_proved_unsat := true; false)
+	val result = ref J_Unknown
+    in if !al_proved_unsat then 
+	   NONE
+       else 
+           let val rcf_svid_pairs = tc_rcf_svid_pairs tc
+	       fun make_str_i_pair (str, vid) = (str, get_i_from_ic (ic, vid))
+	       val str_i_pairs = map make_str_i_pair rcf_svid_pairs
+	   in
+	       SOME str_i_pairs
+	   end
+    end;
+
+(* Variant of ICP-SAT utilising SMT for real algebraic witnesses. *)
+
+fun smt_rag_sat al =
+    let val ic = mk_intvl_ctxt 200
+	val tc = mk_tmv_ctxt(List.length(al) * 10)
+	val pcl = List.concat (map (fn a => atom_to_pcl(tc, a)) al)
+	val al_proved_unsat = ref false
+	val _ = fixed_pt_icp_pcl(ic, pcl, 5, 0)
+	    handle EMPTY_INTVL_IN_IC => (al_proved_unsat := true; false)
+    in if !al_proved_unsat then 
+	   J_Unsat
+       else 
+	   let val rcf_svid_pairs = tc_rcf_svid_pairs tc
+	       fun make_str_i_pair (str, vid) = (str, get_i_from_ic (ic, vid))
+	       val str_i_pairs = map make_str_i_pair rcf_svid_pairs
+	       val vars = map (fn (x, y) => x) str_i_pairs
+	       fun make_fm_from_i_pair vstr i =
+		   let val atom_1 = ref NONE
+		       val atom_2 = ref NONE
+		   in 
+		       case i of
+			   (bl, l, r, br) => 
+			   (case (bl, l) of
+				(LEFT_CLOSED, Num q)
+				=> atom_1 := SOME (">=", [Term.Fn (vstr, []), Term.Rat (rat_of_float q)])
+			      | (RIGHT_CLOSED, Num q)
+				=> atom_1 := SOME (">", [Term.Fn (vstr, []), Term.Rat (rat_of_float q)])
+			      | _ => ();
+			    (case (r, br) of
+				 (Num q, RIGHT_CLOSED)
+				 => atom_2 := SOME ("<=", [Term.Fn (vstr, []), Term.Rat (rat_of_float q)])
+			       | (Num q, LEFT_CLOSED)
+				 => atom_2 := SOME ("<", [Term.Fn (vstr, []), Term.Rat (rat_of_float q)])
+			       | _ => ());
+			    case (!atom_1, !atom_2) of
+				(SOME a, SOME a')
+				=> SOME (Formula.And (Formula.Atom a, Formula.Atom a'))
+			      | (SOME a, NONE)
+				=> SOME (Formula.Atom a)
+			      | (NONE, SOME a')
+				=> SOME (Formula.Atom a')
+			      | _ => NONE)
+		   end
+	       val bounding_fm = ref Formula.True
+	       fun conjoin_b_fm b_fm =
+		   if (!bounding_fm) = Formula.True
+		   then bounding_fm := b_fm
+		   else bounding_fm := Formula.And (!bounding_fm, b_fm)
+	       val _ = map (fn (str, i) =>
+			       let val b_fm = make_fm_from_i_pair str i
+			       in case b_fm of
+				      SOME fm => conjoin_b_fm fm
+				    | NONE => ()
+			       end)
+			   str_i_pairs
+	       val al_as_fml = map (fn a => Formula.Atom a) al
+	       val final_fm = if (!bounding_fm) = Formula.True then Formula.listMkConj al_as_fml
+			      else Formula.listMkConj ((!bounding_fm) :: al_as_fml)
+	   in 
+	       case SMT.z3_no_conflicts_judgment vars final_fm of
+		   Common.Sat _ => ((* print "Z3_RAG_SAT proved SAT!"; *) J_Sat [])
+		 | Common.Unsat => ((* print "Z3_RAG_SAT proved UNSAT!"; *) J_Unsat)
+		 | _ => J_Unknown 
+	   end
+    end;
+	     
 (* Convert input formula to DNF *)
 
 local open Formula in
@@ -1891,7 +1976,7 @@ datatype fml_icp_fr = ICP_FRIENDLY of ((Atom.atom list) list)
 
 local open Formula
 in
-fun icp_atom_lst (l) : Atom.atom list = 
+fun icp_atom_lst l : Atom.atom list = 
     case l of
 	[] => []
       | (h::t) => 
@@ -1907,9 +1992,9 @@ fun icp_atom_lst (l) : Atom.atom list =
    formulas are in prenex normal form. If true, then we return the
    quantifier-free matrix of the formula. *)
 
-fun icp_qfm (f) =
+fun qfm f =
     case f of Forall(v, f1) => NONE
-	    | Exists(v, f1) => icp_qfm f1
+	    | Exists(v, f1) => qfm f1
 	    | _ => SOME f;
 end;
 
@@ -1919,10 +2004,10 @@ end;
    then we return ICP_UNFRIENDLY. *)
 
 fun icp_friendly (f) = 
-    case icp_qfm f of
-	SOME qfm => 
+    case qfm f of
+	SOME q => 
 	let val ex = ref false
-	    val qfm_dnf = dnf qfm
+	    val qfm_dnf = dnf q
 		handle DNF_TOO_LARGE => (ex := true; [])
 	    val qfm_dnf_al = map (icp_atom_lst) qfm_dnf
 	    (* val _ = print ("\n DNF length: " ^ (Int.toString (List.length qfm_dnf_al)) ^ " -- ") *)
@@ -1933,7 +2018,7 @@ fun icp_friendly (f) =
 
 fun bap_on_cases (dnf_al, clim, slim, aslim) =
     case dnf_al of
-	[] => BAP_EMPTY
+	[] => BAP_EMPTY 
       | (al::als) => 
 	case bap_on_al (al, clim, slim, aslim) of
 	    BAP_EMPTY => bap_on_cases (als, clim, slim, aslim)
@@ -1972,6 +2057,22 @@ fun icp_sat_on_cases dnf_al =
 		       J_Sat b)
 		    | _ => j_co r (icp_sat_on_cases als)
 	end;
+
+(* Run ICP/SMT-based algebraic number model finding procedure on a
+   list of conjunctive cases *)
+
+fun smt_rag_sat_on_cases dnf_al =
+    case dnf_al of
+	[] => J_Unsat
+      | (al::als) =>
+	let val r = smt_rag_sat al
+	in 
+	    case r of J_Sat b => 
+		      ((* print "sat! : ";
+			print ((witness_to_string b) ^ "\n"); *)
+		       J_Sat b)
+		    | _ => j_co r (smt_rag_sat_on_cases als)
+	end;
 			   
 (* Run branch and prune ICP on ``ICP friendly'' formulas. *)
 
@@ -1995,6 +2096,17 @@ fun icp_sat_on_fml f =
     case icp_friendly f of
 	ICP_FRIENDLY dnf_al => icp_sat_on_cases dnf_al	
       | ICP_UNFRIENDLY => J_Unknown;
+
+(* Run ICP/SMT-based algebraic number model-finding technique on ``ICP
+   friendly'' formulas. *)
+
+fun smt_rag_sat_on_fml f =
+    if (f = Formula.True) then J_Sat [] else
+    if (f = Formula.False) then J_Unsat else
+    case icp_friendly f of
+	ICP_FRIENDLY dnf_al => smt_rag_sat_on_cases dnf_al	
+      | ICP_UNFRIENDLY => J_Unknown;
+
 
 (* Check to make sure that Poly/ML is changing rounding mode. *)
 

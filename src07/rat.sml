@@ -33,12 +33,45 @@ struct
 (* sign, numerator, denominator *)
 datatype rat = Rat of bool * IntInf.int * IntInf.int;
 
+(* 13-Feb-2012: To take advantage of GMP's fast GCD and LCM,
+   we now require PolyML 5.4.2 Testing or later which has
+   these functions in the structure PolyML.IntInf. 
+*)
+
+(* Old naive gcd: *)
+
 fun gcd (x, y) =
   let fun gxd x y : IntInf.int =
     if y = 0 then x else gxd y (x mod y)
   in if x < y then gxd y x else gxd x y end;
 
+(* *)
+
+(* Version of GMP gcd for tracing:
+
+fun gcd (x, y) = 
+    (print ("Executing gmp.gcd(" ^ (Int.toString x) ^ "," ^ (Int.toString y) ^ ")\n");
+     PolyML.IntInf.gcd(x,y)); 
+
+*)
+
+(* val gcd = PolyML.IntInf.gcd; *)
+
+(* Old lcm using naive gcd: *)
+
 fun lcm (x, y) = (x * y) div gcd (x, y);
+
+(* *)
+
+(* Version of GMP lcm for tracing:
+
+fun lcm (x, y) = 
+    (print ("Executing gmp.lcm(" ^ (Int.toString x) ^ "," ^ (Int.toString y) ^ ")\n");
+     PolyML.IntInf.lcm(x,y));
+
+*)
+
+(* val lcm = PolyML.IntInf.lcm; *)
 
 val zero = Rat (true, 0, 1);
 

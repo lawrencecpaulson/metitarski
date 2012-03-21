@@ -59,10 +59,17 @@ val mk_s_resolve_sat : Formula.formula -> bool;
 
 val mk_s_resolve_ml : string list -> string list -> Formula.formula -> bool -> Common.tv -> Common.tv -> Time.time -> Time.time -> bool;
 
+(* Check if an RCF formula is UNSAT using a time-limit *)
+
+val mk_unsat_timelimit : string list -> Formula.formula -> int -> bool;
+
 val mk_s_taut_reduce : string list -> Formula.formula -> bool -> bool;
 val mk_decision_time_limit : Time.time ref;
 val mk_close : bool -> unit;
 val mk_cpu_time : unit -> Time.time;
 val calibrate : int -> Time.time * Time.time * Time.time;
+val mathematica_used : bool ref;
+
+val mk_resolve_str : string list -> string list -> Formula.formula -> bool -> string;
 
 end;

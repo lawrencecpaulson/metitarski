@@ -1,6 +1,7 @@
 (* ========================================================================= *)
 (* THE INTERFACE TO EXTERNAL ALGEBRAIC DECISION METHODS / PROOF PROCEDURES   *)
 (* (c) 2012 University of Cambridge, distributed under the GNU GPL version 2 *)
+(* Last updated: 16-March-2012 by G.O.Passmore.                              *)
 (* ========================================================================= *)
 
 structure RCF :> RCF =
@@ -22,6 +23,14 @@ datatype adm_coop = EADM_ONLY | ICP_THEN_EADM | ICP_ONLY;
    Currently choices are between QepcadB and Mathematica. *)
 
 datatype eadm = QEPCAD | MATHEMATICA | SMT_Z3;
+
+val strategy_id = ref NONE;
+
+fun set_strategy_id n = strategy_id := SOME n;
+
+val log_rcf = ref false;
+
+val eadm_on_univ = ref false;
 
 val adm_coop_setting = ref EADM_ONLY;
 
@@ -77,6 +86,7 @@ fun set_eadm QEPCAD = (chatting 2 andalso chat "EADM := QepcadB.\n";
   | set_eadm MATHEMATICA = (chatting 2 andalso chat "EADM := Mathematica.\n";
 			    eadm := MATHEMATICA)
   | set_eadm SMT_Z3 = (chatting 2 andalso chat "EADM := SMT (Z3-nonlinear).\n";
+		       SMT.use_model_history := false;
 		       eadm := SMT_Z3);
     
 fun icp_enabled () = 
@@ -117,18 +127,234 @@ val num_refuted_by_icp = ref 0;
 (* Attempt ICP on a formula: We return TRUE iff ICP refutes the formula. *)
 
 local open IntvlsFP in
+open Nullsatz;
 fun try_icp fm = 
     (chatting 3 andalso chat("\n\nIn TRY_ICP!\n Formula for ICP: " ^ Formula.toString(fm) ^ ".\n\n");
-     let val result = bap_on_fml(fm, 5, 2, 2)
-	 val _ = chatting 3 andalso chat("\nFinished ICP!\n") in
+     let val result = bap_on_fml(fm, 5, 2, 2)			
+     in
 	 case result of
 	     BAP_EMPTY => (chatting 1 andalso 
 			   chat("\n\n\n*** Branch-and-prune ICP refuted an RCF formula! ***\n\n\n");
 			   num_refuted_by_icp := !num_refuted_by_icp + 1;
 			   true)
-	   | _ => false 
+	   | _ => nsatz_search_on_fml fm 10
      end)
 end;
+
+val best_rat_models = ref [] : (string * Rat.rat) list list ref;
+
+(* Check to see if any rational witnesses in the SMT model history 
+   satisfy an (implicitly existentially quantified) RCF formula. *)
+
+fun check_sat_by_model_history xvars fm =
+    let fun var_in_model v m =
+	    List.exists (fn (v', _) => v = v') m
+	fun m_ok m = List.all (fn v => var_in_model v m) xvars
+	fun check_model m = (m_ok m) andalso IntvlsFP.eval_qf_fml fm m
+	fun find_sat_model ms left source =
+	    case ms of [] => false
+		     | (m :: ms') => 
+		       if check_model m then
+			   (source := left @ ms';
+			    best_rat_models := m :: (if (length (!best_rat_models) > 10)
+						     then List.take (!best_rat_models, 10)
+						     else (!best_rat_models));
+			    (* print ("Model hit: ^ " ^ Int.toString (length left) ^ ".\n"); *)
+			    true)
+		       else find_sat_model ms' (m :: left) source
+	val sat = (find_sat_model (!best_rat_models) [] best_rat_models orelse
+		   find_sat_model (!SMT.model_history_rat) [] SMT.model_history_rat)
+	(* val _ = print ("Length of Non-repeaters:" ^ (Int.toString (length (!SMT.model_history_rat))) ^ ", Repeaters: " ^ (Int.toString (length (!best_rat_models))) ^ "\n") *)
+	(* val _ = if sat then print ("(* model worked! *)\n") else () *)
+    in 
+	sat
+    end;
+
+(* Inefficient version of the above function used for counting the
+   number of successes during a search for common models. This is used
+   to produce data in our paper submitted to CICM 2012, and not for
+   production proving use. *)
+
+val num_past_models = ref 0;
+val successful_rat_models = ref [];
+
+fun check_sat_by_model_history' xvars fm =
+    let fun var_in_model v m =
+	    List.exists (fn (v', _) => v = v') m
+	fun m_ok m = List.all (fn v => var_in_model v m) xvars
+	fun check_model m = (m_ok m) andalso IntvlsFP.eval_qf_fml fm m
+	val find_it = List.find check_model (!SMT.model_history_rat)
+	val sat = case find_it of
+		      SOME m => (successful_rat_models := Useful.setify (m :: (!successful_rat_models));
+				 true)
+		    | NONE => false
+	val _ = if sat then 
+		    (print ("Model worked! New successful num_past_models: ");
+		     num_past_models := (!num_past_models) + 1;		     
+		     print ((Int.toString(!num_past_models)) 
+			    ^ " ; (Num stored, Num used) rational models: "
+			    ^ (Int.toString(List.length (!SMT.model_history_rat)))
+			    ^ ", "
+			    ^ (Int.toString(List.length (!successful_rat_models)))
+			    ^ ".\n"))
+		else () 
+    in 
+	sat
+    end;
+
+(***************************************************************************)
+(* Some heterogenous RCF strategies.                                       *)
+
+(* fun strat_0 opn xvars fm =
+    if (length xvars = 1) then Qepcad.call_qepcad' opn xvars [] fm
+    else case IntvlsFP.smt_rag_sat_on_fml fm of
+	     IntvlsFP.J_Sat _ => false
+	   | IntvlsFP.J_Unsat => true
+	   | IntvlsFP.J_Unknown =>
+	     SMT.z3_nlsat xvars fm 10000; *)
+
+fun strat_0 opn xvars fm =
+    if check_sat_by_model_history xvars fm
+    then false (* return SAT *)
+    else 
+	SMT.z3_nlsat xvars fm 100000;
+
+fun strat_1 opn xvars fm =
+    if check_sat_by_model_history xvars fm
+    then false (* return SAT *)
+    else 
+	SMT.z3_nlsat xvars fm 100000;
+
+fun strat_2 opn xvars fm =
+    SMT.z3_nlsat_no_factor xvars fm 100000;
+
+fun strat_3 opn xvars fm =
+    if check_sat_by_model_history xvars fm
+    then false (* return SAT *)
+    else 
+	if (length xvars = 1) then
+	    SMT.z3_nlsat xvars fm 100000
+	else 
+	    case IntvlsFP.smt_rag_sat_on_fml fm of
+		IntvlsFP.J_Sat _ => false
+	      | IntvlsFP.J_Unsat => true
+	      | IntvlsFP.J_Unknown =>
+		SMT.z3_nlsat_no_factor xvars fm 100000;
+
+fun strat_4 opn xvars fm =
+    if (length xvars = 1) then Qepcad.call_qepcad' opn xvars [] fm
+    else SMT.z3_linear_relax xvars fm 1 orelse    
+	 if (length xvars = 2) then Mathematica.mk_unsat_timelimit xvars fm 10
+	 else SMT.z3_nlsat xvars fm 10 orelse SMT.z3_nlsat xvars fm 20
+	      orelse Mathematica.mk_unsat_timelimit xvars fm 100;
+
+(* fun strat_2 opn xvars fm =
+    if (length xvars = 1) 
+    then case opn of
+	     true => Qepcad.call_qepcad' opn xvars [] fm
+	   | false => SMT.z3_nlsat xvars fm 100000
+    else
+	case IntvlsFP.smt_rag_sat_on_fml fm of
+	    IntvlsFP.J_Sat _ => false
+	  | IntvlsFP.J_Unsat => true
+	  | IntvlsFP.J_Unknown =>
+	    SMT.z3_nlsat_no_factor xvars fm 100000; *)
+
+fun strat_10 opn xvars fm =
+    if (length xvars = 1) then Qepcad.call_qepcad' opn xvars [] fm
+    else if (length xvars = 2) then Mathematica.mk_s_resolve xvars [] fm false
+    else SMT.z3_linear_relax xvars fm 1 orelse SMT.z3_nlsat xvars fm 10;
+
+fun strat_11 opn xvars fm =
+    if (length xvars = 1) then Qepcad.call_qepcad' opn xvars [] fm
+    else if (length xvars <= 5) then 
+	(SMT.z3_nlsat xvars fm 10000 
+	 orelse Mathematica.mk_unsat_timelimit xvars fm 20)
+    else (SMT.z3_linear_relax xvars fm 1000
+	  orelse Mathematica.mk_unsat_timelimit xvars fm 20);
+
+fun exec_strategy id opn xvars uvars fm =
+    if uvars=[] then
+	case id of
+	    0 => strat_0 opn xvars fm
+	  | 1 => strat_1 opn xvars fm
+	  | 2 => strat_2 opn xvars fm
+	  | 3 => strat_3 opn xvars fm
+	  | 4 => strat_4 opn xvars fm
+	  | _ => raise Useful.Error ("Unknown strategy #" ^ (Int.toString id))
+    else false;
+
+(***************************************************************************)
+
+(* Some simple machinery to log certain RCF formulas and export them
+   as MetiTarski problems.  We do this so that we can use the runmetit
+   script and its accompanying STATUS-* file analysis tools to help us
+   find RCF problems which perform much differently under different
+   RCF proof methods. This takes place in a directory called
+   $HOME/rcf_logs/. *)
+
+fun tptp_print_rat (q : Rat.rat) = Rat.toString q;
+
+fun tptp_print_term t =
+  case t of
+    Term.Var x => Common.varname x
+  | Term.Rat r => tptp_print_rat r
+    (* Taking care that our output formula will be the negation of our given existential
+       RCF formula, so we want its variables to not have the prefix "sko"! *)
+  | Term.Fn (s,[]) => if String.isPrefix "sko" s then 
+			  String.extract (Common.no_underscores s, 3, NONE) 
+		      else Common.no_underscores s
+  | Term.Fn("-", [tm]) => "(-" ^ (tptp_print_term tm) ^ ")"
+  | Term.Fn("^", [tm1, tm2]) => "(" ^ (tptp_print_term tm1) ^ " ^ " ^ (tptp_print_term tm2) ^ ")"
+  | Term.Fn("*", [tm1, tm2]) => "(" ^ (tptp_print_term tm1) ^ " * " ^ (tptp_print_term tm2) ^ ")"
+  | Term.Fn("-", [tm1, tm2]) => "(" ^ (tptp_print_term tm1) ^ " - " ^ (tptp_print_term tm2) ^ ")"
+  | Term.Fn("+", [tm1, tm2]) => "(" ^ (tptp_print_term tm1) ^ " + " ^ (tptp_print_term tm2) ^ ")"
+  | Term.Fn(a,_) => raise Useful.Error ("tptp_print_term: no match for " ^ a);
+
+fun tptp_print_atom ((reln, [x, y]) : Atom.atom) =
+    "(" ^ (tptp_print_term x) ^ " " ^ reln ^ " " ^ (tptp_print_term y) ^ ")"
+  | tptp_print_atom _ = raise Useful.Error "tptp_print_atom: atom's reln must be binary";
+
+local open Formula
+in
+  fun tptp_print_fml False = "(0=1)"
+    | tptp_print_fml True  = "(0=0)"
+    | tptp_print_fml (Atom a) = tptp_print_atom a
+    | tptp_print_fml (Not p)  = "~" ^ (tptp_print_fml p)
+    | tptp_print_fml (And(p,q)) = "(" ^ (tptp_print_fml p) ^ " & " ^ (tptp_print_fml q) ^ ")"
+    | tptp_print_fml (Or(p,q))  = "(" ^ (tptp_print_fml p) ^ " | " ^ (tptp_print_fml q) ^ ")"
+    | tptp_print_fml (Imp(p,q)) = "(" ^ (tptp_print_fml p) ^ " => " ^ (tptp_print_fml q) ^ ")"
+    | tptp_print_fml (Iff(p,q)) = "(" ^ (tptp_print_fml p) ^ " <=> " ^ (tptp_print_fml q) ^ ")"
+    | tptp_print_fml (Forall(x,p)) = tptp_qquant "!" (x,p)
+    | tptp_print_fml (Exists(x,p)) = tptp_qquant "?" (x,p) 
+  and tptp_qquant qname (x,p) = qname ^ "[" ^ (Name.toString x) ^ "] : (" ^ (tptp_print_fml p) ^ ")"
+end;
+
+val rcf_trace = ref (NONE : TextIO.outstream option);
+
+fun open_rcf_trace() = case !rcf_trace of
+    SOME os => os
+  | NONE =>
+      let val {base,...} = OS.Path.splitBaseExt
+                             (List.last (CommandLine.arguments ()) handle Empty => "XXX")
+          val os = TextIO.openOut(base ^ ".trace");
+      in rcf_trace := SOME os; os  
+      end;
+
+fun log_rcf_to_file xvars fm = 
+    let val rcf_os = open_rcf_trace() 
+    in 
+	TextIO.output(rcf_os, "-----[begin problem]-----\n"
+			      ^ "% In Mathematica format:\n"
+			      ^ ("Timing[" ^ (Mathematica.mk_resolve_str xvars [] fm false) ^ "]")
+			      ^ "\n\n"
+			      ^ "% In QepcadB format:\n"
+			      ^ (Qepcad.qepcad_str xvars fm)
+			      ^ "\n\n"
+			      ^ "% In SMTLib2 format:\n"
+			      ^ (SMT.smt_print_fml_with_consts_oneline xvars fm)
+			      ^ "\n-----[end problem]-----\n\n")
+    end;
 
 (* Call the activated EADM: We return TRUE iff EADM refutes the formula. *)
 
@@ -170,7 +396,13 @@ fun call_eadm _ _ _ Formula.True = false
 	let val result = case !eadm of 
 			     QEPCAD => Qepcad.call_qepcad' opn xvars uvars fm
 			   | MATHEMATICA => if (uvars=[]) then Mathematica.mk_s_resolve xvars [] fm false else false
-			   | SMT_Z3 => if (uvars=[]) then SMT.smt_unsat xvars fm else false
+			   | SMT_Z3 => if (uvars=[]) then 
+					   SMT.smt_unsat xvars fm
+					   (* SMT.z3_linear_relax xvars fm 1 *)
+					   (* SMT.z3_nlsat xvars fm 100 *)
+					   (* SMT.z3_nl_arith xvars fm 10 *)
+					   (* SMT.z3_nl_arith_gb xvars fm 10 *)
+				       else false
 	    val _ = if result then num_refuted_by_eadm := !num_refuted_by_eadm + 1 else ()
 	in result end;
 
@@ -305,14 +537,15 @@ fun call_rcf_conj cl ths =
 	    val fms_vars = map varname (NameSet.toList (varsInLits lits_ncl))
 	    val xvars = (fm_skos@fms_vars)
 	    (* spo: Should we compute a projection ordering? *)
-	    val spo = !proj_order andalso cad_enabled() andalso 
-		      null uvars andalso length xvars > 1
-		      andalso not(mathematica_rcf())
+	    val spo = (!strategy_id = NONE) andalso !proj_order andalso cad_enabled() 
+		      andalso null uvars andalso length xvars > 1
+		      (* andalso not(mathematica_rcf()) *)
 	    val xvars' = if spo then CADProjO.proj_order_fm(fm) else xvars
+	    val _ = if !log_rcf then (log_rcf_to_file xvars' fm) else ()
 	    val _ = spo andalso chatting 2 andalso xvars <> xvars' andalso
 		    chat ("Default CAD projection order: " ^ string_tuple(xvars) ^ ", \n"
 			  ^ "Revised CAD projection order: " ^ string_tuple(xvars') ^ ".\n")
-	    val sat_j = if !check_icp_sat andalso (length xvars') > 1 andalso uvars = [] 
+	    val sat_j = if !check_icp_sat (* andalso (length xvars') > 1 *) andalso uvars = [] 
 			andalso fms_vars = [] then 
 			    let val (vs, b) = !last_witness in
 				if (vs = xvars') andalso IntvlsFP.eval_qf_fml fm b
@@ -328,8 +561,18 @@ fun call_rcf_conj cl ths =
 			IntvlsFP.J_Sat b => (if not(null b) then last_witness := (xvars', b) else (); false)
 		      | IntvlsFP.J_Unsat => true
 		      | IntvlsFP.J_Unknown =>
-			(icp_enabled() andalso try_icp(fm)) orelse 
-			(eadm_enabled() andalso call_eadm opn xvars' uvars fm)
+			if not(!strategy_id = NONE) then 
+			    exec_strategy (case !strategy_id of SOME n => n | NONE => 0) opn xvars' uvars fm 
+			else (if !eadm_on_univ andalso length xvars = 1 then 
+			     ((* print "eadm_univ..."; *)
+			      let val r = call_eadm opn xvars' uvars fm
+			      in ((* print (if r then "success" else "failure"); *)
+				  r) end) else false)
+			orelse
+			(not(!eadm_on_univ andalso length xvars = 1) 
+			 andalso icp_enabled() andalso try_icp(fm)) orelse 
+			(not(!eadm_on_univ andalso length xvars = 1)
+			 andalso eadm_enabled() andalso call_eadm opn xvars' uvars fm)
 	in  Polyhash.insert rcf_full_ht (lits_ncl::ths, b); 
 	    if b then Polyhash.insert rcf_fml_ht ([lits_ncl], ths) else (); 
 	    b
@@ -348,18 +591,16 @@ fun call_rcf_conj cl ths =
    timing mechanisms, then we add this to the global ref extra_cpu_time. *)
 
 fun close_with_time ignore_outcome =
-    if cad_enabled() 
-    then case !eadm of
-	     QEPCAD => Qepcad.close_qepcad ignore_outcome
-	   | MATHEMATICA => if not(!kill_in_progress) then
-				let val mk_time = Mathematica.mk_cpu_time()
-				    val _ = Mathematica.mk_close ignore_outcome
-				in 
-				    extra_cpu_time := Time.+(!extra_cpu_time, mk_time)
-				end
-			    else Mathematica.mk_close ignore_outcome
-	   | SMT_Z3 => SMT.smt_close ignore_outcome
-    else ();
+    (if !Mathematica.mathematica_used then 
+	 (if not(!kill_in_progress) then
+	      let val mk_time = Mathematica.mk_cpu_time()
+		  val _ = Mathematica.mk_close ignore_outcome
+	      in 
+		  extra_cpu_time := Time.+(!extra_cpu_time, mk_time)
+	      end
+	  else Mathematica.mk_close ignore_outcome) else ();
+     if !Qepcad.qepcad_used then Qepcad.close_qepcad ignore_outcome else ();
+     if !SMT.smt_used then SMT.smt_close ignore_outcome else ());
 
 (* Is a literal's relation symbol `<='? *)
 

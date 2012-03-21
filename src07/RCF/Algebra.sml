@@ -1,6 +1,6 @@
 (* ======================================================================== *)
 (*             Basic Multivariate Polynomial Algebra over Q[\vec{x}]        *)
-(*                 version 0.0a, last updated 19-Sept-2011                  *)
+(*                 version 0.0a, last updated 15-Feb-2012                   *)
 (*                                                                          *)
 (* by G.O.Passmore, Cambridge Computer Laboratory and LFCS, Edinburgh, 2011 *)
 (* Contact: (e) grant.passmore@cl.cam.ac.uk   (w) www.cl.cam.ac.uk/~gp351/. *)
@@ -90,9 +90,19 @@ fun m_deg_diff (m : mono, m' : mono) =
 	if (pp = pp') then NONE else
 	m_deg_diff' (pp, pp');
 
+(* Lexicographic ordering on monomials *)
+
+fun m_lt_lex (m : mono, m' : mono) =
+    let val (deg_m, deg_m') = (m_deg m, m_deg m') 
+    in
+	case m_deg_diff (m, m') of
+	    SOME (i, j) => i < j
+	  | NONE => false
+    end;
+
 (* Graded reverse lexicographic ordering on monomials *)
 
-fun m_lt (m : mono, m' : mono) =
+fun m_lt_degrevlex (m : mono, m' : mono) =
     let val (deg_m, deg_m') = (m_deg m, m_deg m') 
     in
 	(deg_m < deg_m') orelse
@@ -101,6 +111,14 @@ fun m_lt (m : mono, m' : mono) =
 	     SOME (i, j) => i > j
 	   | NONE => false)
     end;
+
+(* ************************************************************ *)
+(* Set monomial order here. Choice is currently between Lex and *)
+(* DegRevLex.                                                   *)
+(*                                                              *)
+(* val m_lt = m_lt_degrevlex;                                   *)
+   val m_lt = m_lt_lex;
+(* ************************************************************ *)
 
 (* Turn a monomial into a polynomial *)
 

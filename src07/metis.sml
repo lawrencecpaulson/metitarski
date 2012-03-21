@@ -210,6 +210,10 @@ in
      {switches = ["--univ_sat"], arguments = [],
       description = "use univariate relaxations for RCF SAT checks (EADM only)",
       processor = beginOpt endOpt (fn _  => RCF.check_univ_rcf_sat := true)},
+(* ----- Set RCF strategy ID ----- *)
+     {switches = ["--strategy"], arguments = ["positive integer"],
+      description = "ID of RCF decision strategy",
+      processor = intOpt (SOME 0, NONE) endOpt (fn k => RCF.set_strategy_id k)},
      {switches = ["--unsafe_divisors"], arguments = [],
       description = "don't verify that divisors are nonzero",
       processor = beginOpt endOpt (fn _ => Poly.unsafe_divisors := true)},
@@ -274,7 +278,10 @@ exception Timeout;
   otherwise its runtime will appear to be zero.*)
 fun runtime_msg () =
   let val {utime,cutime, ...} = Posix.ProcEnv.times()
-      val rcf_time = if Time.>(!RCF.extra_cpu_time, Time.zeroTime) then !RCF.extra_cpu_time
+      val rcf_time = if Time.>(!RCF.extra_cpu_time, Time.zeroTime) then 
+			 case !RCF.strategy_id of
+			     NONE => !RCF.extra_cpu_time (* Mathematica time *)
+			   | _ => cutime (* Everything except Mathematica *)
 		     else cutime
       val tot_utime = Time.+(utime, rcf_time)
   in  "Processor time: " ^

@@ -1,19 +1,21 @@
 (* ======================================================================== *)
 (*       Interface between MetiTarski and Mathematica's MathKernel          *)
-(*               version 0.1a, last updated 17-November-2011                *)
+(*                version 0.1a, last updated 27-Feb-2012                    *)
 (*                                                                          *)
-(* by G.O.Passmore, Cambridge Computer Laboratory and LFCS, Edinburgh, 2011 *)
+(*                            by G.O.Passmore                               *)
+(*       Cambridge Computer Laboratory and LFCS, Edinburgh, 2011-2012       *)
 (* Contact: (e) grant.passmore@cl.cam.ac.uk   (w) www.cl.cam.ac.uk/~gp351/. *)
 (* ======================================================================== *)
 
 structure Mathematica :> Mathematica =
 struct
 
-(* Note: When building public binaries, the val use_mk_hc_bin below
-    should be set to (ref false).  It is set this way by default. *)
-
 open Algebra;
 open Common;
+
+(* Was Mathematica used in the current MetiTarski seesion? *)
+
+val mathematica_used = ref false;
 
 (* Datatypes for handling Mathematica RCF strategy options *)
 
@@ -65,7 +67,7 @@ val mk_default_options =
       Generic_CAD = true,
       Groebner_CAD = true,
       Linear_Equations = true,
-      Linear_QE = O_Automatic,
+      Linear_QE = O_True,
       LW_Decision = true,
       LW_Preprocessor = O_Automatic,
       Project_Algebraic = O_Automatic,
@@ -97,13 +99,13 @@ val mk_options_2 =
       Generic_CAD = true,
       Groebner_CAD = true,
       Linear_Equations = true,
-      Linear_QE = O_Automatic,
+      Linear_QE = O_False,
       LW_Decision = true,
-      LW_Preprocessor = O_Automatic,
+      LW_Preprocessor = O_False,
       Project_Algebraic = O_Automatic,
       Prove_Multiplicities = O_Automatic,
-      Quadratic_QE = O_Automatic,
-      QVS_Preprocessor = O_True,
+      Quadratic_QE = O_False,
+      QVS_Preprocessor = O_False,
       Reduce_Powers = true,
       Root_Reduced = false,
       Simplex = true,
@@ -586,7 +588,6 @@ val mk_options_18 =
       Thread_Or = true,
       Zeng_Decision = false};
 
-
 (* [Options record] list for machine learning experiments *)
 
 val opts_lst = [mk_options_1, mk_options_2, (* mk_options_3, *)
@@ -597,7 +598,8 @@ val opts_lst = [mk_options_1, mk_options_2, (* mk_options_3, *)
 
 (* Active Mathematica inequality decision method configuration *)
 
-val mk_active_options = ref mk_default_options;
+val mk_active_options = 
+    ref mk_default_options;
 
 (* val mk_active_options = ref mk_options_2; *)
 
@@ -639,45 +641,8 @@ val mk_decision_time_limit = (* ref Time.zeroTime; *)
        Plus[Power[x1, 2], Power[x2, 30], Times[Rational[10, 7], x1, x19, x3]] }.
  *)
 
-(* Does a character belong to a certain lexical class? *)
-
-fun matches class c =
-    List.exists (fn x => x = c) (explode class);
-
-(* Some basic lexical classes: Note that '>' is a special white-space
-    char for Mathematica's FullForm output mode. *)
-
-val white_space = matches " \t\n\r>"; 
-val num = matches "0123456789.";
-val alpha_num = 
-    matches "abcdefghijklmnopqrstuvwxyz_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
-(* Given a list of characters S, snag the longest leading subsequence
-   S' of S of a given lex class, returning a pair : string * char list
-   (str(S'), rest), s.t. S' @ String.implode(rest) = S. *)
-
-fun lex_snag p cl =
-    case cl of
-	c :: cs => if p c then
-		       let val (s', rest) = lex_snag p cs in
-			   (Char.toString(c) ^ s', rest)
-		       end
-		   else ("", cl)
-      | _ => ("", cl);
-
-(* Lex: Map a list of chars into a list of token strings *)
-
-fun lex cl =
-    let val (_, cl') = lex_snag white_space cl in
-	case cl' of
-	    c :: cs => let val p = if alpha_num c then alpha_num
-				   else (fn x => false) in
-			   let val (tok_str, rest) = lex_snag p cs in
-			       (Char.toString(c) ^ tok_str) :: lex rest
-			   end
-		       end
-	  | _ => []
-    end;
+(* 27-Feb-2012: Moved lexer and related functions into Common.sml so
+   that SMT.sml could use them. *)
 
 (* Datatype for Mathematica expressions we support *)
 
@@ -839,7 +804,8 @@ fun m_tm_of_mt_tm t exact_pi =
 	let val (p, q) = Rat.quotient_of_rat y
 	in if (q = 1) then Power (m_tm_of_mt_tm x exact_pi, p)
 	   else raise MATHEMATICA_PARSING "non-integral power" end
-      | _ => raise MATHEMATICA_PARSING "cannot convert mt_tm to m_tm";
+      | Term.Var _ => raise MATHEMATICA_PARSING ("universal quantification not supported with MT+Mathematica.")
+      | _ => raise MATHEMATICA_PARSING ("cannot convert mt_tm to m_tm: " ^ (Term.toString t) ^ ".");
 
 (* Convert a Mathematica term tree into a string representation
    suitable for Mathematica input.  As above, we require that the
@@ -870,10 +836,41 @@ fun m_tm_to_str t =
 	 | _ => raise MATHEMATICA_PARSING "cannot convert Mathematica tm to string"
     end;
 
+(* The analogue of the above Mathematica tm->str conversion but using
+   a more compact output format. *)
+
+fun m_tm_to_str_compact t =
+    let val int_to_str = (fn i => if i >= 0 then Int.toString i
+				 else "-" ^ Int.toString (~i)) 
+    in case t of
+	   Rational (p, 1) => int_to_str p
+	 | Rational (p, q) => "(" ^ int_to_str p ^ "/" ^ int_to_str q ^ ")"
+	 | Var s => s
+	 | Plus [x, y] => "(" ^ m_tm_to_str_compact x ^ " + " ^ m_tm_to_str_compact y ^ ")"
+	 | Times [x, y] => "(" ^ m_tm_to_str_compact x ^ " * " ^ m_tm_to_str_compact y ^ ")"
+	 | Power (x, y) => "(" ^ m_tm_to_str_compact x ^ " ^ " ^ int_to_str y ^ ")"
+	 | Sin x => "Sin[" ^ m_tm_to_str_compact x ^ "]"
+	 | Cos x => "Cos[" ^ m_tm_to_str_compact x ^ "]"
+	 | Cosh x => "Cosh[" ^ m_tm_to_str_compact x ^ "]"
+	 | Abs x => "Abs[" ^ m_tm_to_str_compact x ^ "]"
+	 | Log x => "Log[" ^ m_tm_to_str_compact x ^ "]"
+	 | Tan x => "Tan[" ^ m_tm_to_str_compact x ^ "]"
+	 | Sqrt x => "Sqrt[" ^ m_tm_to_str_compact x ^ "]"
+	 | ArcTan x => "ArcTan[" ^ m_tm_to_str_compact x ^ "]"
+	 | ArcSin x => "ArcSin[" ^ m_tm_to_str_compact x ^ "]"
+	 | Exp x => "Exp[" ^ m_tm_to_str_compact x ^ "]"
+	 | _ => raise MATHEMATICA_PARSING "cannot convert Mathematica tm to string"
+    end;
+
 (* Given a MetiTarski term, return a string representation of a
    corresponding Mathematica term. *)
 
 fun mt_tm_to_m_tm_str t exact_pi = m_tm_to_str (m_tm_of_mt_tm t exact_pi);
+
+(* And a more compact variant of the above function. *)
+
+fun mt_tm_to_m_tm_str_compact t exact_pi = 
+    m_tm_to_str_compact (m_tm_of_mt_tm t exact_pi);
 
 (* Open a Mathematica MathKernel process.  
    As of September 27th, 2011, we now have our own line-based REPL for Mathematica.
@@ -1083,16 +1080,14 @@ fun mk_opt_str (opt_rec : mk_opts) =
    '...' being numbers. *)
 
 fun mk_handshake () =
-    ( mk_writeln (mk_opt_str (!mk_active_options));
-      (* print ("\n" ^ (mk_opt_str (!mk_active_options)) ^ "\n"); *)
-      mk_writeln ("InitTime = TimeUsed[]");
-      
-      (* mk_writeln ("FullForm[1+1]");
+    ((* print ("\n" ^ (mk_opt_str (!mk_active_options)) ^ "\n"); *)
+     mk_writeln ("InitTime = TimeUsed[]");
+     
+     (* mk_writeln ("FullForm[1+1]");
       block_until_read "FullForm= 2\n\nIn[4]:= " *)
-      
-      (*** Setup our custom Mathematica REPL so we can use line-based I/O ***)
-      mk_writeln ("While[True, NV = Input[\"InMT>\\n\"]; Print[NV]; If[NV == Quit, Quit[]]]")
-    );
+     
+     (*** Setup our custom Mathematica REPL so we can use line-based I/O ***)
+     mk_writeln ("While[True, NV = Input[\"InMT>\\n\"]; Print[NV]; If[NV == Quit, Quit[]]]"));
 
 (* Open a MathKernel process and setup the global mk_proc with I/O streams *)
 
@@ -1110,6 +1105,7 @@ fun mk_open() = case !mk_proc of
     in 
       	mk_proc := SOME (proc, instr, outstr);
 	mk_handshake();
+	mathematica_used := true;
 	stream_strings_until_prompt instr "InMT>" [];
 	(* ^^^ This ignored all characters in stream until our custom REPL prompt is read. *)
 	(proc, instr, outstr)
@@ -1250,9 +1246,42 @@ fun mk_qf_fm_str fm exact_pi =
 	  | Iff(p, q) => "Equivalent[" ^ n(p,q) ^ "]"
 	  | _ => raise MATHEMATICA_PARSING "Cannot convert MetiTarski QF matrix to Mathematica syntax"
     end
+
+(* A variant of the above _fm_str function producing a more compact
+   string. *)
+
+fun mk_qf_fm_str_compact fm exact_pi =
+    let fun m x = mt_tm_to_m_tm_str_compact x exact_pi
+	val n = (fn (x, y) =>
+		    ((mk_qf_fm_str_compact x exact_pi) 
+		     ^ "," ^ (mk_qf_fm_str_compact y exact_pi)))
+    in
+	case fm of
+	    False => "False"
+	  | True => "True"
+	  | Atom ("=", [x,y]) => "(" ^ m x ^ "==" ^ m y ^ ")"
+	  | Atom (">", [x,y]) => "(" ^ m x ^ ">" ^ m y ^ ")"
+	  | Atom (">=", [x,y]) => "(" ^ m x ^ ">=" ^ m y ^ ")"
+	  | Atom ("<=", [x,y]) => "(" ^ m x ^ "<=" ^ m y ^ ")"
+	  | Atom ("<", [x,y]) => "(" ^ m x ^ "<" ^ m y ^ ")"
+	  | Not(Atom("=", [x,y])) => "(" ^ m x ^ "!=" ^ m y ^ ")"
+	  | Not(Atom(">", [x,y])) => "(" ^ m x ^ "<=" ^ m y ^ ")"
+	  | Not(Atom(">=", [x,y])) => "(" ^ m x ^ "<" ^ m y ^ ")"
+	  | Not(Atom("<=", [x,y])) => "(" ^ m x ^ ">" ^ m y ^ ")"
+	  | Not(Atom("<", [x,y])) => "(" ^ m x ^ ">=" ^ m y ^ ")"
+	  | Not(p) => "Not[" ^ (mk_qf_fm_str_compact p exact_pi) ^ "]"
+	  | And(p, q) => "And[" ^ n(p,q) ^ "]"
+	  | Or(p, q) => "Or[" ^ n(p,q) ^ "]"
+	  | Imp(p, q) => "Implies[" ^ n(p,q) ^ "]"
+	  | Iff(p, q) => "Equivalent[" ^ n(p,q) ^ "]"
+	  | _ => raise MATHEMATICA_PARSING "Cannot convert MetiTarski QF matrix to Mathematica syntax"
+    end
+
 end;
 
-(* Convert a MetiTarski RCF sentence into a Mathematica RCF sentence *)
+(* Convert a MetiTarski RCF sentence into a Mathematica RCF sentence.
+   25-Feb-2012: Adjusted to use the new _compact version of the
+   qf_fm_str function, mk_qf_fm_str_compact.*)
 
 fun mk_s_str xvars uvars fm exact_pi =
     let val vs = if exact_pi then (List.filter (fn x => not(x = "pi")) xvars)
@@ -1261,7 +1290,7 @@ fun mk_s_str xvars uvars fm exact_pi =
 		       " vs=" ^ (String.concatWith "," vs) ^ ".\n") *)
     in
 	String.concat ["Exists[{", (String.concatWith "," vs), "}, ", 
-		       (mk_qf_fm_str fm exact_pi), "]"]
+		       (mk_qf_fm_str_compact fm exact_pi), "]"]
     end;
 
 (* Convert a MetiTarski RCF sentence into a Mathematica CAD call *)
@@ -1285,7 +1314,7 @@ fun open_qe_trace() = case !qe_trace of
     SOME os => os
   | NONE =>
       let val {base,...} = OS.Path.splitBaseExt
-                             (List.last (CommandLine.arguments ()) handle Empty => "XXX")
+                              (List.last (CommandLine.arguments ()) handle Empty => "XXX")
           val os = TextIO.openOut(base ^ ".trace");
       in  qe_trace := SOME os; os
       end;
@@ -1342,6 +1371,36 @@ fun mk_s_resolve _ _ Formula.False _ = true
     end
   | mk_s_resolve _ uvars _ exact_pi = 
     raise Useful.Error "Universal quantifiers not yet supported with Mathematica Resolve";
+
+(* Given an RCF *sentence*, run Mathematica's RESOLVE function *with a
+   given time-limit* upon it, returning true iff Mathematica says the
+   sentence is FALSE. *)
+
+fun mk_unsat_timelimit _ Formula.False _ = true
+  | mk_unsat_timelimit _ Formula.True _ = false
+  | mk_unsat_timelimit [] _ _ = false (* No variables *)
+  | mk_unsat_timelimit xvars fm timelimit =
+    let val result = ref false
+	val core_str = (mk_resolve_str xvars [] fm false)
+	val _ = mk_open() 
+ 	(* val _ = print ("\n\n*****\n\nSending to Mathematica: \n" 
+			  ^ (mk_resolve_str xvars [] fm exact_pi) ^ "\n*****\n\n.") *)
+    in	
+	((case m_fm_of_mk_exec_str 
+		   (if Time.>(!mk_decision_time_limit, Time.zeroTime) then 
+			("TimeConstrained[FullForm[" ^ core_str ^ "]," 
+			 ^ (Int.toString timelimit) ^ "]") 
+		    else ("FullForm[" ^ core_str ^ "]"))
+	   of
+	      SOME False => result := true
+	    | SOME True => result := false
+	    | _ => result := false);
+	  (* if write_trace_file then
+		 TextIO.output(open_qe_trace(), 
+			       (core_str ^ "\nREFUTED? = " ^ Bool.toString(!result) ^ "\n"))
+	     else (); *)
+	 !result)
+    end;
 
 (* A version of MK_S_RESOLVE for univ_relax / SAT filtration. 
    This version returns TRUE iff Mathematica shows the formula to be SAT. *)
@@ -1414,7 +1473,7 @@ fun fm_stats (fm : Formula.formula) =
 
 end;
 
-fun decision_to_str Sat = "Sat"
+fun decision_to_str (Sat _) = "Sat"
   | decision_to_str Unsat = "Unsat"
   | decision_to_str Unknown = "Unknown";
 
@@ -1451,7 +1510,7 @@ fun mk_s_resolve_ml _ _ Formula.False _ _ _ _ _ = true
 				   else ("FullForm[" ^ core_str ^ "]"))
 			  of
 			     SOME False => Unsat
-			   | SOME True => Sat
+			   | SOME True => Sat NONE
 			   | _ => Unknown
 		     val _ = mk_close(true);
 		     val {cutime, ...} = Posix.ProcEnv.times()
@@ -1470,7 +1529,9 @@ fun mk_s_resolve_ml _ _ Formula.False _ _ _ _ _ = true
 				   ^ (decision_to_str decision)
 				   ^ ", " ^ (Time.toString time_spent) ^ ")\n"));
 		    opts_id := !opts_id + 1;
-		    decision = Unsat)
+		    case decision of
+			Unsat => true
+		      | _ => false)
 		end)
 	val (max_tdeg, num_ms) = fm_stats fm
     in 
@@ -1578,7 +1639,7 @@ fun mk_s_taut_reduce _ Formula.False _ = true
 		  else ("FullForm[" ^
 			(mk_taut_reduce_str xvars fm false) ^ "]"))
 	 of
-	    SOME False => ( (* print ("\n                  !!! Mathematica eliminated tautologous clause !!!\n"); *)
+	    SOME False => ( (* print ("\n Mathematica eliminated tautologous clause \n"); *)
 			  true)
 	  | SOME True => false
 	  | _ => false

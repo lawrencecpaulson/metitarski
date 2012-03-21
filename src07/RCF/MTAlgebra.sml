@@ -1,6 +1,6 @@
 (* ======================================================================== *)
 (*       Connection between MetiTarski formulas and polynomial algebra      *)
-(*                 version 0.0a, last updated 19-July-2011                  *)
+(*                 version 0.0a, last updated 12-Feb-2012                   *)
 (*                                                                          *)
 (* by G.O.Passmore, Cambridge Computer Laboratory and LFCS, Edinburgh, 2011 *)
 (* Contact: (e) grant.passmore@cl.cam.ac.uk   (w) www.cl.cam.ac.uk/~gp351/. *)
@@ -20,6 +20,11 @@ open Algebra;
    Crucially, our variable ordering is setup so that that v_i > v_j 
    iff i < j, where v_i is the variable with var_id i.  
    So, v_0 > v_1 > v_2, ..., etc.
+
+   This makes it easy for us to add new variables on the fly (e.g., as
+   in our Tiwari-style GB-based Real Nullstellensatz search procedure)
+   with the new variables being smaller in the active ordering, making
+   it possible for GB reductions to project upon them.
 
    For monomials, we store power-products with their var-power pairs
    in ascending order w.r.t. the variable ordering.  This means that

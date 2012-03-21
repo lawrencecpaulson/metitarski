@@ -38,5 +38,8 @@ val trace_machine_learning : bool ref;
 
 val check_icp_sat : bool ref;
 val check_univ_rcf_sat : bool ref;
+val eadm_on_univ : bool ref;
+val set_strategy_id : int -> unit;
+val strategy_id : int option ref;
 
 end

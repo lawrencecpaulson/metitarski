@@ -59,6 +59,10 @@ datatype bap_r = BAP_EMPTY | BAP_RESULT of intvl_ctxt list | BAP_NO_PROGRESS;
 
 val bap_on_fml : Formula.formula * int * int * int -> bap_r;
 
+(* Run ICP using branch and prune on a list of atoms. *)
+
+val bap_on_al : Atom.atom list * int * int * int -> bap_r;
+
 (* Make sure that the modification of floating point rounding
    modes is working in the version of Poly/ML being used. *)
 
@@ -74,5 +78,23 @@ datatype icp_sat_j = J_Unsat | J_Sat of vr_map | J_Unknown;
 val icp_sat_on_fml : Formula.formula -> icp_sat_j;
 
 val eval_qf_fml : Formula.formula -> vr_map -> bool;
+
+(* SOME quantifier-free matrix of Existential formula, 
+   NONE if not purely existential. *)
+
+val qfm : Formula.formula -> Formula.formula option;
+
+(* Convert formula to DNF list of atom lists *)
+
+val dnf : Formula.formula -> Formula.formula list list;
+
+exception DNF_TOO_LARGE;
+
+val icp_atom_lst : Formula.formula list -> (string * Term.term list) list;
+
+val var_intervals_from_al : Atom.atom list -> ( (string * intvl) list ) option;
+
+val smt_rag_sat_on_fml : Formula.formula -> icp_sat_j;
+
 
 end;

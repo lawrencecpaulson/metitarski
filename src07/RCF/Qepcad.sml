@@ -7,6 +7,8 @@ open Useful;
 open Common;
 
 val write_trace_file = false;
+(* Was QepcadB used in the current session? *)
+val qepcad_used = ref false;
 
 (* ---------------------------------------------------------------------- *)
 (* Abstraction of a Formula for qepcad.                                   *)
@@ -101,6 +103,15 @@ fun qepcad_print_atom (rel, [x,y], lns) =
 (* Printing of RCF fol formulas to qepcad.                                   *)
 (* ------------------------------------------------------------------------- *)
 
+(* Quantifiers *)
+
+fun exquant vars = String.concat (map (fn v => "(E " ^ v ^ ") ") vars);
+
+(*"For infinitely many" quantifier: sound to use if the solution set is open.*)
+fun fexquant vars = String.concat (map (fn v => "(F " ^ v ^ ") ") vars);
+
+fun uquant vars = String.concat (map (fn v => "(A " ^ v ^ ") ") vars);
+
 local open Formula
 in
   fun fml_lines (False,lns) = cons "FALSE" lns
@@ -109,15 +120,17 @@ in
     | fml_lines (Not (Atom ("=",args)), lns) = qepcad_print_atom (" /=", args, lns)
     | fml_lines (Not (Atom ("<=",args)), lns) = qepcad_print_atom ("<", rev args, lns)
     | fml_lines (Not p, lns)   = cons "[~" (fml_lines (p, cons "]" lns))
-    | fml_lines (And(p,q), lns)    = qinfix "/\\ " p q lns
-    | fml_lines (Or(p,q), lns)     = qinfix "\\/ " p q lns
-    | fml_lines (Imp(p,q), lns)    = qinfix "==> " p q lns
-    | fml_lines (Iff(p,q), lns)    = qinfix "<=> " p q lns
+    | fml_lines (And(p,q), lns)    = qinfix "/\\" p q lns
+    | fml_lines (Or(p,q), lns)     = qinfix "\\/" p q lns
+    | fml_lines (Imp(p,q), lns)    = qinfix "==>" p q lns
+    | fml_lines (Iff(p,q), lns)    = qinfix "<=>" p q lns
     | fml_lines (Forall(x,p), lns) = qquant "A" (x,p) lns
     | fml_lines (Exists(x,p), lns) = qquant "E" (x,p) lns
   and qinfix sym p q (lns) = cons "[" (fml_lines (p, sym :: fml_lines (q, cons "]" lns)))
   and qquant qname (x,p) lns = cons ("(" ^ qname ^ Name.toString x ^ ") ") (fml_lines(p,lns));
 end;
+
+fun qepcad_str xvars fm = String.concatWith "" ((exquant xvars) :: (fml_lines (fm, ["."])));
 
 (* ---------------------------------------------------------------------- *)
 (* Calling qepcad from ML.                                                *)
@@ -166,6 +179,7 @@ fun open_qepcad() = case !qe_proc of
 	val proc = Unix.execute(qexec,["+N18000000","-noecho"]) : (TextIO.instream, TextIO.outstream) Unix.proc
 	             handle OS.SysErr _ => die ("Please install a QEPCAD executable at " ^ qexec)
 	val (instr,outstr) = Unix.streamsOf proc
+	val _ = qepcad_used := true
       in
       	qe_proc := SOME (proc,instr,outstr); (proc,instr,outstr)
       end;
@@ -206,13 +220,6 @@ fun strings_in_stream ss is =
 
 fun await_string_in_stream s is = ignore (strings_in_stream [s] is);
 
-fun exquant vars = String.concat (map (fn v => "(E " ^ v ^ ") ") vars);
-
-(*"For infinitely many" quantifier: sound to use if the solution set is open.*)
-fun fexquant vars = String.concat (map (fn v => "(F " ^ v ^ ") ") vars);
-
-fun uquant vars = String.concat (map (fn v => "(A " ^ v ^ ") ") vars);
-
 fun out_lines (ost,[]) = TextIO.output (ost, "\n")
   | out_lines (ost,s::ss) =
       (chatting 3 andalso chat s; TextIO.output (ost, s); out_lines (ost,ss));
@@ -251,7 +258,7 @@ fun call_qepcad' _ xvars uvars Formula.False = true
                    strings_in_stream ["FALSE","TRUE"] from_qep)
    in
       if write_trace_file then
-	  TextIO.output(open_qe_trace(),
+	  TextIO.output(open_qe_trace(), 
 			Formula.toString (Formula.listMkExists(map Name.fromString xvars,fm))
 			^ ("\n RESULT = " ^ result ^ "\n\n"))
       else ();
@@ -300,9 +307,9 @@ fun call_qepcad_sat Formula.False = false
 
 (*Returns true (for success) iff QEPCAD returns FALSE*)
 fun call_qepcad'_ml _ xvars uvars Formula.False = Common.Unsat
-  | call_qepcad'_ml _ xvars uvars Formula.True = Common.Sat
-  | call_qepcad'_ml _ [] [] _ = Common.Sat    (*no variables, so abandon*)
-  | call_qepcad'_ml opn xvars uvars fm =
+  | call_qepcad'_ml _ xvars uvars Formula.True = Common.Sat NONE
+  | call_qepcad'_ml _ [] [] _ = Common.Sat NONE   (*no variables, so abandon*)
+  | call_qepcad'_ml opn xvars uvars fm = 
    let
      val varlist = string_tuple (xvars@uvars)
      and qnt = if opn then fexquant xvars else exquant xvars ^ uquant uvars
@@ -332,7 +339,7 @@ fun call_qepcad'_ml _ xvars uvars Formula.False = Common.Unsat
 			     | NONE => ""
 	in print ("\n\n QepcadB Time string: " ^ time_str ^ "\n") end; *)
 	case result of
-	    "TRUE" => Common.Sat
+	    "TRUE" => Common.Sat NONE
 	  | "FALSE" => Common.Unsat
 	  | _ => Common.Unknown)
    end;
