@@ -9,3 +9,4 @@ include('Axioms/sin.ax').
 include('Axioms/cos.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/ln-lower.ax').
+include('Axioms/log.ax').

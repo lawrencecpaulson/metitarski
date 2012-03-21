@@ -7,7 +7,10 @@
 
 fof(aeronautical,conjecture, ![X] : ((0 < X & X < 0.16) => ((10*log(.96/X^2))^2)/36 + (3.14 + arctan(2.65*X*(X^2-2.34*X+1.87)/((X+.1669)*(X-.1669)*(X-.75058)*(X-1.08896))))^2/(3.14*0.205)^2 >= 1)).
 
+% SLOW (86.7 seconds); much faster if log(X) is replaced by ln(X)/2.30
+
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
 include('Axioms/ln-lower.ax').
+include('Axioms/log.ax').

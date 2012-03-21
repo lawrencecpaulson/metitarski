@@ -1,8 +1,5 @@
 %---- Log Lower Bounds
 
-%Definition of the common logarithm (base 10)
-cnf(log_def,axiom, (log(X) = ln(X)/2.302585)).
-
 % Munoz and Lester define lnlower(x,n) = -lnupper(1/x,n). We have
 %   ln(y) <= lnupper(y,n) for all y>0. Thus -lnupper(1/x,n) <= -ln(1/x) for all x>0
 % and lnlower(x,n) = -lnupper(1/x,n) <= -ln(1/x) = ln(x).

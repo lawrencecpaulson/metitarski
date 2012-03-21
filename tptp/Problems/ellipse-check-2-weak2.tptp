@@ -12,3 +12,4 @@ fof(aeronautical,conjecture, ![X] : (1.089 < X => ((10*log(1/X^2))^2)/36 + (arct
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/ln-upper.ax').
+include('Axioms/log.ax').

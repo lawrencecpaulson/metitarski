@@ -21,6 +21,7 @@ fof(nichols_plot_4,conjecture, ! [X] : (X = 0.776 =>
 include('Axioms/general.ax').
 include('Axioms/atan-lower.ax').
 include('Axioms/atan-upper.ax').
+include('Axioms/log.ax').
 
 % 9.22 > ln(10000)
 cnf(log_upper_bound_scaled_cf3,axiom,

@@ -10,4 +10,4 @@ include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/ln-extended.ax').
-
+include('Axioms/log.ax').

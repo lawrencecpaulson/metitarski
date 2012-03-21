@@ -12,3 +12,4 @@ include('Axioms/atan-upper.ax').
 include('Axioms/pi.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
+include('Axioms/log.ax').

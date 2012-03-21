@@ -19,13 +19,10 @@ fof(sin_cos_problem_7,conjecture, ![X] : ((0.15 < X & X < 1.57) => -ln(cos(X)) <
 
 % Can't use pi/2 because, with our inexact bounds, cos(X) will pass through zero
 
-% 2011-02-01: Adding the general logarithm file greatly increases the runtime:
-% Processor time: 268.182 = 155.586 (Metis) + 112.597 (QEPCAD)
-% 2011-5-31: SLOW,143.134 = 62.580 (Metis) + 80.554 (QEPCAD)
+% 2012-02-29: SLOW, 139 = 76 (Metis) + 63 (RCF)
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/sin.ax').
 include('Axioms/cos.ax').
-
-
+include('Axioms/log.ax').
