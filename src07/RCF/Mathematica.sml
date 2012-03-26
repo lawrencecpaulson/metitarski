@@ -1623,9 +1623,9 @@ fun mk_sf_reduce_str xvars fm exact_pi =
    function upon it, returning true iff Mathematica says the sentence
    is FALSE.  We use this for tautology checking.  *)
 
-fun sf_unsat _ Formula.False _ _ = true
-  | sf_unsat _ Formula.True _ _ = false
-  | sf_unsat [] _ _ _ = false (* No variables *)
+fun sf_unsat _ Formula.False _ _ = Common.Unsat
+  | sf_unsat _ Formula.True _ _ = Common.Sat NONE
+  | sf_unsat [] _ _ _ = Common.Unknown (* No variables *)
   | sf_unsat xvars fm exact_pi time_limit =
     let val _ = mk_open() 
     (* val _ = print ("\n\n*****\n\nSending to Mathematica for sf_unsat checking: \n" 
@@ -1640,9 +1640,9 @@ fun sf_unsat _ Formula.False _ _ = true
 			(mk_sf_reduce_str xvars fm false) ^ "]"))
 	 of
 	    SOME False => ( (* print ("\n Mathematica refuted SF formula! \n"); *)
-			  true)
-	  | SOME True => false
-	  | _ => false
+			  Common.Unsat)
+	  | SOME True => Common.Sat NONE
+	  | _ => Common.Unknown
     end;
 
 
