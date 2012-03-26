@@ -1615,7 +1615,7 @@ fun sf_to_m_str f exact_pi =
       | Formula.Not a => "!(" ^ (sf_to_m_str a exact_pi) ^ ")"
       | _ => raise Useful.die ("Mathematica - Do not understand: " ^ (Formula.toString f));
 
-fun mk_taut_reduce_str xvars fm exact_pi =
+fun mk_sf_reduce_str xvars fm exact_pi =
     String.concat ["Reduce[Exists[{", (String.concatWith "," xvars), "}, ", 
 		   (sf_to_m_str fm exact_pi), "]]"];
 
@@ -1623,23 +1623,23 @@ fun mk_taut_reduce_str xvars fm exact_pi =
    function upon it, returning true iff Mathematica says the sentence
    is FALSE.  We use this for tautology checking.  *)
 
-fun mk_s_taut_reduce _ Formula.False _ = true
-  | mk_s_taut_reduce _ Formula.True _ = false
-  | mk_s_taut_reduce [] _ _ = false (* No variables *)
-  | mk_s_taut_reduce xvars fm exact_pi =
+fun sf_unsat _ Formula.False _ _ = true
+  | sf_unsat _ Formula.True _ _ = false
+  | sf_unsat [] _ _ _ = false (* No variables *)
+  | sf_unsat xvars fm exact_pi time_limit =
     let val _ = mk_open() 
-    (* val _ = print ("\n\n*****\n\nSending to Mathematica for Tautology checking: \n" 
-		      ^ (mk_taut_reduce_str xvars fm false) ^ "\n*****\n\n.")  *)
+    (* val _ = print ("\n\n*****\n\nSending to Mathematica for sf_unsat checking: \n" 
+		      ^ (mk_sf_reduce_str xvars fm false) ^ "\n*****\n\n.")  *)
     in	
 	case m_fm_of_mk_exec_str 
 		 (if Time.>(!mk_decision_time_limit, Time.zeroTime) 
 		  then ("TimeConstrained[FullForm[" ^ 
-			(mk_taut_reduce_str xvars fm false) ^ "]," 
-			^ (Time.toString (!mk_decision_time_limit)) ^ "]")
+			(mk_sf_reduce_str xvars fm false) ^ "]," 
+			^ (Time.toString time_limit) ^ "]")
 		  else ("FullForm[" ^
-			(mk_taut_reduce_str xvars fm false) ^ "]"))
+			(mk_sf_reduce_str xvars fm false) ^ "]"))
 	 of
-	    SOME False => ( (* print ("\n Mathematica eliminated tautologous clause \n"); *)
+	    SOME False => ( (* print ("\n Mathematica refuted SF formula! \n"); *)
 			  true)
 	  | SOME True => false
 	  | _ => false

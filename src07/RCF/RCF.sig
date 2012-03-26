@@ -11,8 +11,6 @@ val close_with_time : bool -> unit;
 val extra_cpu_time : Time.time ref;
 val kill_in_progress : bool ref;
 
-val isArithTaut : LiteralSet.set -> bool;
-
 (* Glossary -- 
 
    ADM:  Algebraic Decision Method,

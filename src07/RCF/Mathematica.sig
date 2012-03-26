@@ -63,7 +63,7 @@ val mk_s_resolve_ml : string list -> string list -> Formula.formula -> bool -> C
 
 val mk_unsat_timelimit : string list -> Formula.formula -> int -> bool;
 
-val mk_s_taut_reduce : string list -> Formula.formula -> bool -> bool;
+val sf_unsat : string list -> Formula.formula -> bool -> Time.time -> bool;
 val mk_decision_time_limit : Time.time ref;
 val mk_close : bool -> unit;
 val mk_cpu_time : unit -> Time.time;

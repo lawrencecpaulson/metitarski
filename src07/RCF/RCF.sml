@@ -607,17 +607,5 @@ fun close_with_time ignore_outcome =
 fun is_lit_leq (_, ("<=", _)) = true
   | is_lit_leq _ = false;
 
-(* Is a clause arithmetically tautologous?  We check this by
-   attempting to refute the (conjunctive) negation of the clause.
-   Note that we allow special functions in cl here! *)
-
-fun isArithTaut cl =
-    let val ncl = map Literal.negate (List.filter (is_lit_leq) (LiteralSet.toList cl))
-	val lits_ncl = LiteralSet.fromList ncl
-	val fm_vars = map varname (NameSet.toList (varsInLits lits_ncl))
-	val fm = simpkConj (map Literal.toFormula ncl)
-	val fm_skos = rev (NameSet.toList (Formula.freeSkos fm))
-	val xvars = (fm_skos @ fm_vars)	
-    in Mathematica.mk_s_taut_reduce xvars fm false end;
 		   
 end
