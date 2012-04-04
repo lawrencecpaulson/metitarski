@@ -39,9 +39,28 @@ val TPTP : string option ref = ref NONE;
 
 val cpu_limit = ref 600;
 
+(* Display a "." for Metis every 10 cpu secs and a "+" for RCF every 10 cpu secs *)
+val display_cpu_symbols = ref true;
+val metis_symbol = ".";
+val RCF_symbol = "+";
+val metis_display_time_step = 10;
+val RCF_display_time_step = 10;
+val next_metis_symbol_due = ref metis_display_time_step;
+val next_RCF_symbol_due = ref RCF_display_time_step;
+
+(* ---------------------------------------------------------- *)
+(* flags/options to be used with the auto-including of axioms *)
+(* ---------------------------------------------------------- *)
 val autoInclude = ref false;
 val extended = ref false;
 val superExtended = ref false;
+val linearLimits = ref false; (* include axioms for linear limits for sin and cos *)
+val constantLimits = ref false;
+val extendedFuncs = ref false;
+val superExtendedFuncs = ref false;
+val linearLimitsFuncs = ref false;
+val constantLimitsFuncs = ref false; (* NB this currently is sin/cos same as linear limits *)
+(* ---------------------------------------------------------- *)
 
 val ITEMS = ["name","goal","clauses","size","category","proof","saturation"];
 
@@ -171,6 +190,11 @@ in
       description = "turn full paramodulation off (default is on)",
       processor =
         beginOpt (enumOpt ["off","on"] endOpt) (fn _ => fn s => Clause.useParamodulation := (s="on"))},
+(* ------------------- display cpu symbols (to show progress) --------------------- *)
+     {switches = ["--showCPU"], arguments = ["off/ON"],
+      description = "show \".\" for Metis cpu and \"+\" for RCF cpu or turn off the symbol display (default is on)",
+      processor =
+        beginOpt (enumOpt ["off","on"] endOpt) (fn _ => fn s => display_cpu_symbols := (s="on"))},
 (* -------------------------------------------------------- *)
      {switches = ["--cases"], arguments = ["#cases+weight"],
       description = "max permitted active case splits/nonSOS weighting factor in tenths (10 = neutral weighting)",
@@ -527,7 +551,7 @@ local
 (* Utility functions for code to automatically determine axiom includes *)
 (* -------------------------------------------------------------------- *)
 
-  fun writeOutIncludes [] = print "\n"
+  fun writeOutIncludes [] = print "----------------------------\n"
     | writeOutIncludes (inc::includes) = 
           let
              val _ = print(inc ^ "\n")
@@ -604,7 +628,46 @@ local
 (* Long and rather messy function to actually add the includes *)
    fun addIncludes fx =
        let
-          val incs = ["Axioms/general.ax","Axioms/minmax.ax"]
+          (* check for the presence of functions sometimes requiring extended axioms *)
+          val _ = if (NameAritySet.member ("sqrt",1) fx orelse
+                      NameAritySet.member ("arctan",1) fx orelse
+                      NameAritySet.member ("cos",1) fx orelse
+                      NameAritySet.member ("exp",1) fx orelse
+                      NameAritySet.member ("ln",1) fx orelse
+                      NameAritySet.member ("log",1) fx orelse
+                      NameAritySet.member ("pow",1) fx orelse
+                      NameAritySet.member ("sin",1) fx) then 
+                                           extendedFuncs := true else
+                                           extendedFuncs := false
+          val _ = if (NameAritySet.member ("arctan",1) fx orelse
+                      NameAritySet.member ("cos",1) fx orelse
+                      NameAritySet.member ("sin",1) fx) then
+                                           superExtendedFuncs := true else
+                                           superExtendedFuncs := false
+          val _ = if (NameAritySet.member ("cos",1) fx orelse
+                      NameAritySet.member ("sin",1) fx) then
+                                           linearLimitsFuncs := true else
+                                           linearLimitsFuncs := false
+          val _ = constantLimitsFuncs := (!linearLimitsFuncs)
+         (* only add the trans axioms if there are no special functions present *)
+          val add_trans = not (NameAritySet.member ("abs",1) fx orelse
+                               NameAritySet.member ("arccos",1) fx orelse
+                               NameAritySet.member ("arcsin",1) fx orelse
+                               NameAritySet.member ("arctan",1) fx orelse
+                               NameAritySet.member ("cbrt",1) fx orelse
+                               NameAritySet.member ("cos",1) fx orelse
+                               NameAritySet.member ("cosh",1) fx orelse
+                               NameAritySet.member ("exp",1) fx orelse
+                               NameAritySet.member ("ln",1) fx orelse
+                               NameAritySet.member ("log",1) fx orelse
+                               NameAritySet.member ("pow",1) fx orelse
+                               NameAritySet.member ("sin",1) fx orelse
+                               NameAritySet.member ("sinh",1) fx orelse
+                               NameAritySet.member ("sqrt",1) fx orelse
+                               NameAritySet.member ("tan",1) fx orelse
+                               NameAritySet.member ("tanh",1) fx)
+          val incs = if add_trans then ["Axioms/trans.ax"] else []
+          val incs = incs @ ["Axioms/general.ax","Axioms/minmax.ax"]
           val incs = if (NameAritySet.member ("abs",1) fx) then
                   incs @
                        ["Axioms/abs.ax"]
@@ -642,7 +705,11 @@ local
                             incs @ ["Axioms/cos-extended.ax"]
                         else if(!superExtended) then
                             incs @ ["Axioms/cos-extended2.ax"]
-                         else
+                        else if(!linearLimits) then
+                            incs @ ["Axioms/cos-linear.ax","Axioms/cos.ax"]
+                        else if(!constantLimits) then
+                            incs @ ["Axioms/cos-constant.ax","Axioms/cos.ax"]
+                        else
                             incs @ ["Axioms/cos.ax"]
                    else incs
           val incs = if (NameAritySet.member ("cosh",1) fx) then
@@ -651,29 +718,43 @@ local
                    else incs
           val incs = if (NameAritySet.member ("exp",1) fx) then
                          if(!extended orelse !superExtended)then
-                             incs @ ["Axioms/exp-extended.ax","Axioms/exp-general.ax"]
+                              incs @ ["Axioms/exp-lower.ax","Axioms/exp-extended.ax","Axioms/exp-general.ax"]
                          else
                              incs @ ["Axioms/exp-general.ax","Axioms/exp-lower.ax","Axioms/exp-upper.ax"]
                    else incs
           val incs = if (NameAritySet.member ("ln",1) fx) then
                          if(!extended orelse !superExtended)then
-                             incs @ ["Axioms/ln-extended.ax","Axioms/ln-general.ax"]
+                             incs @ ["Axioms/ln-lower.ax","Axioms/ln-extended.ax","Axioms/ln-general.ax"]
                          else
                              incs @ ["Axioms/ln-general.ax","Axioms/ln-lower.ax","Axioms/ln-upper.ax"]
+                   else incs
+          val incs = if (NameAritySet.member ("log",1) fx) then
+                         if(!extended orelse !superExtended)then
+                             incs @ ["Axioms/log.ax","Axioms/ln-lower.ax","Axioms/ln-extended.ax","Axioms/ln-general.ax"]
+                         else
+                             incs @ ["Axioms/log.ax","Axioms/ln-general.ax","Axioms/ln-lower.ax","Axioms/ln-upper.ax"]
                    else incs
           val incs = if (NameAritySet.member ("pi",0) fx) then
                    incs @
                        ["Axioms/pi.ax"]
                    else incs
           val incs = if (NameAritySet.member ("pow",2) fx) then
-                   incs @
-                       ["Axioms/pow.ax"]
+                         if(!extended orelse !superExtended)then
+                             incs @ ["Axioms/pow.ax","Axioms/ln-lower.ax","Axioms/ln-extended.ax","Axioms/ln-general.ax",
+                                     "Axioms/exp-lower.ax","Axioms/exp-extended.ax"]
+                         else
+                             incs @ ["Axioms/pow.ax","Axioms/ln-general.ax","Axioms/ln-lower.ax",
+                                     "Axioms/ln-upper.ax","Axioms/exp-lower.ax","Axioms/exp-upper.ax"]
                    else incs
           val incs = if (NameAritySet.member ("sin",1) fx) then
                          if(!extended)then
                                incs @ ["Axioms/sin-extended.ax"]
                          else if(!superExtended)then
                                incs @ ["Axioms/sin-extended2.ax"]
+                         else if(!linearLimits)then
+                               incs @ ["Axioms/sin-linear.ax","Axioms/sin.ax"]
+                         else if(!constantLimits)then
+                               incs @ ["Axioms/sin-constant.ax","Axioms/sin.ax"]
                          else
                                incs @ ["Axioms/sin.ax"]
                    else incs
@@ -700,6 +781,100 @@ local
           incs
        end;
 
+(* functions to determine if any user includes are "missing" i.e. find which *)
+(* special functions are covered by the user includes and issue a warning if *)
+(* there are functions present which are not covered.                        *)
+(* NB this could be made more sophisticated by checking the axioms and conjecture *)
+(* functions separately to ensure all functions in the conjecture are covered by  *)
+(* an axiom. The routine below simply checks the names of the include files.      *)
+
+(* check for the presence of function names in the includes  *)
+(* NB it is important to check for acos before cos and so on *)
+fun includeToFn inc =
+    if(String.isSubstring "pi" inc)then SOME ("pi",0) else
+    if(String.isSubstring "abs" inc)then SOME ("abs",1) else
+    if(String.isSubstring "acos" inc)then SOME ("arccos",1) else
+    if(String.isSubstring "asin" inc)then SOME ("arcsin",1) else
+    if(String.isSubstring "atan" inc)then SOME ("arctan",1) else
+    if(String.isSubstring "cosh" inc)then SOME ("cosh",1) else
+    if(String.isSubstring "sinh" inc)then SOME ("sinh",1) else
+    if(String.isSubstring "tanh" inc)then SOME ("tanh",1) else
+    if(String.isSubstring "cos" inc)then SOME ("cos",1) else
+    if(String.isSubstring "sin" inc)then SOME ("sin",1) else
+    if(String.isSubstring "tan" inc)then SOME ("tan",1) else
+    if(String.isSubstring "cbrt" inc)then SOME ("cbrt",1) else
+    if(String.isSubstring "exp" inc)then SOME ("exp",1) else
+    if(String.isSubstring "ln" inc)then SOME ("ln",1) else
+    if(String.isSubstring "log" inc)then SOME ("log",1) else
+    if(String.isSubstring "pow" inc)then SOME ("pow",1) else
+    if(String.isSubstring "sqrt" inc)then SOME ("sqrt",1) else
+    ((*print ("No function found in inc : " ^ inc ^ "\n");*)NONE);
+
+fun coveredFunctions [] cfx general = (cfx,general)
+ |  coveredFunctions (inc::includes) cfx general =
+    let
+        val fn_option = includeToFn inc
+        val general = if general then general else String.isSubstring "general" inc
+        val cfx = case fn_option of SOME f => (NameAritySet.add cfx f)
+                                 |  NONE => cfx
+    in
+        coveredFunctions includes cfx general
+    end;
+
+fun getCoveredFunctions includes = coveredFunctions includes (NameAritySet.empty) false
+
+(* This function is long-winded to allow for the fact that  *)
+(* some functions are expressed in terms of others so axiom *)
+(* files are required for dependent functions as well as    *)
+(* explicitly included ones.                                *)
+fun warnOnMissingIncludes fx includes =
+    let
+        val (cfx,general) = getCoveredFunctions includes
+        val _ = if not general then print("Warning : Axioms/general.ax file not included\n") else ()
+        fun warn_on_main_function f =
+                      if (NameAritySet.member f fx) andalso
+                         not (NameAritySet.member f cfx) then
+                      print("Warning : the function " ^ (NameArity.name f)
+                       ^ " has no corresponding axiom file included!\n")
+                       else ()
+        fun warn_on_dependent_function fd fparent =
+                      if (NameAritySet.member fparent fx) andalso
+                          not (NameAritySet.member fd cfx) then
+                       print("Warning : the function " ^ (NameArity.name fd)
+                       ^ " which function " ^ (NameArity.name fparent) 
+                       ^ " depends on, has no corresponding axiom file included!\n")
+                       else ()
+        fun warn_on_main_list [] = ()
+         |  warn_on_main_list (f::rest) =
+            let
+               val _ = warn_on_main_function f
+            in
+               warn_on_main_list rest
+            end
+        fun warn_on_dependent_list [] = ()
+          |  warn_on_dependent_list ((fp,fd)::rest) =
+             let
+                val _ = warn_on_dependent_function fd fp
+             in
+                warn_on_dependent_list rest
+             end
+        val main_list = [("abs",1),("arccos",1),("arcsin",1),("arctan",1),
+                         ("cosh",1),("sinh",1),("tanh",1),("cos",1),("sin",1),
+                         ("tan",1),("cbrt",1),("exp",1),("ln",1),("log",1),
+                         ("pow",1),("sqrt",1),("pi",0)]
+        val dependent_list = [(("arccos",1),("arcsin",1)),
+                              (("arccos",1),("pi",0)),
+                              (("arccos",1),("sqrt",1)),
+                              (("arcsin",1),("sqrt",1)),
+                              (("log",1),("ln",1)),
+                              (("pow",1),("ln",1)),
+                              (("pow",1),("exp",1))]
+    in
+       (warn_on_main_list main_list;warn_on_dependent_list dependent_list)
+    end;
+    
+
+
 (* ------------------------------------------- *)
 (* End of utility functions for axiom includes *)
 (* ------------------------------------------- *)
@@ -717,6 +892,9 @@ local
         (* decision - it means that automatic axiom selection can only   *)
         (* apply to conjectures in the main file.                        *)
         (* ------------------------------------------------------------- *)
+        (* Set the auto include flag if there are no user includes *)
+        (* val _ = if not (!autoInclude) then autoInclude := (List.null includes) else () *)
+
         val problemMinusIncludes = Tptp.Problem
                                    {comments = comments,
                                     includes = [],formulas = formulas}
@@ -726,17 +904,19 @@ local
         val _ = printFunctionNames thmList *)
         val fx = getFunctionSet thmList (NameAritySet.empty)
         val generatedIncludes = addIncludes fx
-        (*
-        val _ = print("Generated Include List\n")
-        val _ = writeOutIncludes generatedIncludes
-        val _ = print("\n")
-        *)
+        val _ = if(!autoInclude) then print("Generated Include List\n") else ()
+        val _ = if(!autoInclude) then writeOutIncludes generatedIncludes else ()
+        (* ------------------------------------------------------------------ *)
+        (* if autoinclude is not set then check includes and warn if any seem *)
+        (* to be missing.                                                     *)
+        (* ------------------------------------------------------------------ *)
+         val _ = if not (!autoInclude) then warnOnMissingIncludes fx includes else ()
         (* ---------------------------------------------------------------------- *)
         (* If autoInclude is set then add the generated includes to the existing  *)
         (* list of includes. This may lead to duplication but this doesn't matter *)
         (* as duplicates are removed in function readIncludes.                    *)
         (* ---------------------------------------------------------------------- *)
-        val includes = if(!autoInclude) then (generatedIncludes @ includes) else includes
+        val includes = if (!autoInclude) then (generatedIncludes (*@ includes *)) else includes
         (* ---------------------------------------------- *)
 	(* end of code to automatically generate includes *)
         (* ---------------------------------------------- *)
@@ -836,8 +1016,83 @@ in
 	val _ = Signal.signal (RCF.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
 	val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
 	val _ = Signal.signal (Posix.Signal.alrm, Signal.SIG_HANDLE sig_alrm_handler);
+        (* -------------------------------------------------------------- *)
+	(* If autoInclude is set and the extended functions are present   *)
+        (* then take an iterative deepening approach to w the max weight. *)
+        (* -------------------------------------------------------------- *)
+        val iterate_on_w = !autoInclude andalso !extendedFuncs
+        val max_w = !Waiting.maxweight
+        val _ = if iterate_on_w then Waiting.maxweight := 600.0 else ()
+        (* ------------------------------------------------------------------ *)
+        (* output moved here to allow extra runs to be done, if need be, with *)
+        (* extended includes - see below...                                   *)
+        (* ------------------------------------------------------------------ *)
+        val _ = filename_p := filename;
+        val result_of_run = refuteAll filename tptp problems []
+        (* -------------------------------------------------------------------------- *)
+        (* If auto include is set - perhaps by the user or by there being no includes *)
+        (* in the source file, and refuteAll has returned false to indicate it has    *)
+        (* given up then try the extended include options...                          *)
+        (* -------------------------------------------------------------------------- *)
+        val have_another_go = not result_of_run andalso !autoInclude andalso !extendedFuncs andalso
+                              not (!extended) andalso not (!superExtended)
+        val _ = if have_another_go then print ("\nRepeating run with extended axioms\n") else ()
+        val _ = if have_another_go then extended := true else ()
+        val tptp_extended = if have_another_go then read mapping filename else tptp
+        val _ = if have_another_go then extended := false else ()
+        val problems_extended = if have_another_go then Tptp.normalize tptp_extended else problems
+        val result_of_run = if have_another_go then refuteAll filename tptp_extended problems_extended [] else result_of_run
+        (* if the extended axioms were tried and didn't work then try the super extended ones if the relevant functions are present *)
+        val have_another_go = have_another_go andalso not result_of_run andalso !superExtendedFuncs
+        val _ = if have_another_go then print ("\nRepeating a second time with super extended axioms\n") else ()
+        val _ = if have_another_go then superExtended := true else ()
+        val tptp_extended = if have_another_go then read mapping filename else tptp
+        val _ = if have_another_go then superExtended := false else ()
+        val problems_extended = if have_another_go then Tptp.normalize tptp_extended else problems
+        val result_of_run = if have_another_go then refuteAll filename tptp_extended problems_extended [] else result_of_run
+        (* --- give the constant limits a go --- *)
+        val have_another_go = have_another_go andalso not result_of_run andalso !constantLimitsFuncs
+        val _ = if have_another_go then print ("\nRepeating a third time with constant limit axioms\n") else ()
+        val _ = if have_another_go then constantLimits := true else ()
+        val tptp_extended = if have_another_go then read mapping filename else tptp
+        val _ = if have_another_go then constantLimits := false else ()
+        val problems_extended = if have_another_go then Tptp.normalize tptp_extended else problems
+        val result_of_run = if have_another_go then refuteAll filename tptp_extended problems_extended [] else result_of_run
+        (* ---------------------------------------------------------------------------------------------- *)
+        (* If iterative deepenging on w is set then need to run through the sequence again at full weight *)
+        (* ---------------------------------------------------------------------------------------------- *)
+        val _ = if iterate_on_w then Waiting.maxweight := max_w else ()
+        val result_of_run = if not result_of_run andalso iterate_on_w then refuteAll filename tptp problems [] else result_of_run
+        val have_another_go = not result_of_run andalso !autoInclude andalso !extendedFuncs andalso
+                              not (!extended) andalso not (!superExtended)
+        val _ = if have_another_go then print ("\nRepeating run with extended axioms\n") else ()
+        val _ = if have_another_go then extended := true else ()
+        val tptp_extended = if have_another_go then read mapping filename else tptp
+        val _ = if have_another_go then extended := false else ()
+        val problems_extended = if have_another_go then Tptp.normalize tptp_extended else problems
+        val result_of_run = if have_another_go then refuteAll filename tptp_extended problems_extended [] else result_of_run
+        (* if the extended axioms were tried and didn't work then try the super extended ones if the relevant functions are present *)
+        val have_another_go = have_another_go andalso not result_of_run andalso !superExtendedFuncs
+        val _ = if have_another_go then print ("\nRepeating a second time with super extended axioms\n") else ()
+        val _ = if have_another_go then superExtended := true else ()
+        val tptp_extended = if have_another_go then read mapping filename else tptp
+        val _ = if have_another_go then superExtended := false else ()
+        val problems_extended = if have_another_go then Tptp.normalize tptp_extended else problems
+        val result_of_run = if have_another_go then refuteAll filename tptp_extended problems_extended [] else result_of_run
+        (* --- give the constant limits a go --- *)
+        val have_another_go = have_another_go andalso not result_of_run andalso !constantLimitsFuncs
+        val _ = if have_another_go then print ("\nRepeating a third time with constant limit axioms\n") else ()
+        val _ = if have_another_go then constantLimits := true else ()
+        val tptp_extended = if have_another_go then read mapping filename else tptp
+        val _ = if have_another_go then constantLimits := false else ()
+        val problems_extended = if have_another_go then Tptp.normalize tptp_extended else problems
+        val result_of_run = if have_another_go then refuteAll filename tptp_extended problems_extended [] else result_of_run
+        (* ----------------------------------------------------------------- *)
+        (* have now tried all extended axioms at all max weights (2 of them) *)
+        (* so can return the final result                                    *)
+        (* ----------------------------------------------------------------- *)
       in
-        filename_p := filename; refuteAll filename tptp problems []
+        result_of_run
       end
     handle
        IO.Io {name,function,cause} =>
@@ -870,24 +1125,106 @@ in
          else fn filename => prove mapping filename orelse true)
         filenames;
 
+(* function to get pids using a system call - to be used to get the cpu usage of Qepcad etc *)
+  fun getProcs () =
+   OS.Process.system "ps >> pids.txt";
+  fun getPID () =
+   SysWord.toInt (Posix.Process.pidToWord (Posix.ProcEnv.getpid ()));
+
+  fun getRCFTime () =
+  let
+    val pid = getPID()
+    val fname = OS.FileSys.tmpName ()
+    val _ = OS.Process.system ("ps -Oppid,utime,time " ^ ">>" ^ fname)
+    val sin = TextIO.openIn fname
+    fun cnvt_time_string s =
+        (* this routine assumes that the time is in the form mins:seconds.tenths even when the number of mins > 60 *)
+        (* (i.e. no separate designation of hours) this is how it is output on a Mac under OS X)                   *)
+        let
+           (* must allow for the case of there being an hours string though this will be rare *)
+           val (mins_s::secs_s_l) = String.tokens (fn c => c= #":") s
+        in
+           if null secs_s_l then NONE else
+                  let
+                     val mins = Real.fromString mins_s
+                     val (secs_s::_) = secs_s_l
+                     val secs = Real.fromString secs_s
+                  in
+                     case mins of SOME min_value =>
+                                       case secs of SOME sec_value => SOME (Time.fromReal (min_value*60.0+sec_value))
+                                                  | NONE => NONE
+                                | NONE => NONE
+                  end
+        end
+           
+    fun getQepcadCPU l =
+        if String.isSubstring "qepcad" l orelse String.isSubstring "MathKernel" l then
+           let
+               val (s_pid::s_ppid::s_utime::s_time::_) = String.tokens (fn c => c= #" ") l
+               val ppid_option = Int.fromString s_ppid
+               val utime_option = cnvt_time_string s_utime
+               val time_option = cnvt_time_string s_time
+               val cpu_option = case ppid_option of SOME ppid => if (ppid = pid) then utime_option else NONE
+                                                  | NONE => NONE
+            in
+               cpu_option
+            end
+        else
+             NONE
+    fun read () =
+       let
+           val s = TextIO.inputLine sin
+       in
+           case s of
+                SOME ss => case getQepcadCPU ss of SOME cpu => SOME cpu
+                                                 | NONE => read ()
+             |  NONE => ((OS.FileSys.remove fname);NONE)
+       end 
+  in
+    read ()
+  end;
+
+
   (*Creates a new thread that monitors the cpu usage quits within a second of detecting that
     the total usage has exceeded the limit. Also checks wall clock time (with twice the limit)
     because sometimes QEPCAD gets stuck. Thanks to DCJM for help.*)
+  (* Altered (by JPB) April 2012 to include output of symbols to indicate cpu usage and also *)
+  (* to use ps etc to monitor RCF cpu usage as well as that of Metis.                        *)
+  (* NB I have found emperically that the thread dies if the sleep is set to 1 or 2 seconds  *)
+  (* (not immediately but after running for some time) while increasing it to 5 or 10 secs   *)
+  (* appears to be more stable.                                                              *)
+
   fun monitor_cpu secs =
     let val t = Time.fromSeconds secs and tw = Time.fromSeconds (2*secs)
 	fun poll (cpuT,realT) =
 	  let val {usr, sys} = Timer.checkCPUTimer cpuT
 	      and wall       = Timer.checkRealTimer realT
+              val RCFcpu_option = getRCFTime ()
+              val _ = if (!display_cpu_symbols) andalso (usr > Time.fromSeconds (!next_metis_symbol_due)) then
+                               (print(metis_symbol);next_metis_symbol_due :=
+                               (!next_metis_symbol_due + metis_display_time_step))
+                       else ()
+              val _ = case RCFcpu_option of SOME RCFcpu =>
+                              if (!display_cpu_symbols) andalso (RCFcpu > Time.fromSeconds (!next_RCF_symbol_due)) then
+                                             (print(RCF_symbol);next_RCF_symbol_due :=
+                                             (!next_RCF_symbol_due + RCF_display_time_step))
+                              else ()
+                        | NONE => ()
+              val RCF_time_limit_exceeded = case RCFcpu_option of SOME RCFcpu =>
+                                                                        RCFcpu > t
+                                              |  NONE => false
 	  in
-	    if wall > tw orelse usr > t   (*or, usr+sys to include system kernel time*)
-	    then (display_status (!filename_p) Tptp.TimeoutStatus;
+	    if wall > tw orelse usr > t  orelse RCF_time_limit_exceeded (*or, usr+sys to include system kernel time*)
+	    then (if(!display_cpu_symbols)then print("\n") else ();display_status (!filename_p) Tptp.TimeoutStatus;
 		  fail_cleanly "Processor time limit exceeded.\n")
-	    else sleeping (cpuT, realT, Time.fromSeconds 1)
+	    else sleeping (cpuT, realT, Time.fromSeconds 5)
 	  end
 	and sleeping (cpuT,realT,w) = (OS.Process.sleep w; poll (cpuT,realT))
     in
        (*The initial sleep is for the full t seconds, further ones are one second part.*)
-       Thread.Thread.fork(fn () => sleeping(Timer.startCPUTimer(), Timer.startRealTimer(), t), [])
+       (* Thread.Thread.fork(fn () => sleeping(Timer.startCPUTimer(), Timer.startRealTimer(), t), []) *)
+       (* Version to wake up after 5 secs to allow dots to be put out on the screen *)
+        Thread.Thread.fork(fn () => sleeping(Timer.startCPUTimer(),Timer.startRealTimer(),Time.fromSeconds 5),[])
     end;
 
 end;
@@ -953,7 +1290,6 @@ let
 
   val _ = if null work then usage "no input problem files"
           else monitor_cpu (!cpu_limit);
-
   val success = proveAll Tptp.defaultMapping work
 in
   RCF.close_with_time false;
