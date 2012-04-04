@@ -1147,13 +1147,15 @@ in
            if null secs_s_l then NONE else
                   let
                      val mins = Real.fromString mins_s
+                     val mins_value = case mins of SOME min_val => min_val
+                                        | NONE =>  0.0
                      val (secs_s::_) = secs_s_l
                      val secs = Real.fromString secs_s
+                     val secs_value = case secs of SOME sec_val => sec_val
+                                        | NONE => 0.0
+                                           
                   in
-                     case mins of SOME min_value =>
-                                       case secs of SOME sec_value => SOME (Time.fromReal (min_value*60.0+sec_value))
-                                                  | NONE => NONE
-                                | NONE => NONE
+                    SOME (Time.fromReal (mins_value*60.0+secs_value))
                   end
         end
            
@@ -1176,8 +1178,7 @@ in
            val s = TextIO.inputLine sin
        in
            case s of
-                SOME ss => case getQepcadCPU ss of SOME cpu => SOME cpu
-                                                 | NONE => read ()
+                SOME ss => (case getQepcadCPU ss of SOME cpu => SOME cpu | NONE => read ())
              |  NONE => ((OS.FileSys.remove fname);NONE)
        end 
   in
