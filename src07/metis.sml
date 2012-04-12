@@ -1160,19 +1160,29 @@ in
         end
            
     fun getQepcadCPU l =
-        if String.isSubstring "qepcad" l orelse String.isSubstring "MathKernel" l then
-           let
-               val (s_pid::s_ppid::s_utime::s_time::_) = String.tokens (fn c => c= #" ") l
-               val ppid_option = Int.fromString s_ppid
-               val utime_option = cnvt_time_string s_utime
-               val time_option = cnvt_time_string s_time
-               val cpu_option = case ppid_option of SOME ppid => if (ppid = pid) then utime_option else NONE
+        let
+           val isRCFProcess =
+                   case OS.Process.getEnv "Z3_NONLIN" of
+                         NONE => (* Z3 not set up *)
+			          String.isSubstring "qepcad" l orelse String.isSubstring "MathKernel" l
+                     |  SOME z3path => 
+                             String.isSubstring "qepcad" l orelse String.isSubstring "MathKernel" l orelse
+                              String.isSubstring (OS.Path.file z3path) l
+        in
+           if isRCFProcess then
+              let
+                 val (s_pid::s_ppid::s_utime::s_time::_) = String.tokens (fn c => c= #" ") l
+                 val ppid_option = Int.fromString s_ppid
+                 val utime_option = cnvt_time_string s_utime
+                 val time_option = cnvt_time_string s_time
+                 val cpu_option = case ppid_option of SOME ppid => if (ppid = pid) then utime_option else NONE
                                                   | NONE => NONE
-            in
-               cpu_option
-            end
-        else
-             NONE
+              in
+                 cpu_option
+              end
+          else
+               NONE
+        end
     fun read () =
        let
            val s = TextIO.inputLine sin
