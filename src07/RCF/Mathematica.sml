@@ -1,6 +1,6 @@
 (* ======================================================================== *)
 (*       Interface between MetiTarski and Mathematica's MathKernel          *)
-(*                version 0.1a, last updated 27-Feb-2012                    *)
+(*               version 0.1a, last updated 13-April-2012                   *)
 (*                                                                          *)
 (*                            by G.O.Passmore                               *)
 (*       Cambridge Computer Laboratory and LFCS, Edinburgh, 2011-2012       *)
