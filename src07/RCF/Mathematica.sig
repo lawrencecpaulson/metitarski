@@ -1,6 +1,6 @@
 (* ======================================================================== *)
 (*       Interface between MetiTarski and Mathematica's MathKernel          *)
-(*               version 0.0a, last updated 04-October-2011                 *)
+(*               version 0.0a, last updated 13-October-2012                 *)
 (*                                                                          *)
 (* by G.O.Passmore, Cambridge Computer Laboratory and LFCS, Edinburgh, 2011 *)
 (* Contact: (e) grant.passmore@cl.cam.ac.uk   (w) www.cl.cam.ac.uk/~gp351/. *)
@@ -70,6 +70,10 @@ val mk_cpu_time : unit -> Time.time;
 val calibrate : int -> Time.time * Time.time * Time.time;
 val mathematica_used : bool ref;
 
+(* Turn a Formula.formula into a Mathematica formula *)
+val mk_s_str : string list -> string list -> Formula.formula -> bool -> string;
+
+(* Turn an existential Formula.formula into a Mathematica Resolve[] string *)
 val mk_resolve_str : string list -> string list -> Formula.formula -> bool -> string;
 
 end;
