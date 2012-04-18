@@ -39,8 +39,8 @@ val TPTP : string option ref = ref NONE;
 
 val cpu_limit = ref 600;
 
-(* Display a "." for Metis every 10 cpu secs and a "+" for RCF every 10 cpu secs *)
-val display_cpu_symbols = ref true;
+(* Display a "." for Metis every 10 cpu secs and a "+" for RCF every 10 cpu secs
+   This happens only with --verbose 1, that is, when !traceLevel=1. *)
 val metis_symbol = ".";
 val RCF_symbol = "+";
 val metis_display_time_step = 10;
@@ -190,11 +190,6 @@ in
       description = "turn full paramodulation off (default is on)",
       processor =
         beginOpt (enumOpt ["off","on"] endOpt) (fn _ => fn s => Clause.useParamodulation := (s="on"))},
-(* ------------------- display cpu symbols (to show progress) --------------------- *)
-     {switches = ["--showCPU"], arguments = ["off/ON"],
-      description = "show \".\" for Metis cpu and \"+\" for RCF cpu or turn off the symbol display (default is on)",
-      processor =
-        beginOpt (enumOpt ["off","on"] endOpt) (fn _ => fn s => display_cpu_symbols := (s="on"))},
 (* -------------------------------------------------------- *)
      {switches = ["--cases"], arguments = ["#cases+weight"],
       description = "max permitted active case splits/nonSOS weighting factor in tenths (10 = neutral weighting)",
@@ -302,7 +297,7 @@ exception Timeout;
   otherwise its runtime will appear to be zero.*)
 fun runtime_msg () =
   let val {utime,cutime, ...} = Posix.ProcEnv.times()
-      val rcf_time = if Time.>(!RCF.extra_cpu_time, Time.zeroTime) then 
+      val rcf_time = if Time.>(!RCF.extra_cpu_time, Time.zeroTime) then
 			 case !RCF.strategy_id of
 			     NONE => !RCF.extra_cpu_time (* Mathematica time *)
 			   | _ => cutime (* Everything except Mathematica *)
@@ -312,7 +307,7 @@ fun runtime_msg () =
       Time.toString tot_utime ^ " = " ^
       Time.toString utime ^ " (Metis) + " ^ (Time.toString rcf_time) ^ " (RCF)\n"
   end;
-    
+
 (*Prevents the printing of multiple exit messages, caused by exceptions raised
   by the killing of the subprocess. Oddly, exception handlers don't catch these.*)
 val exitr = ref false;
@@ -552,7 +547,7 @@ local
 (* -------------------------------------------------------------------- *)
 
   fun writeOutIncludes [] = print "----------------------------\n"
-    | writeOutIncludes (inc::includes) = 
+    | writeOutIncludes (inc::includes) =
           let
              val _ = print(inc ^ "\n")
           in
@@ -589,9 +584,9 @@ local
                        let
                             fun onlyArity1plus nameArity =
                                 (NameArity.arity nameArity > 0) orelse
-                                (NameArity.arity nameArity = 0 andalso 
+                                (NameArity.arity nameArity = 0 andalso
                                  NameArity.name nameArity= "pi")
-                                
+
                             val name_arity_set = Literal.functions lit
                             val name_arity_set = NameAritySet.filter onlyArity1plus name_arity_set
                             val fx = NameAritySet.union name_arity_set fx
@@ -636,7 +631,7 @@ local
                       NameAritySet.member ("ln",1) fx orelse
                       NameAritySet.member ("log",1) fx orelse
                       NameAritySet.member ("pow",1) fx orelse
-                      NameAritySet.member ("sin",1) fx) then 
+                      NameAritySet.member ("sin",1) fx) then
                                            extendedFuncs := true else
                                            extendedFuncs := false
           val _ = if (NameAritySet.member ("arctan",1) fx orelse
@@ -841,7 +836,7 @@ fun warnOnMissingIncludes fx includes =
                       if (NameAritySet.member fparent fx) andalso
                           not (NameAritySet.member fd cfx) then
                        print("Warning : the function " ^ (NameArity.name fd)
-                       ^ " which function " ^ (NameArity.name fparent) 
+                       ^ " which function " ^ (NameArity.name fparent)
                        ^ " depends on, has no corresponding axiom file included!\n")
                        else ()
         fun warn_on_main_list [] = ()
@@ -872,7 +867,7 @@ fun warnOnMissingIncludes fx includes =
     in
        (warn_on_main_list main_list;warn_on_dependent_list dependent_list)
     end;
-    
+
 
 
 (* ------------------------------------------- *)
@@ -885,7 +880,7 @@ fun warnOnMissingIncludes fx includes =
         val problem = MT_Tptp.read {filename = filename, mapping = mapping}
 
         val Tptp.Problem {comments,includes,formulas} = problem
-	
+
         (* ------------------------------------------------------------- *)
 	(* code to generate includes automatically from the forumalas    *)
         (* ignore formulas in existing includes - doing this is a design *)
@@ -1153,19 +1148,19 @@ in
                      val secs = Real.fromString secs_s
                      val secs_value = case secs of SOME sec_val => sec_val
                                         | NONE => 0.0
-                                           
+
                   in
                     SOME (Time.fromReal (mins_value*60.0+secs_value))
                   end
         end
-           
+
     fun getQepcadCPU l =
         let
            val isRCFProcess =
                    case OS.Process.getEnv "Z3_NONLIN" of
                          NONE => (* Z3 not set up *)
 			          String.isSubstring "qepcad" l orelse String.isSubstring "MathKernel" l
-                     |  SOME z3path => 
+                     |  SOME z3path =>
                              String.isSubstring "qepcad" l orelse String.isSubstring "MathKernel" l orelse
                               String.isSubstring (OS.Path.file z3path) l
         in
@@ -1190,7 +1185,7 @@ in
            case s of
                 SOME ss => (case getQepcadCPU ss of SOME cpu => SOME cpu | NONE => read ())
              |  NONE => ((OS.FileSys.remove fname);NONE)
-       end 
+       end
   in
     read ()
   end;
@@ -1211,12 +1206,12 @@ in
 	  let val {usr, sys} = Timer.checkCPUTimer cpuT
 	      and wall       = Timer.checkRealTimer realT
               val RCFcpu_option = getRCFTime ()
-              val _ = if (!display_cpu_symbols) andalso (usr > Time.fromSeconds (!next_metis_symbol_due)) then
+              val _ = if (!traceLevel = 1) andalso (usr > Time.fromSeconds (!next_metis_symbol_due)) then
                                (print(metis_symbol);next_metis_symbol_due :=
                                (!next_metis_symbol_due + metis_display_time_step))
                        else ()
               val _ = case RCFcpu_option of SOME RCFcpu =>
-                              if (!display_cpu_symbols) andalso (RCFcpu > Time.fromSeconds (!next_RCF_symbol_due)) then
+                              if (!traceLevel = 1) andalso (RCFcpu > Time.fromSeconds (!next_RCF_symbol_due)) then
                                              (print(RCF_symbol);next_RCF_symbol_due :=
                                              (!next_RCF_symbol_due + RCF_display_time_step))
                               else ()
@@ -1226,7 +1221,7 @@ in
                                               |  NONE => false
 	  in
 	    if wall > tw orelse usr > t  orelse RCF_time_limit_exceeded (*or, usr+sys to include system kernel time*)
-	    then (if(!display_cpu_symbols)then print("\n") else ();display_status (!filename_p) Tptp.TimeoutStatus;
+	    then (if(!traceLevel = 1)then print("\n") else ();display_status (!filename_p) Tptp.TimeoutStatus;
 		  fail_cleanly "Processor time limit exceeded.\n")
 	    else sleeping (cpuT, realT, Time.fromSeconds 5)
 	  end

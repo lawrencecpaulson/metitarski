@@ -56,7 +56,7 @@ end;
 val qepcad_abs_fm =
   (fn fm =>
      let val fm' = qepcad_abs_fm fm;
-         val _ = chatting 3 andalso
+         val _ = chatting 4 andalso
                  chat ("qepcad_abs_fm (" ^ Formula.toString fm ^ ") = " ^
                        Formula.toString fm' ^ "\n")
      in fm' end);
@@ -211,7 +211,7 @@ fun strings_in_stream ss is =
    case TextIO.inputLine is of
        NONE => raise Error "QEPCAD has unexpectedly terminated"
      | SOME line =>
-        (chatting 3 andalso chat ("QEPCAD: " ^ line);
+        (chatting 4 andalso chat ("QEPCAD: " ^ line);
          if String.isSubstring "Error" line
          then raise Bug ("QEPCAD ERROR MSG: " ^ line) else ();
          case first_substring ss line of
@@ -222,7 +222,7 @@ fun await_string_in_stream s is = ignore (strings_in_stream [s] is);
 
 fun out_lines (ost,[]) = TextIO.output (ost, "\n")
   | out_lines (ost,s::ss) =
-      (chatting 3 andalso chat s; TextIO.output (ost, s); out_lines (ost,ss));
+      (chatting 4 andalso chat s; TextIO.output (ost, s); out_lines (ost,ss));
 
 (* ------------------------------------------------------------------------- *)
 (* Variable list.                                                            *)
@@ -240,10 +240,10 @@ fun call_qepcad' _ xvars uvars Formula.False = true
      val varlist = string_tuple (xvars@uvars)
      and qnt = if opn then fexquant xvars else exquant xvars ^ uquant uvars
      val fml = qnt :: fml_lines (fm, ["."])
-     val _ = chatting 2 andalso chat ("Calling QEPCAD\n  " ^ String.concat fml)
+     val _ = chatting 3 andalso chat ("Calling QEPCAD\n  " ^ String.concat fml)
      val (proc,from_qep,to_qep) = open_qepcad();
      fun respond_to_prompt p ss =
-	  (chatting 3 andalso chat ("Prompt: " ^ p);
+	  (chatting 4 andalso chat ("Prompt: " ^ p);
 	   await_string_in_stream p from_qep;
 	   out_lines (to_qep,ss))
      val result = (respond_to_prompt "Enter an informal description  between" ["[]"];
@@ -258,7 +258,7 @@ fun call_qepcad' _ xvars uvars Formula.False = true
                    strings_in_stream ["FALSE","TRUE"] from_qep)
    in
       if write_trace_file then
-	  TextIO.output(open_qe_trace(), 
+	  TextIO.output(open_qe_trace(),
 			Formula.toString (Formula.listMkExists(map Name.fromString xvars,fm))
 			^ ("\n RESULT = " ^ result ^ "\n\n"))
       else ();
@@ -277,11 +277,11 @@ fun call_qepcad_sat Formula.False = false
   | call_qepcad_sat fm =
    let
      val fml = "(E x)" :: fml_lines (fm, ["."])
-     val _ = chatting 2 andalso
+     val _ = chatting 3 andalso
              chat ("Calling QEPCAD with univ_relaxation\n  " ^ String.concat fml)
      val (proc,from_qep,to_qep) = open_qepcad();
      fun respond_to_prompt p ss =
-	  (chatting 3 andalso chat ("Prompt: " ^ p);
+	  (chatting 4 andalso chat ("Prompt: " ^ p);
 	   await_string_in_stream p from_qep;
 	   out_lines (to_qep,ss))
      val result = (respond_to_prompt "Enter an informal description  between" ["[]"];
@@ -309,15 +309,15 @@ fun call_qepcad_sat Formula.False = false
 fun call_qepcad'_ml _ xvars uvars Formula.False = Common.Unsat
   | call_qepcad'_ml _ xvars uvars Formula.True = Common.Sat NONE
   | call_qepcad'_ml _ [] [] _ = Common.Sat NONE   (*no variables, so abandon*)
-  | call_qepcad'_ml opn xvars uvars fm = 
+  | call_qepcad'_ml opn xvars uvars fm =
    let
      val varlist = string_tuple (xvars@uvars)
      and qnt = if opn then fexquant xvars else exquant xvars ^ uquant uvars
      val fml = qnt :: fml_lines (fm, ["."])
-     val _ = chatting 2 andalso chat ("Calling QEPCAD'\n  " ^ String.concat fml)
+     val _ = chatting 3 andalso chat ("Calling QEPCAD'\n  " ^ String.concat fml)
      val (proc,from_qep,to_qep) = open_qepcad();
      fun respond_to_prompt p ss =
-	  (chatting 3 andalso chat ("Prompt: " ^ p);
+	  (chatting 4 andalso chat ("Prompt: " ^ p);
 	   await_string_in_stream p from_qep;
 	   out_lines (to_qep,ss))
      val result = (respond_to_prompt "Enter an informal description  between" ["[]"];

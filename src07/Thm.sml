@@ -253,7 +253,7 @@ local
         (map Literal.toFormula (LiteralSet.toList (clause th)));
 in
   fun pp th =
-    if chatting 2 then
+    if chatting 3 then
       Print.blockProgram Print.Inconsistent 3
         [Print.addString (SOStoString (inSOS th)),
          Print.addString (distanceToString (clauseDistance th)),

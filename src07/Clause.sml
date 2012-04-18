@@ -122,12 +122,12 @@ fun clauseLabel cl = Thm.clauseLabel (thm cl);
 fun clauseLabelLength cl = List.length (clauseLabel cl);
 
 fun updateLabel (Clause {parameters,id,thm}) label =
-    Clause {parameters = parameters, id = id, thm = (Thm.updateLabel label thm)}; 
+    Clause {parameters = parameters, id = id, thm = (Thm.updateLabel label thm)};
 
 fun getLevel (Clause {parameters,id,thm}) = Thm.getLevel thm;
 
 fun addLevelToLabel level (Clause {parameters,id,thm}) =
-    Clause {parameters = parameters, id = id, thm = Thm.addLevelToLabel level thm}; 
+    Clause {parameters = parameters, id = id, thm = Thm.addLevelToLabel level thm};
 
 fun labelsDifferent cl cl' = Thm.labelsDifferent (thm cl) (thm cl');
 
@@ -186,7 +186,7 @@ in
             | addNegatedLabel (_, acc) = acc
           val labels = LiteralSet.foldl addNegatedLabel [] lits
         in
-          fn (false, atm' as (_,[])) => notStrictlyLess ordering ([Term.Fn atm'], labels)   
+          fn (false, atm' as (_,[])) => notStrictlyLess ordering ([Term.Fn atm'], labels)
              (*force selection of maximal negated label, to simulate true case splitting*)
            | (_,atm') => if LiteralSet.exists is_negated_label lits then false
                          else notStrictlyLess ordering (atomToTerms atm', tms)
@@ -268,7 +268,7 @@ fun subsumes (subs : clause Subsume.subsume) cl =
     Subsume.isStrictlySubsumed subs (thm cl) cl;
 
 
-            
+
 
 
 (* ------------------------------------------------------------------------- *)
@@ -321,13 +321,13 @@ fun rewrite rewr (cl as Clause {parameters,id,thm}) =
 
 fun arith cl = (*LCP*)
   let val Clause {parameters, thm = th, ...} = cl
-      val (th',changed) = Thm.arith_with_flag th 
-      val _ = chatting 2 andalso 
+      val (th',changed) = Thm.arith_with_flag th
+      val _ = chatting 3 andalso
               (changed orelse
-               chat ("\nNormalized " ^ Thm.toString th ^ 
+               chat ("\nNormalized " ^ Thm.toString th ^
                      "\n  Result:  " ^ Thm.toString th' ^ "\n"))
-  in  if changed then Clause {parameters = parameters, id = newId (), thm = th'} 
-                else cl   
+  in  if changed then Clause {parameters = parameters, id = newId (), thm = th'}
+                else cl
   end;
 
 
@@ -417,7 +417,7 @@ fun paramodulate (cl1,lit1,ort1,tm1) (cl2,lit2,path2,tm2) =
       val Clause {parameters, thm = th1, ...} = cl1
       and Clause {thm = th2, ...} = cl2
       (* Choose between paramodulation and demodulation *)
-      val sub = if (!useParamodulation) then 
+      val sub = if (!useParamodulation) then
                      Subst.unify Subst.empty tm1 tm2
                  else
                      Subst.match Subst.empty tm1 tm2
@@ -486,9 +486,9 @@ fun negateClauseIfGround cl emptyCl =
     in
        if (checkGround clLits) then SOME (process clLits []) else NONE
     end
- 
-              
-              
+
+
+
 
 
 end

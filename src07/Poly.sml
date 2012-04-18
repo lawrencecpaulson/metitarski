@@ -17,13 +17,13 @@ open Useful Term;
 (* Basic arithmetic operations on Metis canonical polynomials.                     *)
 (* ------------------------------------------------------------------------------- *)
 
-fun is_natural (Rat r) = 
-      let val (p,q) = Rat.quotient_of_rat r 
+fun is_natural (Rat r) =
+      let val (p,q) = Rat.quotient_of_rat r
       in p>=0 andalso q=1 end
   | is_natural _ = false;
 
-fun isInt n (Rat r) = 
-      let val (p,q) = Rat.quotient_of_rat r 
+fun isInt n (Rat r) =
+      let val (p,q) = Rat.quotient_of_rat r
       in p=n andalso q=1 end
   | isInt _ _ = false;
 
@@ -37,7 +37,7 @@ val minusone =  Term.Rat (Rat.rat_of_int ~1);
 
 (*Preserves the order of the factors*)
 fun list_prod [] = one
-  | list_prod ts = 
+  | list_prod ts =
       let val x::xs = rev ts
       in  List.foldl mk_prod x xs  end;
 
@@ -52,7 +52,7 @@ fun eval_term (Fn (f,ts)) = eval_Fn (f, map eval_term ts)
 
 val kboCmp = KnuthBendixOrder.compare KnuthBendixOrder.default;
 
-fun priority_aux x y = 
+fun priority_aux x y =
   case kboCmp (x,y) of
       NONE => Term.compare (x,y)  (*Why first KBO? To isolate log and exp, with their big weights*)
     | SOME c => c;
@@ -61,7 +61,7 @@ fun priority_aux x y =
   Therefore, a quotient is more likely to be the outermost "variable" to be isolated.
   The reverse orientation was intended, and the existing one introduced accidentally,
   but this approach improves the success rate by 3%.*)
-fun priority x y = 
+fun priority x y =
   case (x,y) of
       (Fn("/",_), Fn("/",_)) => priority_aux x y
     | (Fn("/",_), Fn(_,[_])) => GREATER
@@ -80,9 +80,9 @@ fun horner_add pol1 pol2 =
 	    (case priority x y of
 		GREATER => horner_cadd pol2 pol1
 	      | LESS    => horner_cadd pol1 pol2
-	      | EQUAL   => 
-		  let val cd = horner_add c d 
-		      val pq = horner_add p q 
+	      | EQUAL   =>
+		  let val cd = horner_add c d
+		      val pq = horner_add p q
 		  in if Term.equal zero pq then cd
 		     else Fn("+",[cd, Fn("*",[x, pq])])
 		  end)
@@ -96,7 +96,7 @@ and horner_cadd pol1 (Fn("+",[d, e])) =
 fun horner_neg (Fn("+", [c, Fn("*",[d, p])])) =
       Fn("+", [horner_neg c, Fn("*",[d, horner_neg p])])
   | horner_neg (Rat r) = Term.Rat (Rat.neg r)
-  | horner_neg t = raise Bug ("horner_neg: t = " ^ Term.toString t); 
+  | horner_neg t = raise Bug ("horner_neg: t = " ^ Term.toString t);
 
 fun horner_sub p q = horner_add p (horner_neg q);
 
@@ -123,7 +123,7 @@ and horner_cmul pol1 (Fn("+",[d, Fn("*",[y, q])])) =
 			  Fn("*", [y, horner_mul pol1 q])]))
   | horner_cmul pol1 pol2 = raise Bug ("horner_cmul: pol1 = " ^ Term.toString pol1 ^ "  pol2 = " ^ Term.toString pol2);
 
-fun horner_pow p n = 
+fun horner_pow p n =
   if n > 0 then funpow n (horner_mul p) one
   else if n = 0 then one
   else horner_atom (eval_Fn("/",[one, horner_pow p (~n)]));
@@ -135,14 +135,14 @@ fun horner_pow p n =
 fun metis_poly_term tm =
   case tm of
     Rat _    => tm  (*rational number*)
-  | Fn(_,[]) => horner_atom tm  (*Skolemized variable*) 
+  | Fn(_,[]) => horner_atom tm  (*Skolemized variable*)
   | Fn("^",[s,t]) =>
       let val t' = eval_term t
-      in 
+      in
 	 case Rat.dest_integer (Term.destRat t') handle Error _ => NONE of
 	    SOME n => horner_pow (metis_poly_term s) n
 	  | NONE => horner_atom (Fn("^",[s,t']))
-      end 
+      end
   | Fn("/",[s,t]) => horner_div (metis_poly_term s) (metis_poly_term t)
   | Fn("*",[s,t]) => horner_mul (metis_poly_term s) (metis_poly_term t)
   | Fn("+",[s,t]) => horner_add (metis_poly_term s) (metis_poly_term t)
@@ -150,10 +150,10 @@ fun metis_poly_term tm =
   | Fn("-",[t]) => horner_neg (metis_poly_term t)
   | _ => horner_atom tm
 and horner_div s (Fn("-",[t])) = horner_div (Fn("-",[s])) t
-  | horner_div s (Rat r) = 
+  | horner_div s (Rat r) =
       if Rat.eq (r, Rat.zero) then zero (*division by zero yields zero!*)
       else horner_mul (metis_poly_term s) (Term.Rat (Rat.inv r)) (* the product s*(1/n) *)
-  | horner_div s t = 
+  | horner_div s t =
       if isInt 0 s then zero
       else horner_atom (Fn("/",[s,t]));
 
@@ -163,7 +163,7 @@ and horner_div s (Fn("-",[t])) = horner_div (Fn("-",[s])) t
 
 fun simp_mk_neg (Fn ("+",[s,t])) = eval_Fn ("+",[simp_mk_neg s, simp_mk_neg t])
   | simp_mk_neg (Fn ("*",[s,t])) = eval_Fn ("*",[s, simp_mk_neg t])  (*coeff is in t*)
-  | simp_mk_neg t = eval_Fn ("-",[t])   
+  | simp_mk_neg t = eval_Fn ("-",[t])
 
 fun simp_mk_prod (t, u) = if isInt 1 u then t else eval_Fn("*", [t, u]);
 
@@ -171,11 +171,11 @@ fun simp_mk_prod (t, u) = if isInt 1 u then t else eval_Fn("*", [t, u]);
   In that way, the dominant factor will be the popular operand.*)
 fun arith_simplify_product_rat (r, t) =
   if Rat.eq (r, Rat.one) then t
-  else 
+  else
   case t of
-      Rat r' => Term.Rat (Rat.mult (r,r')) 
+      Rat r' => Term.Rat (Rat.mult (r,r'))
     | Fn ("*",[t1,t2]) => simp_mk_prod (t1, arith_simplify_product_rat (r, t2))
-    | _ => simp_mk_prod (t, Term.Rat r);   
+    | _ => simp_mk_prod (t, Term.Rat r);
 
 (**)
 fun arith_simplify_product (Rat r, u) = arith_simplify_product_rat (r, u)
@@ -186,18 +186,18 @@ fun is_special_function f = not (mem f ["+","-","*","/","abs"]);
 
 (*Simplify 0+t = t, s+0 = s, s*0 = 0, s*1 = s, etc.  Also, constant folding for terms.*)
 fun arith_simplify_term (Fn ("+",[s,t])) =
-      let val (s', t') = (arith_simplify_term s, arith_simplify_term t) 
+      let val (s', t') = (arith_simplify_term s, arith_simplify_term t)
       in
 	if isInt 0 s' then t'
-	else 
+	else
 	if isInt 0 t' then s'
 	else eval_Fn ("+",[s',t'])
       end
   | arith_simplify_term (Fn ("-",[s,t])) =
-      let val (s', t') = (arith_simplify_term s, arith_simplify_term t) 
+      let val (s', t') = (arith_simplify_term s, arith_simplify_term t)
       in
 	if isInt 0 s' then eval_Fn ("-",[t'])
-	else 
+	else
 	if isInt 0 t' then s'
 	else eval_Fn ("-",[s',t'])
       end
@@ -206,19 +206,19 @@ fun arith_simplify_term (Fn ("+",[s,t])) =
           (Fn ("-",[t'])) => t'
         | t' => eval_Fn ("-",[t']))
   | arith_simplify_term (Fn ("*",[s,t])) =
-      let val (s', t') = (arith_simplify_term s, arith_simplify_term t) 
+      let val (s', t') = (arith_simplify_term s, arith_simplify_term t)
       in
 	if isInt 0 s' orelse isInt 0 t' then zero
 	else arith_simplify_product (s',t')
       end
   | arith_simplify_term (Fn ("/",[s,t])) =
-      let val (s', t') = (arith_simplify_term s, arith_simplify_term t) 
+      let val (s', t') = (arith_simplify_term s, arith_simplify_term t)
       in
 	if isInt 1 t' then s'
 	else eval_Fn ("/",[s',t'])
       end
   | arith_simplify_term (Fn ("^",[s,t])) =
-      let val (s', t') = (arith_simplify_term s, arith_simplify_term t) 
+      let val (s', t') = (arith_simplify_term s, arith_simplify_term t)
       in
 	if isInt 1 t' then s'
 	else eval_Fn ("^",[s',t'])
@@ -226,29 +226,29 @@ fun arith_simplify_term (Fn ("+",[s,t])) =
   | arith_simplify_term (Fn(f,args)) =  (*simplify function arguments*)
       Fn(f, map (arith_simplify_term o metis_poly_term) args)
   | arith_simplify_term t = t;  (*Var or Rat*)
-       
+
 
 (*We leave non-trivial rational denominators alone to avoid generating enormous numbers.*)
 
-fun nontrivRat (Rat r) = 
-      let val (p,q) = Rat.quotient_of_rat r 
+fun nontrivRat (Rat r) =
+      let val (p,q) = Rat.quotient_of_rat r
       in not (abs p = 1 andalso q=1) end
   | nontrivRat _ = false;
 
 fun nontriv (nu,de,divs) =
-  if nontrivRat de then (Fn ("/",[nu,de]), one, divs) 
+  if nontrivRat de then (Fn ("/",[nu,de]), one, divs)
   else (nu,de,divs);
 
 fun nontriv_inv (nu,de,divs) =
-  if nontrivRat de then (one, Fn ("/",[de,nu]), divs) 
+  if nontrivRat de then (one, Fn ("/",[de,nu]), divs)
   else (nu,de,divs);
 
-(*Try to force any term into a rational form, i.e. with / above. Result is a 
+(*Try to force any term into a rational form, i.e. with / above. Result is a
   numerator, a denominator and a list of terms that must not be zero.
   The latter are not all denominator terms but just those involved in cross-multiplication.
   We avoid calling eval_Fn everywhere because it causes a few proofs to fail. Possibly very large
   integers are involved.*)
-fun rational_fn (Fn ("-",[t1,t2])) = 
+fun rational_fn (Fn ("-",[t1,t2])) =
       if isInt 0 t2 then rational_fn t1
       else rational_fn (Fn ("+", [t1, eval_Fn ("-",[t2])]))
   | rational_fn (Fn ("/",[t1,t2])) =
@@ -260,7 +260,7 @@ fun rational_fn (Fn ("-",[t1,t2])) =
           and (nu2,de2,divs2) = nontriv (rational_fn t2)
       in  case a of
       	     "+" => if isInt 0 t1 then (nu2,de2,divs2)
-	            else 
+	            else
 	            if isInt 0 t2 then (nu1,de1,divs1)
 		    else
 		    (Fn ("+", [Fn ("*",[nu1,de2]), Fn ("*",[nu2,de1])]),
@@ -268,7 +268,7 @@ fun rational_fn (Fn ("-",[t1,t2])) =
       	   | "*" => (Fn ("*",[nu1,nu2]), eval_Fn ("*",[de1,de2]), divs1 @ divs2)
       	   | _ => (Fn (a,[t1,t2]), one, [])
       end
-  | rational_fn (Fn ("-",[t])) = 
+  | rational_fn (Fn ("-",[t])) =
       let val (nu,de,divs) = rational_fn t
       in  (Fn ("-",[nu]), de, divs)  end
   | rational_fn t = (t, one, []);
@@ -281,7 +281,7 @@ fun map_accum f [] = ([], [])
 
 fun simp_mk_quo (Fn ("+",[s,t]), r) = eval_Fn ("+",[simp_mk_quo (s,r), simp_mk_quo (t,r)])
   | simp_mk_quo (Fn ("*",[s,t]), r) = eval_Fn ("*",[s, simp_mk_quo (t,r)])  (*coeff is in t*)
-  | simp_mk_quo (Fn ("-",[t]), r) = eval_Fn ("-",[simp_mk_quo (t,r)])   
+  | simp_mk_quo (Fn ("-",[t]), r) = eval_Fn ("-",[simp_mk_quo (t,r)])
   | simp_mk_quo (Rat r', r) = Term.Rat (Rat.mult (r', Rat.inv r))
   | simp_mk_quo (t,r) = simp_mk_prod (t, Term.Rat (Rat.inv r));
 
@@ -290,7 +290,7 @@ fun addfacts ts (Fn ("*",[s,t])) = addfacts (addfacts ts t) s
 
 fun delFirstTerm (x,[]) =  raise Bug "delFirstTerm"
   | delFirstTerm (x,y::ys) = if Term.equal x y then ys else y :: delFirstTerm (x,ys);
-  
+
 fun delfact ts cans = list_prod (TermSet.foldl delFirstTerm ts cans);
 
 (*Given a rational function, cancel common factors. They are added to the third argument,
@@ -299,8 +299,8 @@ fun cancel_common (nu,de,divs) =
   let val nus = addfacts [] nu
       and des = addfacts [] de
       val cans = TermSet.intersect (TermSet.fromList nus) (TermSet.fromList des)
-  in  if TermSet.null cans then (nu,de,divs) 
-      else (delfact nus cans, delfact des cans, TermSet.toList cans @ divs) 
+  in  if TermSet.null cans then (nu,de,divs)
+      else (delfact nus cans, delfact des cans, TermSet.toList cans @ divs)
   end;
 
 (*Simplify a rational function when the denominator is a rational number.*)
@@ -322,7 +322,7 @@ fun numeric_eval_apply_lit "=" [x,y] = truthOf (Rat.eq(x,y))
 (*Make an atomic expression, which can only be = or <=.  Trivial simplifications.*)
 fun make_Atom (fname, [Fn("-",[s]), Fn("-",[t])]) = make_Atom (fname, [t,s])
   | make_Atom (fname, args) =
-      numeric_eval_apply_lit fname (map destRat args) 
+      numeric_eval_apply_lit fname (map destRat args)
       handle Error _ => (fname, args);
 
 fun make_eqzero_atom t = make_Atom ("=", [t, zero]);
@@ -331,13 +331,13 @@ val unsafe_divisors = ref false;
 
 (*Invoke a predicate, flattening each arithmetic expression to a single rational function
   Also returns side-conditions necessary to show the absence of division by zero.*)
-fun simplify_Atom (fname, args) = 
-  let val _ = chatting 3 andalso 
+fun simplify_Atom (fname, args) =
+  let val _ = chatting 4 andalso
               chat ("Enter simplify_Atom: " ^ Atom.toString (fname, args))
       val (rats,divs) = map_accum simp_rational args
-  in  (make_Atom (fname, rats), 
+  in  (make_Atom (fname, rats),
        if !unsafe_divisors then []
-       else map (make_eqzero_atom o arith_simplify_term) divs)  
+       else map (make_eqzero_atom o arith_simplify_term) divs)
   end;
 
 (* GOP: Modified to be a ref and allow extension. *)
@@ -347,35 +347,35 @@ val algebraic_ops = ref ["*","+","-"];
 (* Make each op in a list of ops algebraic *)
 
 fun make_algebraic [] = ()
-  | make_algebraic (x :: xs) = 
+  | make_algebraic (x :: xs) =
     (algebraic_ops := (x :: !algebraic_ops);
      make_algebraic xs);
 
 (* Remove a (list of op)'s algebraic statuses *)
 
 fun make_non_algebraic l =
-    algebraic_ops := 
+    algebraic_ops :=
     List.filter (fn x => not(List.exists (fn y => (x = y)) l)) (!algebraic_ops);
 
 (*if gnd = true, term must be ground as well as algebraic*)
-fun is_algebraic gnd = 
-  let fun algeb (Term.Var _) = not gnd 
-	| algeb (Rat _) = true 
+fun is_algebraic gnd =
+  let fun algeb (Term.Var _) = not gnd
+	| algeb (Rat _) = true
 	| algeb (Fn (_,[])) = true   (*Skolem var*)
 	| algeb (Fn ("^",[t,u])) = algeb t andalso is_natural u
 	| algeb (Fn (f,args)) = mem f (!algebraic_ops) andalso List.all algeb args
   in algeb end;
-  
-fun is_algebraic_literal gnd (_, (a,ts)) = 
-      mem a ["=","<=","<"] andalso List.all (is_algebraic gnd) ts; 
+
+fun is_algebraic_literal gnd (_, (a,ts)) =
+      mem a ["=","<=","<"] andalso List.all (is_algebraic gnd) ts;
 
 (*Trying to isolate the biggest term, t. Divide both sides by any constant coefficient it carries.*)
-fun divide_coeff (a, t, u) = 
- (chatting 3 andalso 
-  chat ("Enter divide_coeff: " ^ a ^ "  t = " ^ Term.toString t ^ 
+fun divide_coeff (a, t, u) =
+ (chatting 4 andalso
+  chat ("Enter divide_coeff: " ^ a ^ "  t = " ^ Term.toString t ^
 	"  u = " ^ Term.toString u);
   case arith_simplify_term t of
-      Fn("*", [t', Rat r]) => 
+      Fn("*", [t', Rat r]) =>
 	  if Rat.gt0 r
 	  then simplify_Atom(a, [t', simp_mk_quo (simp_mk_neg u, r)])
 	  else simplify_Atom(a, [simp_mk_quo (u, Rat.neg r), t'])
@@ -384,26 +384,26 @@ fun divide_coeff (a, t, u) =
 
 (*Simplification of predicates: the main case covers the arithmetic relations (=, <=).*)
 fun mk_relation (a, Fn ("+",[t1,t2])) = (*t2 is "biggest" term in Horner nf*)
-      divide_coeff (a, t2, t1)     
-  | mk_relation (a,t) = simplify_Atom(a, [t, zero]);     
+      divide_coeff (a, t2, t1)
+  | mk_relation (a,t) = simplify_Atom(a, [t, zero]);
 
-(** It seems obvious that "abs" should be included in the simplifications below, 
+(** It seems obvious that "abs" should be included in the simplifications below,
     but tests on 100 problems demonstrate that if anything, it is harmful. **)
 
 (*Simplify literals of the form f(t)=0. Only benefits a few problems.*)
-fun simp_eq_zero (Fn("abs",[t]), lits) = 
+fun simp_eq_zero (Fn("abs",[t]), lits) =
       (make_Atom("=",[t, zero]), lits)
-  | simp_eq_zero (Fn("arcsin",[t]), lits) = 
+  | simp_eq_zero (Fn("arcsin",[t]), lits) =
       (make_Atom("=",[t, zero]), lits)
-  | simp_eq_zero (Fn("arctan",[t]), lits) = 
+  | simp_eq_zero (Fn("arctan",[t]), lits) =
       (make_Atom("=",[t, zero]), lits)
   | simp_eq_zero (Fn("exp",[_]), lits) = (truthOf false, lits)
-  | simp_eq_zero (Fn("ln",[t]), lits) = 
-      (make_Atom("=",[t, one]), 
+  | simp_eq_zero (Fn("ln",[t]), lits) =
+      (make_Atom("=",[t, one]),
        (make_Atom("<=",[t, zero])) :: lits)
-  | simp_eq_zero (Fn("sqrt",[t]), lits) = 
+  | simp_eq_zero (Fn("sqrt",[t]), lits) =
       (make_Atom("<=",[t, zero]), lits)
-  | simp_eq_zero (Fn("cbrt",[t]), lits) = 
+  | simp_eq_zero (Fn("cbrt",[t]), lits) =
       (make_Atom("=",[t, zero]), lits)
   | simp_eq_zero (Fn("*",[t, Rat r]), lits) =
       if Rat.eq (r, Rat.zero) then raise Bug "simp_eq_zero"
@@ -412,22 +412,22 @@ fun simp_eq_zero (Fn("abs",[t]), lits) =
       (make_Atom("=",[t, zero]), lits);
 
 (*Simplify literals of the form f(t)<=0.*)
-fun simp_le_zero (Fn("arcsin",[t]), lits) = 
+fun simp_le_zero (Fn("arcsin",[t]), lits) =
       (make_Atom("<=",[t, zero]), lits)
-  | simp_le_zero (Fn("arctan",[t]), lits) = 
+  | simp_le_zero (Fn("arctan",[t]), lits) =
       (make_Atom("<=",[t, zero]), lits)
   | simp_le_zero (Fn("exp",[_]), lits) = (truthOf false, lits)
-  | simp_le_zero (Fn("ln",[t]), lits) = 
-      (make_Atom("<=",[t, one]), 
+  | simp_le_zero (Fn("ln",[t]), lits) =
+      (make_Atom("<=",[t, one]),
        (make_Atom("<=",[t, zero])) :: lits)
   | simp_le_zero (Fn("cosh",[t]), lits) = (truthOf false, lits)
-  | simp_le_zero (Fn("sinh",[t]), lits) = 
+  | simp_le_zero (Fn("sinh",[t]), lits) =
       (make_Atom("<=",[t, zero]), lits)
-  | simp_le_zero (Fn("tanh",[t]), lits) = 
+  | simp_le_zero (Fn("tanh",[t]), lits) =
       (make_Atom("<=",[t, zero]), lits)
-  | simp_le_zero (Fn("sqrt",[t]), lits) = 
+  | simp_le_zero (Fn("sqrt",[t]), lits) =
       (make_Atom("<=",[t, zero]), lits)
-  | simp_le_zero (Fn("cbrt",[t]), lits) = 
+  | simp_le_zero (Fn("cbrt",[t]), lits) =
       (make_Atom("<=",[t, zero]), lits)
   | simp_le_zero (Fn("*",[t, Rat r]), lits) =
       (case Rat.compare (r, Rat.zero) of
@@ -444,7 +444,7 @@ fun simp_ge_zero (Fn("arcsin",[t]), lits) =
       (make_Atom("<=",[zero, t]), lits)
   | simp_ge_zero (Fn("exp",[_]), lits) = (truthOf true, lits)
   | simp_ge_zero (Fn("ln",[t]), lits) =
-      (make_Atom("<=",[one, t]), 
+      (make_Atom("<=",[one, t]),
        (make_Atom("<=",[t, zero]) :: lits))
   | simp_ge_zero (Fn("cosh",[t]), lits) = (truthOf true, lits)
   | simp_ge_zero (Fn("sinh",[t]), lits) =
@@ -461,11 +461,11 @@ fun simp_ge_zero (Fn("arcsin",[t]), lits) =
       	 | EQUAL => raise Bug "simp_ge_zero")
   | simp_ge_zero (t, lits) = (make_Atom("<=",[zero, t]), lits);
 
-fun simp_rel_zero (lit as ("<=",[s,t]), lits) = 
+fun simp_rel_zero (lit as ("<=",[s,t]), lits) =
       if isInt 0 s then simp_ge_zero (t, lits)
       else if isInt 0 t then simp_le_zero (s, lits)
       else (lit, lits)
-  | simp_rel_zero (lit as ("=",[s,t]), lits) = 
+  | simp_rel_zero (lit as ("=",[s,t]), lits) =
       if isInt 0 s then simp_eq_zero (t, lits)
       else if isInt 0 t then simp_eq_zero (s, lits)
       else (lit, lits)
@@ -473,27 +473,27 @@ fun simp_rel_zero (lit as ("<=",[s,t]), lits) =
 
 infix ##;
 
-fun metis_poly_lit_aux (a,[s,t]) = 
+fun metis_poly_lit_aux (a,[s,t]) =
       simp_rel_zero (mk_relation (a, metis_poly_term (Fn("-",[s,t]))))
-  | metis_poly_lit_aux (a,ts) = 
+  | metis_poly_lit_aux (a,ts) =
       simplify_Atom (a, map metis_poly_term ts)  (*SOME OTHER PREDICATE?*);
 
 fun affix_sign pol (atm, lits) = ((pol,atm), lits);
 
 (*Ground literals are fully simplified, other literals only for existential problems.
   Otherwise just basic simplification is performed.
-  This policy seems natural and on the whole 
+  This policy seems natural and on the whole
   it appears to benefit the success rate and solution times.*)
 fun metis_poly_lit (pol, ("$real",[_]))    = ((pol, ("True",[])), [])
   | metis_poly_lit (pol, ("$rat",[Rat r])) = ((pol, ("True",[])), [])
   | metis_poly_lit (pol, ("$int",[Rat r])) = ((pol, truthOf (Rat.is_integer r)), [])
-  | metis_poly_lit (pol, ("lgen",[Rat r, s, t])) = 
+  | metis_poly_lit (pol, ("lgen",[Rat r, s, t])) =
       if Rat.eq (r, Rat.zero) then metis_poly_lit (pol, ("<=",[s,t]))
-      else 
+      else
       if Rat.eq (r, Rat.one) then metis_poly_lit (not pol, ("<=",[t,s]))
       else raise Bug ("metis_poly_lit: bad rational in lgen : " ^ Rat.toString r)
-  | metis_poly_lit (pol, (a,ts)) = 
-      if not (!ground_only) orelse List.all isGround ts 
+  | metis_poly_lit (pol, (a,ts)) =
+      if not (!ground_only) orelse List.all isGround ts
       then affix_sign pol (metis_poly_lit_aux (a,ts))
       else affix_sign pol (simp_rel_zero ((make_Atom (a, map (arith_simplify_term o metis_poly_term) ts)), []));  (* Non-ground case: limited simplification *)
 
@@ -501,13 +501,13 @@ fun nonFalse ("False",[]) = false
   | nonFalse _            = true;
 
 fun metis_poly_lit_repeat lit =
-  let val _ = chatting 2 andalso chat ("Simplifying: " ^ Literal.toString lit)
+  let val _ = chatting 3 andalso chat ("Simplifying: " ^ Literal.toString lit)
       val (lit',zatoms) = metis_poly_lit lit
       val zatoms = List.filter nonFalse zatoms
-      val _ = chatting 2 andalso not (null zatoms) andalso
+      val _ = chatting 3 andalso not (null zatoms) andalso
               chat ("Side atoms: " ^ Print.toString (Print.ppList Atom.pp) zatoms)
   in  if lit = lit' then (lit',zatoms)
-      else let val _ = chatting 2 andalso chat "And again..."
+      else let val _ = chatting 3 andalso chat "And again..."
                val (lit'', zatoms') = metis_poly_lit_repeat lit'
       in (lit'', zatoms' @ zatoms) end
   end;
@@ -517,13 +517,13 @@ fun lit_is_bool b (false, atm) = lit_is_bool (not b) (true, atm)
   | lit_is_bool false (true, (a,ts)) = (a = "False" andalso null ts)
   | lit_is_bool true (true, (a,ts)) = (a = "True" andalso null ts);
 
-(*The explicit base case is necessary to prevent looping because of the recursive call, 
+(*The explicit base case is necessary to prevent looping because of the recursive call,
   which ensures that side conditions are also simplified.*)
 fun metis_poly_lits [] = []
   | metis_poly_lits cl_lits =
      let val (clits,zatoms) = map_accum metis_poly_lit_repeat cl_lits
 	 val lits = clits @ metis_poly_lits (map (pair true) zatoms)
-     in  if List.exists (lit_is_bool true) lits 
+     in  if List.exists (lit_is_bool true) lits
 	 then raise Error "Thm.arith" (*Tautology, therefore reject*)
 	 else List.filter (not o lit_is_bool false) lits
      end;

@@ -43,13 +43,13 @@ fun find_max [] = NONE
   | find_max (lit1::lit2::lits) =
       case (lit1,lit2) of
         ((_,atm1), (_,atm2)) =>
-	    if kboCmp (Term.Fn atm1, Term.Fn atm2) = SOME GREATER 
-	    then find_max (lit1::lits) 
+	    if kboCmp (Term.Fn atm1, Term.Fn atm2) = SOME GREATER
+	    then find_max (lit1::lits)
 	    else find_max (lit2::lits);
-           
+
 fun orient_split (atm as ("<=",[t,u])) =
   if is_elem_prod t then atm
-  else if is_elem_prod u 
+  else if is_elem_prod u
   then (*move affected term to lhs*)
        ("<=", map Poly.simp_mk_neg [u, t])
   else raise Bug "make_split: bad literal"
@@ -63,9 +63,9 @@ fun eq0Lit t = (true, ("=",[t,Poly.zero]));
 
 fun new_split cl lits =
   let val {parameters,thm,...} = Clause.dest cl
-  in 
-      SOME (Clause.mk {parameters = parameters, 
-		       id = Clause.newId(), 
+  in
+      SOME (Clause.mk {parameters = parameters,
+		       id = Clause.newId(),
 		       thm = Thm.arith (Thm.split (LiteralSet.fromList lits) [thm])})
   end handle Error _ => NONE;
 
@@ -73,16 +73,16 @@ fun delFirstLit (x,[]) =  raise Error "delFirstLit"
   | delFirstLit (x,y::ys) = if Literal.equal x y then ys else y :: delFirstLit (x,ys);
 
 fun make_split (cl, (pol,atm), lits) =
-  let val _ = chatting 1 andalso 
-              chat ("PRODUCT SPLITTING " ^ Print.toString Clause.pp cl ^ 
+  let val _ = chatting 2 andalso
+              chat ("PRODUCT SPLITTING " ^ Print.toString Clause.pp cl ^
                     "\n...at literal " ^ Print.toString Literal.pp (pol,atm))
       val lits = delFirstLit ((pol,atm),lits)
       val ("<=",[(Term.Fn("*", [t,u])), v]) = orient_split atm
-      val _ = chatting 2 andalso 
-              chat ("  t = " ^ Print.toString Term.pp t ^ ";  u = " ^ Print.toString Term.pp u ^ 
+      val _ = chatting 3 andalso
+              chat ("  t = " ^ Print.toString Term.pp t ^ ";  u = " ^ Print.toString Term.pp u ^
                     "\n  v = " ^ Print.toString Term.pp v)
       open Poly
-  in 
+  in
       if is_special_function_term t then
 	  let val branches = [((pol, ("<=",[t, mk_quo(v,u)])) :: leLit(u,zero) :: lits),
 			      ((pol, ("<=",[mk_quo(v,u), t])) :: leLit(zero,u) :: lits),
@@ -90,21 +90,21 @@ fun make_split (cl, (pol,atm), lits) =
 	      (* val branches' = List.filter (fn c => not (RCF.isArithTaut (LiteralSet.fromList c))) branches
 		 val branches'' = if (List.length branches' < 3) then branches' else branches *)
 	      val branches'' = branches
-(*	      val _ = if List.length branches'' < 3 then 
-			  print ("\n *** " ^ (Int.toString (3 - (List.length branches'))) 
+(*	      val _ = if List.length branches'' < 3 then
+			  print ("\n *** " ^ (Int.toString (3 - (List.length branches')))
 				 ^ " quotient splitting branch(es) eliminated.\n") else () *)
 	  in List.mapPartial (new_split cl) branches'' end
       else raise Bug "make_split: not elementary function"
   end;
-		   
+
 fun quotient_split_clause cl acc =
   let val lits = (LiteralSet.toList o Clause.literals) cl
       val largelits = (LiteralSet.toList o Clause.largestLiterals) cl
-  in 
+  in
     case find_max (List.filter has_split largelits) of
         NONE => acc
       | SOME (pol,atm) => make_split (cl, (pol,atm), lits) @ acc
-  end; 
+  end;
 
 (* ------------------------------------------------------------------------- *)
 (* Splitting of positive equalities: t = u  ===>  u <= t & t <= u            *)
@@ -117,25 +117,25 @@ fun is_equality (true, ("=",[t,u])) = not (NameSet.null (Term.freeSkosList [t,u]
   | is_equality _                   = false;
 
 fun make_eq_split (cl, lit as (true, ("=",[t,u])), lits) =
-  let val _ = chatting 1 andalso 
+  let val _ = chatting 2 andalso
               chat ("EQUALITY SPLITTING " ^ Print.toString Clause.pp cl)
       val lits = delFirstLit (lit,lits)
-  in 
-      chatting 2 andalso 
+  in
+      chatting 3 andalso
       chat ("t = " ^ Print.toString Term.pp t ^ ";  u = " ^ Print.toString Term.pp u);
       List.mapPartial (new_split cl) [(leLit(u,t) :: lits), (leLit(t,u) :: lits)]
   end
  (* added to get rid of Pattern is not exhaustive warning *)
  | make_eq_split (cl,lit,lits) = raise Bug "make_eq_split bad lit";
-		   
+
 fun equals_split_clause cl acc =
   let val lits = (LiteralSet.toList o Clause.literals) cl
       val largelits = (LiteralSet.toList o Clause.largestLiterals) cl
-  in 
+  in
     case find_max (List.filter is_equality largelits) of
         NONE => acc
       | SOME (pol,atm) => make_eq_split (cl, (pol,atm), lits) @ acc
-  end; 
+  end;
 
 (* ------------------------------------------------------------------------- *)
 (* Squares.                                                                  *)
@@ -176,7 +176,7 @@ fun has_square_lit (pol,("<=",[t,u])) =
        (Term.equal u Poly.zero andalso has_prod t))
   | has_square_lit _ = false;
 
-fun square_split_clauses ((true, ("<=",[t,u])), lits) = 
+fun square_split_clauses ((true, ("<=",[t,u])), lits) =
       if Term.equal t Poly.zero then
         case find_square u of
             	NONE => []
@@ -186,8 +186,8 @@ fun square_split_clauses ((true, ("<=",[t,u])), lits) =
             	NONE => []
               | SOME (x,y) => [ eq0Lit x :: leLit (y, Poly.zero) :: lits ]
       else []
-  | square_split_clauses ((true, ("=",[t,u])), lits) = 
-      if Term.equal t Poly.zero then 
+  | square_split_clauses ((true, ("=",[t,u])), lits) =
+      if Term.equal t Poly.zero then
         if Term.equal u Poly.zero then []
         else square_split_clauses ((true, ("=",[u,t])), lits)
       else if Term.equal u Poly.zero then
@@ -195,7 +195,7 @@ fun square_split_clauses ((true, ("<=",[t,u])), lits) =
             	NONE => []
               | SOME (x,y) => [ eq0Lit x :: eq0Lit y :: lits ]
       else []
-  | square_split_clauses ((false, ("<=",[t,u])), lits) = 
+  | square_split_clauses ((false, ("<=",[t,u])), lits) =
       if Term.equal t Poly.zero then
         case find_square u of
             	NONE => []
@@ -207,8 +207,8 @@ fun square_split_clauses ((true, ("<=",[t,u])), lits) =
               | SOME (x,y) => [ Literal.negate (eq0Lit x) :: lits,
                                 Literal.negate (leLit (y, Poly.zero)) :: lits ]
       else []
-  | square_split_clauses ((false, ("=",[t,u])), lits) = 
-      if Term.equal t Poly.zero then 
+  | square_split_clauses ((false, ("=",[t,u])), lits) =
+      if Term.equal t Poly.zero then
         if Term.equal u Poly.zero then [lits]   (*literal is 0<>0 *)
         else square_split_clauses ((false, ("=",[u,t])), lits)
       else if Term.equal u Poly.zero then
@@ -219,49 +219,49 @@ fun square_split_clauses ((true, ("<=",[t,u])), lits) =
               | SOME (x,y) => [ Literal.negate (eq0Lit x) :: lits,
                                 Literal.negate (eq0Lit y) :: lits]
       else []
-  | square_split_clauses _ = [];      
+  | square_split_clauses _ = [];
 
 fun split_square_lit (cl, (pol,atm), lits) =
-  let val _ = chatting 1 andalso 
-              chat ("SQUARE RULE " ^ Print.toString Clause.pp cl ^ 
+  let val _ = chatting 2 andalso
+              chat ("SQUARE RULE " ^ Print.toString Clause.pp cl ^
                     "\n...at literal " ^ Print.toString Literal.pp (pol,atm))
       val lits = delFirstLit ((pol,atm),lits)
-  in 
+  in
       List.mapPartial (new_split cl) (square_split_clauses ((pol,atm), lits))
   end;
 
 fun square_split_clause cl acc =
   let val lits = (LiteralSet.toList o Clause.literals) cl
       val largelits = (LiteralSet.toList o Clause.largestLiterals) cl
-  in 
+  in
     case find_max (List.filter has_square_lit largelits) of
         NONE => acc
       | SOME (pol,atm) => split_square_lit (cl, (pol,atm), lits) @ acc
-  end; 
+  end;
 
 (* ------------------------------------------------------------------------- *)
 (* Case Splitting of ground clauses.                                         *)
 (* ------------------------------------------------------------------------- *)
 
-fun has_special_function (Term.Fn(f,ts)) = 
+fun has_special_function (Term.Fn(f,ts)) =
 	(not (null ts) andalso Poly.is_special_function f)
 	orelse List.exists has_special_function ts
   | has_special_function _               = false;
 
 (*Only inequalities involving special functions are interesting.*)
-fun is_special_lit (pol, (a,ts)) = 
+fun is_special_lit (pol, (a,ts)) =
   (a = "<=" andalso List.exists has_special_function ts);
 
 fun new_pred () = (Name.newName (), []);
 
 fun new_cases cl lits =
   let val {parameters,thm,...} = Clause.dest cl
-  in 
-      Clause.mk {parameters = parameters, 
-	         id = Clause.newId(), 
+  in
+      Clause.mk {parameters = parameters,
+	         id = Clause.newId(),
 	         thm = Thm.cases (LiteralSet.fromList lits) [thm]}
   end;
-		   
+
 exception HASH;
 
 (*Create a hash table for literals, of the given size*)
@@ -275,40 +275,40 @@ fun spl (_, [], _) = raise Bug "case split: empty"
   | spl (cl, [slit], olits) = [new_cases cl (slit::olits)]
   | spl (cl, slit1::slit2::slits, olits) =
       case Polyhash.peek cases_ht slit1 of
-        SOME p => (chatting 1 andalso
-                   chat ("Cached case " ^ Atom.toString p ^ " for\n" ^ 
+        SOME p => (chatting 2 andalso
+                   chat ("Cached case " ^ Atom.toString p ^ " for\n" ^
                          Literal.toString slit1);
                    spl (cl, slit2::slits, (false,p) :: olits))
       | NONE =>
           let val p = new_pred ()
-	  in 
-	     Polyhash.insert cases_ht (slit1, p); 
+	  in
+	     Polyhash.insert cases_ht (slit1, p);
 	     new_cases cl [slit1,(true,p)] :: spl (cl, slit2::slits, (false,p) :: olits)
 	  end;
-     
+
 fun make_cases (cl, slits, olits) =
-  let val _ = chatting 1 andalso 
+  let val _ = chatting 2 andalso
               chat ("CASE SPLITTING " ^ Print.toString Clause.pp cl)
   in  spl (cl, slits, olits)  end;
 
 val max_splits_r = ref 0;   (*LCP: upper limit for case splitting*)
 
-fun lit_order ((pos1,atm1),(pos2,atm2)) = 
+fun lit_order ((pos1,atm1),(pos2,atm2)) =
   let val tm_pair = (Term.Fn atm1,Term.Fn atm2)
   in  valOf (kboCmp tm_pair) handle Option => Term.compare tm_pair
   end;
 
 fun cases_split_clause cl =
-  if !max_splits_r = 0 then NONE 
+  if !max_splits_r = 0 then NONE
   else
   let val lits = (LiteralSet.toList o Clause.literals) cl
       val (slits,olits) = List.partition is_special_lit lits
-  in 
-    if length (List.filter is_special_lit slits) < 2 orelse 
-       not (List.all Literal.isGround lits) then NONE 
+  in
+    if length (List.filter is_special_lit slits) < 2 orelse
+       not (List.all Literal.isGround lits) then NONE
     else (max_splits_r := !max_splits_r - 1;
           SOME (make_cases (cl, sort lit_order slits, olits)))
-  end; 
+  end;
 
 (* ------------------------------------------------------------------------- *)
 (* Version of splitting code for use with backtracking i.e. no new variables *)
@@ -319,25 +319,25 @@ fun cases_split_clause cl =
 
 
 (* identical to has_special_function but copied here to keep all code together *)
-fun hasSpecialFunction (Term.Fn(f,ts)) = 
+fun hasSpecialFunction (Term.Fn(f,ts)) =
 	(not (null ts) andalso Poly.is_special_function f)
 	orelse List.exists hasSpecialFunction ts
   | hasSpecialFunction _               = false;
 
 (*Only inequalities involving special functions are interesting.*)
 (* identical to is_special_lit *)
-fun isSpecialLit (pol, (a,ts)) = 
+fun isSpecialLit (pol, (a,ts)) =
   (a = "<=" andalso List.exists hasSpecialFunction ts);
 
 (* litsLeft will, in general, be just one literal but to make future changes *)
 (* easier, is passed as a list in the same manner as litsRight               *)
 fun newCases cl litsLeft litsRight =
   let val {parameters,thm,...} = Clause.dest cl
-      val clLeft = Clause.mk {parameters = parameters, 
-	           id = Clause.newId(), 
+      val clLeft = Clause.mk {parameters = parameters,
+	           id = Clause.newId(),
 	           thm = Thm.leftCaseSplit (LiteralSet.fromList litsLeft) [thm]}
-      val clRight = Clause.mk {parameters = parameters, 
-	           id = Clause.newId(), 
+      val clRight = Clause.mk {parameters = parameters,
+	           id = Clause.newId(),
 	           thm = Thm.caseSplit (LiteralSet.fromList litsRight) [thm]}
   in
       (clLeft,clRight)
@@ -345,14 +345,14 @@ fun newCases cl litsLeft litsRight =
 
 fun splClause (_, [], _) = raise Bug "case split: empty"
   | splClause (cl,(slit::slits), olits) = (newCases cl [slit] (slits @ olits));
-     
+
 fun makeCases (cl, slits, olits) =
-  let val _ = chatting 1 andalso 
+  let val _ = chatting 2 andalso
               chat ("CASE SPLITTING (Backtracking version) " ^ Print.toString Clause.pp cl ^ "\n")
   in  splClause (cl, slits, olits)  end;
 
 (* reverse ordering to lit_order *)
-fun litOrder ((pos1,atm1),(pos2,atm2)) = 
+fun litOrder ((pos1,atm1),(pos2,atm2)) =
   let val tm_pair = (Term.Fn atm1,Term.Fn atm2)
   in  valOf (kboCmp tm_pair) handle Option => Term.compare tm_pair
   end;
@@ -360,12 +360,12 @@ fun litOrder ((pos1,atm1),(pos2,atm2)) =
 fun caseSplitClause cl =
   let val lits = (LiteralSet.toList o Clause.literals) cl
       val (slits,olits) = List.partition isSpecialLit lits
-  in 
-    if length (List.filter isSpecialLit slits) < 2 orelse 
-       not (List.all Literal.isGround lits) then NONE 
-    else 
+  in
+    if length (List.filter isSpecialLit slits) < 2 orelse
+       not (List.all Literal.isGround lits) then NONE
+    else
           SOME (makeCases (cl, sort litOrder slits, olits))
-  end; 
+  end;
 
 (* ------------------------------------------------------------------------- *)
 (* Helper functions.                                                         *)
@@ -809,8 +809,8 @@ fun simplify simp units rewr subs =
                val (sflag,subs) = if s then Clause.subsumes subs cl
                                   else (false,subs)
              in
-               if sflag 
-               then (chatting 1 andalso chat ("SUBSUMED:\n" ^ Print.toString Clause.pp cl); (NONE,subs))
+               if sflag
+               then (chatting 2 andalso chat ("SUBSUMED:\n" ^ Print.toString Clause.pp cl); (NONE,subs))
                else (SOME cl,subs)
              end
     end;
@@ -1052,7 +1052,7 @@ fun deduceParamodulationWith subterms cl ((lit,ort,tm),acc) =
       if (!Clause.useParamodulation) then
          foldl para acc (TermNet.unify subterms tm)
       else
-         foldl para acc (TermNet.matched subterms tm) 
+         foldl para acc (TermNet.matched subterms tm)
     end;
 
 fun deduceParamodulationInto equations cl ((lit,path,tm),acc) =
@@ -1065,7 +1065,7 @@ fun deduceParamodulationInto equations cl ((lit,path,tm),acc) =
       if(!Clause.useParamodulation) then
         foldl para acc (TermNet.unify equations tm)
       else
-        foldl para acc (TermNet.match equations tm) 
+        foldl para acc (TermNet.match equations tm)
     end;
 
 fun deduce active cl =
@@ -1073,7 +1073,7 @@ fun deduce active cl =
       val Active {parameters,literals,equations,subterms,...} = active
 
       val lits = Clause.largestLiterals cl
-      val _ = chatting 2 andalso 
+      val _ = chatting 3 andalso
               (Thm.isUnit (Clause.thm cl) orelse
 	       chat ("Largest literals (" ^ Int.toString (LiteralSet.size lits) ^ "):\n" ^
 		     join ", " (map Literal.toString (LiteralSet.toList lits))))
@@ -1096,7 +1096,7 @@ fun deduce active cl =
       val acc = LiteralSet.foldl (deduceResolution literals cl) acc lits
       val acc = foldl (deduceParamodulationWith subterms cl) acc eqns
       val acc = foldl (deduceParamodulationInto equations cl) acc subtms
-      val acc = quotient_split_clause cl acc 
+      val acc = quotient_split_clause cl acc
       val acc = equals_split_clause cl acc
       val acc = square_split_clause cl acc
       val acc = rev acc
@@ -1424,8 +1424,8 @@ fun new parameters {axioms,conjecture} =
       val (active,axioms) = factor active (map mk_clause axioms)
       val (active,conjecture) = factor active (map mk_clause conjecture)
     in
-      (active, 
-       {axioms = axioms, 
+      (active,
+       {axioms = axioms,
         conjecture = List.mapPartial (total Clause.arith) conjecture})
     end;
 
@@ -1445,8 +1445,8 @@ fun printSubsumedClauses active=
        val s = "\nSubsuming and Subsumed clauses : \n+++++++++++++++++++++++++++\n" ^ printAllSub dc
     in
        print s
-    end    
-(* END DEBUG *)    
+    end
+(* END DEBUG *)
 
 (* ------------------------------------------------------------------------- *)
 (* Add a clause into the active set and deduce all consequences.             *)
@@ -1473,7 +1473,7 @@ fun add active cl =
       (* Apply LP splitting if it is set *)
       case cases_split_clause cl' of
           SOME cls => (active, cls)
-        | NONE => 
+        | NONE =>
       if Clause.isContradiction cl' then (active,[cl'])
       else if not (Clause.equalThms cl cl') then factor active [cl']
       else
@@ -1484,7 +1484,7 @@ fun add active cl =
            val active = addClause active cl
            val cl = Clause.freshVars cl
            val cls = deduce active cl
-           val _ = chatting 2 andalso 
+           val _ = chatting 3 andalso
 	           chat ("deduce active clauses: " ^ Int.toString (length cls))
            val (active,cls) = factor active cls
   (*MetisTrace2
@@ -1534,7 +1534,7 @@ fun addAndFactor active cl =
     if not (null cls) then
         (active, List.mapPartial (total Clause.arith) cls)
     else
-        let  
+        let
              val active = addClause active cl
              val cl = Clause.freshVars cl
              val cls = deduce active cl

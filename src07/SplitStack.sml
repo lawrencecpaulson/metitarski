@@ -35,13 +35,13 @@ type deletedClauses = (Thm.clauseLabel * Clause.clause) list
 (* is a list of clauses and the empty clause that becomes the leaf marker   *)
 (* is also needed as a parent clause so negation is done when the enterRight*)
 (* operation is performed.                                                  *)
-(* For simplicity the two clauses will be separate entries.                 *) 
+(* For simplicity the two clauses will be separate entries.                 *)
 (* The parent clause is explicitly stored as it is given special treatment. *)
 
 datatype stackEntry = StackEntry of {level : int,
                    blockedRB : Clause.clause option,
                    blockedLB : Clause.clause option,
-                   parent : Clause.clause option,    
+                   parent : Clause.clause option,
                    leafMarker : Thm.thm option};
 
 type splitStack = stackEntry list;
@@ -57,7 +57,7 @@ datatype proofState = ProofState of { active : Active.active,
 (* newID from Clause slightly modified to increment by 2 *)
 val nextLeft =
     let
-      val r = ref 1   
+      val r = ref 1
     in
       fn () => case r of ref n => let val () = r := n + 2 in n end
     end;
@@ -137,11 +137,11 @@ fun stackToLabel stack =
     in
        label
     end
-   
+
 (**************************************************************)
 (* Function to filter out clauses from a list that are not    *)
 (* valid due to their labels containing deleted stack levels. *)
-(**************************************************************)     
+(**************************************************************)
 fun filterClauseList cls stack =
    let
       val stackLabel = stackToLabel stack
@@ -159,7 +159,7 @@ fun filterClauseList cls stack =
       filter cls []
    end;
 
-      
+
 (*************************************************************)
 (* Function to filter a rewrite structure removing equations *)
 (* that are not valid due to their labels containing deleted *)
@@ -206,13 +206,13 @@ fun printSubsumedClauses (ProofState {active,...})=
        val s = "\nSubsuming and Subsumed clauses : \n+++++++++++++++++++++++++++\n" ^ printAllSub dc
     in
        print s
-    end        
+    end
 
 
 
 fun printStackLevel (StackEntry({level, blockedRB, blockedLB, parent, leafMarker})) =
 let
-    val s = "\nStack entry : level : " ^ (Int.toString level) ^ "\n" 
+    val s = "\nStack entry : level : " ^ (Int.toString level) ^ "\n"
     val s = if isSome (blockedRB) then s ^ "RB Clause : " ^ Print.toString Clause.pp (Option.valOf blockedRB)  ^ "\n"
                                   else s ^ "no blocked RB clause\n"
     val s = if isSome (blockedLB) then s ^ "LB Clause : "^ Print.toString Clause.pp (Option.valOf blockedLB) ^ "\n"
@@ -249,7 +249,7 @@ fun printMessageAndTheorem message thm =
      print s
    end
 
-fun printLevel l = 
+fun printLevel l =
    let
       val s = "Level : " ^ (Int.toString l) ^ "\n"
    in
@@ -330,9 +330,9 @@ local
     end;
 
   fun processClauses hidden unique known [] [] = known
-   |  processClauses hidden unique known [] done = 
+   |  processClauses hidden unique known [] done =
           let
-            val _ = chatting 1 andalso chat("\nPass completed, number of clauses still to process = " ^
+            val _ = chatting 2 andalso chat("\nPass completed, number of clauses still to process = " ^
                          (Int.toString (List.length done)) ^ "\n")
           in
                 processClauses hidden unique known (rev done) []
@@ -354,14 +354,14 @@ local
                   val p = case (LiteralSetMap.peek unique pLits) of
                                SOME th' => th'
                            |   NONE => raise Error ("p not found in the unique set in processClauses in SplitStack.sml!\n")
-                  val (pars,allKnown) = 
+                  val (pars,allKnown) =
                       case (LiteralSetMap.peek known pLits) of
                          SOME newP => process ps (newP::newPars) allKnown
                        | NONE => process ps (p::newPars) false
                 in
                    (pars,allKnown)
                 end
-                  
+
           val (pars,allKnown) = process pars [] true
           val th = Thm.setParents th pars
           val (known,done) = if (allKnown) then ((LiteralSetMap.insert known (lits,th)),done)
@@ -369,19 +369,19 @@ local
         in
           processClauses hidden unique known ths done
         end;
-        
+
 in
     fun fullyExpandThm thm hidden =
        let
            (*val th = thm*) (* Do nothing for the time being while debugging code *)
            val thm = Thm.restoreHiddenLits thm hidden (* NB the empty clause should remain the empty clause! *)
            val lits = Thm.clause thm (* there should be no lits in the empty clause, of course *)
-           val _ = chatting 1 andalso chat("\nAbout to look for unique clauses\n")
+           val _ = chatting 2 andalso chat("\nAbout to look for unique clauses\n")
            val (uniqueClauses,toBeProcessed) =  findUniqueClauses hidden thm emptyThms []
            val toBeProcessed = rev toBeProcessed (* important to process the clauses in the same order in which they were found *)
-           val _ = chatting 1 andalso chat("\nUnique clauses found, about to process " ^ (Int.toString (List.length toBeProcessed)) ^ " clauses\n")
+           val _ = chatting 2 andalso chat("\nUnique clauses found, about to process " ^ (Int.toString (List.length toBeProcessed)) ^ " clauses\n")
            val known = processClauses hidden uniqueClauses emptyThms toBeProcessed []
-           val _ = chatting 1 andalso chat("\nAll clauses processed\n")
+           val _ = chatting 2 andalso chat("\nAll clauses processed\n")
            val thO = LiteralSetMap.peek known lits
        in
            case thO of
@@ -433,11 +433,11 @@ fun transferDeletedClauses (ProofState {active,waiting,deleted,stack,restored,ne
     in
       ProofState {active = active,waiting = waiting, deleted = deleted, stack = stack,
                              restored = restored, negated = negated, hidden = hidden}
-    end; 
+    end;
 
 (* Simple function to update deleted clauses by adding a new pair *)
 (* but need to perform checks as to the clause labels             *)
-fun addToDeletedClauses (cl,dcl) deleted stack = 
+fun addToDeletedClauses (cl,dcl) deleted stack =
   let
      val stackLabel = stackToLabel stack
      val deletingClauseLabel = Clause.clauseLabel cl
@@ -454,7 +454,7 @@ fun addToDeletedClauses (cl,dcl) deleted stack =
         else
             raise Error "label problem in SplitStack.addToDeletedClauses "
      end
- 
+
 
 (* update the split stack for a new case split - the actual splitting *)
 (* of the clauses is done prior to this function being called e.g. in *)
@@ -484,7 +484,7 @@ fun caseSplit (parentCl : Clause.clause, leftCl : Clause.clause, rightCl : Claus
            val right = Clause.addLevelToLabel nr rightCl
            (* the blockedLB should have the RIGHT new level added to its label otherwise it will get deleted on the Right Branch being entered *)
            (* and its negated value being restored to the clause set.                                                                          *)
-           (* val blockedLeft = Clause.addLevelToLabel nr leftCl     4.5.11 - I now think it should have neither left nor right level added....*) 
+           (* val blockedLeft = Clause.addLevelToLabel nr leftCl     4.5.11 - I now think it should have neither left nor right level added....*)
            val blockedLeft = leftCl
            val newEntry = StackEntry{level = nl, blockedRB = SOME right, blockedLB = SOME blockedLeft, parent = SOME parentCl, leafMarker = NONE}
            val newStk = (newEntry::stk)
@@ -503,7 +503,7 @@ fun caseSplit (parentCl : Clause.clause, leftCl : Clause.clause, rightCl : Claus
 fun deleteActive active stackLabel =
    let
      fun clausePred cl = isSubLabel (Clause.clauseLabel cl) stackLabel
-          
+
      fun thmPred th = isSubLabel (Thm.clauseLabel th) stackLabel
 
     val Active.Active
@@ -518,7 +518,7 @@ fun deleteActive active stackLabel =
               allSubterms} = active
 
    (* the following is taken (with modifications) from original code *)
-   (* in Active.sml.                                                 *)     
+   (* in Active.sml.                                                 *)
     val clauses = IntMap.filter (clausePred o snd) clauses
     and subsume = Subsume.filter clausePred subsume
     and literals = LiteralNet.filter (clausePred o #1) literals
@@ -528,7 +528,7 @@ fun deleteActive active stackLabel =
 
    (* the following is added to filter the units and the rewrites which *)
    (* are separate objects.                                             *)
-    val units = Units.filter units (thmPred o snd)  
+    val units = Units.filter units (thmPred o snd)
 
    (* I'm still slightly doubtful about rewrites *)
    (* val rewrite = filterRewrite rewrite stackLabel *) (* don't need to do this as no non top level clauses added *)
@@ -561,7 +561,7 @@ fun deleteActive active stackLabel =
              else
                 process ds done
      in
-        process deleted [] 
+        process deleted []
      end
 
 
@@ -587,7 +587,7 @@ fun deleteActive active stackLabel =
 
 
 
-fun deleteTopLevel (ProofState({active,waiting,deleted,stack,restored,negated,hidden}),restoreParent : bool) = 
+fun deleteTopLevel (ProofState({active,waiting,deleted,stack,restored,negated,hidden}),restoreParent : bool) =
 (* ------------------------------------------------------------------------------- *)
 (*                                                                                 *)
 (* functions to delete the top stack entry and follow through all the consequences *)
@@ -605,16 +605,16 @@ let
    val restored = if restoreParent then (parent::restored) else restored
    (* Need also to delete clauses in waiting - though this is done in a lazy manner *)
    val waiting =  Waiting.deleteClauses level waiting
-   val newState = ProofState{active=active,waiting=waiting,deleted=deleted,stack=stack,restored=restored,negated=negated,hidden=hidden}       
+   val newState = ProofState{active=active,waiting=waiting,deleted=deleted,stack=stack,restored=restored,negated=negated,hidden=hidden}
 in
     newState
-end       
+end
 
 (* Back jump function - keeps deleting levels above the level of *)
 (* the current empty clause (which is passed as level)           *)
 (* at the end of the process the highest level in the stack      *)
 (* should be level.                                              *)
-fun backJump level (state as ProofState({stack,...})) = 
+fun backJump level (state as ProofState({stack,...})) =
 let
 (*
     val _ = if !debug then ((printLevel level), (printStack "\n====================================\nstart of backJump\n===========================\n" stack)) else ((),())
@@ -645,7 +645,7 @@ let
 fun branchCondense label (state as ProofState({active,waiting,deleted,stack,restored,negated,hidden})) =
 let
  (*   val _ = if !debug then ((printLabel label),(printStack "\n================================\nstart of branchCondense\n============================\n" stack)) else ((),())
-  *) 
+  *)
    fun inLabel l [] = false
       | inLabel l (lh::ls) =
           if (Int.abs l) = (Int.abs lh) then
@@ -693,19 +693,19 @@ let
 *)
 in
      newState
-end            
-           
+end
+
 
 (* Right collapse function - merges the empty clause with the     *)
 (* leaf marker to produce a new empty clause, deletes the top     *)
 (* of the stack and returns the new empty clause for reprocessing *)
 (* by the main backtracking routine - NB the resultant empty      *)
 (* clause has the top two levels removed from the combined label  *)
-(* so eventually a top level empty clause should result.          *) 
+(* so eventually a top level empty clause should result.          *)
 (* 9.5.11 addition to the code made to save the negated left split*)
 (* to the hidden lits structure for future reinstatement in the   *)
 (* final proof also don't merge with leafmarker as label should   *)
-(* already contain the appropriate levels.                        *) 
+(* already contain the appropriate levels.                        *)
 fun rightCollapse th (state as ProofState({active,waiting,deleted,stack,restored,negated,hidden})) =
 let
 (*  val _ = if !debug then ((printTheorem th),(printStack "\n===========================\nstart of rightCollapse\n==========================\n" stack)) else ((),()) *)
@@ -719,8 +719,8 @@ let
 in
     (newTh, newState)
 end
-      
-         
+
+
 (* Enter Right function - the input is a labelled empty clause *)
 (* which is used as a leaf marker in the new stack entry.      *)
 (* blocked clauses are restored and the parent clause from the *)
@@ -742,7 +742,7 @@ let
 
    (* DEBUG *)
 
-   val _ = chatting 1 andalso
+   val _ = chatting 2 andalso
        chat("Left Branch Clause : " ^ clause_to_string (Option.valOf blockedLB) ^ "\nNegated clauses : \n" ^ clauses_to_string (Option.valOf ncls) ^ "\n")
 
 (* END DEBUG *)
@@ -793,10 +793,10 @@ let
 
     (* delete the top, left entry *)
     val state = deleteTopLevel (state, false)  (* false means don't restore parent clause *)
-     
+
     (* perform the branch condense operation *)
     val ProofState({active,waiting,deleted,stack,restored,negated,hidden}) = branchCondense (Thm.clauseLabel th) state
-           
+
     (* add the new stack level *)
     val stack = (newEntry :: stack)
 
@@ -806,7 +806,7 @@ let
     val deleted = deleteKeptDeletedClauses deleted stackLabel
 
     (* get any extra clauses to be restored *)
-    val (deleted,restored) = restoreKeptDeletedClauses deleted restored stackLabel 
+    val (deleted,restored) = restoreKeptDeletedClauses deleted restored stackLabel
 
 
     val newState = ProofState({active=active,waiting=waiting,deleted=deleted,stack=stack,restored=restored,negated=negated,hidden=hidden})
@@ -817,15 +817,15 @@ in
     (rightCl, newState)
 end
 
-         
-                 
+
+
 (* clause cl is a conflicting clause i.e. the empty clause but it has a label *)
 (* containing at least one undeleted split (otherwise it would not have been  *)
 (* passed by the function Waiting.removeIfValid) - therefore backtracking is  *)
 (* required.                                                                  *)
 (* Backtracking should return (cl,state) where cl is either a top level empty *)
 (* clause or a right split clause.                                            *)
-fun backtrack (cl : Clause.clause) (state : proofState) = 
+fun backtrack (cl : Clause.clause) (state : proofState) =
 let
     (* DEBUG code *)
     (*
@@ -883,7 +883,7 @@ in
            let
               val (th,state) = rightCollapse th state
               val {parameters,thm,...} = Clause.dest cl
-              val cl = Clause.mk {parameters = parameters, 
+              val cl = Clause.mk {parameters = parameters,
 	               id = Clause.newId(),thm = th}
             in
               backtrack cl state
@@ -897,7 +897,7 @@ end
 (* the purpose is to release clauses when the waiting clause set is empty and the    *)
 (* prover would otherwise giveup.                                                    *)
 
-fun unforcedBacktrack  (state : proofState) = 
+fun unforcedBacktrack  (state : proofState) =
 let
     (* first transfer any subsumed clauses in the subsume structure over to the deleted clause list *)
     val state = transferDeletedClauses state
@@ -909,7 +909,7 @@ let
     (* if the top level was a right branch then delete the             *)
     (* associated left branch as well (but do not release the parent)  *)
     val state =  if((level mod 2) = 0) andalso level > 0 then deleteTopLevel (state,false) else state
-    
+
     val ProofState{active,waiting,deleted,stack,restored,negated,hidden} = state
 
     (* delete any clauses made redundant by changes in the stack *)
@@ -920,7 +920,7 @@ let
     (* get any extra clauses to be restored *)
     val (deleted,restored) = restoreKeptDeletedClauses deleted restored stackLabel
 in
-    ProofState{active=active,waiting=waiting,deleted=deleted,stack=stack,restored=restored,negated=negated,hidden=hidden} 
+    ProofState{active=active,waiting=waiting,deleted=deleted,stack=stack,restored=restored,negated=negated,hidden=hidden}
 end
 
 (* A debug functions to dump clauses to output in cnf format *)
@@ -950,7 +950,7 @@ local
           clause
       end
 
-  fun moveToMatchingRightBracket [] seen = 
+  fun moveToMatchingRightBracket [] seen =
       let
          val _ = print("seen : " ^ (implode seen) ^ "\n")
       in
@@ -966,7 +966,7 @@ local
             moveToMatchingRightBracket xs (x::s)
         end
       else
-            moveToMatchingRightBracket cs (c::seen) 
+            moveToMatchingRightBracket cs (c::seen)
 
   fun removeNotBrackets [] seen = rev seen
    |  removeNotBrackets (c::cs) seen =
@@ -993,7 +993,7 @@ fun clauseToCNFstring cl =
     in
       if (String.isSubstring "sko" clause) then
           "cnf(id_" ^ name ^ ",negated_conjecture,(" ^ clause ^ ")).\n"
-       else 
+       else
            "cnf(id_" ^ name ^ ",axiom,(" ^ clause ^ ")).\n"
     end
 
@@ -1018,7 +1018,7 @@ fun dumpClauseListToFile activeCls waitingCls name =
        TextIO.closeOut fout
     end;
 
-fun dumpClauses active waiting fileName = 
+fun dumpClauses active waiting fileName =
    let
       val activeCls = Active.getAllClauses active
       fun getWaitingClauses waiting cls =
