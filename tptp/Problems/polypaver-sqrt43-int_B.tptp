@@ -16,7 +16,7 @@ fof(sqrt43, conjecture,
              R = (1+E1)*((1+E2)*(R + ((1+E3)*(X/R) + EA3)) + EA2)/2 + EA1
             )
             =>
-            (1+E1)*((1+E2)*(R + ((1+E3)*(X/R) + EA3)) + EA2)/2 + EA1 <= (1+4*2^(-5))*sqrt(X))
+            ((1+E1)*((1+E2)*(R + ((1+E3)*(X/R) + EA3)) + EA2)/2 + EA1 <= (1+4*2^(-5))*sqrt(X))
     )).
 
 include('Axioms/general.ax').
