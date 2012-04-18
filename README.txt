@@ -18,7 +18,14 @@ The Makefile for MetiTarski will probably require modification to work on your s
 
 AXIOM AND PROBLEM FILES
 
-Directory tptp contains axiom and problem files. The problem files use the
+Before preparing your own problems, please look at the many examples we supply.
+They will give you an impression of the sort of problem MetiTarski can solve.
+MetiTarski can include relevant axiom files automatically (using the
+option --autoInclude). Better results can be obtained if you select the axiom files
+yourself, permitting those that aren't strictly necessary. But this requires
+some experience and skill.
+
+Directory tptp contains many axiom and problem files. The problem files use the
 "include" directive to insert axioms relevant to the functions mentioned in
 those problems. Here is an example:
 
@@ -60,8 +67,13 @@ below are only for advanced users.
       A proof (if found) will be produced on the standard output.
 --time <integer>
       limits the processor time used in the proof attempt (default 600 seconds)
--t or --verbose <0..3>
-      specifies the degree of verbosity for the proof search (default 1)
+--autoInclude, --autoIncludeExtended, --autoIncludeSuperExtended
+      includes axiom files automatically
+      (with extended or extra extended accuracy, respectively)
+-t or --verbose <0..4>
+      specifies the degree of verbosity for the proof search
+      The default is 1, which displays information about CPU usage:
+      a "." for every 10 secs of Metis time; a "+" for every 10 secs of RCF time.
 --backtracking off/on (default on)
       switches backtracking on (which is the default) or off.
 --cases off

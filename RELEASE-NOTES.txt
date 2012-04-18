@@ -1,8 +1,9 @@
-* Additional problems (including PolyPaver benchmarks), and revisions to problems
+* Mathematica and Z3 can be used as external algebraic decision methods!
 
-* Mathematica can be used as external algebraic decision method
+* Automatic inclusion of axioms, using the options --autoInclude, --autoIncludeExtended, --autoIncludeSuperExtended
 
-* New parser (built using ML-YACC) with greatly improved error recovery. However, the syntax of cnf is now strictly enforced, so existing problems may need some additional parentheses.
+* Visual feedback of CPU usage. (This is now the default meaning of --verbose 1. Other
+  "verbosity levels" are one higher than before.)
 
 * function "log" (common logarithms) and axiom file log.ax
 
@@ -12,6 +13,12 @@
   (as probably missing parentheses after a quantifier).
 
 * New option --rerun on/off (Reruns unsuccessful proofs with more liberal search settings)
+
+* New parser (built using ML-YACC) with greatly improved error recovery. However, the syntax of cnf is now strictly enforced, so existing problems may need some additional parentheses.
+
+* Additional problems (including PolyPaver benchmarks), and revisions to problems
+
+* Numerous internal improvements, including stricter control on processor time used by the RCF decision procedure
 
 MetiTarski release 1.9 2011-08-05
 
