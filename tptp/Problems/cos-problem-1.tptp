@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : cos-problem-1.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Cosine Problem
 
 fof(cos_problem_1,conjecture, ! [X] : ((0 < X & X < 1/2) => cos(pi*X) > 1 - 2*X) ).

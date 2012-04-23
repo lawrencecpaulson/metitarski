@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : Nichols-Plot-Simple-Example-2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Nichols Plot Problem
 
 fof(nichols_plot_2,conjecture, ! [X] : (X = 0.776 => 55 + 8 * arctan((797*X^6 + 14382*X^4 + 755*X^2 - 3194) / (800*X^8 + 4803*X^6 + 12054*X^4 - 1597*X^2 + 55)) > 36) ).

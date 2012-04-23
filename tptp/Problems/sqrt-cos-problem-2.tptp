@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sqrt-cos-problem-2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Square Root Problem
 
 % 1406-step proof, 22s (12s QEPCAD)

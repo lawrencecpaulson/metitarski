@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-problem-2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %----  Exp inequality
 
 fof(exp_problem_2,conjecture, ! [X] : ((0 <= X & X <= 2) => exp(X) - (1+X/2)^2 <= exp(X) * X^2 / 2)).

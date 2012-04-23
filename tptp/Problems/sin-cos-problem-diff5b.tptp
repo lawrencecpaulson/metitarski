@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-cos-problem-diff5b.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine-Cosine Problem
 
 fof(sin_cos_problem_diff,conjecture, ![X] : (X != 0 => abs(sin(X)/X + 5*cos(X)/X^2 - 20*sin(X)/X^3 - 60*cos(X)/X^4 + 120*sin(X)/X^5 - (120*(1-cos(X)))/X^6) <= 1/6)).

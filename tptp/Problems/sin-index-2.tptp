@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-index-2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine Problem
 
 fof(sin_index,conjecture, ! [X] : ((0 < X & X < 4) => abs(sin(X)^2) <= 0.0075 + abs(sin(X)))).

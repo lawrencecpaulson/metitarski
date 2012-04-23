@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : ground-problem-20.tptp
+% Syntax   : Number of Skolem constants	:    0
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Ground Problem
 
 fof(ground_problem_20,conjecture, sqrt(2) * ln (sqrt(2)) < 1/2 ).

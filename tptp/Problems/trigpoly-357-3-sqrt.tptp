@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : trigpoly-357-3-sqrt.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Trigonometric Polynomials
 
 fof(trig_poly_357,conjecture, (abs(X) < 4.5) => abs(- sin(X) + sin(2*X)/2 - sin(3*X)/3) <= sqrt(2) * abs(X)).

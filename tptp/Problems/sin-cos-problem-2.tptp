@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-cos-problem-2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine-Cosine (Tan) Problem
 
 fof(sin_cos_problem_2,conjecture, ![X] : ((0 <= X & X < 3.14159/2) => X <= sin(X)/cos(X)) ).

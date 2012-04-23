@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-lower-18.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %----  Exp Lower Bound Problem
 
 fof(exp_lower_bound_problem_18,conjecture, ! [X] : (4 < X => (X^4+4*X^3+12*X^2+24*X+24)/6*(4-X) <= exp(X))).

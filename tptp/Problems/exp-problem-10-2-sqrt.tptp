@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-problem-10-2-sqrt.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %----  Exp inequality
 
 fof(exp_problem_10_2,conjecture, ! [X] : (2 <= X => exp (1/sqrt(X-1)) - 2 * exp (1/sqrt(X)) + exp (1/sqrt(X+1)) > 0)).

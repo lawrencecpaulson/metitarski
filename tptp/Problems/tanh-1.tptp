@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : tanh-1.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- tanh problem
 
 fof(tanh_1,conjecture, ! [X] : abs(tanh(X)) <= abs(X) ).

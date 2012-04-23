@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-nest-exp-twovars-weak1.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 fof(log_nest_exp_twovars,conjecture, ! [X,Y] : ((0 < X & Y < 2) => Y <= ln(X + 1 + exp(Y)))).
 
 % Source: LCP. 2011-05-03: reduced padding from 10 to 1.5.

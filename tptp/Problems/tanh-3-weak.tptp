@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : tanh-3-weak.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- tanh problem
 
 fof(tanh_3,conjecture, ! [X] : ( (0 <= X & X <= 2.1) => tanh(-2*X) <= -tanh(X)) ).

@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-nest-exp-upper1.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 fof(log_nest_exp_upper1,conjecture, ! [X] : ((0 < X & X < 1.6) => ln(exp(X) - 1) < X)).
 
 % Source: LCP.

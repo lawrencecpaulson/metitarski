@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : trigpoly-3514-2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Trigonometric Polynomials
 
 fof(trig_poly_3514,conjecture, (-pi < X & X < pi) => 2*abs(sin(X)) + abs(sin(2*X)) <= 9/pi).

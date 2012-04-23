@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-upper-27-weak.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Log Problem (needs upper & lower bounds)
 
 fof(log_upper_bound_problem_27,conjecture, ! [X,Y] : ((0 < X & X < 8 & Y^2 = 1 + X^2 & 0 < Y) => ln(1+Y) < 1/X + ln(X)) ).

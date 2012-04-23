@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : X2-exp6.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Exists Problem (related to X2-exp5)
 
 fof(exists1,conjecture, ! [Y] : ? [X] : exp(X)*Y > exp(X*Y)).

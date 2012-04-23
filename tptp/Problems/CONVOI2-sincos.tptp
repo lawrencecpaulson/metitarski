@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : CONVOI2-sincos.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 % A linear collision avoidance example in two variables
 % Claimed to be from Anuj Puri, Pravin Varaiya. Driving safely in smart cars. American Control Conference (1995).
 % Cited by Gulwani and Tiwari, Constraint-based Approach for Analysis of Hybrid Systems, CAV 2008

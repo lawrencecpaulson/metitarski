@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-fun-ineq-e-weak.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 % formerly two-variable-problem-4-weak.tptp
 
 fof(lfi_e,conjecture, ! [X,Y] : ((0 < X & X < 12) => X * Y <= 1/5 + X * ln(X) + exp(Y-1))).

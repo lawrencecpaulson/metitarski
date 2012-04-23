@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-error-analysis-Intel-1.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine Error Analysis
 %Supplied by John Harrison, 31 August 2009
 %Requires high precision Taylor series (of degree 21 or 23)

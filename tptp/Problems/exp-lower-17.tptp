@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-lower-17.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %----  Exp Lower Bound Problem
 
 fof(exp_lower_bound_problem_17,conjecture, ! [X] : (3 < X => (X^3+3*X^2+6*X+6)/2*(3-X) <= exp(X))).

@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-cos-346-a-sqrt.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine-Cosine Problem
 
 fof(sin_cos_problem_346a,conjecture, ![X] : ((0 < X & X <= 4) => sin(X)/X > cos(X/sqrt(3)))).

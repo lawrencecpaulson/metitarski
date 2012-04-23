@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : cbrt-problem-4.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Cube Root Problem
 
 fof(cbrt_problem_4,conjecture, ![X] : (0 < X => cbrt(2*X) < 2*cbrt(X)) ).

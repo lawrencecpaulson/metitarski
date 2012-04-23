@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : Nichols-Plot-Inverted-Pendulum-Meets-1-4.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Analysis of an Inverted Pendulum that Meets its Requirements
 
 fof('Nichols_Plot_Inverted_Pendulum_Meets_1_4',conjecture, ! [X] : (X : (=157/128, 129/32=) => arctan((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) : (= -5*10^-4, pi/4 + 2*10^-4 =))).

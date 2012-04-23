@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : ground-problem-17.tptp
+% Syntax   : Number of Skolem constants	:    0
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Ground Problem
 
 fof(ground_problem_17,conjecture, 2 > 2 / ((ln(2))^2 * exp(1))  ).

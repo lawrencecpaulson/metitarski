@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : cosec-problem-1b.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Cosec Problem
 
 fof(cosec_problem_1b,conjecture, ! [X] : ((abs(X) < pi/2 & X != 0) => 1/(X+pi)^2 + 1/X^2 + 1/(X-pi)^2 < 1/sin(X)^2) ).

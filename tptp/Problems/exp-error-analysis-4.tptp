@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-error-analysis-4.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Exp Error Analysis
 
 fof(exp_error_analysis_4,conjecture, ! [X] : (abs(X) <= 1 => abs(exp(X) - (0.55404091 * X^2 + 1.13018381 * X + 0.98903973)) <= 0.0472)).

@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-upper-3.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %----  Exp Upper Bound Problem
 
 fof(exp_upper_bound_problem_3,conjecture, ! [X] : ((0 <= X & X <= 1.79) => exp(X) <= 1 + X + X^2)).

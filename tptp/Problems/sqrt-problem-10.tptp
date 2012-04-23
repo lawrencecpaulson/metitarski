@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sqrt-problem-10.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Square Root Problem
 
 fof(sqrt_problem_10,conjecture, ! [X] : (0 < X => 1 + X/2 - X^2/8 < sqrt(1+X))).

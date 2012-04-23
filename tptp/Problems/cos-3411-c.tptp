@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : cos-3411-c.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 fof(cos_problem_3411,conjecture, ![A] : ((0 <= A & A < pi/2 - 10^-7) => 2*(cos(A) - sin(A))^2 <= 2*(cos(A) + sin(A))^2)).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic (3.4.11), page 237

@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : cos-problem-5-sqrt.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Cosine Problem
 
 fof(cos_problem_5,conjecture, ! [X] : ((sqrt(3) < X) => (X+1) * cos(pi/(X+1)) - X * cos(pi/X) > 1) ).

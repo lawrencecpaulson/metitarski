@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : trigpoly-3510-2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Trigonometric Polynomials
 
 fof(trig_poly_3510,conjecture, abs(X) < 3.14159 => (sin(X) - sin(2*X)/2) < 2 / cos(X/2)).

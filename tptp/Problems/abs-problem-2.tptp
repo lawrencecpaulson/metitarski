@@ -1,11 +1,11 @@
-%---- Absolute Value Problem
-
+%--------------------------------------------------------------------------
+% File     : abs-problem-2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   : Jeremy Avigad's lemma abs_ln_one_plus_x_minus_x_bound in Ln.thy
+%            |x| <= 1/2 ==> |ln (1+x) - x| <= 2 x^2
+% Comments :
+%--------------------------------------------------------------------------
 fof(abs_problem_2,conjecture, ! [X] : ((abs(X) <= 1/2) => abs(ln(1+X) - X) <= 2*X^2) ).
-
-% Source: Ln.thy
-% Author: Jeremy Avigad
-% lemma: abs_ln_one_plus_x_minus_x_bound:
-% |x| <= 1/2 ==> |ln (1+x) - x| <= 2 x^2
 
 include('Axioms/general.ax').
 include('Axioms/ln-lower.ax').

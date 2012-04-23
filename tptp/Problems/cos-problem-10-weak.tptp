@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : cos-problem-10-weak.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Cosine Problem
 
 fof(cos_problem_10,conjecture, ! [X] : (3.002 < X => (cos (pi/(X+1))^2) <= cos (pi/X)) ).

@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sqrt-1mcosq-4.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Derived from sin-problem-4
 
 % QEPCAD struggles and eventually dies if we include pi in the argument of the cosine function.

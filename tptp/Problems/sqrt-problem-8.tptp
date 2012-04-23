@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sqrt-problem-8.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Square Root Problem
 
 fof(sqrt_problem_8,conjecture, ! [X] : (abs(X) < 1 => abs(sqrt(1+X) - (1 + X/2 - X^2/8)) <= (abs(X))^3 / 2)).

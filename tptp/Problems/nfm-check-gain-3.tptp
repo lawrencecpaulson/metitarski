@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : nfm-check-gain-3.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 % Checking Upper Possible Entry Point (MAPLE)
 % Maple Solves for 6dB at 0.4960689346 = 51928/104679
 

@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : cosh-3612b-weak.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 fof(cosh_3612, conjecture, (0 < X & X < 2.5) => (3 + X^2/10)*sinh(X) / (2 + cosh(X) + X^2/10) + 10^-2 > X ).
 
 % Analytic Inequalities, D.S.Mitrinovic, 3.6.12, page 270.

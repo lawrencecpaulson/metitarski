@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-cos-problem-diff1a.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine-Cosine Problem
 
 fof(sin_cos_problem_diff,conjecture, ![X] : (X != 0 => abs(cos(X)/X - sin(X)/X^2) < 1/2)).

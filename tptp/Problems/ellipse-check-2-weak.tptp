@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : ellipse-check-2-weak.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 % W. Denman, M. H. Zaki, S. Tahar and L. Rodrigues.
 % Towards Flight Control Verification using Automated Theorem Proving.
 % In M. Bobaruet al., editors, Nasa Formal Methods, Springer LNCS 6617 (2011), pages 89-100.

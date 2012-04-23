@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : two-variable-problem-7-weak.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Two Variable Problem
 
 fof(two_variable_problem_7,conjecture, ! [X,Y] : ((0 < Y & Y <= 5) => X*Y <= 1/8 + exp(X) + Y*(ln(Y) - 1))).

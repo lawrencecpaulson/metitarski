@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : atan-error-analysis-1.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Arctan Error Analysis
 
 fof(atan_error_analysis_1,conjecture, ! [X] : ((0 <= X & X <= 1) => abs (arctan(X) - (-0.00245220854 + X*(1.066294780 - X*0.2759921995))) <= 0.00246) ).

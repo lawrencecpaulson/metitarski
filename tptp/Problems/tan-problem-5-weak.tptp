@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : tan-problem-5-weak.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Tan Problem
 
 fof(tan_problem_5,conjecture, ![X] : ((0.4 < X & X < 1.4) => tan(X/2) <= sqrt(1 - cos(X))) ).

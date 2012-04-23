@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-lower-2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Log Lower Bound Problem
 
 fof(log_lower_bound_problem_2,conjecture, ! [X] : (1 <= X => - (X^2) + 3*X - 2 <= ln(X))).

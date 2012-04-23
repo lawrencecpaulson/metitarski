@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-cos-346-c.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 fof(sin_cos_problem_346c,conjecture, ![X] : ((0 <= X & X <= pi/2 - 10^-7) => cbrt(cos(X)) >= cos(X) / (1 - X^2/3) )).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic (3.4.6), page 236 

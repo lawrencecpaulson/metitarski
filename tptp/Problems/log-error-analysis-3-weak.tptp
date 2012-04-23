@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-error-analysis-3-weak.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Log Error Analysis
 
 fof(log_error_analysis_3,conjecture, ! [X] : ((0 <= X & X <= 0.32) => abs(ln (1+X) - (0.99949556 * X - 0.49190896 * X^2 + 0.28947478 * X^3 - 0.13606275 * X^4 + 0.03215845 * X^5)) <= 10^-5)).

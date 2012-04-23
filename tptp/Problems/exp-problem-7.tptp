@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-problem-7.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %----  Exp inequality
 
 fof(exp_problem_7,conjecture, ! [X] : (0 < X => exp(X) < 1 + X * exp(X))).

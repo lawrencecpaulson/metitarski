@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-cos-346-b-weak.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine-Cosine Problem
 
 fof(sin_cos_problem_346b,conjecture, ![X] : ((0 < X & X < pi/2 - 10^-7) => 10^-12 + cos(X/1.73205) >= cbrt(cos(X)) )).

@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : cos-3411-b-weak.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 fof(cos_problem_3411,conjecture, ![A,T] : ((0.1 < A & A < 1.4 & 0 < T & T < 1.4) => 2*(cos(A) - sin(A))^2 <= (cos(A+T) + sin(A+T))^2 + 2.05 )).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic (3.4.10), page 237

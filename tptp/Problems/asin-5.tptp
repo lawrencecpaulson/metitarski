@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : asin-5.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Arcsin Problem
 
 fof(asin_5,conjecture, ! [X] : ((0 < X & X < 0.59) => (6*(sqrt(1+X) - sqrt(1-X)))/(4 + sqrt(1+X) + sqrt(1-X)) < arcsin(X) )).

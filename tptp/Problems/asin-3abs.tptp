@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : asin-3abs.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Arcsin Problem
 
 fof(asin_3,conjecture, ! [X] : ((abs(pi*(X*(1-X))) <= 1) => arcsin(pi*(X*(1-X))) <= pi*X )).

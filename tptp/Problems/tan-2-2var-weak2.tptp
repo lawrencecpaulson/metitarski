@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : tan-2-2var-weak2.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- tan problem in two variables
 
 fof(tan_2_2v,conjecture, ! [X,Y] : ((0 < X & X < 1 & 0 < Y & Y < 1) => tan(X)*tan(Y) <= 0.25 + tan(1)*tan(X*Y)) ).

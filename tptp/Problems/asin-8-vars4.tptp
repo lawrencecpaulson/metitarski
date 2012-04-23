@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : asin-8-vars4.tptp
+% Syntax   : Number of Skolem constants	:    4
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Arcsin Problem
 
 fof(asin_8,conjecture, ! [X,S2,SP,SM] : ((0 < X & X < 1 & 0 < S2 & S2^2 = 2 & 0 < SP & SP^2 = 1+X & 0 < SM & SM^2 = 1-X) => arcsin(X) <= 0.05 + 3.15*(S2 + 1/2)*(SP - SM) / (4 + SP + SM) )).

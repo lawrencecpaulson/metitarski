@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : atan-problem-2-sqrt-weakT2.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Inverse Tangent Problem
 
 fof(atan_problem_2,conjecture, ! [A,B] : ((0 < A & A < B & B < 2) => 0.5 + (arctan(B/2) - arctan(A/2))/2 >= (B-A) / sqrt((A^2 + 4)*(B^2 + 4))) ).

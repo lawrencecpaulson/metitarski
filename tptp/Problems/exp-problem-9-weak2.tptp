@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-problem-9-weak2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %----  Exp inequality
 
 fof(exp_problem_9,conjecture, ! [X] : ((0 < X & X < 50) => (1 - exp(-2*X)) / (2*X*(1 - 2*exp(-X) + exp(-2*X))) - 1/(X^2) <= 1/12)).

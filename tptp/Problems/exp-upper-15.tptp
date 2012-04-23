@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-upper-15.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %----  Exp Upper Bound Problem
 
 fof(exp_upper_bound_problem_15,conjecture, ! [X] : ((-2 < X & X < 2) => exp(X) <= (4+X)^4 / (4^3 * (4-X^2)))).

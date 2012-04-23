@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-log-nest.tptp
+% Syntax   : Number of Skolem constants	:    0
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Exp-Log Ground Problem
 
 fof(exp_log_nest,conjecture, 8.75 < exp(2*ln(3)) ).

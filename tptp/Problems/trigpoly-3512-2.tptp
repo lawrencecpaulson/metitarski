@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : trigpoly-3512-2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Trigonometric Polynomials
 
 fof(trig_poly_3512,conjecture, (0 < X & X < pi) => (cos(X) + cos(2*X)/2) <= - ln(sin(X/2)) + (pi - X) / 2).

@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : asin-8-sqrt3.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Arcsin Problem
 
 fof(asin_8,conjecture, ! [X] : ((0 < X & X < 1) => arcsin(X) <= 0.05 + 3.1416*(1.415 + 1/2)*(sqrt(1+X) - sqrt(1-X)) / (4 + sqrt(1+X) + sqrt(1-X)) )).

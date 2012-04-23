@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-cos-2var1.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine-Cosine Problem
 
 fof(sin_cos_2var1,conjecture, ! [X,Y] : ((0 < X & 0 < Y & X+Y < 2) => sin(X-Y) <= 2*sin(X)*cos(Y)) ).

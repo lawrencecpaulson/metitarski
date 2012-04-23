@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : Nichols-Plot-Disk-Drive-Meets-2-7.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Analysis of a Disk Drive Reader that Meets its Requirements
 
 fof('Nichols_Plot_Disk_Drive_Meets_2_7', conjecture, ! [X] : (X = 9745/512 => (20/ln(10) * ln((28*130)*10^10 / sqrt(9*X^10 + 3.09*10^8*X^8 + 1.03*10^16*X^6 + 10^22*X^4 + 4*10^24*X^2)) < ((12/pi)*(-pi - arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000)))) + 6)) ) ).

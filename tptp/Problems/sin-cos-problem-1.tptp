@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-cos-problem-1.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine-Cosine Problem
 
 fof(sin_cos_problem_1,conjecture, ! [X] : ((0 < X & X <= pi) => cos (X) <= sin (X) / X)).

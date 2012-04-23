@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : X1-tan.tptp
+% Syntax   : Number of Skolem constants	:    0
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Exists Problem
 
 % The maximum numerical value of the tangent lower bound is 6.518249 * 10^5

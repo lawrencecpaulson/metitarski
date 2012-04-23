@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sqrt-problem-13-sqrt1.tptp
+% Syntax   : Number of Skolem constants	:    3
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sqrt Problem
 
 fof(sqrt_13,conjecture, ! [X,SM,SS] : ((0 < X & X < 1 & 0 <= SM & SM^2 = 1-X & 0 <= SS & SS^2 = 1-X^2) => (1.414 + 1/2)*(sqrt(1+X) - SM) / (4 + sqrt(1+X) + SM) < X/(2+SS) )).

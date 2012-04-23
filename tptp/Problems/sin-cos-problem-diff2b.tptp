@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-cos-problem-diff2b.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine-Cosine Problem
 
 fof(sin_cos_problem_diff,conjecture, ![X] : (X != 0 => abs(cos(X)/X - 2*sin(X)/X^2 + (2*(1-cos(X)))/X^3) <= 1/3)).

@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : Chua-2-VC1-L.tptp
+% Syntax   : Number of Skolem constants	:    3
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %This problem is a rare example where replacing sine and cosine by new variables fails. 
 %The expression is supposed to be positive but it can actually reach -0.991! 
 %     (The worst case is when C = -0.707 and S = 0.707.)

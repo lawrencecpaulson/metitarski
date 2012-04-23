@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : ground-problem-2.tptp
+% Syntax   : Number of Skolem constants	:    0
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Ground Problem
 
 fof(ground_problem_2,conjecture, exp(1) < 4).

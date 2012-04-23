@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-problem-4-weak.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine Problem
 
 fof(sin_problem_4,conjecture, ! [X] : ((0 < X & X < 0.9995) => pi <= sin (pi*X) / (X*(1-X)))).

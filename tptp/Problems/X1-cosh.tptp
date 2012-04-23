@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : X1-cosh.tptp
+% Syntax   : Number of Skolem constants	:    0
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Exists Problem
 
 fof(exists2,conjecture, ? [X] : cosh(X) > 2000000).

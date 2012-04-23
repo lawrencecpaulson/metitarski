@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : cos-problem-3.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Cosine Problem
 
 fof(cos_problem_3,conjecture, ! [X] : (abs(X) < 1 => abs(cos(X)) <= 1) ).

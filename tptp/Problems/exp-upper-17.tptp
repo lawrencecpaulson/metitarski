@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-upper-17.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %----  Exp Upper Bound Problem
 
 fof(exp_upper_bound_problem_17,conjecture, ! [X] : ((-4 < X & X < 4) => exp(X) <= (16+X)^16 / (16^15 * (16-X^2)))).

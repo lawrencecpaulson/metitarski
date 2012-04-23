@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sqrt-circles-2.tptp
+% Syntax   : Number of Skolem constants	:    3
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 fof(sqrt_circles_2,conjecture, ! [X,Y,D] : ((D >= 0 & sqrt(X^2 + (Y-1)^2) <= 1) => sqrt(X^2 + (Y-(D+1))^2) <= D+1)).
 
 % Based on Example 1 of

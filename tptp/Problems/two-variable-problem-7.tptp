@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : two-variable-problem-7.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Two Variable Problem
 
 fof(two_variable_problem_7,conjecture, ! [X,Y] : (0 < Y => X*Y <= exp(X) + Y*(ln(Y) - 1))).

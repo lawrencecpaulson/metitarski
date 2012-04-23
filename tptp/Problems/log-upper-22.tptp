@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-upper-22.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Log Upper Bound Problem
 
 fof(log_upper_bound_problem_22,conjecture, ! [X,Y] : ((0 < X & X <= 2250 & 0 <= Y & Y^2 = X) => ln(X) <= 2*(Y-1)) ).

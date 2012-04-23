@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : tan-problem-1.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Tan Problem
 
 fof(tan_problem_1,conjecture, ![X] : ((0 <= X & X < pi/2) => 1-cos(X) <= tan(X/2)) ).

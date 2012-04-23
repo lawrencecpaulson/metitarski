@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : X1-ln.tptp
+% Syntax   : Number of Skolem constants	:    0
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Exists Problem
 
 fof(exists1_ln,conjecture, ? [X] : ln(X) > 4).

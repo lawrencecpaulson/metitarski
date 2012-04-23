@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : tan-3428a.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Tan Problem
 
 fof(tan_problem_3428,conjecture, (0 < X & X < pi/4) => tan(X) - (tan(X)^3)/3 < X).

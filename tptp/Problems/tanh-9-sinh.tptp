@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : tanh-9-sinh.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- tanh Problem
 
 fof(tanh_9,conjecture, ! [X] : abs((1 - tanh(X)^2)*sinh(X)*cosh(X)) <= 1 ).

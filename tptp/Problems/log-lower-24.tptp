@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-lower-24.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Log Lower Bound Problem
 
 fof(log_lower_bound_problem_24,conjecture, ! [X] : (0 < X =>  X + X^2/2 - X^3/6 < (1+X)*ln(1+X))).

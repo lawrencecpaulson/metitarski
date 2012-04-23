@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-upper-20.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Actually requires both upper AND lower bounds, because X-1 crosses zero.
 
 fof(log_upper_bound_problem_20,conjecture, ! [X,Y] : ((0.0057 < X & X != 1 & X < 176.74 & Y^3 = X) => ln(X)/(X-1) <= (1+Y) / (X+Y)) ).

@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : cot-error-analysis-Intel-1.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Cotan Error Analysis
 %Supplied by John Harrison, 2 September 2009
 %Requires high precision Taylor series

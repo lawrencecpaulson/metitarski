@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-hyperbolic-2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 fof(exp_hyp, conjecture, 0 < X => (3 + X^2/10)*((exp(X)-exp(-X))/2) / (2 + ((exp(X)+exp(-X))/2) + X^2/10) > X ).
 
 % Analytic Inequalities, D.S.Mitrinovic, 3.6.12, page 270.

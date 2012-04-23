@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : Chua-1-VC1-U-sincos.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %Chua Circuit -- Example from W Denman et al., 
 %  Formal Verification of Analog Designs using MetiTarski. FMCAD (2009), 93–100.
 

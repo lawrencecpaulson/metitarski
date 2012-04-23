@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : Nichols-Plot-Inverted-Pendulum-Meets-1-2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Analysis of an Inverted Pendulum that Meets its Requirements
 
 fof('Nichols_Plot_Inverted_Pendulum_Meets_1_2', conjecture,

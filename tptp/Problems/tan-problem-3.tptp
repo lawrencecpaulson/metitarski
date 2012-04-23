@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : tan-problem-3.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Tan Problem
 
 fof(tan_problem_3,conjecture, ![X] : ((0 < X & X < pi/2) => X / (pi-2*X) <= pi/4 * tan(X)) ).

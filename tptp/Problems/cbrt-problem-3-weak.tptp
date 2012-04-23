@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : cbrt-problem-3-weak.tptp
+% Syntax   : Number of Skolem constants	:    3
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Cube Root Problem (3 variables)
 % 2011-10-13: Extended ranges of variables. Requires Mathematica.
 % SLOW: 240s = 3 (Metis) + 237 (RCF)

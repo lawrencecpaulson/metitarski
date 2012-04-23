@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : cbrt-problem-4-weak-2var.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Cube Root Problem
 
 fof(cbrt_problem_4,conjecture, ![X,Y] : ((0.005 < X & X < 360 & 0 <= Y & Y^3 = 2*X) => Y < 2*cbrt(X)) ).

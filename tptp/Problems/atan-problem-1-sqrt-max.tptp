@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : atan-problem-1-sqrt-max.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Inverse Tangent Problem
 
 fof(atan_problem_1,conjecture, ! [X] : (0 < X => 0.203 + arctan(X) > 8*sqrt(3)*X/(3*sqrt(3) + max(8.6, 8.9*X)) )).

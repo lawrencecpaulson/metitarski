@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : atan-problem-2-weakestT.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Inverse Tangent Problem
 
 fof(atan_problem_2,conjecture, ! [X,S] : ((0 < X & 0 <= S & S^2 = (X^2+1)*(4*X^2+1)) => 10^-5 + arctan(2*X) - arctan(X) > X/S) ).

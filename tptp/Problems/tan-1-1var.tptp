@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : tan-1-1var.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- tan problem in two variables [simplified to one!]
 
 fof(tan_1_1v,conjecture, ! [X] : ((0 < X & X < 1.25) => tan(X)*tan(X) <= tan(1)*tan(X*X)) ).

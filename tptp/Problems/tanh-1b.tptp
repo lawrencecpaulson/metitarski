@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : tanh-1b.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- tanh problem
 
 fof(tanh_1b,conjecture, ! [X] : tanh(X)^2 <= X^2 ).

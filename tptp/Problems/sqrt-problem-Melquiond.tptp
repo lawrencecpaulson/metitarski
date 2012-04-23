@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sqrt-problem-Melquiond.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Square Root Problem
 % Guillaume Melquiond, Proving Bounds on Real-Valued Functions with Computations, IJCAR 2008, 2-17.
 

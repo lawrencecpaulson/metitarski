@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-nest-exp-twovars.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 fof(log_nest_exp_twovars,conjecture, ! [X,Y] : ((0 < X & -10 < Y & Y < 2) => Y <= ln(X + exp(Y)))).
 
 % Source: LCP. NOT PROVABLE because exp(Y) is not known exactly.

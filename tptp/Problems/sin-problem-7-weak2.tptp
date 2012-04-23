@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-problem-7-weak2.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine Problem
 
 fof(sin_problem_7,conjecture, ! [X,A] : ((0 < X & X < A & A < pi/2) => X/A <= 0.0005 + sin(X) / sin(A) )).

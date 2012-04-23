@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : Integrator.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 % From R. Narayanan et al. 
 %  Formal Verification of Analog Circuits in the Presence of Noise and Process Variation. 
 %  In: DATE 2010: Design, Automation and Test in Europe, 1309-1312.

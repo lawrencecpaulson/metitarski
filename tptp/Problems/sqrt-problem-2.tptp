@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sqrt-problem-2.tptp
+% Syntax   : Number of Skolem constants	:    0
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Square Root Problem
 
 fof(sqrt_problem_2,conjecture, sqrt(2) + sqrt(3) <= 3.15).

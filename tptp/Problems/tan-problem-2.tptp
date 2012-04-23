@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : tan-problem-2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Tan Problem
 
 fof(tan_problem_2,conjecture, ![X] : ((0 <= X & X < 3.14159/2) => X <= tan(X)) ).

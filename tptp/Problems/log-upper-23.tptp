@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-upper-23.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Log Upper Bound Problem
 
 fof(log_upper_bound_problem_23,conjecture, ! [X,Y] : ((0 < X & X <= 1500 & Y^3 = X) => ln(X) <= 3*(Y-1)) ).

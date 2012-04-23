@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : trigpoly-3514-4.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Trigonometric Polynomials
 
 fof(trig_poly_3514,conjecture, (-1 < X & X < 1) => 4*abs(sin(X)) + 3*abs(sin(2*X)) + 2*abs(sin(3*X)) + abs(sin(4*X)) <= 25/pi).

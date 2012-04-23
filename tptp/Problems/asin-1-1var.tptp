@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : asin-1-1var.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Arcsin Problem
 
 fof(asin_1,conjecture, ! [X] : ((0 <= X & X < 1) => arcsin(X)*(pi/6) >= arcsin(X/2)/2) ).

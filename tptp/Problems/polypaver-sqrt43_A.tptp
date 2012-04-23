@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : polypaver-sqrt43_A.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 % Source: Jan Duracz and Michal Konecny
 
 fof(sqrt43, conjecture, 

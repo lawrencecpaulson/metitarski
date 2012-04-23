@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-upper-28.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Actually requires both upper AND lower bounds, because ln(X) crosses zero.
 
 fof(log_upper_bound_problem_28,conjecture, ! [X] : (0 < X => X*ln(X)*ln(X) <= (X-1)^2) ).

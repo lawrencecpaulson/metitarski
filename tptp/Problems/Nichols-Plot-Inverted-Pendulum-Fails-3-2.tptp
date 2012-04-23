@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : Nichols-Plot-Inverted-Pendulum-Fails-3-2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Analysis of an Inverted Pendulum that Fails to Meet its Requirements
 
 fof('Nichols_Plot_Inverted_Pendulum_Fails_3_2', conjecture, ! [X] : (X = 103/512 => -3*pi/4  < - arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660)) )).

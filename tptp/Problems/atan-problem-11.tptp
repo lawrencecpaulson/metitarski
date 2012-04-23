@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : atan-problem-11.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Inverse Tangent Problem
 
 fof(atan_problem_11,conjecture, ! [X,Y] : ((0 <= X & X <= 1 & 0 <= Y & Y^2 = 1+X^2) => arctan(X) <= 3.04*X/(1+2*Y)) ).

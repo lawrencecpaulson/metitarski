@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : Nichols-Plot-Disk-Drive-Meets-3-2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Analysis of an Inverted Pendulum that Meets its Requirements
 
 fof('Nichols_Plot_Disk_Drive_Meets_3_2', conjecture, ! [X] : ((0 < X & X <= 1347/128) => (28*130)*10^10 / sqrt(9*X^10 + 3.09*10^8*X^8 + 1.03*10^16*X^6 + 10^22*X^4 + 4*10^24*X^2) >= 1.41)).

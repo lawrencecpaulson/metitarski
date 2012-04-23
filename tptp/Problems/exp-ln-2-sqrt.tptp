@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-ln-2-sqrt.tptp
+% Syntax   : Number of Skolem constants	:    0
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 fof(exp_ln,conjecture, exp(ln(2) * sqrt(2)) < exp(1) ).
 % VERY DIFFICULT due to nested functions, but probably not impossible.
 

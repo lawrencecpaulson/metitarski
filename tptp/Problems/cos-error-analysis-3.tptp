@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : cos-error-analysis-3.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Cos Error Analysis
 
 fof(cos_error_analysis_3,conjecture, ! [X] : (abs(X) <= 1/32 => abs(cos(X) - 1 + 0.49999999999999576 * X^2 - 0.041666666640330 * X^4 + 0.0013888423656 * X^6) <= 0.21 * 10^-18) ).

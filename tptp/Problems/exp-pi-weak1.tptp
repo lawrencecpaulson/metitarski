@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-pi-weak1.tptp
+% Syntax   : Number of Skolem constants	:    0
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 fof(exp_pi,conjecture, 23.5 > exp(ln(pi) * 2.718) ).
 % SLOW, Processor time: 126s = 122 (Metis) + 4 (RCF) [2011-12-16]
 

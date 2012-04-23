@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-lower-13.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 % Exp Lower Bound Problem
 
 fof(exp_lower_bound_problem_13,conjecture, ! [X,Y] : ((0 <= X & 0 <= Y & Y^2 = 4+X^2) => (2 + X^2 + X*Y) / 2 <= exp(X))).

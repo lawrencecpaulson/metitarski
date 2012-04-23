@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : CONVOI.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 % A linear collision avoidance example
 % 2011-04-14: the upper bound on X was unnecessary!
 

@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-upper-25-weak.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Log Upper Bound Problem
 
 fof(log_upper_bound_problem_25,conjecture, ! [X] : (0 < X => ln(X) <= 1.04*10^-5 + X/exp(1)) ).

@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-cos-problem-diff4a.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine-Cosine Problem
 
 fof(sin_cos_problem_diff,conjecture, ![X] : (X != 0 => abs(sin(X)/X + 4*cos(X)/X^2 - 12*sin(X)/X^3 - 24*cos(X)/X^4 + 24*sin(X)/X^5) <= 1/5)).

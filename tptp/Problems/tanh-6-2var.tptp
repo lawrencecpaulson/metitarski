@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : tanh-6-2var.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- tanh problem in two variables
 
 fof(tanh_6_2v,conjecture, ! [X,Y] : ((0 < X & 0 < Y) => tanh(X) + tanh(Y) <= sinh(X+Y)) ).

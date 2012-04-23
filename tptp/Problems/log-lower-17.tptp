@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-lower-17.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Log Lower Bound Problem
 
 fof(log_lower_bound_problem_17,conjecture, ! [X,Y] : ((-1 < X & X <= 0 & 0 <= Y & Y^2 = 1+X) => X/Y <= ln(1+X))).

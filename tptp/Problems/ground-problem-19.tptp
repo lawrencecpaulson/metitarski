@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : ground-problem-19.tptp
+% Syntax   : Number of Skolem constants	:    0
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Ground Problem
 
 fof(ground_problem_19,conjecture, exp(pi) > pow(pi, exp(1)) ).

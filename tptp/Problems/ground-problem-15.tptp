@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : ground-problem-15.tptp
+% Syntax   : Number of Skolem constants	:    0
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Ground Problem
 
 fof(ground_problem_15,conjecture, 1/4 < ln(1+1/3)).

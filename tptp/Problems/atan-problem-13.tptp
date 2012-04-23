@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : atan-problem-13.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Inverse Tangent Problem
 
 fof(atan_problem_13, conjecture,

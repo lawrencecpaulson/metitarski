@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : Colpitts-BJT-1-VC2+VC1.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- BJT Colpitts Oscillator
 % Source : Chaos in the Colpitts Oscillator, Michael Peter Kennedy
 %

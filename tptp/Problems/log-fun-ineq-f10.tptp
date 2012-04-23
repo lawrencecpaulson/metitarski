@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-fun-ineq-f10.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Logarithmic Function Inequalities.
 % (f) If a, x > 0 then ln(x) <= (a/e) * x ^ (1/a); the inequality is sharp when x = e^a.

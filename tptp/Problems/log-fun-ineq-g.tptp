@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-fun-ineq-g.tptp
+% Syntax   : Number of Skolem constants	:    3
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 % formerly two-variable-problem-8.tptp, but it involves three variables!
 
 fof(lfi_g,conjecture, ! [X,A,B] : ((0 < X & 0 < A & 0 < B) => ln(1+X/A) * ln(1+B/X) < B/A)).

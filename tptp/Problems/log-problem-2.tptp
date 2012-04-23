@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-problem-2.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Log Problem
 
 fof(log_problem_2,conjecture, ! [X] : (1 < X => ln(X) >= 0.61 + 2*ln(ln(X))) ).

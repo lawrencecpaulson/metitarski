@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : bottom-plate-mixer.tptp
+% Syntax   : Number of Skolem constants	:    5
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sample and Hold Bottom-Plate Mixer Circuit
 %---- Author : Rajeev Narayanan (r_naraya@encs.concordia.ca)
 

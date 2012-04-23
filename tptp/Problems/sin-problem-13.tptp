@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-problem-13.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine Problem
 
 fof(sin_problem_13,conjecture, ! [X] : -X * (sin (X) - X) >= 0).

@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-344-2.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine Problem
 
 fof(sin_problem_344,conjecture, ! [X,Y] : ((0.1 < X & X < 3 & 0.1 < Y & Y < 3) => abs(sin(X+Y)) <= sin(X) + sin(Y))).

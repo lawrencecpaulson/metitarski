@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-upper-12.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %----  Exp Upper Bound Problem
 
 fof(exp_upper_bound_problem_12,conjecture, ! [X] : ((0 <= X & X < 3) => exp(X) <= (X^2 + 4*X + 6) / (6-2*X))).

@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-problem-10-3.tptp
+% Syntax   : Number of Skolem constants	:    4
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %----  Exp inequality
 
 fof(exp_problem_10_3,conjecture, ! [X,CM1,C,CP1] : ((2 < X & X < 10 & 0 < CM1 & CM1^3 = X-1 & 0 < C & C^3 = X & 0 < CP1 & CP1^3 = X+1) => exp (1/CM1) - 2 * exp (1/C) + exp (1/CP1) >= -0.1)).

@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : cos-problem-4.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Cosine Problem
 
 fof(cos_problem_4,conjecture, ! [X] : ((0 <= X & X <= pi) => cos(X) <= 1) ).

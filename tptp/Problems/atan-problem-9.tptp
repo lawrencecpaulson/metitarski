@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : atan-problem-9.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Inverse Tangent Problem
 
 fof(atan_problem_9,conjecture, ! [X] : (X > 0 => (X + 1/X) * arctan(X) > 1) ).

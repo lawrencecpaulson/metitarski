@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : exp-pi.tptp
+% Syntax   : Number of Skolem constants	:    0
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 fof(exp_pi,conjecture, exp(pi) + 1/2 > exp(ln(pi) * exp(1)) ).
 % VERY DIFFICULT
 

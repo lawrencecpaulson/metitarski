@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sqrt-cos-problem-1.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Square Root Problem
 
 % This formulation cannot be proved beyond pi/2 for some unknown reason.

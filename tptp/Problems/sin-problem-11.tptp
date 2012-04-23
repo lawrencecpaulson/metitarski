@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-problem-11.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine Problem
 
 fof(sin_problem_11,conjecture, ! [X] : (1 < X => 2*cos(1/X)/X^3 - sin(1/X)/X^4 > 0)).

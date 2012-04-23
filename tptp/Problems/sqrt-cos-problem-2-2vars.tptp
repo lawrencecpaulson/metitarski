@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sqrt-cos-problem-2-2vars.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Square Root Problem
 
 % should be valid from 0 to 2.2413

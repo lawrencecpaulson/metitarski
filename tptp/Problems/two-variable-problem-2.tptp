@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : two-variable-problem-2.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Two Variable Problem
 
 fof(two_variable_problem_2,conjecture, ! [X,Y] : ((0 < X & 0 < Y) => exp((X*Y)/(X+Y)) < exp(X))).

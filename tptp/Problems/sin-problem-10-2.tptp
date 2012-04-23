@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-problem-10-2.tptp
+% Syntax   : Number of Skolem constants	:    4
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine Problem
 
 fof(sin_problem_10_2,conjecture, ! [X,SM1,S,SP1] : ((1.4 < X & 0 <= SM1 & SM1^2 = X-1 & 0 <= S & S^2 = X & 0 <= SP1 & SP1^2 = X+1) => sin (1/SM1) - 2 * sin (1/S) + sin (1/SP1) > -0.02)).

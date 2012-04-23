@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sin-problem-10-3.tptp
+% Syntax   : Number of Skolem constants	:    4
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Sine Problem
 
 fof(sin_problem_10_3,conjecture, ! [X,CM1,C,CP1] : ((1.4 < X & 0 <= CM1 & CM1^3 = X-1 & 0 <= C & C^3 = X & 0 <= CP1 & CP1^3 = X+1) => sin (1/CM1) - 2 * sin (1/C) + sin (1/CP1) > -1/7)).

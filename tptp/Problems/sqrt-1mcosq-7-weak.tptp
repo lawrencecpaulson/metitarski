@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : sqrt-1mcosq-7-weak.tptp
+% Syntax   : Number of Skolem constants	:    2
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 fof(sqrt_1mcosq_7,conjecture, ! [X,Y] : ((2/3 < X & X < Y & Y < 1.57) => X/Y <= 1/2 + sqrt(1 - cos(X)^2) / sqrt(1 - cos(Y)^2) )).
 
 % Source   : Derived from sin-problem-7, simply via sin(X) = sqrt(1 - cos(X)^2).

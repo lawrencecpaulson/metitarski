@@ -1,3 +1,9 @@
+%--------------------------------------------------------------------------
+% File     : log-lower-14.tptp
+% Syntax   : Number of Skolem constants	:    1
+% Source   :
+% Comments :
+%--------------------------------------------------------------------------
 %---- Log Lower Bound Problem
 
 fof(log_lower_bound_problem_14,conjecture, ! [X] : (1/2 <= X => (11*X^3 + 3*X^2 - 12*X - 2) / (6*X^3 + 15*X^2 + 6*X) <= ln(X))).
