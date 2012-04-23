@@ -227,6 +227,7 @@ unlink $tmpfilename;
 if ($stdout) {
   printf "Proved %g problems out of %g or %2.0f percent\n",
     $nproved, $nproblems, 100 * $nproved / $nproblems;
+  print "Errors: $nerrs\n" if ($nerrs > 0);
 } else {
   print STDOUT "\nProved $nproved problems out of $nproblems\n";
   $sec = time - $BASETIME;
