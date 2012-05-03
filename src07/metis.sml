@@ -118,7 +118,7 @@ fun check_Z3_NONLIN_qe () =
 						  "point to Z3 nonlinear (nlsat) binary\n")
 			    | SOME s =>
                                 if OS.FileSys.isDir s then
-                                    print ("\n**** WARNING ****\nZ3_NONLIN must point to a binary file NOT a directory\n")
+                                    print ("\n**** WARNING ****\nZ3_NONLIN = "^ s ^" must point to a binary file NOT a directory\n")
                                  else if OS.FileSys.access (s,[OS.FileSys.A_EXEC]) then ()
                                      else 
                                    print ("\n**** WARNING ****\nNo executable access to Z3_NONLIN file : \n" ^ s) 
