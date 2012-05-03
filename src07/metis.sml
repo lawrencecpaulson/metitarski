@@ -1111,6 +1111,10 @@ in
      | Bug s =>
          (display_status filename Tptp.ErrorStatus;
           fail_cleanly ("BUG found in "^PROGRAM^" program:\n" ^ s^ "  file = " ^ filename ^ "\n"))
+     | OS.SysErr (msg,SOME e) => (display_status filename Tptp.ErrorStatus;
+           fail_cleanly ("\n===> SysErr Exception " ^ (OS.errorName e) ^ " raised: " ^ (OS.errorMsg e) ^ "\n"))
+     | OS.SysErr (msg,NONE) => (display_status filename Tptp.ErrorStatus;
+           fail_cleanly ("\n===> SysErr Exception " ^ msg ^ "\n"))
      | e => (display_status filename Tptp.ErrorStatus;
              fail_cleanly ("Exception " ^ exnName e ^ " raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename ^ "\n  " ^ string_of_exn e ^ "\n"))
 
@@ -1307,6 +1311,6 @@ in
   print ("Maximum weight in proof search: " ^ Int.toString (Real.floor (!Waiting.maxweight_used)) ^ "\n");
   exit {message = NONE, usage = false, success = success}
 end
-handle e => fail_cleanly ("Exception " ^ exnName e ^ " raised: " ^ string_of_exn e ^ "\n")
+handle e => fail_cleanly ("Exception " ^ exnName e ^ " raised: " ^ string_of_exn e ^ "\n");
 
 
