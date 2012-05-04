@@ -121,7 +121,7 @@ fun check_Z3_NONLIN_qe () =
                                     print ("\n**** WARNING ****\nZ3_NONLIN = "^ s ^" must point to a binary file NOT a directory\n")
                                  else if OS.FileSys.access (s,[OS.FileSys.A_EXEC]) then ()
                                      else 
-                                   print ("\n**** WARNING ****\nNo executable access to Z3_NONLIN file : \n" ^ s) 
+                                   print ("\n**** WARNING ****\nNo executable access to Z3_NONLIN file : \n" ^ s ^ "\n") 
                                    handle OS.SysErr (msg,SOME e) => print("\n**** Warning ****\nEncountered a SysErr when checking if Z3_NONLIN is executable\n"^
                                           "Exception : " ^ (OS.errorName e) ^ " " ^ (OS.errorMsg e) ^ "\n" )
         val _ = case OS.Process.getEnv "qe" of
