@@ -24,7 +24,7 @@ datatype adm_coop = EADM_ONLY | ICP_THEN_EADM | ICP_ONLY;
 
 datatype eadm = QEPCAD | MATHEMATICA | SMT_Z3;
 
-val strategy_id = ref NONE;
+val strategy_id = ref (SOME 1);
 
 fun set_strategy_id n = strategy_id := SOME n;
 
@@ -36,7 +36,7 @@ val adm_coop_setting = ref EADM_ONLY;
 
 val proj_order = ref true;
 
-val eadm = ref QEPCAD;
+val eadm = ref SMT_Z3;
 
 val extra_cpu_time = ref Time.zeroTime;
 

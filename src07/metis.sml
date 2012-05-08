@@ -114,27 +114,27 @@ val casesParam2 = ref 0
 fun check_Z3_NONLIN_qe () = 
     let
        val _ = case OS.Process.getEnv"Z3_NONLIN" of
-			      NONE => print ("\n**** WARNING *****\nEnvironment variable Z3_NONLIN is not set, it should  " ^
-						  "point to Z3 nonlinear (nlsat) binary\n")
-			    | SOME s =>
+		   NONE => print ("\n**** WARNING *****\nEnvironment variable Z3_NONLIN is not set, it should  " ^
+				  "point to Z3 nonlinear (nlsat) binary.\n")
+		 | SOME s =>
                                 if OS.FileSys.isDir s handle _ => false then
-                                    print ("\n**** WARNING ****\nZ3_NONLIN = "^ s ^" must point to a binary file NOT a directory\n")
+                                    print ("\n**** WARNING ****\nZ3_NONLIN = "^ s ^" must point to a binary file NOT a directory.\n")
                                  else if OS.FileSys.access (s,[OS.FileSys.A_EXEC]) then ()
                                      else 
                                    print ("\n**** WARNING ****\nNo executable access to Z3_NONLIN file : \n" ^ s ^ "\n") 
-                                   handle OS.SysErr (msg,SOME e) => print("\n**** Warning ****\nEncountered a SysErr when checking if Z3_NONLIN is executable\n"^
+                                   handle OS.SysErr (msg,SOME e) => print("\n**** WARNING ****\nEncountered a SysErr when checking if Z3_NONLIN is executable\n"^
                                           "Exception : " ^ (OS.errorName e) ^ " " ^ (OS.errorMsg e) ^ "\n" )
         val _ = case OS.Process.getEnv "qe" of
                      NONE => print ("\n**** WARNING ****\nEnvironment variable qe not set")
                    | SOME s => if (OS.FileSys.isDir s handle _ => false) then
                                      if OS.FileSys.access ((s^"/bin/qepcad"),[OS.FileSys.A_EXEC]) then ()
                                      else
-                                        print("\n**** Warning ****\nNo executable access to qepcad file :\n" ^
+                                        print("\n**** WARNING ****\nNo executable access to qepcad file :\n" ^
                                               s ^ "/bin/qepcad\n")
                                else
-                                  print("\n**** Warning ****\nEnvironment variable qe = "^s^
+                                  print("\n**** WARNING ****\nEnvironment variable qe = "^s^
                                    " must point to a directory.\n")
-                                   handle OS.SysErr (msg,SOME e) => print("\n**** Warning ****\nEncountered a SysErr when checking if qe is a directory\n"^
+                                   handle OS.SysErr (msg,SOME e) => print("\n**** WARNING ****\nEncountered a SysErr when checking if qe is a directory\n"^
                                           "Exception : " ^ (OS.errorName e) ^ " " ^ (OS.errorMsg e) ^ "\n" )
                                          
 
@@ -255,9 +255,13 @@ in
       description = "use Mathematica as EADM",
       processor = beginOpt endOpt (fn _  => RCF.set_eadm(RCF.MATHEMATICA))},
 (* ------- This enables SMT solver (Z3_nonlin) as the EADM -------- *)
-     {switches = ["--smt"], arguments = [],
-      description = "use SMT solver (Z3_nonlin) as EADM",
+     {switches = ["--z3"], arguments = [],
+      description = "use SMT solver Z3 (version >= 4.0) as EADM",
       processor = beginOpt endOpt (fn _  => RCF.set_eadm(RCF.SMT_Z3))},
+(* ------- This enables QepcadB as the EADM -------- *)
+     {switches = ["--qepcad"], arguments = [],
+      description = "use QepcadB as the EADM",
+      processor = beginOpt endOpt (fn _  => RCF.set_eadm(RCF.QEPCAD))},
 (* -------------- This enables ICP-based SAT search for RCF formulas------- *)
      {switches = ["--icp_sat"], arguments = [],
       description = "use ICP to search for RCF counter-example before refutation",
@@ -268,7 +272,7 @@ in
       processor = beginOpt endOpt (fn _  => RCF.check_univ_rcf_sat := true)},
 (* ----- Set RCF strategy ID ----- *)
      {switches = ["--strategy"], arguments = ["positive integer"],
-      description = "ID of RCF decision strategy",
+      description = "ID of RCF decision strategy (default: 1)",
       processor = intOpt (SOME 0, NONE) endOpt (fn k => RCF.set_strategy_id k)},
      {switches = ["--unsafe_divisors"], arguments = [],
       description = "don't verify that divisors are nonzero",
@@ -281,13 +285,15 @@ in
       processor = beginOpt endOpt (fn _ => (traceLevel := 0; QUIET := true))},
      {switches = ["--test"], arguments = [],
       description = "Skip the proof search for the input problems",
-      processor = beginOpt endOpt (fn _ => TEST := true)},
-     {switches = ["--ml_calibrate"], arguments = [],
+      processor = beginOpt endOpt (fn _ => TEST := true)}
+(* ----- Commenting out machine learning options as end-users shouldn't need them ----- *)
+(*     {switches = ["--ml_calibrate"], arguments = [],
       description = "Calibrate EADM initialisation CPU time for machine learning",
       processor = beginOpt endOpt (fn _ => (Calibrate.calibrate_eadms 50; TEST := true))},
      {switches = ["--ml_trace"], arguments = [],
       description = "Perform EADM strategy tracing for machine learning",
-      processor = beginOpt endOpt (fn _ => (RCF.trace_machine_learning := true))}];
+      processor = beginOpt endOpt (fn _ => (RCF.trace_machine_learning := true))}
+*)];
 end;
 
 (*LCP:  version numbering and date stamp*)
