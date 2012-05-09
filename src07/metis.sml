@@ -256,7 +256,7 @@ in
       processor = beginOpt endOpt (fn _  => RCF.set_eadm(RCF.MATHEMATICA))},
 (* ------- This enables SMT solver (Z3_nonlin) as the EADM -------- *)
      {switches = ["--z3"], arguments = [],
-      description = "use SMT solver Z3 (version >= 4.0) as EADM",
+      description = "use SMT solver Z3 (version>=4.0) as EADM, no model-sharing",
       processor = beginOpt endOpt (fn _  => RCF.set_eadm(RCF.SMT_Z3))},
 (* ------- This enables QepcadB as the EADM -------- *)
      {switches = ["--qepcad"], arguments = [],
@@ -272,7 +272,7 @@ in
       processor = beginOpt endOpt (fn _  => RCF.check_univ_rcf_sat := true)},
 (* ----- Set RCF strategy ID ----- *)
      {switches = ["--strategy"], arguments = ["positive integer"],
-      description = "ID of RCF decision strategy (default: 1)",
+      description = "ID of RCF strategy (default is 1: Z3(no_univ_factor) + model-sharing)",
       processor = intOpt (SOME 0, NONE) endOpt (fn k => RCF.set_strategy_id k)},
      {switches = ["--unsafe_divisors"], arguments = [],
       description = "don't verify that divisors are nonzero",

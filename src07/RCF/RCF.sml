@@ -82,11 +82,14 @@ fun set_adm_coop_method (x) =
      adm_coop_setting := x);
 
 fun set_eadm QEPCAD = (chatting 3 andalso chat "EADM := QepcadB.\n";
+		       strategy_id := NONE;
 		       eadm := QEPCAD)
   | set_eadm MATHEMATICA = (chatting 3 andalso chat "EADM := Mathematica.\n";
+			    strategy_id := NONE;
 			    eadm := MATHEMATICA)
   | set_eadm SMT_Z3 = (chatting 3 andalso chat "EADM := SMT (Z3-nonlinear).\n";
 		       SMT.use_model_history := false;
+		       strategy_id := NONE;
 		       eadm := SMT_Z3);
 
 fun icp_enabled () =
