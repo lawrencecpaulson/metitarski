@@ -954,7 +954,7 @@ fun warnOnMissingIncludes fx includes =
         (* list of includes. This may lead to duplication but this doesn't matter *)
         (* as duplicates are removed in function readIncludes.                    *)
         (* ---------------------------------------------------------------------- *)
-        val includes = if (!autoInclude) then (generatedIncludes (*@ includes *)) else includes
+        val includes = if (!autoInclude) then (generatedIncludes @ includes) else includes
         (* ---------------------------------------------- *)
 	(* end of code to automatically generate includes *)
         (* ---------------------------------------------- *)
