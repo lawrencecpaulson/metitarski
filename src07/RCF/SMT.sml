@@ -161,7 +161,7 @@ fun stream_strings_until_prefix is prefix_str acc =
 
 fun smt_writeln (s) =
     case smt_os() of
-	SOME os => TextIO.output (os, (s ^ "\n"))
+	SOME os => (TextIO.output (os, (s ^ "\n")); TextIO.flushOut os)
       | NONE => raise Useful.Error "No SMT process.";
 
 (* Z3 config string for creating models *)
