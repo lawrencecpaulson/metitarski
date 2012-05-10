@@ -158,10 +158,10 @@ fun stream_strings_until_prefix is prefix_str acc =
 			 else stream_strings_until_prefix is prefix_str (line :: acc)))
       | NONE => raise Useful.Error "No SMT process.";
 
-
 fun smt_writeln (s) =
     case smt_os() of
-	SOME os => (TextIO.output (os, (s ^ "\n")); TextIO.flushOut os)
+	SOME os => ((* print ("--\nTo SMT: " ^ s ^ "\n--\n"); *)
+		    TextIO.output (os, (s ^ "\n")); TextIO.flushOut os)
       | NONE => raise Useful.Error "No SMT process.";
 
 (* Z3 config string for creating models *)
@@ -490,8 +490,8 @@ fun z3_nlsat xvars fm timelimit =
      xvars
      fm
      ""
-     ("(check-sat-using " ^ (if (length xvars = 1) then nlsat_no_factor_str else nlsat_factor_before_str) ^ " :timeout "
-      ^ (Int.toString timelimit) ^ ")");
+     ("(check-sat-using " ^ (if (length xvars = 1) then nlsat_no_factor_str else nlsat_factor_before_str) 
+      (* ^ " :timeout " ^ (Int.toString timelimit) *) ^ ")");
 
 fun z3_nlsat_no_factor xvars fm timelimit =
  smt_unsat_with_strategy
