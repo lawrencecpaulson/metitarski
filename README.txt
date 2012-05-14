@@ -1,11 +1,33 @@
 Please note that this software is in a preliminary state! Hints and bug reports are welcomed.
 
-BUILDING METITARSKI
+INSTALLING AN EADM
 
-This version requires QEPCAD B version 1.69 (released 16-03-2012) or later, which can be
-obtained from
+To use MetiTarski effectively, you will need an external algebraic decision method (EADM).
+MetiTarski supports three such tools:
+
+ - QEPCAD B version 1.69 (released 16-03-2012) or later, which can be
+    obtained from
 	http://www.cs.usna.edu/~qepcad/B/QEPCAD.html
-Instructions for building QEPCAD are available from the website above.
+    Instructions for building QEPCAD are available from the website above.
+
+ - Mathematica version 8.0 or later
+
+ - Z3 version 4.0 or later, which can be obtained from
+    http://research.microsoft.com/en-us/um/redmond/projects/z3/.
+
+ * MetiTarski requires that certain environment variables be setup for each of these
+   tools.  These are:
+
+   - For QEPCAD B: Environment variable $qe must point to the qesource subdirectory
+     of the QEPCAD B installation, so that $qe/bin/qepcad is the QEPCAD B binary.
+
+   - For Mathematica: Environment variable $MK must point to the binary for the 
+     console-mode Mathematica interface. On Mac OS X, this binary is commonly called 
+     MathKernel. On Linux, this binary is commonly called math.
+
+   - For Z3: Environment variable $Z3_NONLIN must point to the Z3 binary.
+
+BUILDING METITARSKI
 
 To build MetiTarski, first install Poly/ML version 5.4.1 (released 21-07-2011) or later.
 
