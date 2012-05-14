@@ -148,7 +148,7 @@ case OS.Process.getEnv "MATH_KERNEL" of
     NONE => (print ("\n**** WARNING *****\nEnvironment variable MATH_KERNEL is not set, it should  " ^
          		  "point to the Mathematica Kernel binary.\n");raise Error "environment variable")
   | SOME s =>       if OS.FileSys.isDir s handle _ => false then
-                            (print ("\n**** WARNING ****\nMK = "^ s ^" must point to a binary file NOT a directory.\n");raise Error "environment variable")
+                            (print ("\n**** WARNING ****\nMATH_KERNEL = "^ s ^" must point to a binary file NOT a directory.\n");raise Error "environment variable")
                      else if OS.FileSys.access (s,[OS.FileSys.A_EXEC]) then ()
                           else 
                               (print ("\n**** WARNING ****\nNo executable access to Mathematica Kernel file : \n" ^ s ^ "\n");raise Error "environment variable") 
