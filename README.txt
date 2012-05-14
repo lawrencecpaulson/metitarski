@@ -10,22 +10,27 @@ MetiTarski supports three such tools:
 	http://www.cs.usna.edu/~qepcad/B/QEPCAD.html
     Instructions for building QEPCAD are available from the website above.
 
- - Mathematica version 8.0 or later
+ - Mathematica version 8.0 or later. This is a commercial product.
 
  - Z3 version 4.0 or later, which can be obtained from
     http://research.microsoft.com/en-us/um/redmond/projects/z3/.
 
- * MetiTarski requires that certain environment variables be setup for each of these
-   tools.  These are:
+ * MetiTarski requires that certain environment variables be set up for each of these
+   tools.
 
    - For QEPCAD B: Environment variable $qe must point to the qesource subdirectory
      of the QEPCAD B installation, so that $qe/bin/qepcad is the QEPCAD B binary.
 
-   - For Mathematica: Environment variable $MK must point to the binary for the 
-     console-mode Mathematica interface. On Mac OS X, this binary is commonly called 
+   - For Mathematica: Environment variable $MATH_KERNEL must point to the binary for the
+     console-mode Mathematica interface. On Mac OS X, this binary is commonly called
      MathKernel. On Linux, this binary is commonly called math.
 
    - For Z3: Environment variable $Z3_NONLIN must point to the Z3 binary.
+
+The default is Z3, which is available in binary form and is free to non-commercial users.
+QEPCAD is also free, but must be built from sources. QEPCAD is best for univariate problems.
+Mathematica is available in many departments under a site license, and is very good
+for problems involving three or four variables.
 
 BUILDING METITARSKI
 
@@ -34,7 +39,7 @@ To build MetiTarski, first install Poly/ML version 5.4.1 (released 21-07-2011) o
 The Makefile for MetiTarski will probably require modification to work on your system.
 (Tips on how to make the Makefile portable are requested!)
   - The variable POLYDIR is used to locate Poly/ML and its libraries.
-    It can be left null if (as usual) they have been installed centrally.
+    It can be left null if they have been installed in the standard main directories.
 
   - The switch -segprot is required on Darwin/MacOS X but not on Linux systems.
 
@@ -85,6 +90,18 @@ can make the difference between success and failure, and unfortunately there's n
 obvious way to choose the best ones for a given problem. Most of the numerical parameters
 below are only for advanced users.
 
+Options to specify the algebraic decision method:
+
+-m or --mathematica
+      Use Mathematica (rather than the default, Z3) as the external algebraic decision method.
+--qepcad
+      Use QEPCAD as the external algebraic decision method.
+--nsatz_eadm
+      Use MetiTarski's built-in decision method (involving Real Nullstellensatz unsatisfiability)
+      before calling the external one.
+
+Basic options:
+
 -p or --show proof
       A proof (if found) will be produced on the standard output.
 --time <integer>
@@ -96,6 +113,9 @@ below are only for advanced users.
       specifies the degree of verbosity for the proof search
       The default is 1, which displays information about CPU usage:
       a "." for every 10 secs of Metis time; a "+" for every 10 secs of RCF time.
+
+More advanced heuristic settings:
+
 --backtracking off/on (default on)
       switches backtracking on (which is the default) or off.
 --cases off
