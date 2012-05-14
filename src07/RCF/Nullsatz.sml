@@ -187,7 +187,7 @@ fun nsatz_search' gs s_pairs pd_vs psd_vs limit =
 	    let val q = s_poly p p'
 		val (_, q') = p_div q gs
 		val (c, pp) = p_hm q'
-		val _ = print ("Checking if new S-poly is Nsatz witness...\n")
+		(* val _ = print ("Checking if new S-poly is Nsatz witness...\n") *)
 	    in
 		if not(Rat.eq(c, Rat.zero)) andalso pp = [] 
 		then true
@@ -214,7 +214,7 @@ fun nsatz_search al limit =
 	    then true 
 	(* Otherwise, start the search for one! *)
 	    else nsatz_search' fs (Groebner.uc_pairs fs) pd_vs psd_vs limit 
-    in (if result then print "Nullsatz witness found!\n" else ();
+    in ((* if result then print "Nullsatz witness found!\n" else (); *)
 	result)
     end;
 
@@ -251,10 +251,10 @@ fun nsatz_search_on_fml f limit =
     case nsatz_friendly f of
 	NSATZ_FRIENDLY dnf_al => 
 	 let val result = nsatz_on_cases dnf_al limit
-	     val _ = if result then 
+	     (* val _ = if result then 
 			 print ("\n---> Nsatz witness found!\n Thus, " 
 				^ (Formula.toString f) 
-				^ "\n   is UNSAT.\n\n") else ()
+				^ "\n   is UNSAT.\n\n") else () *)
 	 in result end
       | NSATZ_UNFRIENDLY => false;
 

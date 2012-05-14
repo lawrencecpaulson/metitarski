@@ -258,8 +258,8 @@ in
       processor = beginOpt (enumOpt ["off","on"] endOpt)
                     (fn _ => fn s => RCF.set_proj_order (s="on"))},
 (* --------------- This enables polynomial ICP before EADM -------------- *)
-     {switches = ["--icp_eadm"], arguments = [],
-      description = "enable polynomial ICP before EADM",
+     {switches = ["--nsatz_eadm"], arguments = [],
+      description = "enable polynomial Nullstellensatz search before EADM",
       processor = beginOpt endOpt (fn _  => RCF.set_adm_coop_method(RCF.ICP_THEN_EADM))},
 (* -------------- This enables only polynomial ICP, no EADM ------------- *)
      {switches = ["--icp"], arguments = [],
