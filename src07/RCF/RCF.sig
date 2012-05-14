@@ -21,6 +21,7 @@ datatype eadm = QEPCAD | MATHEMATICA | SMT_Z3;
 
 val set_adm_coop_method : adm_coop -> unit;
 val set_eadm : eadm -> unit;
+val read_eadm : unit -> eadm;
 val set_d_time_limit : Time.time -> unit;
 val set_mk_active_options : Mathematica.mk_opts -> unit;
 

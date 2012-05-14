@@ -92,6 +92,8 @@ fun set_eadm QEPCAD = (chatting 3 andalso chat "EADM := QepcadB.\n";
 		       strategy_id := NONE;
 		       eadm := SMT_Z3);
 
+fun read_eadm () = !eadm; (* JPB addition to allow the appropriate environment variable to be checked in Metis.sml *)
+
 fun icp_enabled () =
     !adm_coop_setting = ICP_THEN_EADM orelse !adm_coop_setting = ICP_ONLY;
 
