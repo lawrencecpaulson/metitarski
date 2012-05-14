@@ -112,50 +112,42 @@ val casesParam2 = ref 0
 (* NB the checks are crude just to pick up the error of        *)
 (* making Z3_NONLIN a directory etc                            *)
 
+fun envVarErr msg = (print msg; raise Error "environment variable");
+
+fun getEnv varname msg =
+  case OS.Process.getEnv varname of
+      NONE => envVarErr ("Environment variable " ^ varname ^ " is not set.  " ^ msg ^ "\n")
+    | SOME s => s;
+
+fun checkExec s varname =
+  if OS.FileSys.access (s,[OS.FileSys.A_EXEC]) then ()
+  else envVarErr ("No executable access to the File " ^ s ^ ", designated by " ^ varname ^ ".\n")
+    handle OS.SysErr (msg,SOME e) =>
+      envVarErr ("\nEncountered a SysErr when checking " ^ varname ^ "\n"^
+			       "Exception : " ^ OS.errorName e ^ " " ^ OS.errorMsg e ^ "\n" );
+
 (* Check environment variable for Z3 *)
-fun check_Z3_NONLIN () = 
-    case OS.Process.getEnv"Z3_NONLIN" of
-	NONE => (print ("\n**** WARNING *****\nEnvironment variable Z3_NONLIN is not set, it should  " ^
-			  "point to Z3 nonlinear (nlsat) binary.\n");raise Error "environment variable")
-      | SOME s => if OS.FileSys.isDir s handle _ => false then
-                          (print ("\n**** WARNING ****\nZ3_NONLIN = "^ s ^" must point to a binary file NOT a directory.\n"); raise Error "environment variable")
-                  else if OS.FileSys.access (s,[OS.FileSys.A_EXEC]) then ()
-                       else 
-                           (print ("\n**** WARNING ****\nNo executable access to Z3_NONLIN file : \n" ^ s ^ "\n");raise Error "environment variable")
-                           handle OS.SysErr (msg,SOME e) =>
-				  (print ("\n**** WARNING ****\nEncountered a SysErr when checking if Z3_NONLIN is executable\n"^
-					"Exception : " ^ (OS.errorName e) ^ " " ^ (OS.errorMsg e) ^ "\n" );raise Error "environment variable");
+fun check_Z3_NONLIN () =
+  let val s = getEnv "Z3_NONLIN" "It should point to the Z3 executable."
+  in  if OS.FileSys.isDir s handle _ => false
+      then envVarErr ("\nZ3_NONLIN = "^ s ^" must point to a binary file, NOT a directory.\n")
+      else checkExec s "Z3_NONLIN"
+  end;
+
+(* Check environment variable for Mathematica Kernel *)
+fun check_MATH_KERNEL () =
+  let val s = getEnv "MATH_KERNEL" "It should point to the Mathematica Kernel executable."
+  in  if OS.FileSys.isDir s handle _ => false
+      then envVarErr ("\nMATH_KERNEL = "^ s ^" must point to a binary file, NOT a directory.\n")
+      else checkExec s "MATH_KERNEL"
+  end;
 
 (* Check environment variable for Qepcad *)
-fun check_qe () = 
-    case OS.Process.getEnv "qe" of
-	NONE => (print ("\n**** WARNING ****\nEnvironment variable qe not set");raise Error "environment variable")
-      | SOME s =>       if (OS.FileSys.isDir s handle _ => false) then
-                             if OS.FileSys.access ((s^"/bin/qepcad"),[OS.FileSys.A_EXEC]) then ()
-                             else
-                                (print("\n**** WARNING ****\nNo executable access to qepcad file :\n" ^
-                                        s ^ "/bin/qepcad\n");raise Error "environment variable")
-                         else
-                               (print ("\n**** WARNING ****\nEnvironment variable qe = "^s^
-                                " must point to a directory.\n");raise Error "environment variable")
-                                handle OS.SysErr (msg,SOME e) =>
-				       (print ("\n**** WARNING ****\nEncountered a SysErr when checking if qe is a directory\n"^
-					     "Exception : " ^ (OS.errorName e) ^ " " ^ (OS.errorMsg e) ^ "\n" );raise Error "environment variable");
-                                         
-(* Check environment variable for Mathematica Kernel *)
-fun check_MATH_KERNEL () = 
-case OS.Process.getEnv "MATH_KERNEL" of
-    NONE => (print ("\n**** WARNING *****\nEnvironment variable MATH_KERNEL is not set, it should  " ^
-         		  "point to the Mathematica Kernel binary.\n");raise Error "environment variable")
-  | SOME s =>       if OS.FileSys.isDir s handle _ => false then
-                            (print ("\n**** WARNING ****\nMATH_KERNEL = "^ s ^" must point to a binary file NOT a directory.\n");raise Error "environment variable")
-                     else if OS.FileSys.access (s,[OS.FileSys.A_EXEC]) then ()
-                          else 
-                              (print ("\n**** WARNING ****\nNo executable access to Mathematica Kernel file : \n" ^ s ^ "\n");raise Error "environment variable") 
-                              handle OS.SysErr (msg,SOME e) =>
-				     (print ("\n**** WARNING ****\nEncountered a SysErr when checking if MK is executable\n"^
-                                     "Exception : " ^ (OS.errorName e) ^ " " ^ (OS.errorMsg e) ^ "\n" );raise Error "environment variable");
-
+fun check_qe () =
+  let val s = getEnv "qe" ""
+  in  if (OS.FileSys.isDir s handle _ => false) then checkExec (s^"/bin/qepcad") "qe"
+      else envVarErr ("Environment variable qe = " ^ s ^ " must point to a directory.\n")
+  end;
 
 fun check_appropriate_environment_variables () =
     case RCF.read_eadm () of
