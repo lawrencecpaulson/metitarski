@@ -49,7 +49,7 @@ Before preparing your own problems, please look at the many examples we supply.
 They will give you an impression of the sort of problem MetiTarski can solve.
 MetiTarski can include relevant axiom files automatically (using the
 option --autoInclude). Better results can be obtained if you select the axiom files
-yourself, permitting those that aren't strictly necessary. But this requires
+yourself, omitting those that aren't strictly necessary. But this requires
 some experience and skill.
 
 Directory tptp contains many axiom and problem files. The problem files use the
@@ -264,7 +264,7 @@ resistor is only accurate to 10%.)
 
 You will naturally want to try MetiTarski on your own problems, after converting them
 to MetiTarski syntax and inserting the necessary "include" directives. Use the
-supplied problems as examples. Please is share any new problems, whether
+supplied problems as examples. Please share any new problems, whether
 MetiTarski can solve them or not.
 
 Lawrence C Paulson
