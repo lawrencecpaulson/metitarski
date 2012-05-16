@@ -22,8 +22,10 @@ MetiTarski supports three such tools:
      of the QEPCAD B installation, so that $qe/bin/qepcad is the QEPCAD B binary.
 
    - For Mathematica: Environment variable $MATH_KERNEL must point to the binary for the
-     console-mode Mathematica interface. On Mac OS X, this binary is commonly called
-     MathKernel. On Linux, this binary is commonly called math.
+     console-mode Mathematica interface. This file is called
+     	- MathKernel     (on Mac OS X)
+     	- MathKernel.exe (on Windows)
+     	- math           (on Linux)
 
    - For Z3: Environment variable $Z3_NONLIN must point to the Z3 binary.
 
@@ -85,20 +87,27 @@ problems are welcome!
 
 COMMAND LINE OPTIONS
 
-The following options are the most important. The backtracking and case-splitting settings
-can make the difference between success and failure, and unfortunately there's no
-obvious way to choose the best ones for a given problem. Most of the numerical parameters
-below are only for advanced users.
+The default algebraic decision method is Z3 with "Strategy 1"
+    (for a description, see http://www.cl.cam.ac.uk/~lp15/papers/Arith/cicm2012.pdf)
 
-Options to specify the algebraic decision method:
+To specify a different decision method, use one of the following options:
 
+--z3
+      Use plain Z3 (instead of the default "Strategy 1")
 -m or --mathematica
-      Use Mathematica (rather than the default, Z3) as the external algebraic decision method.
+      Use Mathematica as the external algebraic decision method.
 --qepcad
       Use QEPCAD as the external algebraic decision method.
 --nsatz_eadm
-      Use MetiTarski's built-in decision method (involving Real Nullstellensatz unsatisfiability)
-      before calling the external one.
+      Use MetiTarski's built-in decision method (Real Nullstellensatz unsatisfiability)
+      before calling the external one. You must also explicitly give one of the options
+      --z3, --mathematica or --qepcad.
+
+Other command-line options control MetiTarski's operation and heuristics. The following
+options are the most important. The backtracking and case-splitting settings can
+make the difference between success and failure, and unfortunately there's no
+obvious way to choose the best ones for a given problem. Most of the numerical
+parameters below are only for advanced users.
 
 Basic options:
 
@@ -173,7 +182,7 @@ Here is a summary of the most common options. Others are documented in the scrip
 --proofs produces proofs as new files, in a directory entitled Proofs-Metit-yyyy-mm-dd.
 
 --threads (default 2) specifies the maximum number of threads to be used in parallel.
-  (Too many threads may crash your machine!)
+  (Too many threads may crash your machine! Your Mathematica licence may forbid multiple threads.)
 
 --options "..." passes the given option string to MetiTarski.
 
