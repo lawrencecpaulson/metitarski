@@ -1,4 +1,8 @@
+MetiTarski release 2.0 2012-05-17
+
 * Mathematica and Z3 can be used as external algebraic decision methods!
+
+* Model sharing and other specialised heuristics for Z3
 
 * Automatic inclusion of axioms, using the options --autoInclude, --autoIncludeExtended, --autoIncludeSuperExtended
 
@@ -7,7 +11,7 @@
 
 * function "log" (common logarithms) and axiom file log.ax
 
-* Notation for intervals
+* Notation for intervals. t : (a,b), t : (=a,b=), etc.
 
 * Problems with non-disjoint free and bound variables are rejected
   (as probably missing parentheses after a quantifier).
@@ -18,7 +22,9 @@
 
 * Additional problems (including PolyPaver benchmarks), and revisions to problems
 
-* Numerous internal improvements, including stricter control on processor time used by the RCF decision procedure
+* Stricter control on processor time used by the RCF decision procedure
+
+* Numerous general internal improvements
 
 MetiTarski release 1.9 2011-08-05
 
