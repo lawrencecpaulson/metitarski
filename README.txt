@@ -1,12 +1,11 @@
-Please note that this software is in a preliminary state! Hints and bug reports are welcomed.
+Welcome to MetiTarski! Suggestions and bug reports are welcomed.
 
-INSTALLING AN EADM
+INSTALLING A DECISION PROCEDURE (EADM)
 
-To use MetiTarski effectively, you will need an external algebraic decision method (EADM).
+To run, MetiTarski requires an external algebraic decision method (EADM).
 MetiTarski supports three such tools:
 
- - QEPCAD B version 1.69 (released 16-03-2012) or later, which can be
-    obtained from
+ - QEPCAD B version 1.69 (released 16-03-2012) or later, available at
 	http://www.cs.usna.edu/~qepcad/B/QEPCAD.html
     Instructions for building QEPCAD are available from the website above.
 
@@ -15,24 +14,23 @@ MetiTarski supports three such tools:
  - Z3 version 4.0 or later, which can be obtained from
     http://research.microsoft.com/en-us/um/redmond/projects/z3/.
 
- * MetiTarski requires that certain environment variables be set up for each of these
-   tools.
+ * MetiTarski requires that certain environment variables be set up for these tools.
 
    - For QEPCAD B: Environment variable $qe must point to the qesource subdirectory
      of the QEPCAD B installation, so that $qe/bin/qepcad is the QEPCAD B binary.
 
    - For Mathematica: Environment variable $MATH_KERNEL must point to the binary for the
      console-mode Mathematica interface. This file is called
-     	- MathKernel     (on Mac OS X)
-     	- MathKernel.exe (on Windows)
-     	- math           (on Linux)
+     	- MathKernel      (on Mac OS X)
+     	- MathKernel.exe  (on Windows)
+     	- math            (on Linux)
 
    - For Z3: Environment variable $Z3_NONLIN must point to the Z3 binary.
 
 The default is Z3, which is available in binary form and is free to non-commercial users.
 QEPCAD is also free, but must be built from sources. QEPCAD is best for univariate
 problems, and it is the only decision method that works for existential problems.
-Mathematica is available in many departments under a site license, and is very good
+Mathematica is available in many institutions under a site license, and is very good
 for problems involving three or four variables.
 
 BUILDING METITARSKI
@@ -84,9 +82,11 @@ will be attempted sequentially.
 Version 1.4 introduced experimental, limited support for problems involving
 existential quantification. In the supplied set of problems, the existential
 ones have names beginning with the letter X. Suggestions for more interesting
-problems are welcome!
+problems are welcome! These can only be solved using QEPCAD as the EADM.
 
 COMMAND LINE OPTIONS
+
+Options to specify the EADM:
 
 The default algebraic decision method is Z3 with "Strategy 1"
     (for a description, see http://www.cl.cam.ac.uk/~lp15/papers/Arith/cicm2012.pdf)
@@ -181,7 +181,8 @@ Here is a summary of the most common options. Others are documented in the scrip
 --proofs produces proofs as new files, in a directory entitled Proofs-Metit-yyyy-mm-dd.
 
 --threads (default 2) specifies the maximum number of threads to be used in parallel.
-  (Too many threads may crash your machine! Your Mathematica licence may forbid multiple threads.)
+  (Too many threads may crash your machine! Your Mathematica licence may forbid
+   multiple threads.)
 
 --options "..." passes the given option string to MetiTarski.
 
@@ -237,13 +238,17 @@ functions outside of this range will almost certainly fail. For many
 applications, a proof can be obtained by generalising the problem to eliminate the
 sine and cosine functions in favour of new variables subject of the constraint
 X^2 + Y^2 = 1. Note that a separate pair of variables is necessary for each
-different argument of those functions.
+different argument of those functions. We provide extended approximations as well,
+but the arguments of sin and cos must still be strictly limited. The comments in
+the axiom files give specific information concerning accuracy.
 
 Unfortunately, the decision procedure is hyper-exponential in the number of
 variables, and MetiTarski is unlikely to be useful for problems containing more
-than five variables. Note in particular the MetiTarski can seldom prove
-equalities; even inequalities can only be exact at the point around which the
-power series of the relevant function has been expanded, typically 0 or 1.
+than five variables.  A few nine-variable theorems have been proved.
+
+MetiTarski can seldom prove equalities.  Inequalities can only be exact at the point
+around which the power series of the relevant function has been expanded, typically
+0 or 1.
 
 INTERPRETING THE OUTPUT
 
