@@ -1094,11 +1094,13 @@ fun mk_handshake () =
 fun mk_open() = case !mk_proc of
     SOME pio => pio
   | NONE =>
-    let val mk_bin_str = if !use_mk_hc_bin then mk_hc_bin
-			 else case OS.Process.getEnv"MK" of
-				  NONE => Useful.die ("Environment variable MK must " ^
-						      "point to Mathematica MathKernel binary")
-				| SOME s => s
+    let val mk_bin_str =
+              if !use_mk_hc_bin then mk_hc_bin
+              else case OS.Process.getEnv"MATH_KERNEL" of
+                  NONE => raise Useful.Error
+			      ("Environment variable MATH_KERNEL must " ^
+			       "point to Mathematica MathKernel binary")
+                | SOME s => s
 	val proc = Unix.execute(mk_bin_str, ["-noinit"]) : (TextIO.instream, TextIO.outstream) Unix.proc
 	val (instr, outstr) = Unix.streamsOf proc
 	(* val (instr', outstr') = (TextIO.getInstream instr, TextIO.getOutstream outstr) *)
