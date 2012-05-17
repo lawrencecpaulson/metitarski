@@ -30,7 +30,8 @@ MetiTarski supports three such tools:
    - For Z3: Environment variable $Z3_NONLIN must point to the Z3 binary.
 
 The default is Z3, which is available in binary form and is free to non-commercial users.
-QEPCAD is also free, but must be built from sources. QEPCAD is best for univariate problems.
+QEPCAD is also free, but must be built from sources. QEPCAD is best for univariate
+problems, and it is the only decision method that works for existential problems.
 Mathematica is available in many departments under a site license, and is very good
 for problems involving three or four variables.
 
@@ -74,9 +75,9 @@ here is an example:
 	 metit --verbose 0 --show proof --tptp .. atan-problem-15.tptp
 
 Here we see three options being given. The first suppresses all prover output
-apart from the final result. The second requests the prover to display the final proof.
+apart from the final result.  The second requests the prover to display the final proof.
 The default value of "verbose" is 1, whilst 2 and 3 present more detail. The third option
-specifies the TPTP directory. The last item on the command line is the filename
+specifies the TPTP directory.  The last item on the command line is the filename
 containing the problem; you may put a series of file names here and the problems
 will be attempted sequentially.
 
@@ -100,8 +101,8 @@ To specify a different decision method, use one of the following options:
       Use QEPCAD as the external algebraic decision method.
 --nsatz_eadm
       Use MetiTarski's built-in decision method (Real Nullstellensatz unsatisfiability)
-      before calling the external one. You must also explicitly give one of the options
-      --z3, --mathematica or --qepcad.
+      before calling the external one.  You must also explicitly give one of the options
+      --z3, --mathematica or --qepcad.  A good combination: --nsatz_eadm -m
 
 Other command-line options control MetiTarski's operation and heuristics. The following
 options are the most important. The backtracking and case-splitting settings can
@@ -166,18 +167,16 @@ Directory scripts contains Perl scripts that are useful for generating and runni
 problem sets: runmetit and addaxioms.
 
 MetiTarski can be given a list of problem files on the command line, but the
-Perl script runmetit provides more flexibility. It is especially useful when
-many problems are to be attempted, each for a limited time. It delivers a
-logfile of results. Here, we use runmetit to run MetiTarski on a directory of
+Perl script runmetit provides more flexibility.  It is especially useful when
+many problems are to be attempted, each for a limited time.  It delivers a
+logfile of results.  Here, we use runmetit to run MetiTarski on a directory of
 problems.
 
 	runmetit.pl --time 10 --proofs --tptp $HOME/metit-1.2/tptp
 
 Here is a summary of the most common options. Others are documented in the script itself.
 
---time limits the processor time in seconds, but the time limit applies independently to the
-  parent (Metis) process and child (QEPCAD) process. Therefore, each run can take up to
-  double the specified time.
+--time limits the processor time in seconds. It is not especially accurate.
 
 --proofs produces proofs as new files, in a directory entitled Proofs-Metit-yyyy-mm-dd.
 
@@ -248,10 +247,10 @@ power series of the relevant function has been expanded, typically 0 or 1.
 
 INTERPRETING THE OUTPUT
 
-By default, MetiTarski generates a lot of tracing output. This can give you an
-idea what it is doing, although only an expert can really follow it. You can
-suppress the tracing output (or request further detail) using the --verbose
-option mentioned above.
+By default, MetiTarski produces very little output, only a Òticker" indication
+of processor time used. You can suppress even this output, or produce traces
+in various levels of detail, using the --verbose option mentioned above.
+Detailed traces are not easy to interpret, even by experts.
 
 When it terminates, MetiTarski prints a few statistics, including the processor
 time used. The proof is displayed if you requested this. There should also be a
@@ -278,4 +277,4 @@ MetiTarski can solve them or not.
 
 Lawrence C Paulson
 Computer Laboratory, University of Cambridge
-March 2012
+May 2012
