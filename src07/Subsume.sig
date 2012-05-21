@@ -1,6 +1,7 @@
 (* ========================================================================= *)
 (* SUBSUMPTION CHECKING FOR FIRST ORDER LOGIC CLAUSES                        *)
-(* Copyright (c) 2002-2006 Joe Hurd, distributed under the GNU GPL version 2 *)
+(* Copyright (c) 2001 Joe Hurd, distributed under the MIT license            *)
+
 (* ========================================================================= *)
 (* Modified by JPB 22.2.11 to allow for the saving of deleted clauses within *)
 (* the subs structure.                                                       *)

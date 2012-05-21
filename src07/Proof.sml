@@ -1,6 +1,7 @@
 (* ========================================================================= *)
 (* PROOFS IN FIRST ORDER LOGIC                                               *)
-(* Copyright (c) 2001-2006 Joe Hurd, distributed under the GNU GPL version 2 *)
+(* Copyright (c) 2001 Joe Hurd, distributed under the MIT license            *)
+
 (* ========================================================================= *)
 (* Modified 9.5.11 to reinstate hidden lits that arise from case splitting.  *)
 (* ------------------------------------------------------------------------- *)

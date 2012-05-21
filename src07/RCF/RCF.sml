@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* THE INTERFACE TO EXTERNAL ALGEBRAIC DECISION METHODS / PROOF PROCEDURES   *)
-(* (c) 2012 University of Cambridge, distributed under the GNU GPL version 2 *)
+(* (c) 2012 University of Cambridge, distributed under the MIT license       *)
 (* Last updated: 16-March-2012 by G.O.Passmore.                              *)
 (* ========================================================================= *)
 

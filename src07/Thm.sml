@@ -1,6 +1,7 @@
 (* ========================================================================= *)
 (* A LOGICAL KERNEL FOR FIRST ORDER CLAUSAL THEOREMS                         *)
-(* Copyright (c) 2001 Joe Hurd, distributed under the GNU GPL version 2      *)
+(* Copyright (c) 2001 Joe Hurd, distributed under the MIT license            *)
+
 (* ========================================================================= *)
 (* Modified by JPB to add clause labels for the purpose of splitting with    *)
 (* backtracking. Clause labels are integer lists of split levels which       *)

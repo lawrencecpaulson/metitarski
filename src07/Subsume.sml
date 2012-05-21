@@ -1,6 +1,7 @@
 (* ========================================================================= *)
 (* SUBSUMPTION CHECKING FOR FIRST ORDER LOGIC CLAUSES                        *)
-(* Copyright (c) 2002-2006 Joe Hurd, distributed under the GNU GPL version 2 *)
+(* Copyright (c) 2001 Joe Hurd, distributed under the MIT license            *)
+
 (* ========================================================================= *)
 (* Extended by JPB 22.2.11 to record subsumed clauses - this is needed with  *)
 (* splitting where backtracking may lead to clauses being restored.          *)

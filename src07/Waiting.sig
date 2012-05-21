@@ -1,6 +1,7 @@
 (* ========================================================================= *)
 (* THE WAITING SET OF CLAUSES                                                *)
-(* Copyright (c) 2002-2007 Joe Hurd, distributed under the GNU GPL version 2 *)
+(* Copyright (c) 2001 Joe Hurd, distributed under the MIT license            *)
+
 (* ========================================================================= *)
 (* Modified to allow lazy deleting of clauses no longer valid because of     *)
 (* dependence on a split that has been deleted.         JPB 1.2.11           *)
