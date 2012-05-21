@@ -7,6 +7,9 @@
 
 all: build test
 
+# Destination directory for binaries. Defaults to user's home directory.
+DESTBIN ?= $(HOME)/bin
+
 # Compiling ML programs: source files
 
 #The Metis files
@@ -70,16 +73,16 @@ POLYDIR=
 #POLYDIR=-L/usr/groups/theory/isabelle/polyml/x86-linux
 
 #Create the destination directory if necessary
-$(HOME)/bin:
-	mkdir $(HOME)/bin
+$(DESTBIN):
+	mkdir $(DESTBIN)
 
 #Note that "poly" must be on the search path!!
-#Executables are stored in $(HOME)/bin/
-build: $(MSRC) scripts/TreeLimitedRun.c $(HOME)/bin
-	gcc -D$(OS) scripts/TreeLimitedRun.c -o $(HOME)/bin/TreeLimitedRun
+#Executables are stored in $(DESTBIN)/
+build: $(MSRC) scripts/TreeLimitedRun.c $(DESTBIN)
+	gcc -D$(OS) scripts/TreeLimitedRun.c -o $(DESTBIN)/TreeLimitedRun
 	echo 'use"load07.ML"; cd".."; PolyML.export("metit",metis);' | poly
 	cc -o metit metit.o $(POLYDIR) -lpolymain -lpolyml $(SEGPROT)
-	mv metit $(HOME)/bin/metit; date
+	mv metit $(DESTBIN)/metit; date
 
 clean:
 	rm *.o
