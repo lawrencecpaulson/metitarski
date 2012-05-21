@@ -223,7 +223,7 @@ Parsing is done using ML-YACC. Please note some quirks of the grammar:
 
 The natural logarithm is written as ln. In contrast, the common logarithm (base
 10) is written as log.  It is defined in the axiom file log.ax.
-Note that many problem files with Òlog" in their name refer to the natural logarithm.
+Note that many problem files with "log" in their name refer to the natural logarithm.
 
 A special syntax for intervals is available.
 	t : (a,b)
@@ -252,7 +252,7 @@ around which the power series of the relevant function has been expanded, typica
 
 INTERPRETING THE OUTPUT
 
-By default, MetiTarski produces very little output, only a Òticker" indication
+By default, MetiTarski produces very little output, only a "ticker" indication
 of processor time used. You can suppress even this output, or produce traces
 in various levels of detail, using the --verbose option mentioned above.
 Detailed traces are not easy to interpret, even by experts.
