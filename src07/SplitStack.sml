@@ -16,6 +16,11 @@
 (* contain negative elements to indicate hidden literals (which are restored   *)
 (* at the end of the search when the proof is produced).                       *)
 (* --------------------------------------------------------------------------- *)
+(* 16th May 2012 - modified to allow splitting of algebraic clauses to remove  *)
+(* single literals which "probably" can be deleted - these are split off as    *)
+(* right case splits and then are tested only if the left case split (the rest *)
+(* of the clause) is reduced to the empty clause.                              *)
+(* --------------------------------------------------------------------------- *)
 
 
 structure SplitStack :> SplitStack =
@@ -739,34 +744,11 @@ let
    (* negate the stored left clause (if it is ground) and add the resultant list of clauses to active *)
    val ncls = if isSome blockedLB then Clause.negateClauseIfGround (Option.valOf blockedLB) (Thm.removeTopLevelFromLabel th)
                                else NONE
-
-   (* DEBUG *)
-
    val _ = chatting 2 andalso
        chat("Left Branch Clause : " ^ clause_to_string (Option.valOf blockedLB) ^ "\nNegated clauses : \n" ^ clauses_to_string (Option.valOf ncls) ^ "\n")
 
-(* END DEBUG *)
-
    val negated = case ncls of NONE => [] | SOME cls => cls
-(*
-   val active =  if isSome ncls then
-                           Active.addNegatedLeftSplit active (Option.valOf ncls)
-                       else
-                           active
-*)
-   (* Alternatively .... *)
 
-   (* negate the stored left clause (if it is ground) and add the resultant list of clauses to waiting *)
-   val waiting = let
-                    val ncls = if isSome blockedLB then Clause.negateClauseIfGround (Option.valOf blockedLB) (Thm.removeTopLevelFromLabel th)
-                               else NONE
-                 in
-                       if isSome ncls then
-			   Waiting.add waiting ((~1.0),(Option.valOf ncls))
-                       else
-                           waiting
-                 end
-   val negated = [] (* don't add to algebraic if already added to waiting *)
    (* get the right split clause to return - if it exists else raise an error *)
     val rightCl = if isSome blockedRB then
                         Option.valOf blockedRB
@@ -775,18 +757,22 @@ let
    (* 17.3.11 make sure the label of the right clause reflects the label of the leaf marker minus its top level *)
    val rightCl = Clause.rightCaseSplit rightCl th (Clause.thm (Option.valOf parent))
 
-   (* 9.5.11 set the blockedLB to the negated value for future storing in hidden lits *)
-   (* only one lit can be stored so if in future splits of more than one lit are allowed this code will *)
-   (* need to be changed (as will all the proof reconstruction code etc!!)                              *)
-    val negLeft = case ncls of NONE => raise Error "No negated left split lit to save!!!\n"
-                             | SOME cls => if List.length cls = 1 then hd cls else raise Error "Negated left split is multi-clausal!!!!\n"
-    (* save the negated left split in the hidden lits map 'hidden' *)
-    val hlits = LiteralSet.toList (Clause.literals negLeft)
+   (* 16.5.12 the hidden lit associated with the Right Case Split is EITHER the negation of the left case split *)
+   (* where we have a unit clause for the left case split and, in proofs only, take the right case to be the    *)
+   (* right half of a split following a A v ~A assume OR it is the right case split itself where the right case *)
+   (* is a unit clause arising from doing a split following from a "probable" literal deletion as the result of *)
+   (* quick RCF procedures - a full RCF being done on it only if it is needed in the proof.                     *)
+   val hlits = if List.length negated = 1 then LiteralSet.toList (Clause.literals (hd negated)) else
+               LiteralSet.toList (Clause.literals rightCl)
     val hlit = if (null hlits) orelse (List.length hlits > 1) then raise Error ((dumpStack stack) ^ "there is not one and only one hidden lit in enterRight\n")
                else hd hlits
     val hidden = IntMap.insert hidden (level,hlit)
     val newEntry = StackEntry{level = newLevel, parent = parent, blockedRB = NONE,
-                                                                blockedLB = SOME negLeft, leafMarker =  SOME th}
+                                                                blockedLB = NONE, leafMarker =  SOME th}
+
+   (* add the negated list of clauses to waiting *)
+   val waiting = Waiting.add waiting ((~1.0),negated)
+   val negated = [] (* don't return to add to algebraic if already added to waiting *)
 
     (* Update the proof state with negative clauses etc otherwise these get lost !*)
     val state = ProofState{active=active,waiting=waiting,deleted=deleted,stack=stack,restored=restored,negated=negated,hidden=hidden}
@@ -827,20 +813,8 @@ end
 (* clause or a right split clause.                                            *)
 fun backtrack (cl : Clause.clause) (state : proofState) =
 let
-    (* DEBUG code *)
-    (*
-    val _ = printDeleted state
-    val _ = printSubsumedClauses state
-    *)
-    (* END OF DEBUG *)
     (* first transfer any subsumed clauses in the subsume structure over to the deleted clause list *)
     val state = transferDeletedClauses state
-
-     (* Debug code *)
-    (*
-    val _ = printDeleted state
-    *)
-    (* END OF DEBUG *)
 
     (* Debug code *)
     (*
