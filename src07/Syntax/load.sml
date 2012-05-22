@@ -74,11 +74,13 @@ in
 	end;
 
   fun parse fileName =
-    let val dev = TextIO.openIn fileName
+    let val dev = if fileName = "-" then TextIO.stdIn else TextIO.openIn fileName
 	val errsp = ref []
 	val stream = MTParser.makeLexer(fn i => TextIO.inputN(dev,i))
 	fun error (e,i,j) = (errsp := (e,i,j) :: !errsp)
-	fun cleanup errs = (TextIO.closeIn dev; report_errors fileName (rev (!errsp)))
+	fun cleanup errs = if fileName = "-" then
+                   if (null (!errsp)) then () else print "syntax errors\n"
+            else (TextIO.closeIn dev; report_errors fileName (rev (!errsp)))
      in MTParser.parse(15,stream,error,fileName)  (*lookahead = 15, recommended*)
 	  before cleanup (rev (!errsp))
 	handle LrParser.ParseError =>  (*Catch and report internal parser errors*)
