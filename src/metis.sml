@@ -368,9 +368,10 @@ val exitr = ref false;
 
 (*Close, print runtime, quit.*)
 fun fail_cleanly msg =
- (if !exitr then () else (exitr := true; TextIO.closeOut TextIO.stdErr; print msg);
+ (if !exitr orelse !QUIET then () else (exitr := true; TextIO.closeOut TextIO.stdErr; print msg);
   RCF.kill_in_progress := true;
-  RCF.close_with_time true; print (runtime_msg());
+  RCF.close_with_time true; 
+  if !QUIET then () else print (runtime_msg());
   OS.Process.exit OS.Process.failure);
 
 fun string_of_exn (OS.SysErr (msg,_)) = "Operating System error: " ^ msg
@@ -524,7 +525,7 @@ local
         end;
 
   fun display_status filename status =
-      if notshowing "status" orelse !exitr then ()
+      if notshowing "status" orelse !exitr orelse !QUIET then ()
       else print ("SZS status " ^ Tptp.toStringStatus status ^
                   " for " ^ filename ^ "\n");
 
@@ -1173,10 +1174,8 @@ in
              fail_cleanly ("Exception " ^ exnName e ^ " raised by "^PROGRAM^" program.\n" ^ "  file = " ^ filename ^ "\n  " ^ string_of_exn e ^ "\n"))
 
   fun proveAll mapping filenames =
-      List.all
-        (if !QUIET then prove mapping
-         else fn filename => prove mapping filename orelse true)
-        filenames;
+      List.all (prove mapping) filenames;
+ (*WD "orelse true" will only effect result if using metit on multiple files on the command line and a SZS status GaveUp is received. Something I don't think we do or need to do. StatusGaveUp was returning a code 0 which is incorrect. It is not clear why the QUIET tag turned this behaviour off. It was implemented in revision 420 with no explanation*)
 
 (* function to get pids using a system call - to be used to get the cpu usage of Qepcad etc *)
   fun getProcs () =
@@ -1360,12 +1359,17 @@ let
   val success = proveAll Tptp.defaultMapping work
 in
   RCF.close_with_time false;
-  print (runtime_msg());
+  
+  if !QUIET then ()
+  else print (runtime_msg());
+  
   if RCF.icp_enabled() then
       print ("# RCF+ formulas refuted by:  EADM = " ^ Int.toString(!RCF.num_refuted_by_eadm)
 	     ^ ", ICP = " ^ Int.toString(!RCF.num_refuted_by_icp) ^ ".\n")
   else ();
-  print ("Maximum weight in proof search: " ^ Int.toString (Real.floor (!Waiting.maxweight_used)) ^ "\n");
+  
+  if !QUIET then ()
+  else print ("Maximum weight in proof search: " ^ Int.toString (Real.floor (!Waiting.maxweight_used)) ^ "\n");
   exit {message = NONE, usage = false, success = success}
 end
 handle e => fail_cleanly ("Exception " ^ exnName e ^ " raised: " ^ string_of_exn e ^ "\n");
