@@ -1,5 +1,6 @@
 #############################################################################
-# Copyright (c) 2001-2004 Joe Hurd, distributed under the MIT license
+#   METITARSKI MAKEFILE  Copyright (c) 2001-2004  University of Cambridge
+#   Distributed under the MIT license
 #############################################################################
 
 .PHONY: all build test clean
@@ -11,49 +12,49 @@ DESTBIN ?= $(HOME)/bin
 
 # Compiling ML programs: source files
 
-#The Metis files
-MSRC = src07/Portable.sig  src07/PortablePolyml.sml  src07/PortableSmlNJ.sml	\
-       src07/Useful.sig src07/Useful.sml	\
-       src07/Polyhash.sig src07/Polyhash.sml	\
-       src07/Lazy.sig src07/Lazy.sml	\
-       src07/Set.sig src07/Set.sml	\
-       src07/Ordered.sig src07/Ordered.sml	\
-       src07/ElementSet.sig src07/ElementSet.sml	\
-       src07/Map.sig src07/Map.sml	\
-       src07/KeyMap.sig src07/KeyMap.sml	\
-       src07/Sharing.sig src07/Sharing.sml	\
-       src07/Stream.sig src07/Stream.sml	\
-       src07/Heap.sig src07/Heap.sml	\
-       src07/Print.sig src07/Print.sml \
-       src07/Parse.sig src07/Parse.sml \
-       src07/Options.sig src07/Options.sml	\
-       src07/Name.sig src07/Name.sml	\
-       src07/Term.sig src07/Term.sml	\
-       src07/Subst.sig src07/Subst.sml	\
-       src07/Atom.sig src07/Atom.sml	\
-       src07/Formula.sig src07/Formula.sml	\
-       src07/Literal.sig src07/Literal.sml	\
-       src07/Thm.sig src07/Thm.sml	\
-       src07/Proof.sig src07/Proof.sml	\
-       src07/Rule.sig src07/Rule.sml	\
-       src07/Normalize.sig src07/Normalize.sml	\
-       src07/Model.sig src07/Model.sml	\
-       src07/Problem.sig src07/Problem.sml	\
-       src07/Poly.sig  src07/Poly.sml	\
-       src07/TermNet.sig src07/TermNet.sml	\
-       src07/AtomNet.sig src07/AtomNet.sml	\
-       src07/LiteralNet.sig src07/LiteralNet.sml	\
-       src07/Subsume.sig src07/Subsume.sml	\
-       src07/KnuthBendixOrder.sig src07/KnuthBendixOrder.sml	\
-       src07/Rewrite.sig src07/Rewrite.sml	\
-       src07/Units.sig src07/Units.sml	\
-       src07/Clause.sig src07/Clause.sml	\
-       src07/Active.sig src07/Active.sml	\
-       src07/Waiting.sig src07/Waiting.sml	\
-       src07/SplitStack.sig src07/SplitStack.sml \
-       src07/Resolution.sig src07/Resolution.sml	\
-       src07/Tptp.sig src07/Tptp.sml	\
-       src07/metis.sml
+#The MetiTarski files
+MSRC = src/Portable.sig  src/PortablePolyml.sml  src/PortableSmlNJ.sml	\
+       src/Useful.sig src/Useful.sml	\
+       src/Polyhash.sig src/Polyhash.sml	\
+       src/Lazy.sig src/Lazy.sml	\
+       src/Set.sig src/Set.sml	\
+       src/Ordered.sig src/Ordered.sml	\
+       src/ElementSet.sig src/ElementSet.sml	\
+       src/Map.sig src/Map.sml	\
+       src/KeyMap.sig src/KeyMap.sml	\
+       src/Sharing.sig src/Sharing.sml	\
+       src/Stream.sig src/Stream.sml	\
+       src/Heap.sig src/Heap.sml	\
+       src/Print.sig src/Print.sml \
+       src/Parse.sig src/Parse.sml \
+       src/Options.sig src/Options.sml	\
+       src/Name.sig src/Name.sml	\
+       src/Term.sig src/Term.sml	\
+       src/Subst.sig src/Subst.sml	\
+       src/Atom.sig src/Atom.sml	\
+       src/Formula.sig src/Formula.sml	\
+       src/Literal.sig src/Literal.sml	\
+       src/Thm.sig src/Thm.sml	\
+       src/Proof.sig src/Proof.sml	\
+       src/Rule.sig src/Rule.sml	\
+       src/Normalize.sig src/Normalize.sml	\
+       src/Model.sig src/Model.sml	\
+       src/Problem.sig src/Problem.sml	\
+       src/Poly.sig  src/Poly.sml	\
+       src/TermNet.sig src/TermNet.sml	\
+       src/AtomNet.sig src/AtomNet.sml	\
+       src/LiteralNet.sig src/LiteralNet.sml	\
+       src/Subsume.sig src/Subsume.sml	\
+       src/KnuthBendixOrder.sig src/KnuthBendixOrder.sml	\
+       src/Rewrite.sig src/Rewrite.sml	\
+       src/Units.sig src/Units.sml	\
+       src/Clause.sig src/Clause.sml	\
+       src/Active.sig src/Active.sml	\
+       src/Waiting.sig src/Waiting.sml	\
+       src/SplitStack.sig src/SplitStack.sml \
+       src/Resolution.sig src/Resolution.sml	\
+       src/Tptp.sig src/Tptp.sml	\
+       src/metis.sml src/-ld.sml
 
 
 ifeq ($(shell uname),Darwin)
@@ -75,11 +76,13 @@ POLYDIR=
 $(DESTBIN):
 	mkdir $(DESTBIN)
 
+CD = OS.FileSys.chDir
+
 #Note that "poly" must be on the search path!!
 #Executables are stored in $(DESTBIN)/
 build: $(MSRC) scripts/TreeLimitedRun.c $(DESTBIN)
 	gcc -D$(OS) scripts/TreeLimitedRun.c -o $(DESTBIN)/TreeLimitedRun
-	echo 'use"load07.ML"; cd".."; PolyML.export("metit",metis);' | poly
+	echo '$(CD)"src"; use"-ld.sml"; $(CD)".."; PolyML.export("metit",metis);' | poly
 	cc -o metit metit.o $(POLYDIR) -lpolymain -lpolyml $(SEGPROT)
 	mv metit $(DESTBIN)/metit; date
 
