@@ -3,10 +3,6 @@ val poly = String.isSubstring "poly" (CommandLine.name());
 
 PolyML.Compiler.reportUnreferencedIds := true;
 
-val cd = OS.FileSys.chDir;
-
-cd "src07";
-
 use "Portable.sig";
 use"Random.sig"; use"Random.sml";
 if poly then use "PortablePolyml.sml"
