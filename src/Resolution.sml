@@ -6,7 +6,7 @@
 (* Modified for splitting with backtracking - this affects the getting of    *)
 (* of clauses from the waiting set (using removeIfValid) and conflicting     *)
 (* clauses (i.e. the empty clause) may lead to backtracking rather than a    *)
-(* final decision.       JPB 1.2.11                   this version 19.9.11   *)
+(* final decision.       JPB 1.2.11                   this version 23.5.12   *)
 (* ========================================================================= *)
 
 structure Resolution :> Resolution =
@@ -17,7 +17,6 @@ open Useful;
 val DeltaClauseDistance = 3 (* the amount to increase the distance at each given clause step *)
 
 val algebraic_clauses : Clause.clause list ref = ref [];
-val global_algebraic_clauses : Clause.clause list ref = ref [];
 val maxStackDepth = ref 0;  (* maximum split stack depth allowed       *)
 
 val max_algebraic_clause_syms = ref 100;  (*maximum number of symbols in an algebraic clause*)
@@ -44,14 +43,6 @@ fun filterAlgebraicClauses stack =
    in
       ()
    end;
-
-(* The use of global_algebraic_clauses works well on the 31 difficult cases *)
-(* but overall it requires the maximum time to be doubled to get the same   *)
-(* number of proofs (QEPCAD being called twice as often)                    *)
-(* NB regardless of the setting of this flag, the global set is still used  *)
-(* when a new algebraic clause is found to be inconsistent with the local   *)
-(* set in the function checkAlgebraicClause.                                *)
-val use_global_algebraic_clauses = false;
 
 (*This option is normally disabled because it is rather inefficient.
   The reduction it yields is often unimpressive anyway.*)
@@ -135,7 +126,6 @@ fun new parameters {axioms,conjecture} =
       Poly.ground_only := List.all (all_clause_lits Literal.isGround) conj_cls;
       chatting 2 andalso chat ("Conjecture is " ^ (if !Poly.ground_only then "" else "NOT ") ^ "ground.\n");
       algebraic_clauses := [];
-      global_algebraic_clauses := [];
       Resolution {parameters = parameters, active = active, waiting = waiting, deleted = deleted, stack = stack, hidden = hidden}
     end;
 
@@ -198,29 +188,6 @@ fun qepcad_arith_simplify_clause cl =
   in
     cl
   end;
-(* Version that only works with global (top split level) algebraic clauses *)
-fun global_qepcad_arith_simplify_clause cl =
-  let val lits = LiteralSet.toList (Clause.literals cl)
-      val labels = LiteralSet.filter Literal.is_label (Clause.literals cl)
-      val ths = map Clause.thm (List.filter (labels_among labels)
-                                (!global_algebraic_clauses))
-      fun decide e lits =
-	if Poly.is_algebraic_literal (!Poly.ground_only) e then
-	  decision (LiteralSet.fromList (Literal.negate e :: lits)) ths
-	else NONE
-      fun qepcad_simp_lits_helper cl c [] = cl
-        | qepcad_simp_lits_helper cl c (e::l) =
-	    case decide e (List.filter (Poly.is_algebraic_literal (!Poly.ground_only)) (c@l)) of
-		SOME eth =>
-		  (chatting 2 andalso chat ("DELETED literal " ^ Literal.toString e ^ "\nfrom " ^ clause_to_string cl ^ "\n");
-		   qepcad_simp_lits_helper (new_clause (Thm.resolve e (Clause.thm cl) eth)) c l)
-	      | NONE => qepcad_simp_lits_helper cl (e::c) l
-      (* if the clause has been simplified, the original must be stored for possible later *)
-      (* restoration on backtracking - this will be done if the label is different         *)
-      val cl = qepcad_simp_lits_helper cl [] (sort decreasingLitSize lits)
-  in
-    cl
-  end;
 
 (*A clause whose algebraic part, when negated, is inconsistent with the other algebraic
   clauses is a logical consequence of them and is therefore redundant.*)
@@ -230,17 +197,6 @@ fun clause_is_new cl =
   in if not (LiteralSet.null alits) andalso
         RCF.call_rcf_conj alits
            (map Clause.literals (List.filter (labels_among labels)(!algebraic_clauses)))
-     then (chatting 2 andalso chat ("IGNORING [RCF] clause " ^ clause_to_string cl ^ "\n");
-	   false)
-     else true
-  end;
-(* global (top split level) version *)
-fun global_clause_is_new cl =
-  let val alits = LiteralSet.filter (Poly.is_algebraic_literal (!Poly.ground_only)) (Clause.literals cl)
-      val labels = LiteralSet.filter Literal.is_label (Clause.literals cl)
-  in if not (LiteralSet.null alits) andalso
-        RCF.call_rcf_conj alits
-           (map Clause.literals (List.filter (labels_among labels)(!global_algebraic_clauses)))
      then (chatting 2 andalso chat ("IGNORING [RCF] clause " ^ clause_to_string cl ^ "\n");
 	   false)
      else true
@@ -259,40 +215,12 @@ fun checkAlgebraicClause cl =
                                  val _ = chatting 2 andalso chat ("\nclause : " ^ clause_to_string cl ^ "\nis inconsistent with algebraic clauses"
                                                        ^ "\nso has been replaced by : " ^ clause_to_string ncl ^"\n")
                              in
-                                case (decision LiteralSet.empty (map Clause.thm (cl::(List.filter (labels_among LiteralSet.empty)(!global_algebraic_clauses))))) of
-                                NONE => ncl
-                              | SOME gcl =>
-                                    let
-                                        val gcl = new_clause gcl
-                                        val _ = chatting 2 andalso chat ("\n is also inconsistent with global algebraic clauses"
-                                                  ^ "\n so has been replaced by : " ^ clause_to_string gcl ^ "\n")
-                                    in
-                                        gcl
-                                    end
+                                ncl
                              end
 	               | NONE => cl
   else
     cl;
 
-(* Function to try and add a negated left split clause to the algebraic clauses *)
-
-fun addNegatedLeftSplitToAlgebraicClauses cl =
-    let
-        fun eql x = Clause.equalThms cl x
-        (* DEBUG *)
-        val _ = chatting 2 andalso chat("\nAdding negated left split : \n" ^ clause_to_string cl ^ "\nto algebraic clauses\n")
-    in
-        if (is_algebraic_clause (!Poly.ground_only) cl) andalso not (List.exists eql (!algebraic_clauses))
-        then algebraic_clauses := cl::(!algebraic_clauses) else (chatting 2 andalso chat("Clause NOT added");())
-    end;
-
-fun addNegatedLeftSplitListToAlgebraicClauses [] = ()
- |  addNegatedLeftSplitListToAlgebraicClauses (cl::cls) =
-    let
-       val _ = addNegatedLeftSplitToAlgebraicClauses cl
-    in
-       addNegatedLeftSplitListToAlgebraicClauses cls
-    end;
 
 (* ------------------------------------------------------------------------- *)
 (* The main proof loop.                                                      *)
@@ -353,7 +281,6 @@ fun iterate resolution =
                          (* which may be labelled even when the negated left split itself is top level - see notes 21/9/11         *)
 			 (* val hidden : (Literal.literal IntMap.map) = IntMap.new () *)
 			 val _ = algebraic_clauses := []
-			 val _ = global_algebraic_clauses := []
 		       in
 			   Undecided (Resolution{parameters=parameters,active=active,waiting=waiting,deleted=deleted,stack=stack,hidden=hidden})
 		       end)
@@ -371,14 +298,6 @@ fun iterate resolution =
         if Clause.isContradiction cl then
            if ((Clause.getLevel cl) > 0) then
              let
-                 (* DEBUG Check the active set for redundancy *)
-                 (*
-                 val cls = Active.redundant active
-                 val _ = chatting 2  andalso
-                     chat ("\n!!!!!!!!!!!!!!!!--------> " ^ (Int.toString (List.length cls)) ^ " redundant clauses found in the active set.\n")
-                     andalso chat ("Redundant clauses are : " ^ clauses_to_string cls)
-                 *)
-                 (* END OF DEBUG *)
                  val (cl,SplitStack.ProofState{active = na, waiting = nw, deleted = nd,stack=ns,restored=restored,negated=negated,hidden=hidden}) =
                      SplitStack.backtrack (cl) (SplitStack.ProofState{active=active, waiting=waiting, deleted=deleted, stack=stack, restored=[], negated=[], hidden=hidden})
                  (* backtracking either returns a top level empty clause or a right branch clause  *)
@@ -386,9 +305,7 @@ fun iterate resolution =
                  (* immediately.                                                                   *)
                  val result =
                      if (Clause.isContradiction cl) then
-                         let (*
-                            val _ = print "\n\n====> FAMILY TREE OF EMPTY CLAUSE <=====\n"
-                            val _ = Thm.familyTree (Clause.thm cl) *)
+                         let
                             (* Restore the hidden literals in cl before returning it *)
                             val th = SplitStack.fullyExpandThm (Clause.thm cl) hidden
                          in
@@ -403,62 +320,10 @@ fun iterate resolution =
 
                         val _ = chatting 2 andalso chat ("NEGATED LEFT BRANCH CLAUSE RETURNED\n" ^ clauses_to_string negated ^ "\n")
 
-                        val _ = addNegatedLeftSplitListToAlgebraicClauses negated
-
                         val _ =  filterAlgebraicClauses ns
-                        (* just add the right split to the other clauses to be restored for now *)
-                        (* val restored = (cl::restored) *)
-
 
                         (* 22.3.11 add the right branch clause to the front of the queue *)
                         val nw = Waiting.addToFrontOfQueue cl nw
-                         (* or alternatively.... *)
-                        (* Check if the right split clause can be split further before *)
-                        (* returning it to waiting.                                    *)
-                    (* proved slightly worse than the above in practice so removed 23.3.11
-                        val (cl,ns) =
-                             if ((SplitStack.stackDepth ns) < !(maxStackDepth)) then
-                                     case (Active.caseSplitClause cl) of
-                                           NONE => (cl,ns)
-                                      |    SOME (clLeft,clRight) =>
-                                          let
-                                             val _ = chatting 2 andalso chat ("LEFT SPLIT CLAUSE :\n" ^ clause_to_string clLeft ^ "\n")
-                                             val _ = chatting 2 andalso chat ("RETAINED RIGHT SPLIT CLAUSE :\n" ^ clause_to_string clRight ^ "\n")
-                                             val (cl,ns) = SplitStack.caseSplit (cl, clLeft, clRight, ns)
-                                          in
-                                              (cl,ns)
-                                          end
-                            else
-                                 (cl,ns)
-                        val restored = (cl::restored)
-                    *)
-
-                          (* do QEPCAD filtering here... *)
-
-                     (* 15.3.11 - seems to make things very slightly worse - keep under review, but removed for time being
-                             (* any clause simplified by qepcad in the context of the current algebraic clauses may need *)
-                             (* to be reinstated on backtracking so must be saved.                                       *)
-                             val (restored,deleted) =
-                                 let
-                                    fun process [] done deleted = (done,deleted)
-                                     |  process (c::rest) done deleted =
-                                     let
-                                        val qc = qepcad_arith_simplify_clause c
-                                        val deleted =
-                                             if Clause.labelsDifferent qc c then
-                                                 SplitStack.addToDeletedClauses (qc,c) deleted
-                                             else
-                                                 deleted
-
-                                     in
-                                        process rest (qc::done) deleted
-                                     end
-                                 in
-                                     process restored [] deleted
-                                 end
-                         15.3.11 End of removed code *)
-
-
 
                          (* add restored and right split clauses into the waiting set *)
                           val nw = Waiting.add nw ((~1.0),restored)
@@ -469,63 +334,52 @@ fun iterate resolution =
                  result
              end
           else
-             let (*
-                val _ = print "\n\n====> FAMILY TREE OF EMPTY CLAUSE <=====\n"
-                val _  = Thm.familyTree (Clause.thm cl) *)
+             let 
                 (* Restore the hidden literals in cl before returning it *)
                 val th = SplitStack.fullyExpandThm (Clause.thm cl) hidden
              in
                 Decided (Contradiction th)
              end
         else (* Intially test the clause against global algebraic clauses only *)
-            if use_global_algebraic_clauses andalso not (global_clause_is_new cl) then
-                 Undecided
-                        (Resolution
-                        {deleted = deleted, stack = stack, parameters = parameters, active = active, waiting = waiting, hidden = hidden})
-            else
-                if not (clause_is_new cl) then
-                    (* if the clause is a logical consequence of the existing algebraic clauses it is deleted *)
-                    (* BUT it must be saved for future possible reinstatement if the algebraic clauses change *)
-                    (* on backtracking.                                                                       *)
-                    let
-                       val algLabel = Thm.mergeTheoremListLabels (map Clause.thm (!algebraic_clauses))
-                       val algLabel = Thm.mergeLabels algLabel (Clause.clauseLabel cl)
-                       val new_cl = Clause.updateLabel cl algLabel
-                       val deleted = SplitStack.addToDeletedClauses (new_cl,cl) deleted stack
-                    in
-                      Undecided
+             if not (clause_is_new cl) then
+                (* if the clause is a logical consequence of the existing algebraic clauses it is deleted *)
+                (* BUT it must be saved for future possible reinstatement if the algebraic clauses change *)
+                (* on backtracking.                                                                       *)
+                let
+                   val algLabel = Thm.mergeTheoremListLabels (map Clause.thm (!algebraic_clauses))
+                   val algLabel = Thm.mergeLabels algLabel (Clause.clauseLabel cl)
+                   val new_cl = Clause.updateLabel cl algLabel
+                   val deleted = SplitStack.addToDeletedClauses (new_cl,cl) deleted stack
+                in
+                   Undecided
                         (Resolution
                           {deleted = deleted, stack = stack, parameters = parameters, active = active, waiting = waiting, hidden = hidden})
-                    end
-                else
-                   let
-	              val _ = chatting 2 andalso
-	                  chat ("GIVEN CLAUSE (" ^ Int.toString (Real.round w) ^ "):\n" ^ clause_to_string cl ^ "\n")
-                      val algebraic_cls =
-                            List.filter (andf (is_algebraic_clause (!Poly.ground_only))
-                                              is_small_clause) [cl]
-                      val algebraic_cls = difference_cl algebraic_cls (!algebraic_clauses)
-                      val currentClauseDistance = Clause.clauseDistance cl
-                      val _ = chatting 3 andalso
-                          chat ("Current Clause Distance : " ^ realToString 1 currentClauseDistance ^ "\n")
-                      val _ = algebraic_clauses := algebraic_cls @ (!algebraic_clauses);
-                      (* if cl is a top level clause then add it to the global_algebraic_clauses as well *)
-                      val _ = if (Clause.getLevel cl) = 0 then (global_algebraic_clauses := algebraic_cls @ (!global_algebraic_clauses)) else ()
-                      val _ = (null algebraic_cls orelse
+                end
+             else
+                let
+                   val _ = chatting 2 andalso
+                       chat ("GIVEN CLAUSE (" ^ Int.toString (Real.round w) ^ "):\n" ^ clause_to_string cl ^ "\n")
+                   val algebraic_cls = List.filter (andf (is_algebraic_clause (!Poly.ground_only))is_small_clause) [cl]
+                   val algebraic_cls = difference_cl algebraic_cls (!algebraic_clauses)
+                   val currentClauseDistance = Clause.clauseDistance cl
+                   val _ = chatting 3 andalso
+                        chat ("Current Clause Distance : " ^ realToString 1 currentClauseDistance ^ "\n")
+                   val _ = algebraic_clauses := algebraic_cls @ (!algebraic_clauses);
+                   val _ = (null algebraic_cls orelse
 		         chatting 2 andalso
 		         chat ("new algebraic clauses\n" ^ clauses_to_string algebraic_cls ^ "\n")
 		         andalso
                          chatting 3 andalso
                          chat ("algebraic clauses\n" ^ clauses_to_string (!algebraic_clauses) ^ "\n"))
-                     (* -------------------------------------------------------------------------- *)
-                     (* attempt to case split the clause and replace it with the left branch split *)
-                     (* if possible.                                                               *)
-                     (* -------------------------------------------------------------------------- *)
-                     (* 16.3.11 this has been changed to a function to allow the splitting to occur *)
-                     (* after the call to decision below - this leads to a very small improvement   *)
-                     fun splitClause (cl,stack,deleted) =
-                            if ((SplitStack.stackDepth stack) < !(maxStackDepth)) then
-                              case (Active.caseSplitClause cl) of
+                  (* -------------------------------------------------------------------------- *)
+                  (* attempt to case split the clause and replace it with the left branch split *)
+                  (* if possible.                                                               *)
+                  (* -------------------------------------------------------------------------- *)
+                  (* 16.3.11 this has been changed to a function to allow the splitting to occur *)
+                  (* after the call to decision below - this leads to a very small improvement   *)
+                   fun splitClause (cl,stack,deleted) =
+                         if ((SplitStack.stackDepth stack) < !(maxStackDepth)) then
+                            case (Active.caseSplitClause cl) of
                                    NONE => (cl,stack,deleted)
                               |    SOME (clLeft,clRight) =>
                                      let
@@ -535,101 +389,80 @@ fun iterate resolution =
                                      in
                                         (cl,stack,deleted)
                                      end
-                            else
-                               (* 10.3.11 if the stack is full and the clause is splitable, then replace the cl with a copy *)
-                               (* of itself labelled with all the current stack levels so that on backtracking the original *)
-                               (* clause will be restored and given another chance to be split.                             *)
-                               (* 11.3.11 emperically this change made things very slightly worse so has been removed
-                               case (Active.caseSplitClause cl) of
-                                   NONE => (cl,stack,deleted)
-                               |   SOME _ =>
-                                      let
-                                        val stackLabel = SplitStack.stackToLabel stack
-                                        val cl' = Clause.updateLabel cl stackLabel
-                                        val deleted = SplitStack.addToDeletedClauses (cl',cl) deleted stack
-                                      in
-                                        (cl',stack,deleted)
-                                      end
-                               *)
+                         else
                                      (cl,stack,deleted)
-                     (* -------------------------------------------------------------------------- *)
-                     (* First attempt to simplify the clause before splitting etc.                 *)
-                     (* but only do this if not doing LCP splitting - i.e. if maxStackDepth is > 0 *)
-                     (* -------------------------------------------------------------------------- *)
-                     val (active,clo) = if !(maxStackDepth) > 0 then Active.simplify active cl else (active,SOME cl)
-                     val unsimplified = case clo of NONE => false | SOME cl' => Clause.equalThms cl cl'
-                     val (cl',stack,deleted) = case clo of
-                                NONE => (cl,stack,deleted)
-                              | SOME c => if Clause.isContradiction c then (c,stack,deleted) else splitClause (c,stack,deleted)
-                     val (active,cls) = if !(maxStackDepth) = 0 then
-                                            (* ----------------------------------------------------------------------- *)
-                                            (* for consistency with past code check for inconsistent algebraic clauses *)
-                                            (* this is not needed for the backtracking case as a check was done at the *)
-                                            (* beginning.                                                              *)
-                                            (* ----------------------------------------------------------------------- *)
-                                            case decision LiteralSet.empty
-                                                  (map Clause.thm (List.filter (labels_among LiteralSet.empty)
-		                                  (!algebraic_clauses))) of
-		                                  SOME cl => (chatting 2 andalso
-			                                    chat "\nAlgebraic Clauses are inconsistent!!\n";
-			                                    (active, [new_clause cl]))
-		                                | NONE => Active.add active cl
-                                        else
-                                           case clo of NONE => (active,[]) | SOME c =>
-                                                 if Clause.isContradiction c then (active,[c]) else
-                                                 if unsimplified then Active.addAndFactor active cl' else Active.factorOnly active cl'
-                     (* ---------------------------------------------------------------------------------------- *)
-                     (* any clause simplified by qepcad in the context of the current algebraic clauses may need *)
-                     (* to be reinstated on backtracking so must be saved.                                       *)
-                     (* ---------------------------------------------------------------------------------------- *)
-                     (* val cls = map qepcad_arith_simplify_clause cls *)
-                      val (cls,deleted) =
-                       let
-                         fun process [] done deleted = (done,deleted)
-                          |  process (c::rest) done deleted =
-                             let
-                               (* try to simplify with only the global (top split level) clauses first *)
-                               val qc = if use_global_algebraic_clauses then global_qepcad_arith_simplify_clause c else c
-                               val qc = if equal_cl qc c then
-                                           qepcad_arith_simplify_clause c
-                                        else
-                                           qc
-                               val deleted =
-                                      if Clause.labelsDifferent qc c then
-                                          (SplitStack.addToDeletedClauses (qc,c) deleted stack)
-                                      else
-                                          deleted
-                             in
-                               process rest (qc::done) deleted
-                             end
-                       in
-                          process cls [] deleted
-                       end
-                     val _ = chatting 2 andalso not (null cls) andalso
-                            chat ("NEW CLAUSES\n" ^ clauses_to_string cls ^ "\n")
-                    (* ------------------------------------------------- *)
-                    (* Update the distance value for all the new clauses *)
-                    (* ------------------------------------------------- *)
-                    (* val newDistance = currentClauseDistance + DeltaClauseDistance *)
-                     val newDistance = if !(maxStackDepth) = 0 then
-                              currentClauseDistance + (Math.ln (Real.fromInt (length cls))*1.5)
-                              else
-                              currentClauseDistance + (Real.fromInt (((List.length cls)+1) div 2))
+                 (* -------------------------------------------------------------------------- *)
+                 (* First attempt to simplify the clause before splitting etc.                 *)
+                 (* but only do this if not doing LCP splitting - i.e. if maxStackDepth is > 0 *)
+                 (* -------------------------------------------------------------------------- *)
+                  val (active,clo) = if !(maxStackDepth) > 0 then Active.simplify active cl else (active,SOME cl)
+                  val unsimplified = case clo of NONE => false | SOME cl' => Clause.equalThms cl cl'
+                  val (cl',stack,deleted) = case clo of
+                             NONE => (cl,stack,deleted)
+                           | SOME c => if Clause.isContradiction c then (c,stack,deleted) else splitClause (c,stack,deleted)
+                  val (active,cls) = if !(maxStackDepth) = 0 then
+                                         (* ----------------------------------------------------------------------- *)
+                                         (* for consistency with past code check for inconsistent algebraic clauses *)
+                                         (* this is not needed for the backtracking case as a check was done at the *)
+                                         (* beginning.                                                              *)
+                                         (* ----------------------------------------------------------------------- *)
+                                         case decision LiteralSet.empty
+                                               (map Clause.thm (List.filter (labels_among LiteralSet.empty)
+                                               (!algebraic_clauses))) of
+		                                SOME cl => (chatting 2 andalso
+		                                   chat "\nAlgebraic Clauses are inconsistent!!\n";(active, [new_clause cl]))
+		                              | NONE => Active.add active cl
+                                     else
+                                        case clo of NONE => (active,[]) | SOME c =>
+                                              if Clause.isContradiction c then (active,[c]) else
+                                              if unsimplified then Active.addAndFactor active cl' else Active.factorOnly active cl'
+                (* ---------------------------------------------------------------------------------------- *)
+                (* any clause simplified by qepcad in the context of the current algebraic clauses may need *)
+                (* to be reinstated on backtracking so must be saved.                                       *)
+                (* ---------------------------------------------------------------------------------------- *)
+                (* val cls = map qepcad_arith_simplify_clause cls *)
+                 val (cls,deleted) =
+                   let
+                      fun process [] done deleted = (done,deleted)
+                       |  process (c::rest) done deleted =
+                          let
+                            (* try to simplify with only the global (top split level) clauses first *)
+                             val qc = qepcad_arith_simplify_clause c
+                             val deleted =
+                                  if Clause.labelsDifferent qc c then
+                                      (SplitStack.addToDeletedClauses (qc,c) deleted stack)
+                                  else
+                                      deleted
+                          in
+                            process rest (qc::done) deleted
+                          end
+                  in
+                     process cls [] deleted
+                  end
+                val _ = chatting 2 andalso not (null cls) andalso
+                        chat ("NEW CLAUSES\n" ^ clauses_to_string cls ^ "\n")
+               (* ------------------------------------------------- *)
+               (* Update the distance value for all the new clauses *)
+               (* ------------------------------------------------- *)
+                val newDistance = if !(maxStackDepth) = 0 then
+                          currentClauseDistance + (Math.ln (Real.fromInt (length cls))*1.5)
+                       else
+                          currentClauseDistance + (Real.fromInt (((List.length cls)+1) div 2))
 
-                     val cls = Clause.setClauseListDistance newDistance cls
-                     val waiting = Waiting.add waiting (d,cls)
-                    (* ------------------------------------------------------------------------- *)
-                    (* transfer any deleted clauses from the subs structure to the deleted list  *)
-                    (* this is done on backtracking but is also done here to prevent the deleted *)
-                    (* list getting too big within the subs structure.                           *)
-                    (* ------------------------------------------------------------------------- *)
-                     val (SplitStack.ProofState{active=active, waiting=waiting , deleted=deleted ,stack=stack, hidden=hidden, ...}) =
-                         SplitStack.transferDeletedClauses (SplitStack.ProofState{active=active, waiting=waiting , deleted=deleted ,stack=stack,
-                                                                                  restored = [],negated = [],hidden = hidden})
-                   in
-                     Undecided(Resolution
-                             {deleted = deleted, stack = stack, parameters = parameters, active = active, waiting = waiting, hidden = hidden})
-                   end
+                val cls = Clause.setClauseListDistance newDistance cls
+                val waiting = Waiting.add waiting (d,cls)
+               (* ------------------------------------------------------------------------- *)
+               (* transfer any deleted clauses from the subs structure to the deleted list  *)
+               (* this is done on backtracking but is also done here to prevent the deleted *)
+               (* list getting too big within the subs structure.                           *)
+               (* ------------------------------------------------------------------------- *)
+                val (SplitStack.ProofState{active=active, waiting=waiting , deleted=deleted ,stack=stack, hidden=hidden, ...}) =
+                     SplitStack.transferDeletedClauses (SplitStack.ProofState{active=active, waiting=waiting , deleted=deleted ,stack=stack,
+                                                                                restored = [],negated = [],hidden = hidden})
+            in
+                 Undecided(Resolution
+                        {deleted = deleted, stack = stack, parameters = parameters, active = active, waiting = waiting, hidden = hidden})
+            end
          end
     end;
 
