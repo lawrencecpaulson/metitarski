@@ -26,7 +26,6 @@ datatype proofState = ProofState of { active : Active.active,
                         deleted : deletedClauses,
                         stack : splitStack,
                         restored : Clause.clause list,
-                        negated : Clause.clause list,(* negated is the list of clauses from the negated left split (normally just one clause) *)
                         hidden : Literal.literal IntMap.map} (* hidden literals from case splits *)
 
 

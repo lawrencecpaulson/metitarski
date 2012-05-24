@@ -57,7 +57,6 @@ datatype proofState = ProofState of { active : Active.active,
                         deleted : deletedClauses,
                         stack : splitStack,
                         restored : Clause.clause list,
-                        negated : Clause.clause list, (* negated = clauses coming from negated left split (normally just one clause) *)
                         hidden : Literal.literal IntMap.map}; (* hidden lits from negated splits are added here indexed by their split label *)
 (* newID from Clause slightly modified to increment by 2 *)
 val nextLeft =
@@ -407,7 +406,7 @@ end
 (* that they aren't as this would indicate that the clause deletion on          *)
 (* backtracking had gone wrong.                                                 *)
 (* Further modified 13.1.12 to only store the subsuming clause's label.         *)
-fun transferDeletedClauses (ProofState {active,waiting,deleted,stack,restored,negated,hidden}) =
+fun transferDeletedClauses (ProofState {active,waiting,deleted,stack,restored,hidden}) =
    let
       val stackLabel = stackToLabel stack
       (* DEBUG *)
@@ -437,7 +436,7 @@ fun transferDeletedClauses (ProofState {active,waiting,deleted,stack,restored,ne
       val (_,deleted) = transfer dc deleted
     in
       ProofState {active = active,waiting = waiting, deleted = deleted, stack = stack,
-                             restored = restored, negated = negated, hidden = hidden}
+                             restored = restored, hidden = hidden}
     end;
 
 (* Simple function to update deleted clauses by adding a new pair *)
@@ -592,7 +591,7 @@ fun deleteActive active stackLabel =
 
 
 
-fun deleteTopLevel (ProofState({active,waiting,deleted,stack,restored,negated,hidden}),restoreParent : bool) =
+fun deleteTopLevel (ProofState({active,waiting,deleted,stack,restored,hidden}),restoreParent : bool) =
 (* ------------------------------------------------------------------------------- *)
 (*                                                                                 *)
 (* functions to delete the top stack entry and follow through all the consequences *)
@@ -610,7 +609,7 @@ let
    val restored = if restoreParent then (parent::restored) else restored
    (* Need also to delete clauses in waiting - though this is done in a lazy manner *)
    val waiting =  Waiting.deleteClauses level waiting
-   val newState = ProofState{active=active,waiting=waiting,deleted=deleted,stack=stack,restored=restored,negated=negated,hidden=hidden}
+   val newState = ProofState{active=active,waiting=waiting,deleted=deleted,stack=stack,restored=restored,hidden=hidden}
 in
     newState
 end
@@ -647,7 +646,7 @@ let
 (* contribute to the (empty) clause label.  Left levels that are   *)
 (* contributers are temporarily placed on another stack and then   *)
 (* put back when the first right level is found.                   *)
-fun branchCondense label (state as ProofState({active,waiting,deleted,stack,restored,negated,hidden})) =
+fun branchCondense label (state as ProofState({active,waiting,deleted,stack,restored,hidden})) =
 let
  (*   val _ = if !debug then ((printLabel label),(printStack "\n================================\nstart of branchCondense\n============================\n" stack)) else ((),())
   *)
@@ -667,13 +666,13 @@ let
         end
      (* function to go down a stack level without deleting - top of stack *)
      (* is transferred to another stack for future restoration            *)
-     fun goDown (ProofState({stack = (top::rest),active,waiting,deleted,restored,negated,hidden}),saved) =
-                (ProofState({stack=rest,active=active,waiting=waiting,deleted=deleted,restored=restored,negated=negated,hidden=hidden}),(top::saved))
+     fun goDown (ProofState({stack = (top::rest),active,waiting,deleted,restored,hidden}),saved) =
+                (ProofState({stack=rest,active=active,waiting=waiting,deleted=deleted,restored=restored,hidden=hidden}),(top::saved))
         |goDown (ProofState({stack = [],...}),_) = raise Error "empty stack in branchCondense"
      (* restore restores all the saved levels produced by successive calls to goDown *)
      fun restore (state,[]) = (state,[])
-       | restore (ProofState({stack=s,active=a,waiting=w,deleted=d,restored=r,negated=n,hidden=h}),(top::rest)) =
-                 restore(ProofState({stack=(top::s),active=a,waiting=w,deleted=d,restored=r,negated=n,hidden=h}),rest)
+       | restore (ProofState({stack=s,active=a,waiting=w,deleted=d,restored=r,hidden=h}),(top::rest)) =
+                 restore(ProofState({stack=(top::s),active=a,waiting=w,deleted=d,restored=r,hidden=h}),rest)
      (* delete removes a level and restores the parent clause *)
      fun delete (state,saved) =
           (deleteTopLevel (state,true), saved)
@@ -711,7 +710,7 @@ end
 (* to the hidden lits structure for future reinstatement in the   *)
 (* final proof also don't merge with leafmarker as label should   *)
 (* already contain the appropriate levels.                        *)
-fun rightCollapse th (state as ProofState({active,waiting,deleted,stack,restored,negated,hidden})) =
+fun rightCollapse th (state as ProofState({active,waiting,deleted,stack,restored,hidden})) =
 let
 (*  val _ = if !debug then ((printTheorem th),(printStack "\n===========================\nstart of rightCollapse\n==========================\n" stack)) else ((),()) *)
     val StackEntry{level = level,leafMarker = leafMarker,blockedLB = blockedLB,...} = hd stack
@@ -732,7 +731,7 @@ end
 (* level below before is transferred then the level is deleted *)
 (* The return values are the right split clause and new proof  *)
 (* state.                                                      *)
-fun enterRight th (state as ProofState({active,waiting,deleted,stack,restored,negated,hidden})) =
+fun enterRight th (state as ProofState({active,waiting,deleted,stack,restored,hidden})) =
 let
    (*
    val _ = if !debug then (printTheorem th, (printStack "\n\n==========================\nstart of enterRight\n===========================\n" stack)) else ((),())
@@ -772,16 +771,15 @@ let
 
    (* add the negated list of clauses to waiting *)
    val waiting = Waiting.add waiting ((~1.0),negated)
-   val negated = [] (* don't return to add to algebraic if already added to waiting *)
 
     (* Update the proof state with negative clauses etc otherwise these get lost !*)
-    val state = ProofState{active=active,waiting=waiting,deleted=deleted,stack=stack,restored=restored,negated=negated,hidden=hidden}
+    val state = ProofState{active=active,waiting=waiting,deleted=deleted,stack=stack,restored=restored,hidden=hidden}
 
     (* delete the top, left entry *)
     val state = deleteTopLevel (state, false)  (* false means don't restore parent clause *)
 
     (* perform the branch condense operation *)
-    val ProofState({active,waiting,deleted,stack,restored,negated,hidden}) = branchCondense (Thm.clauseLabel th) state
+    val ProofState({active,waiting,deleted,stack,restored,hidden}) = branchCondense (Thm.clauseLabel th) state
 
     (* add the new stack level *)
     val stack = (newEntry :: stack)
@@ -795,7 +793,7 @@ let
     val (deleted,restored) = restoreKeptDeletedClauses deleted restored stackLabel
 
 
-    val newState = ProofState({active=active,waiting=waiting,deleted=deleted,stack=stack,restored=restored,negated=negated,hidden=hidden})
+    val newState = ProofState({active=active,waiting=waiting,deleted=deleted,stack=stack,restored=restored,hidden=hidden})
     (*
     val _ = if !debug then (printTheorem th, (printStack "\n=====================\nend of enterRight\n========================\n" stack)) else ((),())
     *)
@@ -884,7 +882,7 @@ let
     (* associated left branch as well (but do not release the parent)  *)
     val state =  if((level mod 2) = 0) andalso level > 0 then deleteTopLevel (state,false) else state
 
-    val ProofState{active,waiting,deleted,stack,restored,negated,hidden} = state
+    val ProofState{active,waiting,deleted,stack,restored,hidden} = state
 
     (* delete any clauses made redundant by changes in the stack *)
     val stackLabel = stackToLabel stack
@@ -894,7 +892,7 @@ let
     (* get any extra clauses to be restored *)
     val (deleted,restored) = restoreKeptDeletedClauses deleted restored stackLabel
 in
-    ProofState{active=active,waiting=waiting,deleted=deleted,stack=stack,restored=restored,negated=negated,hidden=hidden}
+    ProofState{active=active,waiting=waiting,deleted=deleted,stack=stack,restored=restored,hidden=hidden}
 end
 
 (* A debug functions to dump clauses to output in cnf format *)

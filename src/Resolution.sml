@@ -298,8 +298,8 @@ fun iterate resolution =
         if Clause.isContradiction cl then
            if ((Clause.getLevel cl) > 0) then
              let
-                 val (cl,SplitStack.ProofState{active = na, waiting = nw, deleted = nd,stack=ns,restored=restored,negated=negated,hidden=hidden}) =
-                     SplitStack.backtrack (cl) (SplitStack.ProofState{active=active, waiting=waiting, deleted=deleted, stack=stack, restored=[], negated=[], hidden=hidden})
+                 val (cl,SplitStack.ProofState{active = na, waiting = nw, deleted = nd,stack=ns,restored=restored,hidden=hidden}) =
+                     SplitStack.backtrack (cl) (SplitStack.ProofState{active=active, waiting=waiting, deleted=deleted, stack=stack, restored=[], hidden=hidden})
                  (* backtracking either returns a top level empty clause or a right branch clause  *)
                  (* for the time being return the right branch to waiting rather than deal with it *)
                  (* immediately.                                                                   *)
@@ -317,8 +317,6 @@ fun iterate resolution =
                                              chat ("RESTORED CLAUSES\n" ^ clauses_to_string restored ^ "\n")
 
                         val _ = chatting 2 andalso chat ("RIGHT BRANCH CLAUSE RETURNED\n" ^ clause_to_string cl ^ "\n")
-
-                        val _ = chatting 2 andalso chat ("NEGATED LEFT BRANCH CLAUSE RETURNED\n" ^ clauses_to_string negated ^ "\n")
 
                         val _ =  filterAlgebraicClauses ns
 
@@ -458,7 +456,7 @@ fun iterate resolution =
                (* ------------------------------------------------------------------------- *)
                 val (SplitStack.ProofState{active=active, waiting=waiting , deleted=deleted ,stack=stack, hidden=hidden, ...}) =
                      SplitStack.transferDeletedClauses (SplitStack.ProofState{active=active, waiting=waiting , deleted=deleted ,stack=stack,
-                                                                                restored = [],negated = [],hidden = hidden})
+                                                                                restored = [],hidden = hidden})
             in
                  Undecided(Resolution
                         {deleted = deleted, stack = stack, parameters = parameters, active = active, waiting = waiting, hidden = hidden})
