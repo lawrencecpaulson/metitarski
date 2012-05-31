@@ -370,7 +370,7 @@ val exitr = ref false;
 fun fail_cleanly msg =
  (if !exitr orelse !QUIET then () else (exitr := true; TextIO.closeOut TextIO.stdErr; print msg);
   RCF.kill_in_progress := true;
-  RCF.close_with_time true; 
+  RCF.close_with_time true;
   if !QUIET then () else print (runtime_msg());
   OS.Process.exit OS.Process.failure);
 
@@ -1063,7 +1063,7 @@ in
         val tptp = read mapping filename
         val () = display_goal tptp
         val problems = Tptp.normalize tptp
-	val _ = Signal.signal (RCF.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
+	val _ = Signal.signal (Common.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
 	val _ = Signal.signal (Posix.Signal.int, Signal.SIG_HANDLE sig_int_handler);
 	val _ = Signal.signal (Posix.Signal.alrm, Signal.SIG_HANDLE sig_alrm_handler);
         (* -------------------------------------------------------------- *)
@@ -1359,15 +1359,15 @@ let
   val success = proveAll Tptp.defaultMapping work
 in
   RCF.close_with_time false;
-  
+
   if !QUIET then ()
   else print (runtime_msg());
-  
+
   if RCF.icp_enabled() then
       print ("# RCF+ formulas refuted by:  EADM = " ^ Int.toString(!RCF.num_refuted_by_eadm)
 	     ^ ", ICP = " ^ Int.toString(!RCF.num_refuted_by_icp) ^ ".\n")
   else ();
-  
+
   if !QUIET then ()
   else print ("Maximum weight in proof search: " ^ Int.toString (Real.floor (!Waiting.maxweight_used)) ^ "\n");
   exit {message = NONE, usage = false, success = success}

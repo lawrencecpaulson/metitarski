@@ -105,8 +105,6 @@ end;
 
 (* Signal: subprocess cpu time limit exceeded *)
 
-val sigxcpu = Posix.Signal.fromWord (SysWord.fromInt 24);
-
 (* Close SMT process *)
 
 fun smt_close ignore_outcome =
@@ -490,7 +488,7 @@ fun z3_nlsat xvars fm timelimit =
      xvars
      fm
      ""
-     ("(check-sat-using " ^ (if (length xvars = 1) then nlsat_no_factor_str else nlsat_factor_before_str) 
+     ("(check-sat-using " ^ (if (length xvars = 1) then nlsat_no_factor_str else nlsat_factor_before_str)
       (* ^ " :timeout " ^ (Int.toString timelimit) *) ^ ")");
 
 fun z3_nlsat_no_factor xvars fm timelimit =

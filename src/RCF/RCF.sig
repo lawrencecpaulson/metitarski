@@ -5,13 +5,12 @@
 signature RCF =
 sig
 
-val sigxcpu : Posix.Process.signal
 val call_rcf_conj : LiteralSet.set -> LiteralSet.set list -> bool
 val close_with_time : bool -> unit;
 val extra_cpu_time : Time.time ref;
 val kill_in_progress : bool ref;
 
-(* Glossary -- 
+(* Glossary --
 
    ADM:  Algebraic Decision Method,
    EADM: External ADM. *)

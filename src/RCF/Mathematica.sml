@@ -931,8 +931,6 @@ end;
 
 (* Signal: subprocess cpu time limit exceeded *)
 
-val sigxcpu = Posix.Signal.fromWord (SysWord.fromInt 24);
-
 (* Close MathKernel process *)
 
 fun mk_close ignore_outcome =
