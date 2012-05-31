@@ -1,6 +1,6 @@
 (* ======================================================================== *)
 (*       Interface between MetiTarski and Mathematica's MathKernel          *)
-(*               version 0.1a, last updated 13-April-2012                   *)
+(*               version 0.1a, last updated 31-May-2012                     *)
 (*                                                                          *)
 (*                            by G.O.Passmore                               *)
 (*       Cambridge Computer Laboratory and LFCS, Edinburgh, 2011-2012       *)
@@ -777,7 +777,9 @@ fun mt_tm_of_m_tm t =
    construct Mathematica terms in which every op is binary.
 
    Note: If exact_pi is true, then we treat Term.Fn ("pi",[]) as Pi,
-    the real Mathematica representation of pi. *)
+    the real Mathematica representation of pi. 
+
+   31-May-2012: Added support for (unary) subtraction. - GP *)
 
 fun m_tm_of_mt_tm t exact_pi =
     case t of
@@ -790,6 +792,11 @@ fun m_tm_of_mt_tm t exact_pi =
 					(m_tm_of_mt_tm y exact_pi)]
       | Term.Fn ("/", [x, y]) => Times [(m_tm_of_mt_tm x exact_pi),
 					Power ((m_tm_of_mt_tm y exact_pi), ~1)]
+      | Term.Fn ("-", [x, y]) => Plus [(m_tm_of_mt_tm x exact_pi),
+				       Times [(m_tm_of_mt_tm y exact_pi), 
+					      Int ~1]]
+      | Term.Fn ("-", [x]) => Times [(m_tm_of_mt_tm x exact_pi),
+				     Int ~1]
       | Term.Fn ("sin", [x]) => Sin (m_tm_of_mt_tm x exact_pi)
       | Term.Fn ("cos", [x]) => Cos (m_tm_of_mt_tm x exact_pi)
       | Term.Fn ("cosh", [x]) => Cosh (m_tm_of_mt_tm x exact_pi)
@@ -819,10 +826,12 @@ fun m_tm_to_str t =
     in case t of
 	   Rational (p, 1) => int_to_str p
 	 | Rational (p, q) => "Rational[" ^ int_to_str p ^ "," ^ int_to_str q ^ "]"
+	 | Int i => int_to_str i
 	 | Var s => s
 	 | Plus [x, y] => "Plus[" ^ m_tm_to_str x ^ "," ^ m_tm_to_str y ^ "]"
 	 | Times [x, y] => "Times[" ^ m_tm_to_str x ^ "," ^ m_tm_to_str y ^ "]"
 	 | Power (x, y) => "Power[" ^ m_tm_to_str x ^ "," ^ int_to_str y ^ "]"
+	 | UnaryMinus x => "Times[-1," ^ m_tm_to_str x ^ "]"
 	 | Sin x => "Sin[" ^ m_tm_to_str x ^ "]"
 	 | Cos x => "Cos[" ^ m_tm_to_str x ^ "]"
 	 | Cosh x => "Cosh[" ^ m_tm_to_str x ^ "]"
@@ -845,10 +854,12 @@ fun m_tm_to_str_compact t =
     in case t of
 	   Rational (p, 1) => int_to_str p
 	 | Rational (p, q) => "(" ^ int_to_str p ^ "/" ^ int_to_str q ^ ")"
+	 | Int i => int_to_str i
 	 | Var s => s
 	 | Plus [x, y] => "(" ^ m_tm_to_str_compact x ^ " + " ^ m_tm_to_str_compact y ^ ")"
 	 | Times [x, y] => "(" ^ m_tm_to_str_compact x ^ " * " ^ m_tm_to_str_compact y ^ ")"
 	 | Power (x, y) => "(" ^ m_tm_to_str_compact x ^ " ^ " ^ int_to_str y ^ ")"
+	 | UnaryMinus x => "(0 - " ^ m_tm_to_str_compact x ^ ")"
 	 | Sin x => "Sin[" ^ m_tm_to_str_compact x ^ "]"
 	 | Cos x => "Cos[" ^ m_tm_to_str_compact x ^ "]"
 	 | Cosh x => "Cosh[" ^ m_tm_to_str_compact x ^ "]"
@@ -1466,7 +1477,7 @@ fun fm_stats (fm : Formula.formula) =
 				       | _ => 0)
 				 ps)
 	val num_ms =
-	    foldl (+) 0 (map List.length ps)
+	    foldl (op +) 0 (map List.length ps)
     in
 	(max_tdeg, num_ms)
     end;

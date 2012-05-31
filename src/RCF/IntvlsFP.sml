@@ -1636,6 +1636,7 @@ fun eval_term (tm : Term.term) (vrs : vr_map) =
        | Term.Fn (v, []) => get_vr v vrs
        | Term.Fn ("+", [tm1, tm2]) => Rat.add (eval_term tm1 vrs, eval_term tm2 vrs)
        | Term.Fn ("-", [tm1, tm2]) => Rat.add (eval_term tm1 vrs, Rat.neg(eval_term tm2 vrs))
+       | Term.Fn ("-", [tm]) => Rat.neg (eval_term tm vrs)
        | Term.Fn ("*", [tm1, tm2]) => Rat.mult (eval_term tm1 vrs, eval_term tm2 vrs)
        | _ => raise Useful.Error "Unsupported term evaluation.";
 
