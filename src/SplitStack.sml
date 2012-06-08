@@ -28,6 +28,12 @@ struct
 
 open Useful; (* don't know if this is needed yet *)
 
+(* Flags to indicate type of proof reconstruction to be used *)
+val breadthFirstProof = false;
+val replayProofDecisions = false;
+
+
+
 (* ---------------------------------------- *)
 (* types of deleted clauses and split stack *)
 (* ---------------------------------------- *)
@@ -311,6 +317,230 @@ fun printClauseList message cls =
 local
   val emptyThms : Thm.thm LiteralSetMap.map = LiteralSetMap.new ();
 
+ (* ------------------------------------------------------------------------------------ *)
+ (* functions to minimise the number of algebraic clauses listed as parents in decisions *)
+ (* ------------------------------------------------------------------------------------ *)
+
+  fun decision lits thms = SOME (Thm.decision lits thms) handle Error _ => NONE
+
+  fun decisionValid lits thms = case decision lits thms of SOME _ => true | NONE => false
+
+  fun reduceParents lits needed [] flag = (needed,flag)
+   |  reduceParents lits needed (p::ps) flag =
+        if decisionValid lits (needed @ ps) then
+                 reduceParents lits needed ps true
+        else
+                 reduceParents lits (p::needed) ps flag;
+
+  fun minimizeParents lits parents flag =
+      if flag then
+         let
+            val (parents,flag) = reduceParents lits [] parents false
+         in
+            minimizeParents lits parents flag
+         end
+      else
+         parents;
+
+  fun replay_decision th =
+     if(Thm.isDecision th) then
+        let
+           val _ = chatting 1 andalso chat ("\nBefore minimization : \n" ^ Thm.extendedToString th)
+           val parents = minimizeParents (Thm.clause th) (Thm.parents th) true
+           val th = Thm.setParents th parents
+           val _ = chatting 1 andalso chat ("\nAfter minimization : \n" ^ Thm.extendedToString th)
+           val _ = if decisionValid (Thm.clause th) parents then () else raise Error "Decision invalid!!\n"
+        in
+           th
+        end
+     else
+        (chatting 3 andalso chat ("\nClause returned without rerunning decision : \n" ^ Thm.extendedToString th);th);
+
+  (* --------------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------------------- *)
+(* Stack and Queue implemented as 2 maps, same structure is used for both as clause count *)
+(* ensures that the latest clause goes on the end and then if it is a queue the oldest    *)
+(* clause is removed and if it is a stack the most recent clause is removed.              *)
+(* -------------------------------------------------------------------------------------- *)
+datatype thmQueueOrStack = ThmQueueOrStack of ((Thm.thm * Int.int) LiteralSetMap.map) * (LiteralSet.set IntMap.map);
+
+val emptyThmMap : (Thm.thm * Int.int) LiteralSetMap.map = LiteralSetMap.new ()
+val emptyLitMap : LiteralSet.set IntMap.map = IntMap.new ()
+val emptyStack  = ThmQueueOrStack(emptyThmMap,emptyLitMap);
+val emptyQueue = emptyStack;
+
+fun addThm hidden (qORs as ThmQueueOrStack (thmMap,litMap)) (th,count) =
+   let
+       val lits = Thm.clause (Thm.restoreHiddenLits th hidden)
+   in
+       case LiteralSetMap.peek thmMap lits of 
+            SOME (thx,cx) => if cx < count then
+                                     (* replace - need to delete old *)
+                                      let
+                                          val litMap = IntMap.delete litMap cx
+                                          val litMap = IntMap.insert litMap (count,lits)
+                                          val thmMap = LiteralSetMap.insert thmMap (lits,(th,count))
+                                      in
+                                          ThmQueueOrStack(thmMap,litMap)
+                                      end
+                              else ThmQueueOrStack(thmMap,litMap) (* don't replace *)
+         | NONE  => (* new so can just insert *)
+                    let
+                        val litMap = IntMap.insert litMap (count,lits)
+                        val thmMap = LiteralSetMap.insert thmMap (lits,(th,count))
+                    in
+                        ThmQueueOrStack(thmMap,litMap)
+                    end
+     end;
+
+fun addThmList hidden thmQorS [] count = (thmQorS,count)
+ |  addThmList hidden thmQorS (th::ths) count = addThmList hidden (addThm hidden thmQorS (th,count)) ths (count+1);
+
+fun deQueueThm (ThmQueueOrStack(thmMap,litMap)) =
+    if (IntMap.size litMap) < 1 then NONE else
+    let
+	val (count,lits) = IntMap.nth litMap 0
+        val litMap = IntMap.delete litMap count
+        val (thx,cx) = LiteralSetMap.get thmMap lits
+        val thmMap = LiteralSetMap.delete thmMap lits
+        val _ = if cx = count then () else raise Error "SplitStack.deQueueThm structure corrupt"
+    in
+        SOME (ThmQueueOrStack(thmMap,litMap),thx,cx)
+    end;
+
+fun popThm (ThmQueueOrStack(thmMap,litMap)) =
+    let
+       val size = IntMap.size litMap
+    in
+       if size < 1 then NONE else
+          let
+              val n = size-1
+              val (count,lits) = IntMap.nth litMap n
+              val litMap = IntMap.delete litMap count
+              val (thx,cx) = LiteralSetMap.get thmMap lits
+              val thmMap = LiteralSetMap.delete thmMap lits
+              val _ = if cx = count then () else raise Error "SplitStack.popThm structure corrupt"
+          in
+              SOME (ThmQueueOrStack(thmMap,litMap),thx,cx)
+          end
+     end;
+
+(* function to replace a th with a matching one from the stack *)
+(* the major change being in the parents and ancestors         *)
+fun replaceThm hidden (ThmQueueOrStack(thmMap,_)) th =
+    case LiteralSetMap.peek thmMap (Thm.clause (Thm.restoreHiddenLits th hidden)) of
+         SOME (thx,cx) => thx
+      |  NONE => th;    
+
+fun replaceThmList hidden stack [] done = done
+ |  replaceThmList hidden stack (th::ths) done =
+        replaceThmList hidden stack ths ((replaceThm hidden stack th)::done);    
+
+fun thmInStack hidden (ThmQueueOrStack(thmMap,_)) th =
+    case LiteralSetMap.peek thmMap (Thm.clause (Thm.restoreHiddenLits th hidden)) of
+         SOME (thx,cx) => true
+      |  NONE => false;    
+              
+fun checkStack hidden (qORs as ThmQueueOrStack(thmMap,litMap)) =
+    let
+        val lst = LiteralSetMap.toList thmMap
+        fun allParents [] pars = pars
+         |  allParents ((_,(th,_))::rest) pars =
+               allParents rest pars@(Thm.parents th)
+        val parents = allParents lst []
+        fun checkParent [] = ()
+         |  checkParent (p::ps) =
+              let
+                 val _ = if (thmInStack hidden qORs p) then ()
+                         else
+                             print("parent : " ^ (Thm.toString p) ^ " NOT found in stack\n")
+               in
+                  checkParent ps
+               end
+     in
+        checkParent parents
+     end;
+(* ------------------------------------------------------------------------ *)
+(* Breadth first functions for both restoring hidden literals and also for  *)
+(* replaying decisions to minimize the number of algebraic parents required *)
+(* ------------------------------------------------------------------------ *)
+
+(* second pass - unwinding the stack *)
+fun leaves2root hidden thm_stack unknown known =
+    case popThm thm_stack of
+         NONE => known
+     |   SOME (thm_stack,th,cx) =>
+               let
+                  val lits = Thm.clause th
+                  val th = case LiteralSetMap.peek known lits of
+                                SOME th' => th'
+                             |  NONE => th
+                  val parents = Thm.parents th
+                  fun expand hidden [] done = done
+                   |  expand hidden (p::ps) done = expand hidden ps ((Thm.restoreHiddenLits p hidden)::done)
+                  val parents = expand hidden parents []
+                  fun isKnown thx = LiteralSetMap.inDomain (Thm.clause thx) known
+                  val known =
+                      if (List.all isKnown parents) then
+                             let
+                                 fun replace thx = case LiteralSetMap.peek known (Thm.clause thx) of
+                                                        SOME th' => th'
+                                                      | NONE =>  raise Error 
+                                                              ("known parent clause NOT found in known clause set!!!"
+                                                                ^ Thm.extendedToString thx)
+                                 val parents = map replace parents
+                                 val th = Thm.setParents th parents
+                                 val _ = chatting 2 andalso chat("new th added to known : "^(Thm.extendedToString th))
+                              in
+                                  LiteralSetMap.insert known (lits,th)
+                              end
+                       else
+                              raise Error ("Unknown parents for clause : " ^ (Thm.extendedToString th) ^ "\n")
+                in
+                   leaves2root hidden thm_stack unknown known
+                end
+
+(* first pass from root (empty clause) back up to the leaves via breadth first search *)
+(* but with only unique clauses retained in the queue and the stack.                  *)              
+fun root2leaves hidden thm_queue thm_stack clause_count =
+    case deQueueThm thm_queue of
+         NONE => 
+               let
+                  val _ = chatting 1 andalso chat ("Clause count : " ^ (Int.toString clause_count) ^ "\n")
+                  val ThmQueueOrStack(thmMap,litMap) = thm_stack
+                  val size = IntMap.size (litMap)
+                  val _ = chatting 1 andalso chat ("Size of stack : " ^ (Int.toString size) ^ "\n")
+                  val _ = chatting 1 andalso chat ("Checking Stack\n")
+                  val _ = checkStack hidden thm_stack
+                  val _ = chatting 1 andalso chat ("End of Stack Check\n")
+               in
+                  leaves2root hidden thm_stack emptyQueue emptyThms
+               end
+     |   SOME (thm_queue,th,cx) =>
+               let
+                  val th = if replayProofDecisions then replay_decision th else th
+                  val th = Thm.restoreHiddenLits th hidden 
+                  val thm_stack = addThm hidden thm_stack (th,cx)
+                  val parents = Thm.parents th
+		  val (thm_queue,clause_count) = addThmList hidden thm_queue parents clause_count
+                  val thm_stack = addThm hidden thm_stack (th,cx)
+               in
+                  root2leaves hidden thm_queue thm_stack clause_count
+               end;
+                  
+fun processEmptyClause hidden th =
+    let
+       val thm_stack = emptyStack
+       val thm_queue = emptyQueue
+       val clause_count = 0
+       val th = Thm.restoreHiddenLits th hidden
+       val thm_queue = addThm hidden thm_queue (th,clause_count)
+    in
+       root2leaves hidden thm_queue thm_stack (clause_count+1)
+    end;
+
+(* ------------------------------------------------------------------------------------------------------- *)  
+
   fun findUniqueClauses hidden th clauseSet acc =
    let
        val th = Thm.restoreHiddenLits th hidden
@@ -376,22 +606,33 @@ local
 
 in
     fun fullyExpandThm thm hidden =
-       let
-           (*val th = thm*) (* Do nothing for the time being while debugging code *)
-           val thm = Thm.restoreHiddenLits thm hidden (* NB the empty clause should remain the empty clause! *)
-           val lits = Thm.clause thm (* there should be no lits in the empty clause, of course *)
-           val _ = chatting 2 andalso chat("\nAbout to look for unique clauses\n")
-           val (uniqueClauses,toBeProcessed) =  findUniqueClauses hidden thm emptyThms []
-           val toBeProcessed = rev toBeProcessed (* important to process the clauses in the same order in which they were found *)
-           val _ = chatting 2 andalso chat("\nUnique clauses found, about to process " ^ (Int.toString (List.length toBeProcessed)) ^ " clauses\n")
-           val known = processClauses hidden uniqueClauses emptyThms toBeProcessed []
-           val _ = chatting 2 andalso chat("\nAll clauses processed\n")
-           val thO = LiteralSetMap.peek known lits
-       in
-           case thO of
+       if breadthFirstProof then
+           let
+               val known = processEmptyClause hidden thm
+               val thm = Thm.restoreHiddenLits thm hidden
+               val lits = Thm.clause thm
+               val thO = LiteralSetMap.peek known lits
+	   in
+               case thO of
                     SOME th => th
-             |      NONE => raise Error "\nEmpty Clause not found in known after call to fullyExpandThm in SplitStack.sml\n"
-       end
+	        |   NONE => raise Error "\nEmpty Clause not found in known after call to fullyExpandThm in SplitStack.sml\n"
+	   end
+       else
+	   let
+               val thm = Thm.restoreHiddenLits thm hidden (* NB the empty clause should remain the empty clause! *)
+               val lits = Thm.clause thm (* there should be no lits in the empty clause, of course *)
+               val _ = chatting 2 andalso chat("\nAbout to look for unique clauses\n")
+               val (uniqueClauses,toBeProcessed) =  findUniqueClauses hidden thm emptyThms []
+               val toBeProcessed = rev toBeProcessed (* important to process the clauses in the same order in which they were found *)
+               val _ = chatting 2 andalso chat("\nUnique clauses found, about to process " ^ (Int.toString (List.length toBeProcessed)) ^ " clauses\n")
+               val known = processClauses hidden uniqueClauses emptyThms toBeProcessed []
+               val _ = chatting 2 andalso chat("\nAll clauses processed\n")
+               val thO = LiteralSetMap.peek known lits
+	   in
+               case thO of
+                    SOME th => th
+                |   NONE => raise Error "\nEmpty Clause not found in known after call to fullyExpandThm in SplitStack.sml\n"
+	   end;
 end
 
 
@@ -741,7 +982,7 @@ let
    (* increment the level and check that the previous level was a left one *)
    val newLevel = if (level mod 2 = 1) then (level+1) else raise Error ("Enter Right in Split Stack" ^ dumpStack stack)
    (* negate the stored left clause (if it is ground) and add the resultant list of clauses to active *)
-   val ncls = if isSome blockedLB then Clause.negateClauseIfGround (Option.valOf blockedLB) (Thm.removeTopLevelFromLabel th)
+   val ncls = if isSome blockedLB then Clause.negateClauseIfGround (Option.valOf blockedLB) th
                                else NONE
    val _ = chatting 2 andalso
        chat("Left Branch Clause : " ^ clause_to_string (Option.valOf blockedLB) ^ "\nNegated clauses : \n" ^ clauses_to_string (Option.valOf ncls) ^ "\n")

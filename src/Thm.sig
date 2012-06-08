@@ -48,6 +48,8 @@ val setSOS : thm -> thm
 
 val clearSOS : thm -> thm
 
+val isDecision : thm -> bool
+
 val clauseDistance : thm -> clauseDistance
 
 val setClauseDistance : clauseDistance -> thm -> thm
@@ -122,9 +124,9 @@ val toString : thm -> string
 
 val inferenceToString : (inferenceType * thm list) -> string
 
-val familyTree : thm -> unit
-
 val labelToString : clauseLabel -> string
+
+val extendedToString : thm -> string
 
 (* ------------------------------------------------------------------------- *)
 (* Primitive rules of inference.                                             *)

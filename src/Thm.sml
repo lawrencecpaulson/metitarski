@@ -23,7 +23,7 @@
 (* ========================================================================= *)
 (* 9.6.11 Set of Support feature added by including a SOS flag which is set  *)
 (* to true if a clause (thm) is part of the conjecture or derived from it.   *)
-(*                                                      This version 17.6.11 *)
+(*                                                      This version 8.6.12  *)
 (* ========================================================================= *)
 structure Thm :> Thm =
 struct
@@ -74,6 +74,9 @@ fun inSOS (Thm(SOS,_,_,_,_)) = SOS;
 fun setSOS (Thm(_,d,l,cl,inf)) = Thm(true,d,l,cl,inf);
 
 fun clearSOS (Thm(_,d,l,cl,inf)) = Thm(false,d,l,cl,inf);
+
+fun isDecision (Thm(_,_,_,_,(Decision,_))) = true
+ |  isDecision (_) = false
 
 fun clauseDistance (Thm (_,distance,_,_,_)) = distance;
 
@@ -274,34 +277,7 @@ fun parentsToString [] = "\n"
 
 fun inferenceToString ((inf,parents):inference) = "\nInference : " ^ inferenceTypeToString inf ^ "\nParent Clauses : " ^ parentsToString parents
 
-
-(* ------------------------------------ *)
-(* Trace family tree for debug purposes *)
-(* this is done in a depth first way as *)
-(* it is easier to code!                *)
-(* ------------------------------------ *)
-fun familyTree th =
-   let
-       fun pp_th_inf_parents th = "\n---------------------------\n" ^ Print.toString pp th ^ inferenceToString (inference th) ^ "------------------------------\n"
-       fun parents_to_ancestors [] ancestors = ancestors
-        |  parents_to_ancestors (p::ps) ancestors = parents_to_ancestors ps (p::ancestors)
-       fun process [] =
-           print "\n===>>>> FAMILY TREE COMPLETED <<<<=====\n"
-        |  process (th::ancestors) =
-              let
-                  val l = List.length ancestors
-                  val _ = print ((Int.toString l) ^ " ancestors left to process\n")
-                  val _ = print (pp_th_inf_parents th)
-                  val ps = parents th
-                  val ancestors = parents_to_ancestors ps ancestors
-              in
-                  process ancestors handle Match => let val _ = print "\nMatch Error encountered\n" in process (tl ancestors) end
-              end
-       val _ = print "\n====>>>> START OF FAMILY TREE <<<<====\n"
-    in
-        process ([th])
-    end
-
+fun extendedToString th = (toString th) ^ (inferenceToString (inference th));
 
 
 
@@ -468,14 +444,18 @@ fun rightCaseSplit rcl leafMarker parent =
        Thm(SOS,dist,label,cl,(Resolve,[parent,leafMarker]))
     end
 
-(* Negative case split inherits parents etc from the empty clause that *)
-(* closed the left branch of the split with the top level of the label *)
-(* removed. NB the top level is removed in SplitStack so not here.     *)
+(* Negative case split - 31.5.12 have a single parent which is the empty clause  *)
+(* or leaf marker. NB when the empty clause has the hidden literal restored then *)
+(* it will be the same as its child so care must be taken when reproducing the   *)
+(* proof to avoid loops.                                                         *)
+(* The top level must be removed from the label of the emptyCl or else the new   *)
+(* clause will just be deleted, the toplevel label corresponds to the hidden lit *)
+(* equal to the negation of the left split anyway for unit clauses.              *)
 fun negCaseSplit lits emptyCl =
     let
         val dist = clauseDistance emptyCl
-        val label = clauseLabel emptyCl
-        val inf = inference emptyCl
+        val label = clauseLabel (removeTopLevelFromLabel emptyCl)
+        val inf = (CaseSplit,[emptyCl])
         val SOS = inSOS emptyCl
     in
         Thm(SOS,dist,label,lits,inf)
