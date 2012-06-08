@@ -29,8 +29,8 @@ struct
 open Useful; (* don't know if this is needed yet *)
 
 (* Flags to indicate type of proof reconstruction to be used *)
-val breadthFirstProof = false;
-val replayProofDecisions = false;
+val breadthFirstProof =  ref false;
+val replayProofDecisions = ref false;
 
 
 
@@ -345,10 +345,10 @@ local
   fun replay_decision th =
      if(Thm.isDecision th) then
         let
-           val _ = chatting 1 andalso chat ("\nBefore minimization : \n" ^ Thm.extendedToString th)
+           val _ = chatting 2 andalso chat ("\nBefore minimization : \n" ^ Thm.extendedToString th)
            val parents = minimizeParents (Thm.clause th) (Thm.parents th) true
            val th = Thm.setParents th parents
-           val _ = chatting 1 andalso chat ("\nAfter minimization : \n" ^ Thm.extendedToString th)
+           val _ = chatting 2 andalso chat ("\nAfter minimization : \n" ^ Thm.extendedToString th)
            val _ = if decisionValid (Thm.clause th) parents then () else raise Error "Decision invalid!!\n"
         in
            th
@@ -506,19 +506,16 @@ fun root2leaves hidden thm_queue thm_stack clause_count =
     case deQueueThm thm_queue of
          NONE => 
                let
-                  val _ = chatting 1 andalso chat ("Clause count : " ^ (Int.toString clause_count) ^ "\n")
+                  val _ = chatting 2 andalso chat ("Clause count : " ^ (Int.toString clause_count) ^ "\n")
                   val ThmQueueOrStack(thmMap,litMap) = thm_stack
                   val size = IntMap.size (litMap)
-                  val _ = chatting 1 andalso chat ("Size of stack : " ^ (Int.toString size) ^ "\n")
-                  val _ = chatting 1 andalso chat ("Checking Stack\n")
-                  val _ = checkStack hidden thm_stack
-                  val _ = chatting 1 andalso chat ("End of Stack Check\n")
+                  val _ = chatting 2 andalso chat ("Size of stack : " ^ (Int.toString size) ^ "\n")
                in
                   leaves2root hidden thm_stack emptyQueue emptyThms
                end
      |   SOME (thm_queue,th,cx) =>
                let
-                  val th = if replayProofDecisions then replay_decision th else th
+                  val th = if (!replayProofDecisions) then replay_decision th else th
                   val th = Thm.restoreHiddenLits th hidden 
                   val thm_stack = addThm hidden thm_stack (th,cx)
                   val parents = Thm.parents th
@@ -606,7 +603,7 @@ fun processEmptyClause hidden th =
 
 in
     fun fullyExpandThm thm hidden =
-       if breadthFirstProof then
+       if (!breadthFirstProof) then
            let
                val known = processEmptyClause hidden thm
                val thm = Thm.restoreHiddenLits thm hidden

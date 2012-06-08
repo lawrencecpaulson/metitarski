@@ -29,6 +29,9 @@ datatype proofState = ProofState of { active : Active.active,
                         hidden : Literal.literal IntMap.map} (* hidden literals from case splits *)
 
 
+val breadthFirstProof : bool ref
+val replayProofDecisions : bool ref
+
 val newStack : unit -> splitStack
 val newDeletedClauses : unit -> deletedClauses
 

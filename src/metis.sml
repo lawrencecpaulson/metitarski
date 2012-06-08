@@ -196,6 +196,10 @@ in
       description = "auto includes super extended axioms",
       processor = beginOpt endOpt (fn _ => (autoInclude := true;extended := false; superExtended := true))},
 
+     {switches = ["--optProof"], arguments = [],
+      description = "Optimise proof by rerunning decisions",
+      processor = beginOpt endOpt (fn _ => (SplitStack.breadthFirstProof := true; SplitStack.replayProofDecisions := true))},
+ 
 
 
      {switches = ["--hide"], arguments = ["ITEM"],
