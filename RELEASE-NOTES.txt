@@ -1,3 +1,7 @@
+MetiTarski release 2.1
+
+* option to optimise proofs by rerunning decisions to minimise the number of algebraic clauses (premises) required. This is turned on with the option --optProof. NB this may require quite a bit more time to run than the original proof took. Also, in some rare cases the decision procedure may fail on the reduced clause lists used in the optimising process causing the problem to time out. Though most proof sizes are reduced by a small amount, in some cases the reduction can be as much as 50%.
+
 MetiTarski release 2.0 2012-05-17
 
 * Mathematica and Z3 can be used as external algebraic decision methods!
