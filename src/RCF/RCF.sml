@@ -1,7 +1,6 @@
 (* ========================================================================= *)
 (* THE INTERFACE TO EXTERNAL ALGEBRAIC DECISION METHODS / PROOF PROCEDURES   *)
 (* (c) 2012 University of Cambridge, distributed under the MIT license       *)
-(* Last updated: 16-March-2012 by G.O.Passmore.                              *)
 (* ========================================================================= *)
 
 structure RCF :> RCF =
@@ -288,6 +287,19 @@ fun exec_strategy id opn xvars uvars fm =
 	  | 4 => strat_4 opn xvars fm
 	  | _ => raise Useful.Error ("Unknown strategy #" ^ (Int.toString id))
     else false;
+
+(* Run an RCF `quick-check,' taking into account model sharing.  This
+   is used for speculative RCF.  
+
+   We return a Common.tv value. *)
+
+fun rcf_quick_check opn xvars fm = 
+    if check_sat_by_model_history xvars fm
+    then Common.Sat NONE
+    else SMT.z3_nlsat_quick_check xvars fm;
+
+
+
 
 (***************************************************************************)
 

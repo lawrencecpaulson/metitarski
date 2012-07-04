@@ -4,8 +4,6 @@
 (*                             -including an-                               *)
 (*  ICP-based technique for finding rational witnesses for SAT RCF formulas *)
 (*                                                                          *)
-(*                  version 0.03a, last updated 11-Feb-2012                 *)
-(*                                                                          *)
 (*    with interval endpoints taken over FP_ext = (FP union {-inf, +inf})   *)
 (*       (our +-inf are distinct from the floating point infinities)        *)
 (*                                                                          *)

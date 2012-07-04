@@ -1,4 +1,9 @@
-(* Some common values useful to RCF related things *)
+(* ======================================================================== *)
+(* Some common values useful for RCF related things.                        *)
+(*                                                                          *)
+(* by G.O.Passmore, Cambridge Computer Laboratory and LFCS, Edinburgh, 2012 *)
+(* Contact: (e) grant.passmore@cl.cam.ac.uk   (w) www.cl.cam.ac.uk/~gp351/. *)
+(* ======================================================================== *)
 
 signature Common =
 sig
