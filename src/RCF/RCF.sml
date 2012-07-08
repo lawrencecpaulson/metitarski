@@ -288,18 +288,15 @@ fun exec_strategy id opn xvars uvars fm =
 	  | _ => raise Useful.Error ("Unknown strategy #" ^ (Int.toString id))
     else false;
 
-(* Run an RCF `quick-check,' taking into account model sharing.  This
-   is used for speculative RCF.  
+(* Run an RCF `quick decision,' taking into account model sharing.
+   This is used for speculative RCF.
 
    We return a Common.tv value. *)
 
-fun rcf_quick_check opn xvars fm = 
+fun rcf_quick_decision xvars fm = 
     if check_sat_by_model_history xvars fm
     then Common.Sat NONE
     else SMT.z3_nlsat_quick_check xvars fm;
-
-
-
 
 (***************************************************************************)
 
@@ -528,8 +525,34 @@ fun cache_call_rcf (ncl,ths) doit =
       	                   Formula.toString (simpkConj (map Literal.toFormula ncl)));
       	             true)
       	        else doit (ncl,ths)
-        | NONE => doit (ncl,ths)
+            | NONE => doit (ncl,ths)
   end;
+
+(* Variant of cache_call_rcf for quick-decision *)
+
+fun cache_call_rcf_quick_decision (ncl,ths) doit =
+  let val lits_ncl = LiteralSet.fromList ncl 
+  in
+      case Polyhash.peek rcf_full_ht (lits_ncl::ths) of
+      	  SOME b => (chatting 3 andalso
+      	               chat ("Cached RCF result for\n" ^
+      	                     Formula.toString
+      	                       (simpkConj (map Literal.toFormula ncl @ map fmlOfClause ths)));
+      	             case b of
+			 true => Common.Unsat
+		       | false => Common.Sat NONE)
+      	| NONE =>
+           case Polyhash.peek rcf_fml_ht [lits_ncl] of
+      	      SOME ths0 =>
+                if thm_subset ths0 ths then
+      	            (chatting 3 andalso
+      	             chat ("Cached RCF formula (subset):\n" ^
+      	                   Formula.toString (simpkConj (map Literal.toFormula ncl)));
+      	             Common.Unsat)
+      	        else doit (ncl,ths)
+            | NONE => doit (ncl,ths)
+  end;
+
 
 (*Variables in the clause being examined (cl) are taken as fixed and are therefore
   combined with constants of the clause and quantified existentially.
@@ -602,6 +625,44 @@ fun call_rcf_conj cl ths =
 	    orelse cache_call_rcf (ncl,ths) (doit false)
     else cache_call_rcf (ncl,ths) (doit false)
   end;
+
+(* A `quick-decision' version of call_rcf_conj.  Note that this
+   returns a Common.tv truth value.  Also, note that it interoperates
+   with the rcf_cache (SAT or UNSAT answers are stored in the
+   cache. UNKNOWN answers are not.)  Also, note that this can only be
+   used with purely existential formulas. We will automatically return
+   UNKNOWN for any formulas with universally quantified variables. *)
+
+fun call_rcf_conj_quick_decision cl ths =
+  let val ths = List.filter no_constdefs (map (LiteralSet.filter non_label) ths)
+      val ncl = map Literal.negate (List.filter non_label (LiteralSet.toList cl))
+                (*A CONJUNCTIVE list of negated literals*)
+      val opn_ths = List.filter (LiteralSet.all isOpen) ths
+      val opn_ncl = List.filter isOpen ncl
+      val uvars = map varname (NameSet.toList
+                   (foldl (fn (th,s) => NameSet.union s (varsInLits th)) NameSet.empty ths))
+      fun doit (ncl,ths) =
+	let val fm = simpkConj (map Literal.toFormula ncl @ map fmlOfClause ths)
+	    val fm_skos = rev (NameSet.toList (Formula.freeSkos fm))
+	    val lits_ncl = LiteralSet.fromList ncl
+	    val fms_vars = map varname (NameSet.toList (varsInLits lits_ncl))
+	    val xvars = (fm_skos@fms_vars)
+	    val _ = if !log_rcf then (log_rcf_to_file xvars fm) else ()
+	    val b = rcf_quick_decision xvars fm
+	in (case b of
+		Common.Unsat => (Polyhash.insert rcf_full_ht (lits_ncl::ths, true);
+				 Polyhash.insert rcf_fml_ht ([lits_ncl], ths))
+	      | Common.Sat _ => Polyhash.insert rcf_full_ht (lits_ncl::ths, false)
+	      | Common.Unknown => ();
+	    b)
+	end
+  in
+    if null uvars then 
+	cache_call_rcf_quick_decision (ncl,ths) doit
+    else Common.Unknown
+  end;
+
+
 
 (* Close external tools.
    If a tool generates subprocesses which won't be timed by the normal SML
