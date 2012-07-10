@@ -17,6 +17,7 @@ val qepcad_used = ref false;
 (* The following code is unused, and doesn't handle rational numbers! *)
 
 (*Creates a constant from a term, in order to perform abstraction.*)
+
 fun qepcad_pn (Term.Var v) = [v]
   | qepcad_pn (Term.Fn("+", args)) = qepcad_pn_args "sum" args
   | qepcad_pn (Term.Fn("-", [x]))  = qepcad_pn_args "neg" [x]

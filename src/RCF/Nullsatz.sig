@@ -2,7 +2,6 @@
 (*             A Proof-Producing Exists RCF proof procedure                 *)
 (*                   based on the Real Nullstellensatz                      *)
 (*          (including Groebner reduction, in the spirit of Tiwari)         *)
-(*                 version 0.00a, last updated 14-Feb-2012                  *)
 (*                                                                          *)
 (* by G.O.Passmore, Cambridge Computer Laboratory and LFCS, Edinburgh, 2012 *)
 (* Contact: (e) grant.passmore@cl.cam.ac.uk   (w) www.cl.cam.ac.uk/~gp351/. *)

@@ -1,8 +1,6 @@
 (* ======================================================================== *)
 (* Connection between RAHD/MetiTarski and SMT solvers (Z3 only, currently)  *)
 (*                                                                          *)
-(*                version 0.00a, last updated 28-Feb-2012                   *)
-(*                                                                          *)
 (* by G.O.Passmore, Cambridge Computer Laboratory and LFCS, Edinburgh, 2012 *)
 (* Contact: (e) grant.passmore@cl.cam.ac.uk   (w) www.cl.cam.ac.uk/~gp351/. *)
 (* ======================================================================== *)
@@ -356,26 +354,32 @@ val nlsat_factor_before_str =
     "(and-then simplify purify-arith propagate-values elim-term-ite"
     ^ " solve-eqs tseitin-cnf factor simplify nlsat)";
 
-fun smt_unsat xvars Formula.False = true
-  | smt_unsat xvars Formula.True = false
-  | smt_unsat [] _ = false    (*no variables, so abandon*)
-  | smt_unsat xvars fm =
-   let
-     val varlist = string_tuple xvars
-     val fml_str = smt_print_fml_with_consts xvars fm
-     val _ = chatting 3 andalso chat ("----- Calling Z3 on\n" ^ fml_str ^ "\n-----")
-     val (proc, from_smt, to_smt) = smt_open()
-     val _ = smt_writeln fml_str
-     val check_str = if (length xvars = 1) then nlsat_no_factor_str else nlsat_factor_before_str
-     val _ = smt_writeln ("(check-sat-using " ^ check_str ^ ")")
-     val result = (strings_in_stream ["failed", "unsat","sat","unknown","error"] from_smt)
-     val _ = chatting 3 andalso chat ("----- Z3 result: " ^ result ^ "\n")
-     val _ = if (result = "sat") then z3_process_model() else ();
-     val _ = smt_writeln "(reset)"
-   in
-      let val res = (result = "unsat")
-      in res end
-   end;
+(* A light-weight `quick-check' Z3 strategy for use in speculative
+   RCF.  Note that we give a hard limit to lifting conflicts and
+   algebraic number symbolic crossovers. We give two variants, one
+   for univariate and one for multivariate. *)
+
+val nlsat_quick_check_univ_str 
+  = "(and-then "
+    ^ "simplify "
+    ^ "purify-arith "
+    ^ "propagate-values "
+    ^ "elim-term-ite "
+    ^ "solve-eqs "
+    ^ "tseitin-cnf "
+    ^ "simplify "
+    ^ "(using-params nlsat :max-conflicts 3 :factor false :algebraic-min-mag 256))";
+
+val nlsat_quick_check_multiv_str 
+  = "(and-then "
+    ^ "simplify "
+    ^ "purify-arith "
+    ^ "propagate-values "
+    ^ "elim-term-ite "
+    ^ "solve-eqs "
+    ^ "tseitin-cnf "
+    ^ "simplify "
+    ^ "(using-params nlsat :max-conflicts 3 :factor true :algebraic-min-mag 256))";
 
 (* ------------------------------------------------------------------------- *)
 (* SMT (Z3_nonlin) SAT/UNSAT decision function (only for Exists formulas),   *)
@@ -405,6 +409,32 @@ fun smt_unsat_with_strategy xvars Formula.False _ _ = true
 	  (* smt_close true; *)
 	  res
       end
+   end;
+
+(* ------------------------------------------------------------------------- *)
+(* SMT (Z3_nonlin) Judgment decision function (only for Exists formulas),    *)
+(*  with default strategy (no univ_factor) and boolean return value.         *)
+(* ------------------------------------------------------------------------- *)
+
+fun smt_unsat xvars Formula.False = true
+  | smt_unsat xvars Formula.True = false
+  | smt_unsat [] _ = false    (*no variables, so abandon*)
+  | smt_unsat xvars fm =
+   let
+     val varlist = string_tuple xvars
+     val fml_str = smt_print_fml_with_consts xvars fm
+     val _ = chatting 3 andalso chat ("----- Calling Z3 on\n" ^ fml_str ^ "\n-----")
+     val (proc, from_smt, to_smt) = smt_open()
+     val _ = smt_writeln fml_str
+     val check_str = if (length xvars = 1) then nlsat_no_factor_str else nlsat_factor_before_str
+     val _ = smt_writeln ("(check-sat-using " ^ check_str ^ ")")
+     val result = (strings_in_stream ["failed", "unsat","sat","unknown","error"] from_smt)
+     val _ = chatting 3 andalso chat ("----- Z3 result: " ^ result ^ "\n")
+     val _ = if (result = "sat") then z3_process_model() else ();
+     val _ = smt_writeln "(reset)"
+   in
+      let val res = (result = "unsat")
+      in res end
    end;
 
 (* ------------------------------------------------------------------------- *)
@@ -490,6 +520,20 @@ fun z3_nlsat xvars fm timelimit =
      ""
      ("(check-sat-using " ^ (if (length xvars = 1) then nlsat_no_factor_str else nlsat_factor_before_str)
       (* ^ " :timeout " ^ (Int.toString timelimit) *) ^ ")");
+
+(* Quick-check function for speculative RCF.  Note that this function
+   returns a Common.tv value, with `Unknown' meaning, very roughly,
+   `likely unsat.' *)
+
+fun z3_nlsat_quick_check xvars fm =
+ smt_judgment_with_strategy 
+     xvars
+     fm
+     ""
+     ("(check-sat-using " ^ 
+      (if (length xvars = 1) then 
+	   nlsat_quick_check_univ_str 
+       else nlsat_quick_check_multiv_str) ^ ")");
 
 fun z3_nlsat_no_factor xvars fm timelimit =
  smt_unsat_with_strategy
