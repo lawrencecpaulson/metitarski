@@ -6,7 +6,6 @@
 %--------------------------------------------------------------------------
 % Cesar Muñoz, message dated 18-Feb-2011
 % With eight variables, it is NOT PROVABLE by extant RCF procedures.
-% Note that MetiTarski won't call a decision procedure with >= qlimit (=6) variables.
 
 fof(heartdipole,conjecture, ! [X1,X2,X3,X4,X5,X6,X7,X8] : ((
   -0.1 <= X1 & X1 <= 0.4 &
@@ -21,3 +20,4 @@ fof(heartdipole,conjecture, ! [X1,X2,X3,X4,X5,X6,X7,X8] : ((
 *X8*X5^2-0.9563453 >= -1.7435)).
 
 include('Axioms/general.ax').
+include('Axioms/trans.ax').
