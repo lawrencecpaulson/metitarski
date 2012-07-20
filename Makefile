@@ -80,8 +80,7 @@ CD = OS.FileSys.chDir
 
 #Note that "poly" must be on the search path!!
 #Executables are stored in $(DESTBIN)/
-build: $(MSRC) scripts/TreeLimitedRun.c $(DESTBIN)
-	gcc -D$(OS) scripts/TreeLimitedRun.c -o $(DESTBIN)/TreeLimitedRun
+build: $(MSRC) $(DESTBIN)
 	echo '$(CD)"src"; use"-ld.sml"; $(CD)".."; PolyML.export("metit",metis);' | poly
 	cc -o metit metit.o $(POLYDIR) -lpolymain -lpolyml $(SEGPROT)
 	mv metit $(DESTBIN)/metit; date
