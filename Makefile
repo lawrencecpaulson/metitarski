@@ -54,7 +54,7 @@ MSRC = src/Portable.sig  src/PortablePolyml.sml  src/PortableSmlNJ.sml	\
        src/SplitStack.sig src/SplitStack.sml \
        src/Resolution.sig src/Resolution.sml	\
        src/Tptp.sig src/Tptp.sml	\
-       src/metis.sml src/-ld.sml
+       src/metis.sml src/+ld.sml
 
 
 ifeq ($(shell uname),Darwin)
@@ -81,7 +81,7 @@ CD = OS.FileSys.chDir
 #Note that "poly" must be on the search path!!
 #Executables are stored in $(DESTBIN)/
 build: $(MSRC) $(DESTBIN)
-	echo '$(CD)"src"; use"-ld.sml"; $(CD)".."; PolyML.export("metit",metis);' | poly
+	echo '$(CD)"src"; use"+ld.sml"; $(CD)".."; PolyML.export("metit",metis);' | poly
 	cc -o metit metit.o $(POLYDIR) -lpolymain -lpolyml $(SEGPROT)
 	mv metit $(DESTBIN)/metit; date
 
