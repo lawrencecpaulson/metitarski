@@ -75,10 +75,6 @@ my $proofdir = "Proofs$file_labels";
 mkdir $proofdir, 0755 or die "Can't make the proof directory, $proofdir$: $!" if ($proofs);
 my $proofpresent=0;
 
-#MetiTarski has a time-limit option...
-#    but if it fails, this script checks both processor and clock time.
-my $timelimElapsed = 2*$timelim+15;
-
 #Signal handling
 $SIG{'HUP'} = 'IGNORE';
 $SIG{'INT'} = 'clean_up';        # if keyboard interrupt, kill jobs and tmp files
@@ -91,23 +87,8 @@ sub clean_up {
   exit;
 }
 
-#Insert a call to limitcmd provided that utility can be found
-chomp (my $limitcmd = `which timeout` || `which gtimeout`);
-if ($limitcmd) {
-  $limitcmd .= " $timelimElapsed ";
-} else {
-  $limitcmd = "";
-  print "[Unable to find the (g)timeout program. Consider installing GNU coreutils.]\n";
-}
-
-#Insert a call to Geoff Sutcliffe's TreeLimitedRun provided that utility can be found
-chomp (my $TreeLimitedRun = `which TreeLimitedRun`);
-if ($TreeLimitedRun) {
-  $limitcmd .= "$TreeLimitedRun $timelim $timelimElapsed";
-} else {
-  $limitcmd .= "ulimit -S -t $timelim;";
-  print "[Unable to find the TreeLimitedRun program. Will control CPU time using ulimit.]\n";
-}
+## Limiting processor time (although MetiTarski has a time-limit option)
+my $limitcmd = "ulimit -S -t $timelim;";
 
 ##RUNNING THE PROOFS (IN PARALLEL)
 
