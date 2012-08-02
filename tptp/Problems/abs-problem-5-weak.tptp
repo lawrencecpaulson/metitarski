@@ -1,5 +1,6 @@
 %--------------------------------------------------------------------------
 % File     : abs-problem-5-weak.tptp
+% Syntax   : Dimension                 	:    2
 % Syntax   : Number of Skolem constants	:    2
 % Source   : A Dictionary of Inequalities, P. S. Bullen, Logarithmic Function Inequalities:
 %            (d) If x > -1, then 2 |x| / (2 + x) <= |ln (1+x)| <= |x| / sqrt (1+x)

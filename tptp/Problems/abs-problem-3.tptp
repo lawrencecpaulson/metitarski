@@ -1,5 +1,6 @@
 %--------------------------------------------------------------------------
 % File     : abs-problem-3.tptp
+% Syntax   : Dimension                 	:    1
 % Syntax   : Number of Skolem constants	:    1
 % Source   : Abramowitz & Stegun 4.1.35 |ln (1-x)| <= 3 x / 2 (0 < x <= 0.5828)
 % Comments : Special cases include problems log-lower-{4,8,12} and log-upper-{4,8,12}.

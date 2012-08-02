@@ -1,5 +1,6 @@
 %--------------------------------------------------------------------------
 % File     : abs-problem-11.tptp
+% Syntax   : Dimension                 	:    1
 % Syntax   : Number of Skolem constants	:    1
 % Source   : Abramowitz & Stegun 4.2.39  |e^z-1| <= e^|z|-1 <= |z|e^|z|
 % Comments : At first sight impossible for MetiTarski, needing an upper bound for exp(X).

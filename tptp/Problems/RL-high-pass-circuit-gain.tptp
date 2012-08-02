@@ -1,5 +1,6 @@
 %--------------------------------------------------------------------------
 % File     : RL-high-pass-circuit-gain.tptp
+% Syntax   : Dimension                 	:    3
 % Syntax   : Number of Skolem constants	:    3
 % Source   :
 % Comments :

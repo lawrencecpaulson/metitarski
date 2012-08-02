@@ -1,5 +1,6 @@
 %--------------------------------------------------------------------------
 % File     : abs-problem-10.tptp
+% Syntax   : Dimension                 	:    1
 % Syntax   : Number of Skolem constants	:    1
 % Source   : Abramowitz & Stegun 4.2.38  |z|/4 < |e^z-1| < 7/4 |z|  (0 < |z| < 1)
 % Comments :
