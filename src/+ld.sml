@@ -61,6 +61,7 @@ use"Waiting.sig"; use"Waiting.sml";
 use"SplitStack.sig"; use"SplitStack.sml";
 use"Resolution.sig"; use"Resolution.sml";
 use"Tptp.sig"; use"Tptp.sml";
+use"SMTLIB.sig"; use"SMTLIB.sml";
 
 use"Syntax/load.sml";
 

@@ -936,9 +936,30 @@ fun warnOnMissingIncludes fx includes =
 
   fun read mapping filename =
       let
-        val problem = MT_Tptp.read {filename = filename, mapping = mapping}
+        (* Temporary debug code to test SMTLIB *)
+        (*
+        val _ = SMTLIB.testTokenReading filename ("Tokens_from_"^filename)
+        val _ = SMTLIB.testSExpressions filename ("S_Expressions_from_"^filename)
+        val _ = SMTLIB.testInterpreter filename ("Interpreted_Commands_from_"^filename)
+        val _ = raise Error "SMTLIB Debug exit" *)
+        (* End of temporary debug code         *)
+        fun getExtension (#"."::_) ext = implode ext
+         |  getExtension [] ext = ""
+         |  getExtension (c::cs) ext = getExtension cs (c::ext)
+        val ext = getExtension (rev(explode filename)) []
+
+        val problem = case ext of "smt2" => SMTLIB.read filename
+                                | _ => MT_Tptp.read {filename = filename, mapping = mapping}
 
         val Tptp.Problem {comments,includes,formulas} = problem
+
+        (* Debug (for SMTLIB testing) *)
+        (*
+        val Tptp.Formula {body,...} = hd formulas
+        val Tptp.FofFormulaBody(formula) = body
+        val _ = print("First formula : \n"^(Formula.toString formula)^"\n")
+        *)
+        (* End of debug *) 
 
         (* ------------------------------------------------------------- *)
 	(* code to generate includes automatically from the forumalas    *)
