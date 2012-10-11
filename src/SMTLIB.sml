@@ -117,6 +117,17 @@ fun seListToString se_list =
       seToStr se_list "\n;List of S-Expressions\n"
    end;
 
+fun functionsToString functions =
+   let
+      val fList = NameAritySet.toList functions
+      fun f_to_str [] s = s^"\n------ End of Functions -----\n"
+       |  f_to_str ((f,a)::rest) s = f_to_str rest (s ^ ("\n"^f^" of arity "^(Int.toString a)))
+      val fstr = f_to_str fList "---- Declared functions with arities ----\n"
+   in
+      fstr
+   end;
+
+
 (* ----------------------------------------------------- *)
 (* NB set-option is used for the includes of axiom files *)
 (* i.e. (set-option includes (fname1 fname2 ....))       *)
@@ -747,7 +758,8 @@ fun readTokensFromCharList [] token_list = token_list
            let
               val functions = NameAritySet.add functions (name,(List.length terms))
               val (se,functions) = terms_to_SExpression terms functions
-              val se = [Left_bracket,Simple_symbol(name)]@se@[Right_bracket]
+              val se = if (List.length terms) > 0 then [Left_bracket,Simple_symbol(name)]@se@[Right_bracket]
+                       else [Simple_symbol(name)]
            in
               (se,functions)
            end
@@ -820,12 +832,15 @@ fun readTokensFromCharList [] token_list = token_list
                                        collate f ([Left_bracket,Simple_symbol(v),Simple_symbol("Real"),Right_bracket]::vs)
                               |  collate f vs = 
                                        let
-                                          val (se,_) = formula_to_SExpression f functions
+                                          val (se,functions) = formula_to_SExpression f functions
+                                          val se = [Left_bracket,Quantifier("forall"),Left_bracket]
+                                                   @(List.concat (rev vs))@[Right_bracket,Right_bracket]
+                                                   @se
                                        in
-                                         [Left_bracket,Quantifier("forall"),Left_bracket]@(List.concat (rev vs))@[Right_bracket,Right_bracket]@se
+                                          (se,functions)
                                        end
                          in
-                             ((collate (Formula.Forall(v,f)) []),functions)
+                             (collate (Formula.Forall(v,f)) [])
                          end
                    |  Formula.Exists (v,f) => (* need to collate nested exists into one variable list *)
                          let
@@ -833,14 +848,16 @@ fun readTokensFromCharList [] token_list = token_list
                                        collate f ([Left_bracket,Simple_symbol(v),Simple_symbol("Real"),Right_bracket]::vs)
                               |  collate f vs = 
                                        let
-                                          val (se,_) = formula_to_SExpression f functions
+                                          val (se,functions) = formula_to_SExpression f functions
+                                          val se = [Left_bracket,Quantifier("exists"),Left_bracket]
+                                                   @(List.concat (rev vs))@[Right_bracket,Right_bracket]
+                                                   @se
                                        in
-                                         [Left_bracket,Quantifier("exists"),Left_bracket]@(List.concat (rev vs))@[Right_bracket,Right_bracket]@se
+                                          (se,functions)
                                        end
                          in
-                             ((collate (Formula.Exists(v,f)) []),functions)
+                             (collate (Formula.Exists(v,f)) [])
                          end;
-    
 
    (* --------------------------------------------------- *)
    (* function to add default function declarations for   *)
@@ -976,10 +993,7 @@ fun readTokensFromCharList [] token_list = token_list
              |  incs_to_str (inc::incs) s = incs_to_str incs (s^inc^"\n")
             val incs = incs_to_str includes "------- Include Files -------\n"
             val _ = TextIO.output (out_stream,incs)
-            val fList = NameAritySet.toList functions
-            fun f_to_str [] s = s^"\n------ End of Functions -----\n"
-             |  f_to_str ((f,a)::rest) s = f_to_str rest (s ^ ("\n"^f^" of arity "^(Int.toString a)))
-            val fstr = f_to_str fList "---- Declared functions with arities ----\n"
+            val fstr = functionsToString functions
             val _ = TextIO.output (out_stream,fstr)
             fun form_to_str [] s = s^"\n---- End of Formulas ----\n"
              |  form_to_str (f::rest) s = form_to_str rest (s^(Formula.toString f))
