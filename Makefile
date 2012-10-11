@@ -57,16 +57,6 @@ MSRC = src/Portable.sig  src/PortablePolyml.sml  src/PortableSmlNJ.sml	\
        src/metis.sml src/+ld.sml
 
 
-ifeq ($(shell uname),Darwin)
-  #For Mac, we must restore execute permission to the code segment.
-  SEGPROT=-segprot POLY rwx rwx
-  OS=OSX
-else
-  #But for Linux, no such command is even available.
-  SEGPROT=
-  OS=LINUX
-endif
-
 #This is correct if Poly/ML is installed centrally, with its libraries in /usr/local/lib
 POLYDIR=
 #Otherwise, you need a line such as the following, to locate those libraries:
@@ -82,7 +72,7 @@ CD = OS.FileSys.chDir
 #Executables are stored in $(DESTBIN)/
 build: $(MSRC) $(DESTBIN)
 	echo '$(CD)"src"; use"+ld.sml"; $(CD)".."; PolyML.export("metit",metis);' | poly
-	cc -o metit metit.o $(POLYDIR) -lpolymain -lpolyml $(SEGPROT)
+	cc -o metit metit.o $(POLYDIR) -lpolymain -lpolyml
 	mv metit $(DESTBIN)/metit; date
 
 clean:
