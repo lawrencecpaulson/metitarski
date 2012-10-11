@@ -2,6 +2,17 @@ MetiTarski release 2.1
 
 * option to optimise proofs by rerunning decisions to minimise the number of algebraic clauses (premises) required. This is turned on with the option --optProof. NB this may require quite a bit more time to run than the original proof took. Also, in some rare cases the decision procedure may fail on the reduced clause lists used in the optimising process causing the problem to time out. Proof size reduction can be as much as 80%, or as little as 0%.
 
+* SMTLIB v2.0 support added. This is at a basic level with the following commands recognized:
+assert, define-fun
+Additionally include files may be listed in using set-option in the form
+(set-option includes (…list of file names…))
+Functions/constants must all be of type (or sort) Real.
+Variables can be of type Int or type Rat or of type Real.
+All functions recognized by MetiTarski (i.e. sin() cos() etc) are built-in to the SMTLIB parser so for use with MetiTarski define-fun statements are not required.
+Unrecognized SMTLIB commands are simply ignored.
+A new flag, --writeSMTLIB has been added which, if set, will generate an SMTLIB version of an input TPTP file. The generated files are complete enough for use with MetiTarski but will require additional commands to do things like set the Logic for use with other solvers.
+
+
 MetiTarski release 2.0 2012-05-17
 
 * Mathematica and Z3 can be used as external algebraic decision methods!
