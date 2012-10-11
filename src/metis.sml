@@ -62,6 +62,14 @@ val linearLimitsFuncs = ref false;
 val constantLimitsFuncs = ref false; (* NB this currently is sin/cos same as linear limits *)
 (* ---------------------------------------------------------- *)
 
+(* ------------------------------------------------------------------- *)
+(* flag to indicate that an smt2 version of the file should be written *)
+(* if it doesn't already exist.                                        *)
+(* ------------------------------------------------------------------- *)
+val writeSMTLIBfile = ref false;
+
+
+
 val ITEMS = ["name","goal","clauses","size","category","proof","saturation"];
 
 val extended_items = "all" :: ITEMS;
@@ -182,6 +190,10 @@ in
       description = "show ITEM (see below for list)",
       processor =
         beginOpt (enumOpt extended_items endOpt) (fn _ => fn s => show s)},
+
+     {switches = ["--writeSMTLIB"], arguments = [],
+      description = "write an SMTLIB version of TPTP file",
+      processor = beginOpt endOpt (fn _ => (writeSMTLIBfile := true))},
 
 
      {switches = ["--autoInclude"], arguments = [],
@@ -944,15 +956,35 @@ fun warnOnMissingIncludes fx includes =
         val _ = raise Error "SMTLIB Debug exit"
         *)
         (* End of temporary debug code         *)
-        fun getExtension (#"."::_) ext = implode ext
-         |  getExtension [] ext = ""
+        fun getExtension (#"."::name) ext = ((implode ext),(implode (rev name)))
+         |  getExtension [] ext = ("",(implode ext)) (* in this case the "ext" is the main file name *)
          |  getExtension (c::cs) ext = getExtension cs (c::ext)
-        val ext = getExtension (rev(explode filename)) []
+        val (ext,fname) = getExtension (rev(explode filename)) []
 
         val problem = case ext of "smt2" => SMTLIB.read filename
                                 | _ => MT_Tptp.read {filename = filename, mapping = mapping}
 
         val Tptp.Problem {comments,includes,formulas} = problem
+
+        (* if the flag is set then produce an SMTLIB version of the tptp file *)
+        val _ = if (!writeSMTLIBfile) andalso ext = "tptp" then
+                let
+                   val fname = fname^".smt2"
+                   val exists = 
+                         let
+                            val stream = TextIO.openIn fname
+                            val _ = TextIO.closeIn stream
+                         in
+                            true
+                         end
+                         handle _ => false
+                 in
+                    if exists then () else SMTLIB.write fname problem
+                 end
+                 else ()
+        (* ------------------------------------------------------------------ *)
+
+
 
         (* Debug (for SMTLIB testing) *)
         (*
