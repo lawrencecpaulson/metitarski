@@ -941,7 +941,8 @@ fun warnOnMissingIncludes fx includes =
         val _ = SMTLIB.testTokenReading filename ("Tokens_from_"^filename)
         val _ = SMTLIB.testSExpressions filename ("S_Expressions_from_"^filename)
         val _ = SMTLIB.testInterpreter filename ("Interpreted_Commands_from_"^filename)
-        val _ = raise Error "SMTLIB Debug exit" *)
+        val _ = raise Error "SMTLIB Debug exit"
+        *)
         (* End of temporary debug code         *)
         fun getExtension (#"."::_) ext = implode ext
          |  getExtension [] ext = ""
@@ -958,6 +959,7 @@ fun warnOnMissingIncludes fx includes =
         val Tptp.Formula {body,...} = hd formulas
         val Tptp.FofFormulaBody(formula) = body
         val _ = print("First formula : \n"^(Formula.toString formula)^"\n")
+        val _ = SMTLIB.write (filename^".smt2") problem
         *)
         (* End of debug *) 
 

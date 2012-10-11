@@ -5,4 +5,5 @@ val testTokenReading : string -> string -> unit
 val testSExpressions : string -> string -> unit
 val testInterpreter  : string -> string -> unit
 val read : string -> Tptp.problem
+val write : string -> Tptp.problem -> unit
 end

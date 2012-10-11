@@ -1,6 +1,6 @@
 (* ------------------------------------------------------- *)
 (* SMTLIB.sml routines to read a subset of SMT-LIB v2      *)
-(* suitable for MetiTarski Problems - JPB 8th October 2012 *)
+(* suitable for MetiTarski Problems - JPB 9th October 2012 *)
 (* ------------------------------------------------------- *)
 
 (* NB Quoted symbols and Strings can both contain new line *)
@@ -35,12 +35,45 @@ datatype Token =
  | Quantifier        of string (* Reserved word forall or exists *)
  | Unsupported       of string; (* Reserved Words not (yet?) supported *)
 
+(* --------------------------------------------------- *)
+(* function to express a rat as a decimal if possible  *)
+(* this is useful for reconstructing numbers that were *)
+(* decimals to begin with.                             *)
+(* --------------------------------------------------- *)
+fun dec_to_string (p,q) =
+   if (p mod q) = 0 then (IntInf.toString (p div q)) else
+   let
+      fun next_pow_10 q e =
+          if e >= q then e
+          else next_pow_10 q (10*e)
+      val e = next_pow_10 q 1
+   in
+      if (e mod q) = 0 then
+        let
+           val p = p*(e div q)
+           val ipart = p div e
+           val fpart = p mod e
+           fun leading_zeros f e n =
+               if f > e then n else
+                  leading_zeros (10*f) e (n+1)
+           val n = leading_zeros (fpart*10) e 0
+           fun gen_zero_str n s = if n <= 0 then s
+               else gen_zero_str (n-1) "0"^s
+           val zero_string = gen_zero_str n ""
+        in
+           (IntInf.toString ipart)^"."^zero_string^(IntInf.toString fpart)
+        end
+      else
+        ("(/ "^(IntInf.toString p)^" "^(IntInf.toString q)^")")
+   end;
+
+
 fun tokenToString token =
    case token of
      Left_bracket => "Left_bracket : ("
    | Right_bracket => "Right_bracket : )"
    | Numeral (i) => "Numeral : " ^ (IntInf.toString i)
-   | Decimal (p,q) => "Decimal : " ^ (IntInf.toString p) ^ "/" ^ (IntInf.toString q)
+   | Decimal (p,q) => "Decimal : " ^ (dec_to_string (p,q))
    | Binary (ib) =>  "Binary : " ^ (IntInf.fmt StringCvt.BIN ib)
    | Hex (ih) => "Hex : " ^ (IntInf.fmt StringCvt.HEX ih)
    | String_token (s) => "String_token : " ^ s
@@ -56,7 +89,7 @@ fun stringPartOfToken token =
      Left_bracket  =>  "("
    | Right_bracket => ")"
    | Numeral (i) => (IntInf.toString i)
-   | Decimal (p,q) => ((IntInf.toString p)^"/"^(IntInf.toString q))
+   | Decimal (p,q) =>(dec_to_string (p,q))
    | Binary (ib) =>  (IntInf.fmt StringCvt.BIN ib)
    | Hex (ih) => (IntInf.fmt StringCvt.HEX ih)
    | String_token (s) => s
@@ -78,10 +111,10 @@ fun tokenListToString token_list =
 
 fun seListToString se_list =
    let
-      fun seToStr []  s = s^"\nEnd of S-Expressions\n"
-       |  seToStr (se::ses) s = seToStr ses (s^"\n------------------------------\n"^(tokenListToString se))
+      fun seToStr []  s = s^"\n;End of S-Expressions\n"
+       |  seToStr (se::ses) s = seToStr ses (s^";\n------------------------------\n"^(tokenListToString se))
    in
-      seToStr se_list "\nList of S-Expressions\n"
+      seToStr se_list "\n;List of S-Expressions\n"
    end;
 
 (* ----------------------------------------------------- *)
@@ -695,20 +728,119 @@ fun readTokensFromCharList [] token_list = token_list
       end;
 
 
-   (* ------------------------------------------------------ *)
-   (* functions to produce an S-Expression from a formula    *)
-   (* NB this is the inner S-Expression, an external command *)
-   (* (assert (S-Expression)) needs to be added.             *)
-   (* ------------------------------------------------------ *)
-   fun term_to_SExpression term = (); (* code to be written *)
-   fun atom_to_SExpression atom = (); (* code to be written *)
-   fun formula_to_SExpression formula =
-      case formula of Formula.True => [Left_bracket,Simple_symbol("true"),Right_bracket]
-                   |  Formula.False => [Left_bracket,Simple_symbol("false"),Right_bracket]
-            (* Further code to be completed .... *)
-   ;
-          
-
+   (* ---------------------------------------------------------------- *)
+   (* routines to produce  S-Expressions from a formula                *)
+   (* NB these are the inner S-Expressions, an external command        *)
+   (* (assert (S-Expression)) needs to be added.                       *)
+   (* A NameAritySet of functions is also produced so that             *)
+   (* suitable define-function SExpressions can be generated.          *)
+   (* ---------------------------------------------------------------- *)
+   fun term_to_SExpression (Term.Var (name)) functions = ([Simple_symbol(name)],functions)
+    |  term_to_SExpression (Term.Rat r) functions =
+         let
+            val (p,q) = Rat.quotient_of_rat r
+         in
+           if Rat.ge0 r then ([Decimal (p,q)],functions) else
+              ([Left_bracket,Simple_symbol("-"),Decimal(~p,q),Right_bracket],functions)
+         end
+    |  term_to_SExpression (Term.Fn (name,terms)) functions =
+           let
+              val functions = NameAritySet.add functions (name,(List.length terms))
+              val (se,functions) = terms_to_SExpression terms functions
+              val se = [Left_bracket,Simple_symbol(name)]@se@[Right_bracket]
+           in
+              (se,functions)
+           end
+   and terms_to_SExpression terms functions =
+           let
+              fun fmap [] done functions = (List.concat (rev done),functions)
+               |  fmap (t::ts) done functions =
+                     let
+                        val (se,functions) = term_to_SExpression t functions
+                     in
+                        fmap ts (se::done) functions
+                     end
+           in
+             fmap terms [] functions
+           end
+              
+   fun atom_to_SExpression ((name,terms):Atom.atom) functions =
+           let
+              val (se,functions) = terms_to_SExpression terms functions
+           in
+              (([Left_bracket,Simple_symbol(name)]@se@[Right_bracket]),functions)
+           end; 
+       
+   fun formula_to_SExpression formula functions =
+      case formula of Formula.True => ([Left_bracket,Simple_symbol("true"),Right_bracket],functions)
+                   |  Formula.False => ([Left_bracket,Simple_symbol("false"),Right_bracket],functions)
+                   |  Formula.Atom (atom) => atom_to_SExpression atom functions
+                   |  Formula.Not (f) => 
+                          let
+                             val (se,functions) = formula_to_SExpression f functions
+                             val se = [Left_bracket,Simple_symbol("not")]@se@[Right_bracket]
+                          in
+                             (se,functions)
+                          end
+                   |  Formula.And (fa,fb) =>
+                          let
+                             val (se_a,functions) = formula_to_SExpression fa functions
+                             val (se_b,functions) = formula_to_SExpression fb functions
+                             val se = [Left_bracket,Simple_symbol("and")]@se_a@se_b@[Right_bracket]
+                          in
+                             (se,functions)
+                          end
+                   |  Formula.Or (fa,fb) => 
+                          let
+                             val (se_a,functions) = formula_to_SExpression fa functions
+                             val (se_b,functions) = formula_to_SExpression fb functions
+                             val se = [Left_bracket,Simple_symbol("or")]@se_a@se_b@[Right_bracket]
+                          in
+                             (se,functions)
+                          end
+                   |  Formula.Imp (fa,fb) =>
+                          let
+                             val (se_a,functions) = formula_to_SExpression fa functions
+                             val (se_b,functions) = formula_to_SExpression fb functions
+                             val se = [Left_bracket,Simple_symbol("=>")]@se_a@se_b@[Right_bracket]
+                          in
+                             (se,functions)
+                          end
+                   |  Formula.Iff (fa,fb) =>
+                          let
+                             val (se_a,functions) = formula_to_SExpression fa functions
+                             val (se_b,functions) = formula_to_SExpression fb functions
+                             val se = [Left_bracket,Simple_symbol("<=>")]@se_a@se_b@[Right_bracket]
+                          in
+                             (se,functions)
+                          end
+                   |  Formula.Forall (v,f) => (* need to collate nested foralls into one variable list *)
+                         let
+                             fun collate (Formula.Forall (v,f)) vs =
+                                       collate f ([Left_bracket,Simple_symbol(v),Simple_symbol("Real"),Right_bracket]::vs)
+                              |  collate f vs = 
+                                       let
+                                          val (se,_) = formula_to_SExpression f functions
+                                       in
+                                         [Left_bracket,Quantifier("forall"),Left_bracket]@(List.concat (rev vs))@[Right_bracket,Right_bracket]@se
+                                       end
+                         in
+                             ((collate (Formula.Forall(v,f)) []),functions)
+                         end
+                   |  Formula.Exists (v,f) => (* need to collate nested exists into one variable list *)
+                         let
+                             fun collate (Formula.Exists (v,f)) vs =
+                                       collate f ([Left_bracket,Simple_symbol(v),Simple_symbol("Real"),Right_bracket]::vs)
+                              |  collate f vs = 
+                                       let
+                                          val (se,_) = formula_to_SExpression f functions
+                                       in
+                                         [Left_bracket,Quantifier("exists"),Left_bracket]@(List.concat (rev vs))@[Right_bracket,Right_bracket]@se
+                                       end
+                         in
+                             ((collate (Formula.Exists(v,f)) []),functions)
+                         end;
+    
 
    (* --------------------------------------------------- *)
    (* function to add default function declarations for   *)
@@ -786,7 +918,7 @@ fun readTokensFromCharList [] token_list = token_list
            fun add_include_file [Right_bracket] includes = includes
             |  add_include_file (Simple_symbol(fname)::rest) includes =
                     add_include_file rest (fname::includes)
-            |  add_include_file _ includes = raise Error error_message
+            |  add_include_file _ _ = raise Error error_message
            val includes = add_include_file ts includes
        in
            (formulas,functions,includes)
@@ -801,7 +933,7 @@ fun readTokensFromCharList [] token_list = token_list
            (* in the case of quantifiers there may be more than one expression but    *)
            (* these need to be joined into one before being passed to formula_from_SE *)
            (* ----------------------------------------------------------------------- *)
-           val (s_o,ts) = if null ts then (s_o,ts) else getSExpression (Left_bracket::Left_bracket::ts_plus_rb)
+           val (s_o,_) = if null ts then (s_o,ts) else getSExpression (Left_bracket::Left_bracket::ts_plus_rb)
            val expression = case s_o of
                              NONE => raise Error error_message
                            | SOME s => s
@@ -868,7 +1000,7 @@ fun readTokensFromCharList [] token_list = token_list
     fun read file_name =
         let
            val token_list = readTokens file_name
-           val (formulas,functions,includes) = interpret_all_commands token_list
+           val (formulas,_,includes) = interpret_all_commands token_list
            fun toTPTPformula [] tptpFormulas = rev tptpFormulas
             |  toTPTPformula (f::fs) tptpFormulas =
                let
@@ -889,6 +1021,62 @@ fun readTokensFromCharList [] token_list = token_list
         in
            Tptp.Problem {comments=[],includes=includes,formulas=tptpFormulas}
         end; 
+
+   (* --------------------------------------------------------------------------------- *)
+   (* function to write out a Tptp.Problem in SMTLIB format, comments are written first *)
+   (* and could, for example, contain the original tptp file.                           *)
+   (* NB comments should NOT contain any \n or \r chars.                                *)
+   (* --------------------------------------------------------------------------------- *)
+    fun write file_name (Tptp.Problem {includes,formulas,comments}) =
+        let
+           val error_message = "Error in SMTLIB.write"
+           val out_stream = TextIO.openOut file_name
+           fun write_comments [] = ()
+            |  write_comments (c::cs) =
+               let
+                   val _ = TextIO.output (out_stream,(";"^c^"\n"))
+               in
+                   write_comments cs
+               end
+           val _ = write_comments comments
+           fun add_includes [] s = s
+            |  add_includes (inc::incs) s = add_includes incs (s^" "^inc)
+           val include_str = add_includes includes "(set-option includes ("
+           val include_str = include_str^"))\n"
+           val _ = TextIO.output (out_stream,include_str)
+           fun core (Tptp.Formula {body = Tptp.FofFormulaBody(f),...}) = f
+             | core _ = raise Error error_message
+           val forms = map core formulas
+           fun get_ses [] ses functions = ((rev ses),functions)
+            |  get_ses (f::fs) ses functions =
+                 let
+                    val (se,functions) = formula_to_SExpression f functions
+                 in
+                    get_ses fs (se::ses) functions
+                 end
+            val (ses,functions) = get_ses forms [] (NameAritySet.empty)
+            val functions = NameAritySet.toList functions
+            fun fa_to_str n s = if (n <= 0) then s^" ) Real)\n"
+                                else fa_to_str (n-1) (s^" Real")
+            fun f_to_str (f,a) = fa_to_str a ("(define-fun "^f^" (") 
+            fun fs_to_str [] s = s
+             |  fs_to_str ((f,a)::fs) s =
+                   fs_to_str fs (s^(f_to_str (f,a)))
+            val fun_str = fs_to_str functions ""
+            val _ = TextIO.output (out_stream,fun_str)
+            fun ses_to_str [] s = s
+             |  ses_to_str (se::ses) s =
+                   ses_to_str ses (s ^ (tokenListToString se)^" ")
+            val ses_str = ses_to_str ses "(assert "
+            val ses_str = ses_str^")\n"
+            val _ = TextIO.output (out_stream,ses_str)
+         in
+            TextIO.closeOut out_stream
+         end;
+            
+           
+
+
 
 end (* of module *)
 
