@@ -5,7 +5,8 @@ MetiTarski release 2.1
 * SMTLIB v2.0 support added. This is at a basic level with the following commands recognized:
 assert, define-fun
 Additionally include files may be listed in using set-option in the form
-(set-option includes (…list of file names…))
+(set-option :includes (…list of file names…))
+Note the use of the colon before the word includes to make it a keyword.
 Functions/constants must all be of type (or sort) Real.
 Variables can be of type Int or type Rat or of type Real.
 All functions recognized by MetiTarski (i.e. sin() cos() etc) are built-in to the SMTLIB parser so for use with MetiTarski define-fun statements are not required.

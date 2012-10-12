@@ -932,9 +932,9 @@ fun readTokensFromCharList [] token_list = token_list
        end
     |  interpret_command (se as (Left_bracket::Command("declare-fun")::_)) _ _ _ =
           raise Error ("Mulformed declare-fun in "^(tokenListToString se)^"\n")
-    |  interpret_command (se as (Left_bracket::Command("set-option")::Simple_symbol("includes")::ts)) formulas functions includes =
+    |  interpret_command (se as (Left_bracket::Command("set-option")::Keyword(":includes")::ts)) formulas functions includes =
        let
-           val error_message = "Mulformed set-option includes in"^(tokenListToString se)^"\n"
+           val error_message = "Mulformed set-option :includes in"^(tokenListToString se)^"\n"
            val ts = removeBrackets ts
            fun add_include_file [Right_bracket] includes = includes
             |  add_include_file (Simple_symbol(fname)::rest) includes =
@@ -1074,7 +1074,7 @@ fun readTokensFromCharList [] token_list = token_list
            val _ = TextIO.output (out_stream,"(set-logic AUFNIRA)\n")
            fun add_includes [] s = s
             |  add_includes (inc::incs) s = add_includes incs (s^" "^inc)
-           val include_str = add_includes includes "(set-option includes ("
+           val include_str = add_includes includes "(set-option :includes ("
            val include_str = include_str^"))\n"
            val _ = TextIO.output (out_stream,include_str)
            fun convert [] forms conjectureFound = forms
@@ -1095,9 +1095,16 @@ fun readTokensFromCharList [] token_list = token_list
                  end
             val (ses,functions) = get_ses forms [] (NameAritySet.empty)
             val functions = NameAritySet.toList functions
+            (* function to determine if operators are amongst those predefined in core logic *)
+            fun is_defined_in_core ("+",2) = true
+             |  is_defined_in_core ("-",1) = true
+             |  is_defined_in_core ("-",2) = true
+             |  is_defined_in_core ("*",2) = true
+             |  is_defined_in_core ("/",2) = true
+             |  is_defined_in_core _ = false
             fun fa_to_str n s = if (n <= 0) then s^" ) Real)\n"
                                 else fa_to_str (n-1) (s^" Real")
-            fun f_to_str (f,a) = fa_to_str a ("(define-fun "^f^" (") 
+            fun f_to_str (f,a) = if is_defined_in_core (f,a) then "" else fa_to_str a ("(declare-fun "^f^" (") 
             fun fs_to_str [] s = s
              |  fs_to_str ((f,a)::fs) s =
                    fs_to_str fs (s^(f_to_str (f,a)))
