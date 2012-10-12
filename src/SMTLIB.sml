@@ -679,14 +679,14 @@ fun readTokensFromCharList [] token_list = token_list
              in
                  case q_or_lc of Quantifier(q) =>
                               let
-                                 val vars_sorts = map sorted_variable_SE_to_variable_name (tokenListToSEList(removeBrackets (tl sub_se)))
+                                 val vars_sorts = map sorted_variable_SE_to_variable_name (tokenListToSEList(removeBrackets (hd args)))
                                  fun split [] vs fs = (rev vs,rev fs)
                                   |  split ((v,s_o)::rest) vs fs =
                                         case s_o of SOME f => split rest (v::vs) (f::fs)
                                                  |  NONE => split rest (v::vs) fs
                                  val (vars,sorts) = split vars_sorts [] []
                                  val variables = NameSet.addList variables vars
-                                 val formula = formula_from_SE (hd args) functions variables
+                                 val formula = formula_from_SE (hd (tl args)) functions variables
                                  (* need to AND in any sort predicate clauses such as $int(var) *)
                                  fun add_clause [] formula = formula
                                   |  add_clause (f::fs) formula = add_clause fs (Formula.And (f,formula))
@@ -705,8 +705,12 @@ fun readTokensFromCharList [] token_list = token_list
                                  if (List.length args) = 1 then
                                      let
                                         val f = formula_from_SE (hd args) functions variables
+                                        (* do not simplify double nots because (assert (not is used to
+                                           indicate a conjecture...
                                         fun negate (Formula.Not(f)) = f
                                          |  negate f = (Formula.Not(f))
+                                        *)
+                                        fun negate f = (Formula.Not(f))
                                      in
                                         negate f
                                      end
@@ -834,8 +838,8 @@ fun readTokensFromCharList [] token_list = token_list
                                        let
                                           val (se,functions) = formula_to_SExpression f functions
                                           val se = [Left_bracket,Quantifier("forall"),Left_bracket]
-                                                   @(List.concat (rev vs))@[Right_bracket,Right_bracket]
-                                                   @se
+                                                   @(List.concat (rev vs))@[Right_bracket]
+                                                   @se @[Right_bracket]
                                        in
                                           (se,functions)
                                        end
@@ -850,8 +854,8 @@ fun readTokensFromCharList [] token_list = token_list
                                        let
                                           val (se,functions) = formula_to_SExpression f functions
                                           val se = [Left_bracket,Quantifier("exists"),Left_bracket]
-                                                   @(List.concat (rev vs))@[Right_bracket,Right_bracket]
-                                                   @se
+                                                   @(List.concat (rev vs))@[Right_bracket]
+                                                   @se @[Right_bracket]
                                        in
                                           (se,functions)
                                        end
@@ -1015,11 +1019,25 @@ fun readTokensFromCharList [] token_list = token_list
         let
            val token_list = readTokens file_name
            val (formulas,_,includes) = interpret_all_commands token_list
-           fun toTPTPformula [] tptpFormulas = rev tptpFormulas
-            |  toTPTPformula (f::fs) tptpFormulas =
+           fun toTPTPformula [] tptpFormulas conjectureFound = 
+               if conjectureFound then rev tptpFormulas
+               else raise Error ("No conjecture found in file : "^file_name^"\n")
+            |  toTPTPformula (f::fs) tptpFormulas conjectureFound =
                let
+                  fun checkForConjecture (Formula.Not(f)) = (true,f)
+                   |  checkForConjecture f = (false,f)
+                  val (isConjecture,f,conjectureFound) = 
+                      if conjectureFound then (false,f,conjectureFound)
+                      else
+                        let
+                          val (isConjecture,f) = checkForConjecture (f)
+                          val conjectureFound = isConjecture
+                        in
+                          (isConjecture,f,conjectureFound)
+                        end
                   val name = Tptp.FormulaName("")
-                  val role = Tptp.ConjectureRole
+                  val role = if(isConjecture) then Tptp.ConjectureRole
+                                              else Tptp.AxiomRole
                   val body = Tptp.FofFormulaBody(f)
                   val source = Tptp.NoFormulaSource
                   val tptpF= Tptp.Formula {
@@ -1029,9 +1047,9 @@ fun readTokensFromCharList [] token_list = token_list
                             source = source
                   }
                in
-                  toTPTPformula fs (tptpF::tptpFormulas)
+                  toTPTPformula fs (tptpF::tptpFormulas) conjectureFound
                end
-           val tptpFormulas = toTPTPformula formulas []                          
+           val tptpFormulas = toTPTPformula formulas [] false                         
         in
            Tptp.Problem {comments=[],includes=includes,formulas=tptpFormulas}
         end; 
@@ -1053,14 +1071,21 @@ fun readTokensFromCharList [] token_list = token_list
                    write_comments cs
                end
            val _ = write_comments comments
+           val _ = TextIO.output (out_stream,"(set-logic AUFNIRA)\n")
            fun add_includes [] s = s
             |  add_includes (inc::incs) s = add_includes incs (s^" "^inc)
            val include_str = add_includes includes "(set-option includes ("
            val include_str = include_str^"))\n"
            val _ = TextIO.output (out_stream,include_str)
-           fun core (Tptp.Formula {body = Tptp.FofFormulaBody(f),...}) = f
-             | core _ = raise Error error_message
-           val forms = map core formulas
+           fun convert [] forms conjectureFound = forms
+            |  convert ((Tptp.Formula {role=Tptp.ConjectureRole,body=Tptp.FofFormulaBody(f),...})::fs) forms false =
+                  convert fs ((Formula.Not(f))::forms) true
+            |  convert ((Tptp.Formula {role=Tptp.ConjectureRole,...})::_) _ true =
+                  raise Error (error_message ^ " more than one conjecture!")
+            |  convert ((Tptp.Formula {role=Tptp.AxiomRole,body=Tptp.FofFormulaBody(f),...})::fs) forms conjectureFound =
+                  convert fs (f::forms) conjectureFound
+            |  convert _ _ _ = raise Error error_message
+           val forms = convert formulas [] false
            fun get_ses [] ses functions = ((rev ses),functions)
             |  get_ses (f::fs) ses functions =
                  let
@@ -1084,6 +1109,8 @@ fun readTokensFromCharList [] token_list = token_list
             val ses_str = ses_to_str ses "(assert "
             val ses_str = ses_str^")\n"
             val _ = TextIO.output (out_stream,ses_str)
+            val _ = TextIO.output (out_stream,"(check-sat)\n")
+            val _ = TextIO.output (out_stream,"(exit)\n")
          in
             TextIO.closeOut out_stream
          end;

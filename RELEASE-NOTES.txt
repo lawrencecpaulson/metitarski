@@ -9,8 +9,10 @@ Additionally include files may be listed in using set-option in the form
 Functions/constants must all be of type (or sort) Real.
 Variables can be of type Int or type Rat or of type Real.
 All functions recognized by MetiTarski (i.e. sin() cos() etc) are built-in to the SMTLIB parser so for use with MetiTarski define-fun statements are not required.
+The first command beginning "(assert (not" is taken to be the negated conjecture (NB this differs from the TPTP file format where the conjecture is not negated in the file). Only one such conjecture is allowed.  Other assert commands are taken to be axioms.
 Unrecognized SMTLIB commands are simply ignored.
-A new flag, --writeSMTLIB has been added which, if set, will generate an SMTLIB version of an input TPTP file. The generated files are complete enough for use with MetiTarski but will require additional commands to do things like set the Logic for use with other solvers.
+A new flag, --writeSMTLIB has been added which, if set, will generate an SMTLIB version of an input TPTP file. The tptp file should only have one conjecture. The logic set in the file is AUFNIRA which is a superset of what is required as it contains arrays which MetiTarski does not deal with.
+
 
 
 MetiTarski release 2.0 2012-05-17
