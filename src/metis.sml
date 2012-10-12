@@ -987,11 +987,10 @@ fun warnOnMissingIncludes fx includes =
 
 
         (* Debug (for SMTLIB testing) *)
-
+        (*
         val Tptp.Formula {body,...} = hd formulas
         val Tptp.FofFormulaBody(formula) = body
         val _ = print("First formula : \n"^(Formula.toString formula)^"\n")
-        (*
         val _ = SMTLIB.write (filename^".smt2") problem
         *)
         (* End of debug *) 
