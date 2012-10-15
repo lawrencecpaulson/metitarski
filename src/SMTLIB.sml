@@ -54,9 +54,14 @@ fun dec_to_string (p,q) =
            val ipart = p div e
            val fpart = p mod e
            fun leading_zeros f e n =
-               if f > e then n else
+               if f >= e then n else
                   leading_zeros (10*f) e (n+1)
            val n = leading_zeros (fpart*10) e 0
+           (*
+           val _ = print("p : "^(IntInf.toString p)^" q : "^(IntInf.toString q)
+                        ^"\n ipart : "^(IntInf.toString ipart)^" fpart : "^(IntInf.toString fpart)
+                        ^"\n e : "^(IntInf.toString e)^" n : "^(IntInf.toString n)^"\n")
+           *)
            fun gen_zero_str n s = if n <= 0 then s
                else gen_zero_str (n-1) "0"^s
            val zero_string = gen_zero_str n ""
