@@ -61,6 +61,13 @@ val superExtendedFuncs = ref false;
 val linearLimitsFuncs = ref false;
 val constantLimitsFuncs = ref false; (* NB this currently is sin/cos same as linear limits *)
 (* ---------------------------------------------------------- *)
+(* flag to indicate iterative deepening on weights is allowed *)
+(* when using autoInclude - this may be set in future from the*)
+(* command line but for the time being is just turned on or   *)
+(* off here.                                                  *)
+(* Set it to true if you want iterative deepening.            *)
+(* ---------------------------------------------------------- *)
+val allowIterativeDeepening = ref true;
 
 (* ------------------------------------------------------------------- *)
 (* flag to indicate that an smt2 version of the file should be written *)
@@ -1126,9 +1133,10 @@ in
 	val _ = Signal.signal (Posix.Signal.alrm, Signal.SIG_HANDLE sig_alrm_handler);
         (* -------------------------------------------------------------- *)
 	(* If autoInclude is set and the extended functions are present   *)
-        (* then take an iterative deepening approach to w the max weight. *)
+        (* then take an iterative deepening approach to w the max weight, *)
+        (* provided the flag allowIterativeDeepening is set to true.      *)
         (* -------------------------------------------------------------- *)
-        val iterate_on_w = !autoInclude andalso !extendedFuncs
+        val iterate_on_w = !autoInclude andalso !extendedFuncs andalso !allowIterativeDeepening
         val max_w = !Waiting.maxweight
         val _ = if iterate_on_w then Waiting.maxweight := 600.0 else ()
         (* ------------------------------------------------------------------ *)
@@ -1159,6 +1167,9 @@ in
         val problems_extended = if have_another_go then Tptp.normalize tptp_extended else problems
         val result_of_run = if have_another_go then refuteAll filename tptp_extended problems_extended [] else result_of_run
         (* --- give the constant limits a go --- *)
+        (* 26/10/12 constant limits were found to cause Mathematica to hang on some problems *)
+        (* so to avoid this happening they will not be used as part of autoInclude...        *)
+        (*
         val have_another_go = have_another_go andalso not result_of_run andalso !constantLimitsFuncs
         val _ = if have_another_go then print ("\nRepeating a third time with constant limit axioms\n") else ()
         val _ = if have_another_go then constantLimits := true else ()
@@ -1166,13 +1177,17 @@ in
         val _ = if have_another_go then constantLimits := false else ()
         val problems_extended = if have_another_go then Tptp.normalize tptp_extended else problems
         val result_of_run = if have_another_go then refuteAll filename tptp_extended problems_extended [] else result_of_run
+        *)
         (* ---------------------------------------------------------------------------------------------- *)
         (* If iterative deepenging on w is set then need to run through the sequence again at full weight *)
+        (* if it is not set then just end at this point to avoid wasting resources and upsetting          *)
+        (* Mathematica etc.                                                                               *)
         (* ---------------------------------------------------------------------------------------------- *)
         val _ = if iterate_on_w then Waiting.maxweight := max_w else ()
+        val _ = if not result_of_run andalso iterate_on_w then print ("\nIterative deepinging on w, w increased for repeat run\n") else ()
         val result_of_run = if not result_of_run andalso iterate_on_w then refuteAll filename tptp problems [] else result_of_run
         val have_another_go = not result_of_run andalso !autoInclude andalso !extendedFuncs andalso
-                              not (!extended) andalso not (!superExtended)
+                              not (!extended) andalso not (!superExtended) andalso iterate_on_w
         val _ = if have_another_go then print ("\nRepeating run with extended axioms\n") else ()
         val _ = if have_another_go then extended := true else ()
         val tptp_extended = if have_another_go then read mapping filename else tptp
@@ -1188,6 +1203,9 @@ in
         val problems_extended = if have_another_go then Tptp.normalize tptp_extended else problems
         val result_of_run = if have_another_go then refuteAll filename tptp_extended problems_extended [] else result_of_run
         (* --- give the constant limits a go --- *)
+        (* 26/10/12 constant limits were found to cause Mathematica to hang on some problems *)
+        (* so to avoid this happening they will not be used as part of autoInclude...        *)
+        (*
         val have_another_go = have_another_go andalso not result_of_run andalso !constantLimitsFuncs
         val _ = if have_another_go then print ("\nRepeating a third time with constant limit axioms\n") else ()
         val _ = if have_another_go then constantLimits := true else ()
@@ -1195,6 +1213,7 @@ in
         val _ = if have_another_go then constantLimits := false else ()
         val problems_extended = if have_another_go then Tptp.normalize tptp_extended else problems
         val result_of_run = if have_another_go then refuteAll filename tptp_extended problems_extended [] else result_of_run
+        *)
         (* ----------------------------------------------------------------- *)
         (* have now tried all extended axioms at all max weights (2 of them) *)
         (* so can return the final result                                    *)
