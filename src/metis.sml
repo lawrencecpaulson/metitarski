@@ -708,7 +708,7 @@ local
                       NameAritySet.member ("exp",1) fx orelse
                       NameAritySet.member ("ln",1) fx orelse
                       NameAritySet.member ("log",1) fx orelse
-                      NameAritySet.member ("pow",1) fx orelse
+                      NameAritySet.member ("pow",2) fx orelse
                       NameAritySet.member ("sin",1) fx) then
                                            extendedFuncs := true else
                                            extendedFuncs := false
@@ -733,7 +733,7 @@ local
                                NameAritySet.member ("exp",1) fx orelse
                                NameAritySet.member ("ln",1) fx orelse
                                NameAritySet.member ("log",1) fx orelse
-                               NameAritySet.member ("pow",1) fx orelse
+                               NameAritySet.member ("pow",2) fx orelse
                                NameAritySet.member ("sin",1) fx orelse
                                NameAritySet.member ("sinh",1) fx orelse
                                NameAritySet.member ("sqrt",1) fx orelse
@@ -879,7 +879,7 @@ fun includeToFn inc =
     if(String.isSubstring "exp" inc)then SOME ("exp",1) else
     if(String.isSubstring "ln" inc)then SOME ("ln",1) else
     if(String.isSubstring "log" inc)then SOME ("log",1) else
-    if(String.isSubstring "pow" inc)then SOME ("pow",1) else
+    if(String.isSubstring "pow" inc)then SOME ("pow",2) else
     if(String.isSubstring "sqrt" inc)then SOME ("sqrt",1) else
     ((*print ("No function found in inc : " ^ inc ^ "\n");*)NONE);
 
@@ -934,14 +934,14 @@ fun warnOnMissingIncludes fx includes =
         val main_list = [("abs",1),("arccos",1),("arcsin",1),("arctan",1),
                          ("cosh",1),("sinh",1),("tanh",1),("cos",1),("sin",1),
                          ("tan",1),("cbrt",1),("exp",1),("ln",1),("log",1),
-                         ("pow",1),("sqrt",1),("pi",0)]
+                         ("pow",2),("sqrt",1),("pi",0)]
         val dependent_list = [(("arccos",1),("arcsin",1)),
                               (("arccos",1),("pi",0)),
                               (("arccos",1),("sqrt",1)),
                               (("arcsin",1),("sqrt",1)),
                               (("log",1),("ln",1)),
-                              (("pow",1),("ln",1)),
-                              (("pow",1),("exp",1))]
+                              (("pow",2),("ln",1)),
+                              (("pow",2),("exp",1))]
     in
        (warn_on_main_list main_list;warn_on_dependent_list dependent_list)
     end;
