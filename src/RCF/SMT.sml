@@ -175,7 +175,7 @@ fun smt_open() = case !smt_proc of
 			      NONE => Useful.die ("Environment variable Z3_NONLIN must " ^
 						  "point to Z3 nonlinear (nlsat) binary")
 			    | SOME s => s
-	val proc = Unix.execute(smt_bin_str, [(* "NLSAT=true", *)"-si", "-smt2"])
+	val proc = Unix.execute(smt_bin_str, [(* "NLSAT=true", *)"-in", "-smt2"])
 	val (instr, outstr) = Unix.streamsOf proc
     in
 	smt_used := true;
