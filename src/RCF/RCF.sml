@@ -27,6 +27,9 @@ val strategy_id = ref (SOME 1);
 
 fun set_strategy_id n = strategy_id := SOME n;
 
+(* Set log_rcf to true to generate .trace files with RCF subproblems
+   in all supported formats (Mathematica, QepcadB, SMT2). *)
+
 val log_rcf = ref false;
 
 val eadm_on_univ = ref false;
@@ -118,7 +121,8 @@ fun set_proj_order b =
 
 fun mathematica_rcf () = !eadm = MATHEMATICA;
 
-val write_trace_file = false;
+(* Deprecated: val write_trace_file = false;
+   Use log_rcf (above) now. *)
 
 (* Total number of RCF+ formulas refuted by CAD *)
 

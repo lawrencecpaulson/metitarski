@@ -844,18 +844,52 @@ fun m_tm_to_str t =
     end;
 
 (* The analogue of the above Mathematica tm->str conversion but using
-   a more compact output format. *)
+   a more compact output format. 
+
+   8-Nov-2012 (grant): Updated to not print unnecessary parentheses.
+    Rule: Let t = Op1(Op2(a,b), Op3(c,d)).
+          Let prec(Op_i) > prec(Op_j) iff Op_i has higher priority than Op_j.
+          Then, for associative operators, 
+           - omit parens around Op2(a,b) iff prec(Op1) <= prec(Op2), and
+           - omit parens around Op3(c,d) iff prec(Op1) <= prec(Op3).
+    
+    Example: t = Times(Plus(x,y), z).
+      prec(Times) > Prec(Plus), so:
+        --> (x + y)*z.
+    Example: t = Times(Plus(x,Plus(y,z)), w).
+      prec(Times) > prec(Plus), so:
+        --> "(" pp(Plus(x,Plus(y,z))) ")" * pp(w) 
+        --> "(" pp(x) + pp(Plus(y,z)) ")" * pp(w)
+        --> "(" x + y + z ")" * w.
+
+    (We currently only do this for Plus and Times.)
+*)
 
 fun m_tm_to_str_compact t =
-    let val int_to_str = (fn i => if i >= 0 then Int.toString i
-				 else "-" ^ Int.toString (~i))
+    (* Precedence of operators *)
+    let fun prec t =
+	    case t of 
+		Plus _ => 1
+	      | Times _ => 2
+	      | Power _ => 3
+	      | _ => 4
+	fun paren t x y op_str =
+	    let val pp_x = if prec(t) <= prec(x) then
+			       m_tm_to_str_compact x 
+			   else "(" ^ m_tm_to_str_compact x ^ ")"
+		val pp_y = if prec(t) <= prec(y) then
+			       m_tm_to_str_compact y
+			   else "(" ^ m_tm_to_str_compact y ^ ")"
+	    in pp_x ^ op_str ^ pp_y end
+	val int_to_str = (fn i => if i >= 0 then Int.toString i
+				  else "-" ^ Int.toString (~i))
     in case t of
 	   Rational (p, 1) => int_to_str p
 	 | Rational (p, q) => "(" ^ int_to_str p ^ "/" ^ int_to_str q ^ ")"
 	 | Int i => int_to_str i
 	 | Var s => s
-	 | Plus [x, y] => "(" ^ m_tm_to_str_compact x ^ " + " ^ m_tm_to_str_compact y ^ ")"
-	 | Times [x, y] => "(" ^ m_tm_to_str_compact x ^ " * " ^ m_tm_to_str_compact y ^ ")"
+	 | Plus [x, y] => paren t x y "+"
+	 | Times [x, y] => paren t x y "*"
 	 | Power (x, y) => "(" ^ m_tm_to_str_compact x ^ " ^ " ^ int_to_str y ^ ")"
 	 | UnaryMinus x => "(0 - " ^ m_tm_to_str_compact x ^ ")"
 	 | Sin x => "Sin[" ^ m_tm_to_str_compact x ^ "]"
@@ -1257,7 +1291,11 @@ fun mk_qf_fm_str fm exact_pi =
     end
 
 (* A variant of the above _fm_str function producing a more compact
-   string. *)
+   string.  
+
+   8-Nov-2012 (grant): Updated to not print unnecessary parentheses.
+  
+*)
 
 fun mk_qf_fm_str_compact fm exact_pi =
     let fun m x = mt_tm_to_m_tm_str_compact x exact_pi
@@ -1268,16 +1306,16 @@ fun mk_qf_fm_str_compact fm exact_pi =
 	case fm of
 	    False => "False"
 	  | True => "True"
-	  | Atom ("=", [x,y]) => "(" ^ m x ^ "==" ^ m y ^ ")"
-	  | Atom (">", [x,y]) => "(" ^ m x ^ ">" ^ m y ^ ")"
-	  | Atom (">=", [x,y]) => "(" ^ m x ^ ">=" ^ m y ^ ")"
-	  | Atom ("<=", [x,y]) => "(" ^ m x ^ "<=" ^ m y ^ ")"
-	  | Atom ("<", [x,y]) => "(" ^ m x ^ "<" ^ m y ^ ")"
-	  | Not(Atom("=", [x,y])) => "(" ^ m x ^ "!=" ^ m y ^ ")"
-	  | Not(Atom(">", [x,y])) => "(" ^ m x ^ "<=" ^ m y ^ ")"
-	  | Not(Atom(">=", [x,y])) => "(" ^ m x ^ "<" ^ m y ^ ")"
-	  | Not(Atom("<=", [x,y])) => "(" ^ m x ^ ">" ^ m y ^ ")"
-	  | Not(Atom("<", [x,y])) => "(" ^ m x ^ ">=" ^ m y ^ ")"
+	  | Atom ("=", [x,y]) => m x ^ "==" ^ m y
+	  | Atom (">", [x,y]) => m x ^ ">" ^ m y
+	  | Atom (">=", [x,y]) => m x ^ ">=" ^ m y
+	  | Atom ("<=", [x,y]) => m x ^ "<=" ^ m y
+	  | Atom ("<", [x,y]) => m x ^ "<" ^ m y
+	  | Not(Atom("=", [x,y])) => m x ^ "!=" ^ m y
+	  | Not(Atom(">", [x,y])) => m x ^ "<=" ^ m y
+	  | Not(Atom(">=", [x,y])) => m x ^ "<" ^ m y
+	  | Not(Atom("<=", [x,y])) => m x ^ ">" ^ m y
+	  | Not(Atom("<", [x,y])) => m x ^ ">=" ^ m y
 	  | Not(p) => "Not[" ^ (mk_qf_fm_str_compact p exact_pi) ^ "]"
 	  | And(p, q) => "And[" ^ n(p,q) ^ "]"
 	  | Or(p, q) => "Or[" ^ n(p,q) ^ "]"
