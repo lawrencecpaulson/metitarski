@@ -1260,14 +1260,17 @@ fun factor p =
 (* ... TODO *)
 
 (* Given an RCF *sentence*, construct a string representation suitable
-   for Mathematica transmission. *)
+   for Mathematica transmission. 
+
+   Nov 9th: Updated (Grant) to not print nested Ands and Ors.
+*)
 
 local open Formula in
-fun mk_qf_fm_str fm exact_pi =
+fun mk_qf_fm_str_ fm exact_pi in_and in_or =
     let val m = (fn (x, y) =>
 		    ((mt_tm_to_m_tm_str x exact_pi) ^ "," ^ (mt_tm_to_m_tm_str y exact_pi)))
-	val n = (fn (x, y) =>
-		    ((mk_qf_fm_str x exact_pi) ^ "," ^ (mk_qf_fm_str y exact_pi)))
+	val n = (fn (x, y, i_a, i_o) =>
+		    ((mk_qf_fm_str_ x exact_pi i_a i_o) ^ "," ^ (mk_qf_fm_str_ y exact_pi i_a i_o)))
     in
 	case fm of
 	    False => "False"
@@ -1282,26 +1285,30 @@ fun mk_qf_fm_str fm exact_pi =
 	  | Not(Atom(">=", [x,y])) => "Less[" ^ m(x,y) ^ "]"
 	  | Not(Atom("<=", [x,y])) => "Greater[" ^ m(x,y) ^ "]"
 	  | Not(Atom("<", [x,y])) => "GreaterEqual[" ^ m(x,y) ^ "]"
-	  | Not(p) => "Not[" ^ (mk_qf_fm_str p exact_pi) ^ "]"
-	  | And(p, q) => "And[" ^ n(p,q) ^ "]"
-	  | Or(p, q) => "Or[" ^ n(p,q) ^ "]"
-	  | Imp(p, q) => "Implies[" ^ n(p,q) ^ "]"
-	  | Iff(p, q) => "Equivalent[" ^ n(p,q) ^ "]"
+	  | Not(p) => "Not[" ^ (mk_qf_fm_str_ p exact_pi false false) ^ "]"
+	  | And(p, q) => if in_and then n(p,q,true,false) else ("And[" ^ n(p,q,true,false) ^ "]")
+	  | Or(p, q) => if in_or then n(p,q,false,true) else ("Or[" ^ n(p,q,false,true) ^ "]")
+	  | Imp(p, q) => "Implies[" ^ n(p,q,false,false) ^ "]"
+	  | Iff(p, q) => "Equivalent[" ^ n(p,q,false,false) ^ "]"
 	  | _ => raise MATHEMATICA_PARSING "Cannot convert MetiTarski QF matrix to Mathematica syntax"
     end
+
+fun mk_qf_fm_str fm exact_pi = mk_qf_fm_str_ fm exact_pi false
 
 (* A variant of the above _fm_str function producing a more compact
    string.  
 
    8-Nov-2012 (grant): Updated to not print unnecessary parentheses.
+   9-Nov-2012 (grant): Updated to print And[a,b,c] instead of And[And[a,b],c], 
+                                         Or[a,b,c[ instead of Or[Or[a,b],c], etc.
   
 *)
 
-fun mk_qf_fm_str_compact fm exact_pi =
+fun mk_qf_fm_str_compact_ fm exact_pi in_and in_or =
     let fun m x = mt_tm_to_m_tm_str_compact x exact_pi
-	val n = (fn (x, y) =>
-		    ((mk_qf_fm_str_compact x exact_pi)
-		     ^ "," ^ (mk_qf_fm_str_compact y exact_pi)))
+	val n = (fn (x, y, i_a, i_o) =>
+		    ((mk_qf_fm_str_compact_ x exact_pi i_a i_o)
+		     ^ "," ^ (mk_qf_fm_str_compact_ y exact_pi i_a i_o)))
     in
 	case fm of
 	    False => "False"
@@ -1316,13 +1323,15 @@ fun mk_qf_fm_str_compact fm exact_pi =
 	  | Not(Atom(">=", [x,y])) => m x ^ "<" ^ m y
 	  | Not(Atom("<=", [x,y])) => m x ^ ">" ^ m y
 	  | Not(Atom("<", [x,y])) => m x ^ ">=" ^ m y
-	  | Not(p) => "Not[" ^ (mk_qf_fm_str_compact p exact_pi) ^ "]"
-	  | And(p, q) => "And[" ^ n(p,q) ^ "]"
-	  | Or(p, q) => "Or[" ^ n(p,q) ^ "]"
-	  | Imp(p, q) => "Implies[" ^ n(p,q) ^ "]"
-	  | Iff(p, q) => "Equivalent[" ^ n(p,q) ^ "]"
+	  | Not(p) => "Not[" ^ (mk_qf_fm_str_compact_ p exact_pi false false) ^ "]"
+	  | And(p, q) => if in_and then n(p,q,true,false) else ("And[" ^ n(p,q,true,false) ^ "]")
+	  | Or(p, q) => if in_or then n(p,q,false,true) else ("Or[" ^ n(p,q,false,true) ^ "]")
+	  | Imp(p, q) => "Implies[" ^ n(p,q,false,false) ^ "]"
+	  | Iff(p, q) => "Equivalent[" ^ n(p,q,false,false) ^ "]"
 	  | _ => raise MATHEMATICA_PARSING "Cannot convert MetiTarski QF matrix to Mathematica syntax"
     end
+
+fun mk_qf_fm_str_compact fm exact_pi = mk_qf_fm_str_compact_ fm exact_pi false false;
 
 end;
 
