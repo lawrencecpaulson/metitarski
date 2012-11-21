@@ -170,6 +170,14 @@ fun check_appropriate_environment_variables () =
       | RCF.MATHEMATICA => check_MATH_KERNEL ()
       | RCF.SMT_Z3 => check_Z3_NONLIN ();
 
+fun extend_algebraic_ops () = 
+    case RCF.read_eadm () of
+         RCF.MATHEMATICA => (Poly.algebraic_ops := ["*","+","-","abs","arccos","arcsin","arctan","cosh","sinh","tanh",
+                            "cos","sin","tan","cbrt","exp","ln","log","pow","sqrt"])
+     |   RCF.QEPCAD => raise Error "RCF Special functions cannot be used with QEPCAD, use Mathematica."
+     |   RCF.SMT_Z3 => raise Error "RCF Special functions cannot be used with Z3, use Mathematica.";
+
+
 
 fun parse_cases_params s =
   if s = "off" then
@@ -218,7 +226,14 @@ in
      {switches = ["--optProof"], arguments = [],
       description = "Optimise proof by rerunning decisions",
       processor = beginOpt endOpt (fn _ => (SplitStack.breadthFirstProof := true; SplitStack.replayProofDecisions := true))},
- 
+
+
+      (* allow Mathematica to work with special functions in "algebraic" clauses *)
+      {switches = ["--allowSF"], arguments = [],
+      description = "Allow special functions in algebraic clauses (Mathematica only)",
+      processor = beginOpt endOpt (fn _ => (RCF.set_eadm(RCF.MATHEMATICA);RCF.use_exact_pi := true;
+                                            RCF.proj_order := false;extend_algebraic_ops ()))},
+
 
 
      {switches = ["--hide"], arguments = ["ITEM"],

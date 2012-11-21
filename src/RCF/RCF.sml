@@ -38,6 +38,8 @@ val adm_coop_setting = ref EADM_ONLY;
 
 val proj_order = ref true;
 
+val use_exact_pi = ref true;
+
 val eadm = ref SMT_Z3;
 
 val extra_cpu_time = ref Time.zeroTime;
@@ -364,7 +366,7 @@ fun log_rcf_to_file xvars fm =
     in
 	TextIO.output(rcf_os, "-----[begin problem]-----\n"
 			      ^ "% In Mathematica format:\n"
-			      ^ ("Timing[" ^ (Mathematica.mk_resolve_str xvars [] fm false) ^ "]")
+			      ^ ("Timing[" ^ (Mathematica.mk_resolve_str xvars [] fm (!use_exact_pi)) ^ "]")
 			      ^ "\n\n"
 			      ^ "% In QepcadB format:\n"
 			      ^ (Qepcad.qepcad_str xvars fm)
@@ -409,11 +411,11 @@ fun call_eadm _ _ _ Formula.True = false
 	    val {cutime, ...} = Posix.ProcEnv.times()
 	    val qtime_proj_ord = cutime - prev_time'
 	    val _ = print (".\n")
-	in Mathematica.mk_s_resolve_ml xvars uvars fm false q q' qtime qtime_proj_ord end
+	in Mathematica.mk_s_resolve_ml xvars uvars fm (!use_exact_pi) q q' qtime qtime_proj_ord end
     else
 	let val result = case !eadm of
 			     QEPCAD => Qepcad.call_qepcad' opn xvars uvars fm
-			   | MATHEMATICA => if (uvars=[]) then Mathematica.mk_s_resolve xvars [] fm false else false
+			   | MATHEMATICA => if (uvars=[]) then Mathematica.mk_s_resolve xvars [] fm (!use_exact_pi) else false
 			   | SMT_Z3 => if (uvars=[]) then
 					   SMT.smt_unsat xvars fm
 					   (* SMT.z3_linear_relax xvars fm 1 *)

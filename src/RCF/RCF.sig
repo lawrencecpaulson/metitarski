@@ -33,6 +33,8 @@ val num_refuted_by_icp : int ref;
 val proj_order : bool ref;
 val set_proj_order : bool -> unit;
 
+val use_exact_pi : bool ref;
+
 val trace_machine_learning : bool ref;
 
 val check_icp_sat : bool ref;

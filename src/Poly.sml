@@ -343,6 +343,8 @@ fun simplify_Atom (fname, args) =
 (* GOP: Modified to be a ref and allow extension. *)
 
 val algebraic_ops = ref ["*","+","-"];
+fun extend_algebraic_ops () = (algebraic_ops := ["*","+","-","abs","arccos","arcsin","arctan","cosh","sinh","tanh",
+                            "cos","sin","tan","cbrt","exp","ln","log","pow","sqrt"]);
 
 (* Make each op in a list of ops algebraic *)
 
