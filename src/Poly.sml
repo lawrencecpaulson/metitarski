@@ -342,9 +342,11 @@ fun simplify_Atom (fname, args) =
 
 (* GOP: Modified to be a ref and allow extension. *)
 
-val algebraic_ops = ref ["*","+","-"];
-fun extend_algebraic_ops () = (algebraic_ops := ["*","+","-","abs","arccos","arcsin","arctan","cosh","sinh","tanh",
-                            "cos","sin","tan","cbrt","exp","ln","log","pow","sqrt"]);
+val algebraic_ops =  ref ["*","+","-"];
+val special_functions = ref ["abs","arccos","arcsin","arctan","cosh","sinh","tanh",
+                            "cos","sin","tan","cbrt","exp","ln","log","pow","sqrt"];
+val allow_special_functions = ref false;
+fun extend_algebraic_ops () = (allow_special_functions := true);
 
 (* Make each op in a list of ops algebraic *)
 
@@ -361,11 +363,18 @@ fun make_non_algebraic l =
 
 (*if gnd = true, term must be ground as well as algebraic*)
 fun is_algebraic gnd =
-  let fun algeb (Term.Var _) = not gnd
+  let fun strictly_algeb (Term.Var _) = not gnd
+	| strictly_algeb (Rat _) = true
+	| strictly_algeb (Fn (_,[])) = true   (*Skolem var*)
+	| strictly_algeb (Fn ("^",[t,u])) = strictly_algeb t andalso is_natural u
+	| strictly_algeb (Fn (f,args)) = mem f (!algebraic_ops) andalso List.all strictly_algeb args
+      fun algeb (Term.Var _) = not gnd
 	| algeb (Rat _) = true
 	| algeb (Fn (_,[])) = true   (*Skolem var*)
 	| algeb (Fn ("^",[t,u])) = algeb t andalso is_natural u
-	| algeb (Fn (f,args)) = mem f (!algebraic_ops) andalso List.all algeb args
+	| algeb (Fn (f,args)) = (mem f (!algebraic_ops) andalso List.all algeb args) orelse
+                                ((!allow_special_functions) andalso mem f (!special_functions) andalso List.all strictly_algeb args)
+      
   in algeb end;
 
 fun is_algebraic_literal gnd (_, (a,ts)) =
