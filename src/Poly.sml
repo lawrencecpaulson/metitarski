@@ -342,24 +342,11 @@ fun simplify_Atom (fname, args) =
 
 (* GOP: Modified to be a ref and allow extension. *)
 
-val algebraic_ops =  ref ["*","+","-"];
-val special_functions = ref ["abs","arccos","arcsin","arctan","cosh","sinh","tanh",
+val algebraic_ops = ["*","+","-"];
+val special_functions = ["abs","arccos","arcsin","arctan","cosh","sinh","tanh",
                             "cos","sin","tan","cbrt","exp","ln","log","pow","sqrt"];
 val allow_special_functions = ref false;
-fun extend_algebraic_ops () = (allow_special_functions := true);
-
-(* Make each op in a list of ops algebraic *)
-
-fun make_algebraic [] = ()
-  | make_algebraic (x :: xs) =
-    (algebraic_ops := (x :: !algebraic_ops);
-     make_algebraic xs);
-
-(* Remove a (list of op)'s algebraic statuses *)
-
-fun make_non_algebraic l =
-    algebraic_ops :=
-    List.filter (fn x => not(List.exists (fn y => (x = y)) l)) (!algebraic_ops);
+val allow_nested_special_functions = ref true;
 
 (*if gnd = true, term must be ground as well as algebraic*)
 fun is_algebraic gnd =
@@ -367,13 +354,15 @@ fun is_algebraic gnd =
 	| strictly_algeb (Rat _) = true
 	| strictly_algeb (Fn (_,[])) = true   (*Skolem var*)
 	| strictly_algeb (Fn ("^",[t,u])) = strictly_algeb t andalso is_natural u
-	| strictly_algeb (Fn (f,args)) = mem f (!algebraic_ops) andalso List.all strictly_algeb args
+	| strictly_algeb (Fn (f,args)) = mem f algebraic_ops andalso List.all strictly_algeb args
       fun algeb (Term.Var _) = not gnd
 	| algeb (Rat _) = true
 	| algeb (Fn (_,[])) = true   (*Skolem var*)
 	| algeb (Fn ("^",[t,u])) = algeb t andalso is_natural u
-	| algeb (Fn (f,args)) = (mem f (!algebraic_ops) andalso List.all algeb args) orelse
-                                ((!allow_special_functions) andalso mem f (!special_functions) andalso List.all strictly_algeb args)
+	| algeb (Fn (f,args)) = (mem f algebraic_ops andalso List.all algeb args) orelse
+                                ((!allow_special_functions) andalso mem f special_functions andalso 
+                                 (((!allow_nested_special_functions) andalso List.all algeb args) orelse List.all strictly_algeb args))
+                                                               
       
   in algeb end;
 

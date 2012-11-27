@@ -170,10 +170,9 @@ fun check_appropriate_environment_variables () =
       | RCF.MATHEMATICA => check_MATH_KERNEL ()
       | RCF.SMT_Z3 => check_Z3_NONLIN ();
 
-fun extend_algebraic_ops () = 
+fun extend_algebraic_ops (allow_nesting) = 
     case RCF.read_eadm () of
-         RCF.MATHEMATICA => (Poly.algebraic_ops := ["*","+","-","abs","arccos","arcsin","arctan","cosh","sinh","tanh",
-                            "cos","sin","tan","cbrt","exp","ln","log","pow","sqrt"])
+         RCF.MATHEMATICA => (Poly.allow_special_functions := true;Poly.allow_nested_special_functions := allow_nesting)
      |   RCF.QEPCAD => raise Error "RCF Special functions cannot be used with QEPCAD, use Mathematica."
      |   RCF.SMT_Z3 => raise Error "RCF Special functions cannot be used with Z3, use Mathematica.";
 
@@ -232,7 +231,11 @@ in
       {switches = ["--allowSF"], arguments = [],
       description = "Allow special functions in algebraic clauses (Mathematica only)",
       processor = beginOpt endOpt (fn _ => (RCF.set_eadm(RCF.MATHEMATICA);RCF.use_exact_pi := true;
-                                            RCF.proj_order := false;extend_algebraic_ops ()))},
+                                            RCF.proj_order := false;extend_algebraic_ops (true)))},
+      {switches = ["--allowUSF"], arguments = [],
+      description = "Allow only un-nested special functions in algebraic clauses (Mathematica only)",
+      processor = beginOpt endOpt (fn _ => (RCF.set_eadm(RCF.MATHEMATICA);RCF.use_exact_pi := true;
+                                            RCF.proj_order := false;extend_algebraic_ops (false)))},
 
 
 
