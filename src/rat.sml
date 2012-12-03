@@ -8,6 +8,8 @@ sig
   val rat_of_quotient: IntInf.int * IntInf.int -> rat
   val quotient_of_rat: rat -> IntInf.int * IntInf.int
   val is_integer: rat -> bool
+  val is_odd_integer: rat -> bool
+  val is_even_integer: rat -> bool
   val dest_integer: rat -> IntInf.int option
   val toString: rat -> string
   val hashw: rat * word -> word
@@ -72,6 +74,10 @@ fun rat_of_quotient (p, 0) = zero
 fun quotient_of_rat (Rat (a, p, q)) = (if a then p else ~p, q);
 
 fun is_integer (Rat (_,_,q)) = (q=1);
+
+fun is_odd_integer (Rat (_,p,q)) = (q=1) andalso ((p mod 2) = 1);
+
+fun is_even_integer (Rat (_,p,q)) = (q=1) andalso ((p mod 2) = 0);
 
 fun dest_integer (Rat (a, p, q)) =
   if q=1 then SOME (if a then p else ~p)

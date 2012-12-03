@@ -184,6 +184,27 @@ fun arith_simplify_product (Rat r, u) = arith_simplify_product_rat (r, u)
 
 fun is_special_function f = not (mem f ["+","-","*","/","abs"]);
 
+fun is_pi (Fn("pi",[])) = true
+ |  is_pi _ = false;
+
+fun is_int_mult_of_pi (Fn("*",[Rat r,t])) =
+             Rat.is_integer r andalso is_pi t
+ |  is_int_mult_of_pi (Fn("*",[t,Rat r])) =
+             Rat.is_integer r andalso is_pi t
+ |  is_int_mult_of_pi _ = false;
+
+fun is_odd_int_mult_of_pi (Fn("*",[Rat r,t])) =
+             Rat.is_odd_integer r andalso is_pi t
+ |  is_odd_int_mult_of_pi (Fn("*",[t,Rat r])) =
+             Rat.is_odd_integer r andalso is_pi t
+ |  is_odd_int_mult_of_pi _ = false;
+
+fun is_even_int_mult_of_pi (Fn("*",[Rat r,t])) =
+             Rat.is_even_integer r andalso is_pi t
+ |  is_even_int_mult_of_pi (Fn("*",[t,Rat r])) =
+             Rat.is_even_integer r andalso is_pi t
+ |  is_even_int_mult_of_pi _ = false;
+
 (*Simplify 0+t = t, s+0 = s, s*0 = 0, s*1 = s, etc.  Also, constant folding for terms.*)
 fun arith_simplify_term (Fn ("+",[s,t])) =
       let val (s', t') = (arith_simplify_term s, arith_simplify_term t)
@@ -223,6 +244,29 @@ fun arith_simplify_term (Fn ("+",[s,t])) =
 	if isInt 1 t' then s'
 	else eval_Fn ("^",[s',t'])
       end
+  | arith_simplify_term (Fn ("sin",[t])) =
+      let val t' = arith_simplify_term (metis_poly_term t) in
+      if isInt 0 t' then zero
+      else if is_pi t' orelse is_int_mult_of_pi t' then zero
+      else Fn ("sin",[t'])
+      end
+  | arith_simplify_term (Fn ("cos",[t])) =
+      let val t' = arith_simplify_term (metis_poly_term t) in
+      if isInt 0 t' orelse is_even_int_mult_of_pi t' then one
+      else if is_pi t' orelse is_odd_int_mult_of_pi t' then minusone
+      else Fn ("cos",[t'])
+      end
+  | arith_simplify_term (Fn ("ln",[t])) =
+      let val t' = arith_simplify_term (metis_poly_term t) in
+      if isInt 1 t' then zero
+      else Fn ("ln",[t'])
+      end
+  | arith_simplify_term (Fn ("exp",[t])) =
+      let val t' = arith_simplify_term (metis_poly_term t) in
+      if isInt 0 t' then one
+      else Fn ("exp",[t'])
+      end
+  
   | arith_simplify_term (Fn(f,args)) =  (*simplify function arguments*)
       Fn(f, map (arith_simplify_term o metis_poly_term) args)
   | arith_simplify_term t = t;  (*Var or Rat*)

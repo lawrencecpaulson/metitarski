@@ -1402,7 +1402,6 @@ fun mk_cpu_time() =
 
 fun mk_s_resolve _ _ Formula.False _ = true
   | mk_s_resolve _ _ Formula.True _ = false
-  | mk_s_resolve [] [] _ _ = false (* No variables *)
   | mk_s_resolve xvars [] fm exact_pi =
     let val result = ref false
 	val core_str = (mk_resolve_str xvars [] fm exact_pi)
