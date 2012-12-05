@@ -1,3 +1,4 @@
 syntax: glob
 metit.o
 STATUS-Metit-*.log
+.DS_Store
