@@ -18,7 +18,9 @@ val metis_poly_lits : Literal.literal list -> Literal.literal list
 val ground_only : bool ref
 val unsafe_divisors : bool ref
 val is_algebraic : bool -> Term.term -> bool
+val is_strictly_algebraic : bool -> Term.term -> bool
 val is_algebraic_literal : bool -> Literal.literal -> bool
+val is_strictly_algebraic_literal : bool -> Literal.literal -> bool
 val is_special_function : string -> bool
 val algebraic_ops : string list
 val allow_special_functions : bool ref

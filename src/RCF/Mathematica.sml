@@ -605,8 +605,9 @@ val mk_active_options =
    `per decision' basis.  A limit of Time.zeroTime means there is no
    limit. *)
 
-val mk_decision_time_limit = (* ref Time.zeroTime; *)
-    ref (Time.fromSeconds 60);
+(*val mk_decision_time_limit = (* ref Time.zeroTime; *)
+    ref (Time.fromSeconds 60);*)
+val mk_decision_time_limit = ref (Time.fromMilliseconds 15000);
 
 (* Note that when interacting with Mathematica's MathKernel, we need
    to always wrap function calls with the Mathematica function

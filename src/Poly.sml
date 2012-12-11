@@ -407,11 +407,22 @@ fun is_algebraic gnd =
                                 ((!allow_special_functions) andalso mem f special_functions andalso 
                                  (((!allow_nested_special_functions) andalso List.all algeb args) orelse List.all strictly_algeb args))
                                                                
-      
   in algeb end;
+
+fun is_strictly_algebraic gnd =
+  let fun strictly_algeb (Term.Var _) = not gnd
+	| strictly_algeb (Rat _) = true
+	| strictly_algeb (Fn (_,[])) = true   (*Skolem var*)
+	| strictly_algeb (Fn ("^",[t,u])) = strictly_algeb t andalso is_natural u
+	| strictly_algeb (Fn (f,args)) = mem f algebraic_ops andalso List.all strictly_algeb args
+  in strictly_algeb end;
 
 fun is_algebraic_literal gnd (_, (a,ts)) =
       mem a ["=","<=","<"] andalso List.all (is_algebraic gnd) ts;
+
+fun is_strictly_algebraic_literal gnd (_, (a,ts)) =
+      mem a ["=","<=","<"] andalso List.all (is_strictly_algebraic gnd) ts;
+
 
 (*Trying to isolate the biggest term, t. Divide both sides by any constant coefficient it carries.*)
 fun divide_coeff (a, t, u) =

@@ -17,6 +17,8 @@ open Useful;
 val DeltaClauseDistance = 3 (* the amount to increase the distance at each given clause step *)
 
 val algebraic_clauses : Clause.clause list ref = ref [];
+val special_function_clauses : Clause.clause list ref = ref [];
+
 val maxStackDepth = ref 0;  (* maximum split stack depth allowed       *)
 
 val max_algebraic_clause_syms = ref 100;  (*maximum number of symbols in an algebraic clause*)
@@ -93,6 +95,9 @@ fun clause_penalty_below n cl = Real.floor (clause_penalty cl) < n;
 fun is_small_clause cl = clause_symbols cl < !max_algebraic_clause_syms;
 
 fun is_algebraic_clause gnd = all_clause_lits (orf Literal.is_label (Poly.is_algebraic_literal gnd));
+
+fun is_strictly_algebraic_clause gnd = all_clause_lits (orf Literal.is_label (Poly.is_strictly_algebraic_literal gnd));
+
 
 (*Remove redundant dependencies by trying all possibilities. It would be more efficient
   to do this only after a proof is found.*)
@@ -357,7 +362,7 @@ fun iterate resolution =
                 let
                    val _ = chatting 2 andalso
                        chat ("GIVEN CLAUSE (" ^ Int.toString (Real.round w) ^ "):\n" ^ clause_to_string cl ^ "\n")
-                   val algebraic_cls = List.filter (andf (is_algebraic_clause (!Poly.ground_only))is_small_clause) [cl]
+                   val algebraic_cls = List.filter (andf (is_strictly_algebraic_clause (!Poly.ground_only))is_small_clause) [cl]
                    val algebraic_cls = difference_cl algebraic_cls (!algebraic_clauses)
                    val currentClauseDistance = Clause.clauseDistance cl
                    val _ = chatting 3 andalso
