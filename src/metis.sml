@@ -228,14 +228,30 @@ in
 
 
       (* allow Mathematica to work with special functions in "algebraic" clauses *)
-      {switches = ["--allowSF"], arguments = [],
-      description = "Allow special functions in algebraic clauses (Mathematica only)",
+      {switches = ["--allowSF_in_GC"], arguments = [],
+      description = "Allow special functions in algebraic literals in the Given Clause only (Mathematica only)",
       processor = beginOpt endOpt (fn _ => (RCF.set_eadm(RCF.MATHEMATICA);RCF.use_exact_pi := true;
+                                            Resolution.allow_sf_in_algebraic_clauses := false;
                                             RCF.proj_order := false;extend_algebraic_ops (true)))},
-      {switches = ["--allowUSF"], arguments = [],
-      description = "Allow only un-nested special functions in algebraic clauses (Mathematica only)",
+ 
+     {switches = ["--allowUSF_in_GC"], arguments = [],
+      description = "Allow only un-nested special functions in algebraic literals in the Given Clause only (Mathematica only)",
       processor = beginOpt endOpt (fn _ => (RCF.set_eadm(RCF.MATHEMATICA);RCF.use_exact_pi := true;
+                                            Resolution.allow_sf_in_algebraic_clauses := false;
                                             RCF.proj_order := false;extend_algebraic_ops (false)))},
+
+      {switches = ["--allowSF"], arguments = [],
+      description = "Allow special functions in algebraic literals as well as the Given Clause (Mathematica only)",
+      processor = beginOpt endOpt (fn _ => (RCF.set_eadm(RCF.MATHEMATICA);RCF.use_exact_pi := true;
+                                            Resolution.allow_sf_in_algebraic_clauses := true;
+                                            RCF.proj_order := false;extend_algebraic_ops (true)))},
+
+      {switches = ["--allowUSF"], arguments = [],
+      description = "Allow un-nested special functions in algebraic literals as well as the Given Clause (Mathematica only)",
+      processor = beginOpt endOpt (fn _ => (RCF.set_eadm(RCF.MATHEMATICA);RCF.use_exact_pi := true;
+                                            Resolution.allow_sf_in_algebraic_clauses := true;
+                                            RCF.proj_order := false;extend_algebraic_ops (false)))},
+
 
 
 
@@ -249,6 +265,11 @@ in
      {switches = ["--time"], arguments = ["positive integer"],
       description = "processor time limit (in seconds)",
       processor = intOpt (SOME 0, NONE) endOpt (fn k => cpu_limit := k)},
+
+     {switches = ["--RCFtime"], arguments = ["positive integer"],
+      description = "RCF decision time limit (in milliseconds) (Mathematica only)",
+      processor = intOpt (SOME 0, NONE) endOpt (fn k => Mathematica.mk_decision_time_limit := (Time.fromMilliseconds k))},
+
      {switches = ["--maxweight","-w"], arguments = ["positive integer"],
       description = "maximum weight of a retained clause",
       processor = intOpt (SOME 0, NONE) endOpt Waiting.set_maxweight},

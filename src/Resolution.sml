@@ -17,7 +17,7 @@ open Useful;
 val DeltaClauseDistance = 3 (* the amount to increase the distance at each given clause step *)
 
 val algebraic_clauses : Clause.clause list ref = ref [];
-val special_function_clauses : Clause.clause list ref = ref [];
+val allow_sf_in_algebraic_clauses = ref false; (* allow special functions in the algebraic_clause list *)
 
 val maxStackDepth = ref 0;  (* maximum split stack depth allowed       *)
 
@@ -362,7 +362,10 @@ fun iterate resolution =
                 let
                    val _ = chatting 2 andalso
                        chat ("GIVEN CLAUSE (" ^ Int.toString (Real.round w) ^ "):\n" ^ clause_to_string cl ^ "\n")
-                   val algebraic_cls = List.filter (andf (is_strictly_algebraic_clause (!Poly.ground_only))is_small_clause) [cl]
+                   val algebraic_cls = if(!allow_sf_in_algebraic_clauses)then
+                              List.filter (andf (is_algebraic_clause (!Poly.ground_only))is_small_clause) [cl]
+                              else
+                              List.filter (andf (is_strictly_algebraic_clause (!Poly.ground_only))is_small_clause) [cl]
                    val algebraic_cls = difference_cl algebraic_cls (!algebraic_clauses)
                    val currentClauseDistance = Clause.clauseDistance cl
                    val _ = chatting 3 andalso
