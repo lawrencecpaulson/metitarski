@@ -14,7 +14,25 @@ The first command beginning "(assert (not" is taken to be the negated conjecture
 Unrecognized SMTLIB commands are simply ignored.
 A new flag, --writeSMTLIB has been added which, if set, will generate an SMTLIB version of an input TPTP file. The tptp file should only have one conjecture. The logic set in the file is AUFNIRA which is a superset of what is required as it contains arrays which MetiTarski does not deal with.
 
+* Allowing special functions in RCF decision procedures.
+Options have been added to allow special functions (sin, cos, tan, ln, exp, etc) in the calls to the decision procedure (normally only algebraic expressions are passed).
+Currently this only works with Mathematica and selecting the options will select Mathematica as the decision procedure. Within the overall option of allowing special functions there are three choices, one is to allow special functions both in the given clause and in the environment of algebraic clauses, a second alternative is to allow the special functions only within the given clause and exclude them from the environment of algebraic clauses. Thirdly, for either of the other two options there is the option to only allow special functions that are not themselves contained as arguments of special functions (i.e. no nesting of special functions).
+The option flags are as follows :
+  --allowSF_in_GC .................... Allow special functions in algebraic literals in the Given Clause only (Mathematica only)
+  --allowUSF_in_GC ................... Allow only un-nested special functions in algebraic literals in the Given Clause only (Mathematica only)
+  --allowSF .......................... Allow special functions in algebraic literals as well as the Given Clause (Mathematica only)
+  --allowUSF ......................... Allow un-nested special functions in algebraic literals as well as the Given Clause (Mathematica only)
 
+* Restricting the RCF decision procedure time per call
+An option has been added to allow RCF calls to be time restricted. This applies to Mathematica or to Z3. It should be noted that there is a bug within Z3 such that when it is running under OSX and it is time restricted it occasionally switches to a very low priority mode and will take a lot of time to reach a given cpu limit. This is not a problem under Linux.
+
+RCF time limit is set using
+--RCFtime time_in_millisecs
+where time_in_millisecs is an integer giving the time limit in millisecs for any single RCF decision procedure call.
+
+Restricting the RCFtime may greatly speed up some proof searches whilst causing others to fail by giving up or in some cases the search may even be extended.
+
+Note that for Z3 strategies, setting RCFtime will override the strategy time.
 
 MetiTarski release 2.0 2012-05-17
 

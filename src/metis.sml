@@ -268,7 +268,8 @@ in
 
      {switches = ["--RCFtime"], arguments = ["positive integer"],
       description = "RCF decision time limit (in milliseconds) (Mathematica only)",
-      processor = intOpt (SOME 0, NONE) endOpt (fn k => Mathematica.mk_decision_time_limit := (Time.fromMilliseconds k))},
+      processor = intOpt (SOME 0, NONE) endOpt (fn k => (Mathematica.mk_decision_time_limit := (Time.fromMilliseconds k);
+                                                         SMT.RCF_time_limit := k))},
 
      {switches = ["--maxweight","-w"], arguments = ["positive integer"],
       description = "maximum weight of a retained clause",

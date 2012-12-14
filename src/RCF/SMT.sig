@@ -19,6 +19,7 @@ val z3_no_conflicts_judgment : string list -> Formula.formula -> Common.tv;
 val z3_nlsat_quick_check : string list -> Formula.formula -> Common.tv;
 val smt_close : bool -> unit;
 val smt_used : bool ref;
+val RCF_time_limit : int ref;
 val smt_print_fml_with_consts_oneline : string list -> Formula.formula -> string;
 val smt_print_fml_with_consts : string list -> Formula.formula -> string;
 val z3_parse_model : string -> (string * real * bool) list;

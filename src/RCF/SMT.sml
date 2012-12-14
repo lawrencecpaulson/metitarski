@@ -13,6 +13,12 @@ open Common;
 
 val smt_used = ref false;
 
+(* reference variable to allow an RCF time limit to be set     *)
+(* which over-rides the strategy time limits if it is non-zero *)
+(* a zero value is ignored.                                    *)
+(* The value is in milliseconds.                               *)
+val RCF_time_limit = ref 0;
+
 (* Z3 model history:
    We keep two, one for exact rational models, -and-
                 one for real algebraic numbers (we store float approx's). *)
@@ -427,7 +433,8 @@ fun smt_unsat xvars Formula.False = true
      val (proc, from_smt, to_smt) = smt_open()
      val _ = smt_writeln fml_str
      val check_str = if (length xvars = 1) then nlsat_no_factor_str else nlsat_factor_before_str
-     val _ = smt_writeln ("(check-sat-using " ^ check_str ^ ")")
+     val _ = smt_writeln ("(check-sat-using " ^ check_str ^ 
+                 (if !RCF_time_limit = 0 then ")" else (":timeout "^(Int.toString (!RCF_time_limit))^")")))
      val result = (strings_in_stream ["failed", "unsat","sat","unknown","error"] from_smt)
      val _ = chatting 3 andalso chat ("----- Z3 result: " ^ result ^ "\n")
      val _ = if (result = "sat") then z3_process_model() else ();
@@ -511,7 +518,7 @@ fun z3_linear_relax xvars fm timelimit =
       "(set-option :nl-arith false)\n" ^
       "(set-option :nlsat false)")
      ("(check-sat-using (and-then simplify smt) :timeout "
-      ^ (Int.toString timelimit) ^ ")");
+      ^ (Int.toString (if !RCF_time_limit = 0 then timelimit else !RCF_time_limit) ^ ")"));
 
 fun z3_nlsat xvars fm timelimit =
  smt_unsat_with_strategy
@@ -519,7 +526,7 @@ fun z3_nlsat xvars fm timelimit =
      fm
      ""
      ("(check-sat-using " ^ (if (length xvars = 1) then nlsat_no_factor_str else nlsat_factor_before_str)
-      (* ^ " :timeout " ^ (Int.toString timelimit) *) ^ ")");
+       ^ (if !RCF_time_limit = 0 then ")" else (" :timeout " ^ (Int.toString (!RCF_time_limit)) ^ ")")));
 
 (* Quick-check function for speculative RCF.  Note that this function
    returns a Common.tv value, with `Unknown' meaning, very roughly,
