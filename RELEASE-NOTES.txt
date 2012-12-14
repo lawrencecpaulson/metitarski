@@ -23,6 +23,8 @@ The option flags are as follows :
   --allowSF .......................... Allow special functions in algebraic literals as well as the Given Clause (Mathematica only)
   --allowUSF ......................... Allow un-nested special functions in algebraic literals as well as the Given Clause (Mathematica only)
 
+Note, that allowing special functions will also cause the exact value of pi to be used. That is "pi" will be passed symbolically to Mathematica as "Pi".
+
 * Restricting the RCF decision procedure time per call
 An option has been added to allow RCF calls to be time restricted. This applies to Mathematica or to Z3. It should be noted that there is a bug within Z3 such that when it is running under OSX and it is time restricted it occasionally switches to a very low priority mode and will take a lot of time to reach a given cpu limit. This is not a problem under Linux.
 
