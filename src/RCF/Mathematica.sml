@@ -607,7 +607,7 @@ val mk_active_options =
 
 (*val mk_decision_time_limit = (* ref Time.zeroTime; *)
     ref (Time.fromSeconds 60);*)
-val mk_decision_time_limit = ref (Time.fromMilliseconds 15000);
+val mk_decision_time_limit = ref (Time.fromSeconds 60);
 
 (* Note that when interacting with Mathematica's MathKernel, we need
    to always wrap function calls with the Mathematica function
