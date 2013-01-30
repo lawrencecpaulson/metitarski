@@ -7,6 +7,11 @@
 %            Special issue on Variable Structure Systems Methods for Control and
 %            Observation of Hybrid Systems, vol. 42(11), pp. 1883-1898, 2011.
 % Comments : Supplied by Andrew Sogokon. 
+%
+% This problem attempts to prove that while in the stuck mode of the hybrid automaton,
+% the bit of the drill will remain stuck. The differential invariant (2765000*(X1^2)/1076917+(-7500000/1076917+X2)^2) 
+% was synthesized using Mathematica's CAD algorithm. 
+%
 
 fof(Problem1358793962888,conjecture,
 	![X1, X2, T, A]: 
