@@ -1,11 +1,15 @@
+%--------------------------------------------------------------------------
+% File     : doa-chesi-2.tptp
+% Syntax   : Dimension                 	:    2
+% Syntax   : Number of Skolem constants	:    0
+% Source   : Estimation of the domain of attraction for non-polynomial systems: A Novel method
+% 	     Saleme, A. et al.
+%	     Preprints of the 18th IFAC World Congress
 %--------------------------------------------------------------------
 % Verifying that a non-polynomial Lyapunov function approximates
 % the domain of attraction of a simple pendulum system. Tight bound
 % of the DOA found using the MetiTarski Python API.
 %
-% Source: Estimation of the domain of attraction for non-polynomial systems: A Novel method
-% 	  Saleme, A. et al.
-%	  Preprints of the 18th IFAC World Congress
 %
 % Note: options used --autoIncludeExtended --qepcad
 %--------------------------------------------------------------------
