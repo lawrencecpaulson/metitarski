@@ -170,7 +170,7 @@ fun check_appropriate_environment_variables () =
       | RCF.MATHEMATICA => check_MATH_KERNEL ()
       | RCF.SMT_Z3 => check_Z3_NONLIN ();
 
-fun extend_algebraic_ops (allow_nesting) = 
+fun extend_algebraic_ops (allow_nesting) =
     case RCF.read_eadm () of
          RCF.MATHEMATICA => (Poly.allow_special_functions := true;Poly.allow_nested_special_functions := allow_nesting)
      |   RCF.QEPCAD => raise Error "RCF Special functions cannot be used with QEPCAD, use Mathematica."
@@ -233,7 +233,7 @@ in
       processor = beginOpt endOpt (fn _ => (RCF.set_eadm(RCF.MATHEMATICA);RCF.use_exact_pi := true;
                                             Resolution.allow_sf_in_algebraic_clauses := false;
                                             RCF.proj_order := false;extend_algebraic_ops (true)))},
- 
+
      {switches = ["--allowUSF_in_GC"], arguments = [],
       description = "Allow only un-nested special functions in algebraic literals in the Given Clause only (Mathematica only)",
       processor = beginOpt endOpt (fn _ => (RCF.set_eadm(RCF.MATHEMATICA);RCF.use_exact_pi := true;
@@ -373,7 +373,7 @@ end;
 (*LCP:  version numbering and date stamp*)
 val dateString = Date.fmt "%d %b %Y" (Date.fromTimeLocal (Time.now()));
 
-val versionString = "MetiTarski 2.0 (built "^ dateString ^")"^"\n";
+val versionString = "MetiTarski 2.1 (built "^ dateString ^")"^"\n";
 
 val programOptions =
     {name = PROGRAM,
@@ -1017,7 +1017,7 @@ fun warnOnMissingIncludes fx includes =
         val _ = if (!writeSMTLIBfile) andalso ext = "tptp" then
                 let
                    val fname = fname^".smt2"
-                   val exists = 
+                   val exists =
                          let
                             val stream = TextIO.openIn fname
                             val _ = TextIO.closeIn stream
@@ -1039,7 +1039,7 @@ fun warnOnMissingIncludes fx includes =
         val Tptp.FofFormulaBody(formula) = body
         val _ = print("First formula : \n"^(Formula.toString formula)^"\n")
         *)
-        (* End of debug *) 
+        (* End of debug *)
 
         (* ------------------------------------------------------------- *)
 	(* code to generate includes automatically from the forumalas    *)

@@ -1,4 +1,5 @@
 Welcome to MetiTarski! Suggestions and bug reports are welcomed.
+
 Please consult the README.txt file for details of running MetiTarski, this README_BINARY.txt file contains extra details pertinent to setting up the precompiled binary version of the program.
 
 INSTALLING THE PRECOMPILED BINARY OF METITARSKI
@@ -72,5 +73,5 @@ sudo emacs metit.conf
 sudo ldconfig
 
 
-
-
+========================
+Cambridge, February 2013

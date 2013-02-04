@@ -11,8 +11,7 @@ MetiTarski supports three such tools:
 
  - Mathematica version 8.0 or later. This is a commercial product.
 
- - Z3 version 4.0 or later, which can be obtained from
-    http://research.microsoft.com/en-us/um/redmond/projects/z3/.
+ - Z3 version 4.0 or later, which can be obtained from http://z3.codeplex.com/.
 
  * MetiTarski requires that certain environment variables be set up for these tools.
 
@@ -35,14 +34,12 @@ for problems involving three or four variables.
 
 BUILDING METITARSKI
 
-To build MetiTarski, first install Poly/ML version 5.4.1 (released 21-07-2011) or later.
+To build MetiTarski, first install Poly/ML version 5.5 (released September 2012) or later.
 
-The Makefile for MetiTarski will probably require modification to work on your system.
+The Makefile for MetiTarski may require modification to work on your system.
 (Tips on how to make the Makefile portable are requested!)
   - The variable POLYDIR is used to locate Poly/ML and its libraries.
     It can be left null if they have been installed in the standard main directories.
-
-  - The switch -segprot is required on Darwin/MacOS X but not on Linux systems.
 
 AXIOM AND PROBLEM FILES
 
@@ -282,4 +279,4 @@ MetiTarski can solve them or not.
 
 Lawrence C Paulson
 Computer Laboratory, University of Cambridge
-May 2012
+February 2013

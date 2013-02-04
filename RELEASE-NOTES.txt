@@ -1,4 +1,4 @@
-MetiTarski release 2.1
+MetiTarski release 2.1 2013-02-04
 
 * option to optimise proofs by rerunning decisions to minimise the number of algebraic clauses (premises) required. This is turned on with the option --optProof. NB this may require quite a bit more time to run than the original proof took. Also, in some rare cases the decision procedure may fail on the reduced clause lists used in the optimising process causing the problem to time out. Proof size reduction can be as much as 80%, or as little as 0%.
 
