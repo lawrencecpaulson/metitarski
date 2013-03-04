@@ -4,7 +4,7 @@
 % may spend a lot of time determining if it is less than or greater than zero.
 
 % On some problems only the first axiom is needed, for example if only an
-% absolute limit is saught, in such cases restricting the axioms to just
+% absolute limit is sought, in such cases restricting the axioms to just
 % abs_cases may speed up the proof search.
 
 cnf(abs_cases,axiom,(abs(X)=X|abs(X)=-X)).
