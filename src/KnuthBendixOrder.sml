@@ -54,7 +54,7 @@ val non_uniformWeight_map =
     ("arctan", 2500),
     ("sqrt", 2500),
     ("cbrt", 2500),
-    ("abs", 20000),  (*gives markedly better results for slowest abs problems*)
+    ("abs", (*20000 *) 2000),  (*gives markedly better results for slowest abs problems*)
     ("/", 175)];
 
 fun non_uniformWeight s =
