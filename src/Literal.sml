@@ -37,6 +37,8 @@ fun negative lit = not (polarity lit);
 
 fun isGround (pol, (a,ts)) = List.all Term.isGround ts;
 
+fun containsSkolemFunction (_,(_,ts)) = List.exists Term.containsSkolemFunction ts;
+
 fun negate (pol,atm) : literal = (not pol, atm)
 
 fun relation lit = Atom.relation (atom lit);

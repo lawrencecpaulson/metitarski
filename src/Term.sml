@@ -34,6 +34,16 @@ fun isGround (Fn (_,args)) = List.all isGround args
   | isGround (Rat _) = true
   | isGround (Var _) = false;
 
+(* Additional "ground" testing function which considers only terms containing *)
+(* Skolem functions of at least one argument to be NOT ground.                *)
+fun containsSkolemFunction (Fn (_,[])) = false
+ |  containsSkolemFunction (Rat _) = false
+ |  containsSkolemFunction (Var _) = false
+ |  containsSkolemFunction (Fn (name,args))=
+    if(String.isPrefix "sko" name) then true else
+    List.exists containsSkolemFunction args;
+
+
 (* Variables *)
 
 fun destVar (Var v) = v

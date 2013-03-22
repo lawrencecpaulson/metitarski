@@ -30,6 +30,8 @@ datatype term =
 
 val isGround : term -> bool
 
+val containsSkolemFunction : term -> bool
+
 (* Variables *)
 
 val destVar : term -> var

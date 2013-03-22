@@ -81,6 +81,8 @@ datatype resolution =
 
 fun all_clause_lits pred cl = LiteralSet.all pred (Clause.literals cl);
 
+fun any_clause_lits pred cl = List.exists pred (LiteralSet.toList (Clause.literals cl));
+
 fun clause_symbols cl = LiteralSet.foldl (fn (tm,z) => Literal.symbols tm + z) 0 (Clause.literals cl);
 
 fun expNvars n = exp op* 1.2 n 1.0;
@@ -128,7 +130,10 @@ fun new parameters {axioms,conjecture} =
     in
       chatting 2 andalso chat ("Axiom clauses:\n" ^ clauses_to_string ax_cls ^ "\n");
       chatting 2 andalso chat ("Conjecture clauses:\n" ^ clauses_to_string conj_cls ^ "\n");
-      Poly.ground_only := List.all (all_clause_lits Literal.isGround) conj_cls;
+      (* Poly.ground_only := List.all (all_clause_lits Literal.isGround) conj_cls; *)
+      (* ONLY label the conjecture clauses NOT ground if they contain a Skolem function *)
+      Poly.ground_only := not (List.exists (any_clause_lits Literal.containsSkolemFunction ) conj_cls);
+      
       chatting 2 andalso chat ("Conjecture is " ^ (if !Poly.ground_only then "" else "NOT ") ^ "ground.\n");
       algebraic_clauses := [];
       Resolution {parameters = parameters, active = active, waiting = waiting, deleted = deleted, stack = stack, hidden = hidden}

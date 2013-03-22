@@ -35,6 +35,8 @@ val negative : literal -> bool
 
 val isGround : literal -> bool
 
+val containsSkolemFunction : literal -> bool
+
 val negate : literal -> literal
 
 val relation : literal -> Atom.relation
