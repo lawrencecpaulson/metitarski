@@ -267,7 +267,7 @@ in
       processor = intOpt (SOME 0, NONE) endOpt (fn k => cpu_limit := k)},
 
      {switches = ["--RCFtime"], arguments = ["positive integer"],
-      description = "RCF decision time limit (in milliseconds) (Mathematica only)",
+      description = "RCF decision time limit (in milliseconds) (Mathematica and Z3 only)",
       processor = intOpt (SOME 0, NONE) endOpt (fn k => (Mathematica.mk_decision_time_limit := (Time.fromMilliseconds k);
                                                          SMT.RCF_time_limit := k))},
 
