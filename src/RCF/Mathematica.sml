@@ -653,13 +653,16 @@ datatype m_tm = Int of int
 	      | Rational of int * int
 	      | Sin of m_tm
 	      | Cos of m_tm
+              | Sinh of m_tm
 	      | Cosh of m_tm
 	      | Abs of m_tm
 	      | Log of m_tm
 	      | Tan of m_tm
 	      | Sqrt of m_tm
+              | CubeRoot of m_tm
 	      | ArcTan of m_tm
 	      | ArcSin of m_tm
+              | ArcCos of m_tm
 	      | Exp of m_tm
 	      | UnaryMinus of m_tm;
 
@@ -798,13 +801,16 @@ fun m_tm_of_mt_tm t exact_pi =
 				     Int ~1]
       | Term.Fn ("sin", [x]) => Sin (m_tm_of_mt_tm x exact_pi)
       | Term.Fn ("cos", [x]) => Cos (m_tm_of_mt_tm x exact_pi)
+      | Term.Fn ("sinh", [x]) => Sinh (m_tm_of_mt_tm x exact_pi)
       | Term.Fn ("cosh", [x]) => Cosh (m_tm_of_mt_tm x exact_pi)
       | Term.Fn ("abs", [x]) => Abs (m_tm_of_mt_tm x exact_pi)
       | Term.Fn ("ln", [x]) => Log (m_tm_of_mt_tm x exact_pi)
       | Term.Fn ("tan", [x]) => Tan (m_tm_of_mt_tm x exact_pi)
       | Term.Fn ("sqrt", [x]) => Sqrt (m_tm_of_mt_tm x exact_pi)
+      | Term.Fn ("cbrt", [x]) => CubeRoot (m_tm_of_mt_tm x exact_pi)
       | Term.Fn ("arctan", [x]) => ArcTan (m_tm_of_mt_tm x exact_pi)
       | Term.Fn ("arcsin", [x]) => ArcSin (m_tm_of_mt_tm x exact_pi)
+      | Term.Fn ("arccos", [x]) => ArcCos (m_tm_of_mt_tm x exact_pi)
       | Term.Fn ("exp", [x]) => Exp (m_tm_of_mt_tm x exact_pi)
       | Term.Fn ("^", [x, Term.Rat y]) =>
 	let val (p, q) = Rat.quotient_of_rat y
@@ -833,13 +839,16 @@ fun m_tm_to_str t =
 	 | UnaryMinus x => "Times[-1," ^ m_tm_to_str x ^ "]"
 	 | Sin x => "Sin[" ^ m_tm_to_str x ^ "]"
 	 | Cos x => "Cos[" ^ m_tm_to_str x ^ "]"
+         | Sinh x => "Sinh[" ^ m_tm_to_str x ^ "]"
 	 | Cosh x => "Cosh[" ^ m_tm_to_str x ^ "]"
 	 | Abs x => "Abs[" ^ m_tm_to_str x ^ "]"
 	 | Log x => "Log[" ^ m_tm_to_str x ^ "]"
 	 | Tan x => "Tan[" ^ m_tm_to_str x ^ "]"
 	 | Sqrt x => "Sqrt[" ^ m_tm_to_str x ^ "]"
+         | CubeRoot x => "CubeRoot[" ^ m_tm_to_str x ^ "]"
 	 | ArcTan x => "ArcTan[" ^ m_tm_to_str x ^ "]"
 	 | ArcSin x => "ArcSin[" ^ m_tm_to_str x ^ "]"
+         | ArcCos x => "ArcCos[" ^ m_tm_to_str x ^ "]"
 	 | Exp x => "Exp[" ^ m_tm_to_str x ^ "]"
 	 | _ => raise MATHEMATICA_PARSING "cannot convert Mathematica tm to string"
     end;
@@ -895,13 +904,16 @@ fun m_tm_to_str_compact t =
 	 | UnaryMinus x => "(0 - " ^ m_tm_to_str_compact x ^ ")"
 	 | Sin x => "Sin[" ^ m_tm_to_str_compact x ^ "]"
 	 | Cos x => "Cos[" ^ m_tm_to_str_compact x ^ "]"
+         | Sinh x => "Sinh[" ^ m_tm_to_str_compact x ^ "]"
 	 | Cosh x => "Cosh[" ^ m_tm_to_str_compact x ^ "]"
 	 | Abs x => "Abs[" ^ m_tm_to_str_compact x ^ "]"
 	 | Log x => "Log[" ^ m_tm_to_str_compact x ^ "]"
 	 | Tan x => "Tan[" ^ m_tm_to_str_compact x ^ "]"
 	 | Sqrt x => "Sqrt[" ^ m_tm_to_str_compact x ^ "]"
+         | CubeRoot x => "CubeRoot[" ^ m_tm_to_str_compact x ^ "]"
 	 | ArcTan x => "ArcTan[" ^ m_tm_to_str_compact x ^ "]"
 	 | ArcSin x => "ArcSin[" ^ m_tm_to_str_compact x ^ "]"
+         | ArcCos x => "ArcCos[" ^ m_tm_to_str_compact x ^ "]"
 	 | Exp x => "Exp[" ^ m_tm_to_str_compact x ^ "]"
 	 | _ => raise MATHEMATICA_PARSING "cannot convert Mathematica tm to string"
     end;
@@ -1633,13 +1645,16 @@ fun st_to_m_str f exact_pi =
 	Term.Fn ("sin", [x]) => "Sin[" ^ (st_to_m_str x exact_pi) ^ "]"
       | Term.Fn ("sinh", [x]) => "Sinh[" ^ (st_to_m_str x exact_pi) ^ "]"
       | Term.Fn ("cos", [x]) => "Cos[" ^ (st_to_m_str x exact_pi) ^ "]"
+      | Term.Fn ("sinh", [x]) => "Sinh[" ^ (st_to_m_str x exact_pi) ^ "]"
       | Term.Fn ("cosh", [x]) => "Cosh[" ^ (st_to_m_str x exact_pi) ^ "]"
       | Term.Fn ("abs", [x]) => "Abs[" ^ (st_to_m_str x exact_pi) ^ "]"
       | Term.Fn ("ln", [x]) => "Log[" ^ (st_to_m_str x exact_pi) ^ "]"
       | Term.Fn ("tan", [x]) => "Tan[" ^ (st_to_m_str x exact_pi) ^ "]"
       | Term.Fn ("sqrt", [x]) => "Sqrt[" ^ (st_to_m_str x exact_pi) ^ "]"
+      | Term.Fn ("cbrt", [x]) => "CubeRoot[" ^ (st_to_m_str x exact_pi) ^ "]"
       | Term.Fn ("arctan", [x]) => "ArcTan[" ^ (st_to_m_str x exact_pi) ^ "]"
       | Term.Fn ("arcsin", [x]) => "ArcSin[" ^ (st_to_m_str x exact_pi) ^ "]"
+      | Term.Fn ("arccos", [x]) => "ArcCos[" ^ (st_to_m_str x exact_pi) ^ "]"
       | Term.Fn ("exp", [x]) => "Exp[" ^ (st_to_m_str x exact_pi) ^ "]"
       | Term.Fn ("+", [x,y]) => "(" ^ (st_to_m_str x exact_pi) ^ " + " ^ (st_to_m_str y exact_pi) ^ ")"
       | Term.Fn ("-", [x,y]) => "(" ^ (st_to_m_str x exact_pi) ^ " - " ^ (st_to_m_str y exact_pi) ^ ")"
