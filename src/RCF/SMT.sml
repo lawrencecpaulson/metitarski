@@ -49,7 +49,7 @@ fun smt_print_term t =
   case t of
     Term.Var x => Common.varname x
   | Term.Rat r => smt_print_rat r
-  | Term.Fn (s,[]) => Common.no_underscores s
+  | Term.Fn (s,[]) => s
   | Term.Fn("-", [tm]) => "(- " ^ (smt_print_term tm) ^ ")"
   | Term.Fn("^", [tm1, tm2]) => "(^ " ^ (smt_print_term tm1) ^ " " ^ (smt_print_term tm2) ^ ")"
   | Term.Fn("*", [tm1, tm2]) => "(* " ^ (smt_print_term tm1) ^ " " ^ (smt_print_term tm2) ^ ")"
