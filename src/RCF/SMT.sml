@@ -53,7 +53,8 @@ fun smt_print_rat (q : Rat.rat) =
    *)
 
 fun clean_xvar xvar =
-    if (xvar = "pi") then "metit_our_pi"
+    if (xvar = "metit_our_pi") then raise Useful.Error "The symbol metit_our_pi is special and users are not allowed to use it in their problems."
+    else if (xvar = "pi") then "metit_our_pi"
     else Common.no_underscores xvar;
 
 fun smt_print_term t =
