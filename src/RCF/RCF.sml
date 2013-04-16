@@ -175,7 +175,7 @@ fun check_sat_by_model_history xvars fm =
 	val sat = (find_sat_model (!best_rat_models) [] best_rat_models orelse
 		   find_sat_model (!SMT.model_history_rat) [] SMT.model_history_rat)
 	(* val _ = print ("Length of Non-repeaters:" ^ (Int.toString (length (!SMT.model_history_rat))) ^ ", Repeaters: " ^ (Int.toString (length (!best_rat_models))) ^ "\n") *)
-	(* val _ = if sat then print ("(* model worked! *)\n") else () *)
+	(* val _ = chatting 4 andalso (if sat then chat ("(* RCF subproblem satisfied by model in model history! *)\n") else chat "") *)
     in
 	sat
     end;

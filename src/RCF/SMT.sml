@@ -45,11 +45,22 @@ fun smt_print_rat (q : Rat.rat) =
 	end
     end;
 
+(* As of 16-April-2013, Z3 now has a built-in pi symbol, not accessible through NLSAT,
+   but whose existence causes Z3 to raise an error if we try to declare a symbol called pi.
+   So, we change the name of our pi to avoid clashes. 
+   Note that we make a corresponding transformation metit_our_pi --> pi in the models
+   we store in the model history. See the function z3_get_model for this.
+   *)
+
+fun clean_xvar xvar =
+    if (xvar = "pi") then "metit_our_pi"
+    else Common.no_underscores xvar;
+
 fun smt_print_term t =
   case t of
     Term.Var x => Common.varname x
   | Term.Rat r => smt_print_rat r
-  | Term.Fn (s,[]) => s
+  | Term.Fn (s,[]) => clean_xvar s
   | Term.Fn("-", [tm]) => "(- " ^ (smt_print_term tm) ^ ")"
   | Term.Fn("^", [tm1, tm2]) => "(^ " ^ (smt_print_term tm1) ^ " " ^ (smt_print_term tm2) ^ ")"
   | Term.Fn("*", [tm1, tm2]) => "(* " ^ (smt_print_term tm1) ^ " " ^ (smt_print_term tm2) ^ ")"
@@ -77,11 +88,11 @@ in
 end;
 
 fun smt_print_fml_with_consts xvars fml =
-    (String.concatWith "\n" (map (fn v => "(declare-fun " ^ v ^ " () Real)") xvars))
-    ^ "\n" ^ "(assert " ^ (smt_print_fml fml) ^ ")";
+     (String.concatWith "\n" (map (fn v => "(declare-fun " ^ (clean_xvar v) ^ " () Real)") xvars))
+     ^ "\n" ^ "(assert " ^ (smt_print_fml fml) ^ ")";
 
 fun smt_print_fml_with_consts_oneline xvars fml =
-    (String.concatWith " " (map (fn v => "(declare-fun " ^ v ^ " () Real)") xvars))
+    (String.concatWith " " (map (fn v => "(declare-fun " ^ (clean_xvar v) ^ " () Real)") xvars))
     ^ " " ^ "(assert " ^ (smt_print_fml fml) ^ ")";
 (* ------------------------------------------------------------------------- *)
 (* SMT (Z3_nonlin) process I/O machinery                                     *)
@@ -311,11 +322,13 @@ fun z3_get_model () =
      let val model_str = String.concat (strings_in_stream_until_prefix ")\n")
 	 val model = z3_parse_model model_str
      in
-	 (* print ("\n\nModel! String: " ^ model_str ^ ".\n");
+         (* print ("\n\nModel! String: " ^ model_str ^ ".\n");
 	 print ("Parsed model: ");
 	 map (fn (v, p, e) => (print (v ^ " |-> " ^ (Real.toString p) ^ "   exact: " ^ (Bool.toString e))))
-	     model; *)
-	 model
+	     model;  
+	 *)
+     	 (* Adjust metit_our_pi to be called pi -- 16-April-2013 *)
+	 map (fn (v, p, e) => (if (v = "metit_our_pi") then ("pi", p, e) else (v, p, e))) model
      end);
 
 (* Get a model and add it to the model history. *)
