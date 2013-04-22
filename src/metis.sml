@@ -1053,6 +1053,25 @@ fun warnOnMissingIncludes fx includes =
         val problemMinusIncludes = Tptp.Problem
                                    {comments = comments,
                                     includes = [],formulas = formulas}
+        (* -------------------------------------------------------------- *)
+        (* Check for free variables and flag an error if they are present *)
+        (* change made 22nd April 2013                                    *)
+        (* -------------------------------------------------------------- *)
+        val free_vars = Tptp.freeVars problemMinusIncludes
+        val _ = if(NameSet.null free_vars) then ()
+                else
+                   let
+                      (* NB in the following can't use NameSet.toString as it just prints the number *)
+                      (* of free variables not their names.                                          *)
+                      val free_var_list = rev(NameSet.toList free_vars)
+                      fun f (vnames,vname) = vnames ^ "\n" ^ vname
+                      val free_var_names = foldl f "" free_var_list
+                   in
+                      raise Error ("Conjecture contains the following free variables :\n"^free_var_names^
+                                 "Free variables are not allowed,\nplease explicitly quantify them.\n")
+                   end
+        (*----------------------------------------------------------------*)
+
         val probs = Tptp.normalize problemMinusIncludes
         val thmList = getThmList probs
         (* val _ = printThmList thmList
