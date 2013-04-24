@@ -448,7 +448,7 @@ fun smt_unsat xvars Formula.False = true
      val _ = smt_writeln fml_str
      (* Grant: Disabling factorization for all problems. 24-April-2012. *)
      (* val check_str = if (length xvars = 1) then nlsat_no_factor_str else nlsat_factor_before_str *)
-     val check_str = nlsat_no_factor_st
+     val check_str = nlsat_no_factor_str
      val _ = smt_writeln ("(check-sat-using " ^ check_str ^ 
                  (if !RCF_time_limit = 0 then ")" else (":timeout "^(Int.toString (!RCF_time_limit))^")")))
      val result = (strings_in_stream ["failed", "unsat","sat","unknown","error"] from_smt)
