@@ -446,7 +446,9 @@ fun smt_unsat xvars Formula.False = true
      val _ = chatting 3 andalso chat ("----- Calling Z3 on\n" ^ fml_str ^ "\n-----")
      val (proc, from_smt, to_smt) = smt_open()
      val _ = smt_writeln fml_str
-     val check_str = if (length xvars = 1) then nlsat_no_factor_str else nlsat_factor_before_str
+     (* Grant: Disabling factorization for all problems. 24-April-2012. *)
+     (* val check_str = if (length xvars = 1) then nlsat_no_factor_str else nlsat_factor_before_str *)
+     val check_str = nlsat_no_factor_st
      val _ = smt_writeln ("(check-sat-using " ^ check_str ^ 
                  (if !RCF_time_limit = 0 then ")" else (":timeout "^(Int.toString (!RCF_time_limit))^")")))
      val result = (strings_in_stream ["failed", "unsat","sat","unknown","error"] from_smt)
@@ -539,7 +541,7 @@ fun z3_nlsat xvars fm timelimit =
      xvars
      fm
      ""
-     ("(check-sat-using " ^ (if (length xvars = 1) then nlsat_no_factor_str else nlsat_factor_before_str)
+     ("(check-sat-using " ^ nlsat_no_factor_str (* Grant no factorization 24-April-2013 *)
        ^ (if !RCF_time_limit = 0 then ")" else (" :timeout " ^ (Int.toString (!RCF_time_limit)) ^ ")")));
 
 (* Quick-check function for speculative RCF.  Note that this function
