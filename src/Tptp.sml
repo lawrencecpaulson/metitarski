@@ -895,6 +895,11 @@ fun formulaBodyFreeVars body =
       CnfFormulaBody cl => clauseFreeVars cl
     | FofFormulaBody fm => Formula.freeVars fm;
 
+fun formulaBodyFreeVarsFOFonly body =
+    case body of
+      CnfFormulaBody cl => NameSet.empty
+    | FofFormulaBody fm => Formula.freeVars fm;
+
 fun ppFormulaBody mapping body =
     case body of
       CnfFormulaBody cl => ppClause mapping cl
@@ -1236,9 +1241,23 @@ fun freeVarsFormula fm =
       NameSet.union bodyFvs sourceFvs
     end;
 
+fun freeVarsFormulaFOFonly fm =
+    let
+      val bodyFvs = formulaBodyFreeVarsFOFonly (bodyFormula fm)
+    in
+      bodyFvs
+    end;
+
 val freeVarsListFormula =
     let
       fun add (fm,vs) = NameSet.union vs (freeVarsFormula fm)
+    in
+      List.foldl add NameSet.empty
+    end;
+
+val freeVarsListFormulaFOFonly =
+    let
+      fun add (fm,vs) = NameSet.union vs (freeVarsFormulaFOFonly fm)
     in
       List.foldl add NameSet.empty
     end;
@@ -1374,6 +1393,13 @@ fun hasConjecture (Problem {formulas,...}) =
     List.exists isConjectureFormula formulas;
 
 fun freeVars (Problem {formulas,...}) = freeVarsListFormula formulas;
+
+
+(* version of freeVars which only looks at fofs not cnfs *)
+fun freeVarsFOFonly (Problem {formulas,...}) = freeVarsListFormulaFOFonly formulas
+       
+
+
 
 local
   fun bump n avoid =

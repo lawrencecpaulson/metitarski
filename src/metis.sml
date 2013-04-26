@@ -1057,7 +1057,7 @@ fun warnOnMissingIncludes fx includes =
         (* Check for free variables and flag an error if they are present *)
         (* change made 22nd April 2013                                    *)
         (* -------------------------------------------------------------- *)
-        val free_vars = Tptp.freeVars problemMinusIncludes
+        val free_vars = Tptp.freeVarsFOFonly problemMinusIncludes
         val _ = if(NameSet.null free_vars) then ()
                 else
                    let
@@ -1066,6 +1066,15 @@ fun warnOnMissingIncludes fx includes =
                       val free_var_list = rev(NameSet.toList free_vars)
                       fun f (vnames,vname) = vnames ^ "\n" ^ vname
                       val free_var_names = foldl f "" free_var_list
+                      (* additional temporary code to write the file name to a list *)
+                      (* use this in conjunction with runmetit.pl...
+                      val log_file = TextIO.openAppend "Files_with_free_variables.txt"
+                      val bat_file = TextIO.openAppend "Files_with_free_variables.bat"
+                      val _ = TextIO.output (log_file,(filename ^ "\n"))
+                      val _ = TextIO.output (bat_file,("cp $HOME/MetiTarski/metitarski/tptp/Problems/"^filename^"\n"))
+                      val _ = TextIO.closeOut log_file
+                      val _ = TextIO.closeOut bat_file
+                      .... end of temporary code *)
                    in
                       raise Error ("Conjecture contains the following free variables :\n"^free_var_names^
                                  "Free variables are not allowed,\nplease explicitly quantify them.\n")

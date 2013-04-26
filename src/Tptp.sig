@@ -213,6 +213,8 @@ val hasConjecture : problem -> bool
 
 val freeVars : problem -> NameSet.set
 
+val freeVarsFOFonly : problem -> NameSet.set
+
 val mkProblem :
     {comments : comments,
      includes : includes,
