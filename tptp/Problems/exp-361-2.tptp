@@ -8,7 +8,7 @@
 %----  Exp inequality
 
 fof(a, axiom, a = 2).
-fof(exp_361,conjecture, 0 <= X => 10^-7 + exp(X) >= (exp(1)*X/a) ^ a).
+fof(exp_361,conjecture, ![X] : (0 <= X => 10^-7 + exp(X) >= (exp(1)*X/a) ^ a)).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.6.1, page 266. (a=2)
 % exp(x) >= (e*x/a)^a, for x>=0 and a>0

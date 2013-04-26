@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- Trigonometric Polynomials
 
-fof(trig_poly_356,conjecture, (0 < X & X < pi) => sin(X) + sin(X)*cos(X) + 2*sin(3*X/2)*cos(3*X/2)/3 > -6*10^-6).
+fof(trig_poly_356,conjecture, ![X] : ((0 < X & X < pi) => sin(X) + sin(X)*cos(X) + 2*sin(3*X/2)*cos(3*X/2)/3 > -6*10^-6)).
 
 % SUPER SLOW, 360s = 12 (Metis) + 348 (QEPCAD); 882-step proof
 

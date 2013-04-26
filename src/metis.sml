@@ -1067,7 +1067,7 @@ fun warnOnMissingIncludes fx includes =
                       fun f (vnames,vname) = vnames ^ "\n" ^ vname
                       val free_var_names = foldl f "" free_var_list
                       (* additional temporary code to write the file name to a list *)
-                      (* use this in conjunction with runmetit.pl...
+                      (* use this in conjunction with runmetit.pl... 
                       val log_file = TextIO.openAppend "Files_with_free_variables.txt"
                       val bat_file = TextIO.openAppend "Files_with_free_variables.bat"
                       val _ = TextIO.output (log_file,(filename ^ "\n"))

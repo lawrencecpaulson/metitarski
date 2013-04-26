@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- Tan Problem
 
-fof(tan_problem_3428,conjecture, (0 < X & X < pi/4) => tan(X)^2 / 2 > 1 - cos(X)).
+fof(tan_problem_3428,conjecture, ![X] : ((0 < X & X < pi/4) => tan(X)^2 / 2 > 1 - cos(X))).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.4.28 (3), page 246.
 

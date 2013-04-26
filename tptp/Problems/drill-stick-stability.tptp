@@ -14,7 +14,7 @@
 %
 
 fof(Problem1358793962888,conjecture,
-	![X1, X2, T, A]: 
+	![X1, X2, T, A, CB, KT, JR, JB, RB, CT, CR, MUCB, MUSB, DELTA, GAMMAB, NUF, WOB, U]: 
 	      (CB=50 & KT=861.5336 & JR=2212 & JB=471.9698 & RB=0.155575 & 
 	       CT=172.3067 & CR=425 & MUCB=0.5 & MUSB=0.8 & DELTA=0.000001 & 
 	       GAMMAB=0.9 & NUF=1 & WOB=50000 & U=6000 & 

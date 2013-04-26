@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- Tan Problem
 
-fof(tan_problem_3428,conjecture, (0 < X & X < pi/4) => tan(X) - (tan(X)^3)/2 < 10^-9 + sin(X)).
+fof(tan_problem_3428,conjecture, ![X] : ((0 < X & X < pi/4) => tan(X) - (tan(X)^3)/2 < 10^-9 + sin(X))).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.4.28 (2), page 246.
 % SLOW: 137.1 seconds;  135.4 seconds (QEPCAD)

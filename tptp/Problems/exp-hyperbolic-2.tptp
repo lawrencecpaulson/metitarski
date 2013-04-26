@@ -5,7 +5,7 @@
 % Source   :
 % Comments :
 %--------------------------------------------------------------------------
-fof(exp_hyp, conjecture, 0 < X => (3 + X^2/10)*((exp(X)-exp(-X))/2) / (2 + ((exp(X)+exp(-X))/2) + X^2/10) > X ).
+fof(exp_hyp, conjecture, ![X] : (0 < X => (3 + X^2/10)*((exp(X)-exp(-X))/2) / (2 + ((exp(X)+exp(-X))/2) + X^2/10) > X )).
 
 % Analytic Inequalities, D.S.Mitrinovic, 3.6.12, page 270.
 % Derived from cosh-3612b by expanding the definitions of sinh and cosh.

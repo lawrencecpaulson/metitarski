@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- Trigonometric Polynomials
 
-fof(trig_poly_3510,conjecture, abs(X) < 3.14159 => (sin(X) - sin(2*X)/2) < 2 / cos(X/2)).
+fof(trig_poly_3510,conjecture, ![X] : (abs(X) < 3.14159 => (sin(X) - sin(2*X)/2) < 2 / cos(X/2))).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.5.10, page 251. (m=0, n=2)
 % for |x| < pi, |\sum_{k=m+1}^{m+n} (-1)^{k+1} sin(kx)/k| < 2 / ((m+1) cos(x/2))

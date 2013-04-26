@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- Log Problem
 
-fof(log_3615,conjecture, (3*10^-4 < X & X != 1 & X < 3500 & 0 <= SX & SX^2 = X) => ln(X) / (X-1) <= 1/SX ).
+fof(log_3615,conjecture, ![X] : ((3*10^-4 < X & X != 1 & X < 3500 & 0 <= SX & SX^2 = X) => ln(X) / (X-1) <= 1/SX)).
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.6.15, page 272
 % Cannot be proved right down to 0, presumably due to inaccurate ln bounds. (FIXME)

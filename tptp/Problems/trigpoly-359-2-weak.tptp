@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- Trigonometric Polynomials
 
-fof(trig_poly_359,conjecture, (0 < X & X < 6.28) => -(sin(X) + sin(2*X)/2) <= 1 / sin(X/2)).
+fof(trig_poly_359,conjecture, ![X] : ((0 < X & X < 6.28) => -(sin(X) + sin(2*X)/2) <= 1 / sin(X/2))).
 % SUPER SLOW, 190s = 13 (Metis) + 177 (QEPCAD); 317-line proof
 
 % Source: Analytic Inequalities, D.S.Mitrinovic, 3.5.9, page 250. (m=0, n=2)

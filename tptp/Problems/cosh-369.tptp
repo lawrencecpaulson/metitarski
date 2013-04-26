@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- tanh problem
 
-fof(tanh_3610,conjecture, (-4 < X & X < 4 & X != 0) => cosh(X) <= (sinh(X)/X)^3 ).
+fof(tanh_3610,conjecture, ![X] : ((-4 < X & X < 4 & X != 0) => cosh(X) <= (sinh(X)/X)^3 )).
 
 % Analytic Inequalities, D.S.Mitrinovic, 3.6.10, page 270.
 % If 0 <= x, then arctan(X) <= (pi/2)*tanh(X)

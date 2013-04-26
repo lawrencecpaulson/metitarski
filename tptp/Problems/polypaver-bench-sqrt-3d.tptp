@@ -8,7 +8,7 @@
 % Source: Jan Duracz and Michal Konecny
 
 fof(benchsqrt3d2, conjecture, 
-    ! [X,Y] : 
+    ! [X,Y,Z] : 
     (
             (1 <= X & X <= 2 & 
              1 <= Y & Y <= 2 &
