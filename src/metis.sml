@@ -903,12 +903,14 @@ local
 
 (* check for the presence of function names in the includes  *)
 (* NB it is important to check for acos before cos and so on *)
+(* 2nd May 2013 the include files asin, acos and atan are changed to *)
+(* arcsin, arccos and arctan to match the functions that they contain *)
 fun includeToFn inc =
     if(String.isSubstring "pi" inc)then SOME ("pi",0) else
     if(String.isSubstring "abs" inc)then SOME ("abs",1) else
-    if(String.isSubstring "acos" inc)then SOME ("arccos",1) else
-    if(String.isSubstring "asin" inc)then SOME ("arcsin",1) else
-    if(String.isSubstring "atan" inc)then SOME ("arctan",1) else
+    if(String.isSubstring "arccos" inc)then SOME ("arccos",1) else
+    if(String.isSubstring "arcsin" inc)then SOME ("arcsin",1) else
+    if(String.isSubstring "arctan" inc)then SOME ("arctan",1) else
     if(String.isSubstring "cosh" inc)then SOME ("cosh",1) else
     if(String.isSubstring "sinh" inc)then SOME ("sinh",1) else
     if(String.isSubstring "tanh" inc)then SOME ("tanh",1) else
@@ -985,6 +987,32 @@ fun warnOnMissingIncludes fx includes =
     in
        (warn_on_main_list main_list;warn_on_dependent_list dependent_list)
     end;
+
+(* function to warn about function names that are not recognized *)
+(* to try and catch such cases as using atan instead of arctan   *)
+val known_list = [("abs",1),("arccos",1),("arcsin",1),("arctan",1),
+                         ("cosh",1),("sinh",1),("tanh",1),("cos",1),("sin",1),
+                         ("tan",1),("cbrt",1),("exp",1),("ln",1),("log",1),
+                         ("pow",2),("sqrt",1),("pi",0),("+",2),("-",2),("-",1),
+                         ("*",2),("^",2),("/",2)];
+val known_functions = NameAritySet.fromList known_list;
+
+fun warn_on_functions fx =
+    let
+       val all_functions = NameAritySet.union fx known_functions
+       val unknown_functions = NameAritySet.difference all_functions known_functions
+       val unknown_list = NameAritySet.toList unknown_functions
+       fun warning_string [] "" = ""
+        | warning_string [] s = "******** WARNING : Unrecognized Special Functions ***********\n" ^ s
+        |  warning_string ((name,_)::rest) s = warning_string rest (name ^ "\n" ^ s) 
+    in
+       print(warning_string unknown_list "")
+    end;
+
+  
+
+       
+ 
 
 
 
@@ -1103,6 +1131,12 @@ fun warnOnMissingIncludes fx includes =
         (* ---------------------------------------------- *)
 	(* end of code to automatically generate includes *)
         (* ---------------------------------------------- *)
+        (* -------------------------------------------------------------------- *)
+        (* Issue warnings for unknown functions to try and catch errors such as *)
+        (* using atan instead of arctan.                                        *)
+        (* -------------------------------------------------------------------- *)
+        val _ = warn_on_functions fx
+        (* -------------------------------------------------------------------- *)
       in
         if null includes then problem
         else
