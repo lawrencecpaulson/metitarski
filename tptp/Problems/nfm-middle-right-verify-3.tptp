@@ -14,8 +14,8 @@
 fof(aeronautical,conjecture,! [X] : ((21361/19616 < X & X < 60591/32252) => -3*pi/4 < -pi+arctan(0.2*(0.49*10^28*X^8+0.60*10^29*X^6-0.10*10^30*X^4+0.239*10^30*X^2-0.161*10^12+0.53*10^13*X^10)/(X*(0.37*10^27*X^8+0.45*10^28*X^6-0.89*10^28*X^4+0.369*10^28*X^2-0.96*10^26))))).
 
 include('Axioms/general.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-upper.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-upper.ax').
 include('Axioms/pi.ax').
 
 

@@ -27,7 +27,7 @@ fof('Nichols_Plot_Inverted_Pendulum_Fails_1_3', conjecture,
 % For w in (0.2022677445, infinity) argument(G) = -arctan( (105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660) ) - Pi
 
 include('Axioms/general.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-upper.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-upper.ax').
 include('Axioms/pi.ax').
 

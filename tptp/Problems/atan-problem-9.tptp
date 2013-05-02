@@ -13,6 +13,6 @@ fof(atan_problem_9,conjecture, ! [X] : (X > 0 => (X + 1/X) * arctan(X) > 1) ).
 % 2.5.15 Establish the following inequalities: (a) (x + 1/x) * arctan(x) > 1 for x > 0.
 
 include('Axioms/general.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-upper.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-upper.ax').
 

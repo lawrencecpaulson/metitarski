@@ -25,6 +25,6 @@ fof(atan_problem_11,conjecture, ! [X,Y] : ((0 <= X & X <= 1 & 0 <= Y & Y^2 = 1+X
 % ======================
 
 include('Axioms/general.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-upper.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-upper.ax').
 

@@ -16,6 +16,6 @@ fof(asin_5,conjecture, ! [X] : ((0 < X & X < 1) => (6*(sqrt(1+X) - sqrt(1-X)))/(
 % Journal of Inequalities and Applications (2008). doi:10.1155/2008/368275
 
 include('Axioms/general.ax').
-include('Axioms/asin-lower.ax').
+include('Axioms/arcsin-lower.ax').
 include('Axioms/sqrt-upper.ax').
 include('Axioms/sqrt-lower.ax').

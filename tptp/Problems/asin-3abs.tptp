@@ -14,6 +14,6 @@ fof(asin_3,conjecture, ! [X] : ((abs(pi*(X*(1-X))) <= 1) => arcsin(pi*(X*(1-X)))
 include('Axioms/general.ax').
 include('Axioms/abs.ax').
 include('Axioms/pi.ax').
-include('Axioms/asin-upper.ax').
+include('Axioms/arcsin-upper.ax').
 include('Axioms/sqrt-upper.ax').
 include('Axioms/sqrt-lower.ax').

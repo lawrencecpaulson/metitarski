@@ -34,8 +34,8 @@ fof('Nichols_Plot_Inverted_Pendulum_Meets_1_5', conjecture, ! [X] : (X = 157/128
 %      when u = +/- 0.19876!   (There are also two imaginary roots.)
 
 include('Axioms/general.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-upper.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-upper.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/pi.ax').

@@ -14,6 +14,6 @@ fof(atan_error_analysis_3,conjecture, ! [X] : ((abs(X) <= 0.9) => abs(arctan(X) 
 % |epsilon(x)| <= 5*10^-3
 
 include('Axioms/general.ax').
-include('Axioms/atan-upper.ax').
-include('Axioms/atan-lower.ax').
+include('Axioms/arctan-upper.ax').
+include('Axioms/arctan-lower.ax').
 include('Axioms/abs.ax').

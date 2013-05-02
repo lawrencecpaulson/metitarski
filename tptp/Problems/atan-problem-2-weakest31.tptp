@@ -23,5 +23,5 @@ fof(atan_problem_2,conjecture, ! [T,S] : ((abs(T) > 0.0002 & 0 <= S & S^2 = (9+T
 
 include('Axioms/general.ax').
 include('Axioms/abs.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-upper.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-upper.ax').

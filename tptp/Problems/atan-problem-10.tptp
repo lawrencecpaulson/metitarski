@@ -13,6 +13,6 @@ fof(atan_problem_10,conjecture, ! [X,Y] : ((X > 0 & 0 <= Y & Y^2 = 1+X^2) => arc
 % 2.5.46. For x>0, show that arctan x > 3x/(1+2sqrt(1+x^2))
 
 include('Axioms/general.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-upper.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-upper.ax').
 

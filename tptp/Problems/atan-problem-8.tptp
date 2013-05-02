@@ -12,7 +12,7 @@ fof(atan_problem_8,conjecture, ! [X] : (0 <= X => abs(arctan(X) - X) <= X^3/3) )
 % Source:  Internet
 
 include('Axioms/general.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-upper.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-upper.ax').
 include('Axioms/abs.ax').
 

@@ -15,6 +15,6 @@ fof(asin_7,conjecture, ! [X] : ((0 < X & X < 0.99999) => arcsin(X) <= pi*X / (2+
 
 include('Axioms/general.ax').
 include('Axioms/pi.ax').
-include('Axioms/asin-upper.ax').
+include('Axioms/arcsin-upper.ax').
 include('Axioms/sqrt-upper.ax').
 include('Axioms/sqrt-lower.ax').

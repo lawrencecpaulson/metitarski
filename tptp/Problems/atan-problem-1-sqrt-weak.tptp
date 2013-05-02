@@ -13,7 +13,7 @@ fof(atan_problem_1,conjecture, ! [X] : ((0 < X & X <= 15/4) => 0.4 + arctan(X) >
 % Trigonometric Function Inequalities.
 
 include('Axioms/general.ax').
-include('Axioms/atan-lower.ax').
+include('Axioms/arctan-lower.ax').
 include('Axioms/sqrt-lower.ax').
 include('Axioms/sqrt-upper.ax').
 

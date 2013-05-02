@@ -28,7 +28,7 @@ fof('Nichols_Plot_Disk_Drive_Meets_2_3', conjecture,
 %      when u = +/- 1761.660660 and 0!
 
 include('Axioms/general.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-extended.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-extended.ax').
 include('Axioms/pi.ax').
 

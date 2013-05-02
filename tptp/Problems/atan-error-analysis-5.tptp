@@ -17,6 +17,6 @@ fof(atan_error_analysis_5,conjecture, ! [X] : ((abs(X) <= 1/30) => abs (arctan(X
 
 include('Axioms/abs.ax').
 include('Axioms/general.ax').
-include('Axioms/atan-upper.ax').
-include('Axioms/atan-lower.ax').
+include('Axioms/arctan-upper.ax').
+include('Axioms/arctan-lower.ax').
 

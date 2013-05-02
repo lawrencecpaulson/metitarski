@@ -19,5 +19,5 @@ fof(atan_problem_2,conjecture, ! [A,B,T,S] : ((0 < A & A < B & B < 2 & T != 0 & 
 %2011-10-31: Weakened, now the same as the former atan-problem-2-weak and still VERY HARD.
 
 include('Axioms/general.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-upper.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-upper.ax').

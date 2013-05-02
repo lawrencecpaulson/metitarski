@@ -25,5 +25,5 @@ fof(atan_problem_13, conjecture,
 % [w1,1,w1,2], and [w1,3,inf] corresponds to the interval X(w) in [-1.5,0.5].
 
 include('Axioms/general.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-upper.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-upper.ax').

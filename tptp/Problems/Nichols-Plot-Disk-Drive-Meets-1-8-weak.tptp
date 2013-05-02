@@ -31,9 +31,9 @@ fof('Nichols_Plot_Disk_Drive_Meets_1_8', conjecture, ! [X] : (X = 354991/512 => 
 
 
 include('Axioms/general.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-upper.ax').
-include('Axioms/atan-extended.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-upper.ax').
+include('Axioms/arctan-extended.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/pi.ax').

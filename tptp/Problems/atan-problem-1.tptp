@@ -15,6 +15,6 @@ fof(atan_problem_1,conjecture, ! [X,S3,SX] : ((0 < X & 0 < S3 & S3^2 = 3 & 0 < S
 % The large number of variables makes this form of problem difficult.
 
 include('Axioms/general.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-upper.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-upper.ax').
 

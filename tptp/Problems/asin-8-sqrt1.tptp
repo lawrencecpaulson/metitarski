@@ -15,6 +15,6 @@ fof(asin_8,conjecture, ! [X,SP] : ((0 < X & X < 1 & 0 <= SP & SP^2 = 1+X) => arc
 % SLOW, 52.0 seconds;   51.3 seconds (QEPCAD)
 
 include('Axioms/general.ax').
-include('Axioms/asin-upper.ax').
+include('Axioms/arcsin-upper.ax').
 include('Axioms/sqrt-upper.ax').
 include('Axioms/sqrt-lower.ax').

@@ -26,8 +26,8 @@ fof(nichols_plot_4,conjecture, ! [X] : (X = 0.776 =>
 % w in [w1,1-0.01,w1,2+0.01] 55+8*X(w) > Y(w).
 
 include('Axioms/general.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-upper.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-upper.ax').
 include('Axioms/log.ax').
 
 % 9.22 > ln(10000)

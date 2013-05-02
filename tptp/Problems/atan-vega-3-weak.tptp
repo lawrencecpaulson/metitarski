@@ -14,6 +14,6 @@ fof(atan_vega,conjecture, ! [X,Y,Z] : ((-1 < X & X < Y & Y < 1 & 0 < Z) => arcta
 % 2011-12-13: Requires Mathematica; 49 seconds.
 
 include('Axioms/general.ax').
-include('Axioms/atan-upper.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-extended.ax').
+include('Axioms/arctan-upper.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-extended.ax').

@@ -16,5 +16,5 @@ fof(atan_error_analysis_2,conjecture, ! [X] : (abs(X) <= 1 => abs(arctan(X) - (0
 % According to Maple, the absolute difference is actually slightly larger: 1.15*10^-5
 
 include('Axioms/general.ax').
-include('Axioms/atan-extended2.ax').
+include('Axioms/arctan-extended2.ax').
 include('Axioms/abs.ax').

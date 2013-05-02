@@ -15,6 +15,6 @@ fof(asin_8,conjecture, ! [X,SM] : ((0 < X & X < 1 & 0 <= SM & SM^2 = 1-X) => arc
 % Generally difficult. But trivial with --maxalg 50.
 
 include('Axioms/general.ax').
-include('Axioms/asin-upper.ax').
+include('Axioms/arcsin-upper.ax').
 include('Axioms/sqrt-upper.ax').
 include('Axioms/sqrt-lower.ax').

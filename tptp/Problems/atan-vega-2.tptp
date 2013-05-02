@@ -14,6 +14,6 @@ fof(atan_vega,conjecture, ! [X,Y] : ((-1 < X & X < Y & Y < 1) => arctan(X) + arc
 % Possibly "difficult", as the argument of arctan rises to infinity (sharp at 1, -1)
 
 include('Axioms/general.ax').
-include('Axioms/atan-upper.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-extended.ax').
+include('Axioms/arctan-upper.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-extended.ax').

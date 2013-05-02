@@ -17,7 +17,7 @@ fof(asin_4,conjecture, ! [X] : ((-0.2 <= X & X < 0.38) => abs(pi*X) <= abs(arcsi
 include('Axioms/general.ax').
 include('Axioms/abs.ax').
 include('Axioms/pi.ax').
-include('Axioms/asin-lower.ax').
-include('Axioms/asin-upper.ax').
+include('Axioms/arcsin-lower.ax').
+include('Axioms/arcsin-upper.ax').
 include('Axioms/sqrt-upper.ax').
 include('Axioms/sqrt-lower.ax').

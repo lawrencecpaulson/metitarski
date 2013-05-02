@@ -16,7 +16,7 @@ fof(atan_problem_1,conjecture, ! [X] : (0 < X => arctan(X) > 8*sqrt(3)*X/(3*sqrt
 % Probably not provable. The square root approximation degrades for large X.
 
 include('Axioms/general.ax').
-include('Axioms/atan-extended.ax').
+include('Axioms/arctan-extended.ax').
 include('Axioms/sqrt-lower.ax').
 include('Axioms/sqrt-upper.ax').
 

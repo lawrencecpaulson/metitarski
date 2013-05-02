@@ -32,8 +32,8 @@ fof('Nichols_Plot_Inverted_Pendulum_Meets_2_5', conjecture, ! [X] : (X = 629/512
 
 
 include('Axioms/general.ax').
-include('Axioms/atan-lower.ax').
-include('Axioms/atan-upper.ax').
+include('Axioms/arctan-lower.ax').
+include('Axioms/arctan-upper.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
 include('Axioms/pi.ax').

@@ -14,8 +14,8 @@ fof(asin_1,conjecture, ! [X] : ((0 <= X & X < 1) => arcsin(X)*(pi/6) >= arcsin(X
 % Here, y = 1/2
 
 include('Axioms/general.ax').
-include('Axioms/asin-lower.ax').
-include('Axioms/asin-upper.ax').
+include('Axioms/arcsin-lower.ax').
+include('Axioms/arcsin-upper.ax').
 include('Axioms/sqrt-lower.ax').
 include('Axioms/pi.ax').
 

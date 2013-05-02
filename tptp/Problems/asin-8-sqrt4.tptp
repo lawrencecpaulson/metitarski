@@ -15,6 +15,6 @@ fof(asin_8,conjecture, ! [X] : ((0 < X & X < 1) => arcsin(X) <= 0.2 + 3.15*(sqrt
 % Journal of Inequalities and Applications (2008). doi:10.1155/2008/368275
 
 include('Axioms/general.ax').
-include('Axioms/asin-upper.ax').
+include('Axioms/arcsin-upper.ax').
 include('Axioms/sqrt-upper.ax').
 include('Axioms/sqrt-lower.ax').
