@@ -1002,20 +1002,28 @@ fun warn_on_functions fx =
        val all_functions = NameAritySet.union fx known_functions
        val unknown_functions = NameAritySet.difference all_functions known_functions
        val unknown_list = NameAritySet.toList unknown_functions
+       (* filter out any functions beginning with sko as these are Skolem ones and assumed known *)
+       fun remove_skos [] l = l
+        |  remove_skos ((name,arity)::rest) l =
+	   let
+	       val l = if(String.isPrefix "sko" name) then l else ((name,arity)::l)
+           in
+               remove_skos rest l
+           end
+       val unknown_list = remove_skos unknown_list []
+       val warning_header = if ((List.length unknown_list) > 1) then
+                          "******** WARNING : Unrecognized Special Functions ********\n" 
+                            else
+                           "******** WARNING : Unrecognized Special Function ********\n" 
+
        fun warning_string [] "" = ""
-        | warning_string [] s = "******** WARNING : Unrecognized Special Functions ***********\n" ^ s
+        | warning_string [] s = warning_header ^ s
         |  warning_string ((name,_)::rest) s = warning_string rest (name ^ "\n" ^ s) 
     in
        print(warning_string unknown_list "")
     end;
 
-  
-
-       
  
-
-
-
 (* ------------------------------------------- *)
 (* End of utility functions for axiom includes *)
 (* ------------------------------------------- *)
