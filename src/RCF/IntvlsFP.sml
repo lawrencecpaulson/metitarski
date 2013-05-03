@@ -1636,6 +1636,8 @@ fun eval_term (tm : Term.term) (vrs : vr_map) =
        | Term.Fn ("-", [tm1, tm2]) => Rat.add (eval_term tm1 vrs, Rat.neg(eval_term tm2 vrs))
        | Term.Fn ("-", [tm]) => Rat.neg (eval_term tm vrs)
        | Term.Fn ("*", [tm1, tm2]) => Rat.mult (eval_term tm1 vrs, eval_term tm2 vrs)
+       | Term.Fn (name,_) => raise Useful.Error ("The function " ^ name ^ " is unsupported in eval_term in IntvlsFP.sml")
+       | Term.Var (name) => raise Useful.Error ("Variables are unsupported in eval_term in IntvlsFP.sml, name of variable : "^name^" .")
        | _ => raise Useful.Error "Unsupported term evaluation.";
 
 fun eval_atom (a : Atom.atom) (vrs : vr_map) =
