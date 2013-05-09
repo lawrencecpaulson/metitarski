@@ -15,6 +15,10 @@ fof(trig_poly_352,conjecture, ![X] : ((0 < X & X < 6.28) => abs(1/2 + cos(X) + c
 % Cannot be proved exactly because the inequality is sharp away from zero.
 % NOT PROVABLE: Our existing bounds for cos(x) are only accurate when -12 < x < 12.
 
+% Additional comments
+% The inequality is exact at X = Pi/5 as well as at X = Pi
+% NB the left hand abs is not needed
+
 include('Axioms/general.ax').
 include('Axioms/abs.ax').
 include('Axioms/sin.ax').
