@@ -5,7 +5,8 @@
 
 .PHONY: all build test clean
 
-all: build test
+all: build install test
+
 
 # Destination directory for binaries. Defaults to user's home directory.
 DESTBIN ?= $(HOME)/bin
@@ -62,17 +63,17 @@ POLYDIR=
 #Otherwise, you need a line such as the following, to locate those libraries:
 #POLYDIR=-L/usr/groups/theory/isabelle/polyml/x86-linux
 
-#Create the destination directory if necessary
-$(DESTBIN):
-	mkdir $(DESTBIN)
 
 CD = OS.FileSys.chDir
 
 #Note that "poly" must be on the search path!!
 #Executables are stored in $(DESTBIN)/
-build: $(MSRC) $(DESTBIN)
+build: $(MSRC)
 	echo '$(CD)"src"; use"+ld.sml"; $(CD)".."; PolyML.export("metit",metis);' | poly
 	cc -o metit metit.o $(POLYDIR) -lpolymain -lpolyml
+
+install: $(DESTBIN)
+	mkdir -p $(DESTBIN)
 	mv metit $(DESTBIN)/metit; date
 
 clean:
