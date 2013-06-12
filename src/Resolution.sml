@@ -130,9 +130,11 @@ fun new parameters {axioms,conjecture} =
     in
       chatting 2 andalso chat ("Axiom clauses:\n" ^ clauses_to_string ax_cls ^ "\n");
       chatting 2 andalso chat ("Conjecture clauses:\n" ^ clauses_to_string conj_cls ^ "\n");
-      (* Poly.ground_only := List.all (all_clause_lits Literal.isGround) conj_cls; *)
+      (* Revert back to the original definition of non ground as we now do NOT allow       *)
+      (* free variables so the only variables are originally existentially quantified ones *)
+      Poly.ground_only := List.all (all_clause_lits Literal.isGround) conj_cls;
       (* ONLY label the conjecture clauses NOT ground if they contain a Skolem function *)
-      Poly.ground_only := not (List.exists (any_clause_lits Literal.containsSkolemFunction ) conj_cls);
+      (*Poly.ground_only := not (List.exists (any_clause_lits Literal.containsSkolemFunction ) conj_cls);*)
       
       chatting 2 andalso chat ("Conjecture is " ^ (if !Poly.ground_only then "" else "NOT ") ^ "ground.\n");
       algebraic_clauses := [];

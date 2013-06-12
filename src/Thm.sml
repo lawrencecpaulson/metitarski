@@ -605,7 +605,7 @@ fun addLabels (th, lits) =
 
 fun decision cl ths =
   if RCF.call_rcf_conj cl (map clause ths)
-     handle Error e => (chat("Error : "^e^" in Thm.decision!!\n");raise Error "Thm.decision")
+     handle Error e => (chat("Error : "^e^" in Thm.decision\n");raise Error "Thm.decision")
   then Thm (true, maxDistance ths,
             mergeTheoremListLabels ths,
             foldl addLabels cl ths,
