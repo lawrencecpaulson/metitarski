@@ -1,3 +1,20 @@
+MetiTarski release 2.2 2013-06-17
+
+* Compatibility with latest version of Z3 - 'pi' renamed automatically in interactions with Z3 to prevent errors, also the removal of underscores from variable names is automatically done prior to passing problems to Mathematica or Z3.
+
+* consistency of the use of 'arc' rather than 'a' in inverse trigonometric functions arcsin, arccos and arctan. (This mainly affects axiom files.)
+
+* free variables no longer permitted in first-order-formulae (fofs), all variables must be explicitly quantified. 
+
+* Sinh, ArcCos and CubeRoot added to functions passed to Mathematica (if the --allowSF option is used).
+
+* an error message is now generated if the RCF procedure encounters an error leading to an error in MetiTarski (previously only the final
+broken pipe operating system error was reported).
+
+* various additional problem files have been added and minor bug fixes made.
+
+* the make file now has options to 'make build' and 'make install' separately as alternatives to the existing 'make'.
+
 MetiTarski release 2.1 2013-02-04
 
 * option to optimise proofs by rerunning decisions to minimise the number of algebraic clauses (premises) required. This is turned on with the option --optProof. NB this may require quite a bit more time to run than the original proof took. Also, in some rare cases the decision procedure may fail on the reduced clause lists used in the optimising process causing the problem to time out. Proof size reduction can be as much as 80%, or as little as 0%.
