@@ -218,6 +218,8 @@ Parsing is done using ML-YACC. Please note some quirks of the grammar:
 2. The syntax for formulas only allows parentheses around a non-trivial formula.
     In particular, (p(x)) and ((x=y)) are forbidden.
 
+3. Free variables are forbidden in first-order formulas, that is, fof lines. All variables must be quantified.
+
 The natural logarithm is written as ln. In contrast, the common logarithm (base
 10) is written as log.  It is defined in the axiom file log.ax.
 Note that many problem files with "log" in their name refer to the natural logarithm.
@@ -279,4 +281,4 @@ MetiTarski can solve them or not.
 
 Lawrence C Paulson
 Computer Laboratory, University of Cambridge
-February 2013
+June 2013

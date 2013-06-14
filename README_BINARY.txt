@@ -4,7 +4,7 @@ Please consult the README.txt file for details of running MetiTarski, this READM
 
 INSTALLING THE PRECOMPILED BINARY OF METITARSKI
 
-The tar ball should contain the following files
+The tarball should contain the following files
 
 README_SETUP.txt - this file
 metit - the binary version of MetiTarski
@@ -20,11 +20,11 @@ tptp - containing the Axiom and Problem files in two sub-directories (see README
 
 For metit to run environment variables need to be set. This is probably best done in a login file such as .bashrc.
 
-Assuming that the tar ball has been expanded into a single directory a suitable environment variable can be set to point to this:
+Assuming that the tarball has been expanded into a single directory a suitable environment variable can be set to point to this:
 
 export METITARSKI= full path of the directory where the files have been placed
 
-For the libpolyml.so.3 and libgmp.so.3 files to be found the environment variable LD_LIBARY_PATH needs to be extended to point at the directory. (On some systems, such as early versions of Ubuntu it may be necessary to add the path to a configuration file which is placed in directory /etc/ld.so.conf.d. The configuration file then is activated using ldconfig. These commands may require the use of sudo to have the right permissions. See below for more details.)
+For the libpolyml.so.3 and libgmp.so.3 files to be found the environment variable LD_LIBRARY_PATH (DYLD_LIBRARY_PATH for Macs) needs to be extended to point at the directory. (On some systems, such as early versions of Ubuntu it may be necessary to add the path to a configuration file which is placed in directory /etc/ld.so.conf.d. The configuration file then is activated using ldconfig. These commands may require the use of sudo to have the right permissions. See below for more details.)
 
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$METITARSKI
 
@@ -74,4 +74,4 @@ sudo ldconfig
 
 
 ========================
-Cambridge, February 2013
+Cambridge, June 2013

@@ -4,16 +4,15 @@ MetiTarski release 2.2 2013-06-17
 
 * consistency of the use of 'arc' rather than 'a' in inverse trigonometric functions arcsin, arccos and arctan. (This mainly affects axiom files.)
 
-* free variables no longer permitted in first-order-formulae (fofs), all variables must be explicitly quantified. 
+* free variables no longer permitted in first-order-formulae (fofs): all variables must be explicitly quantified.
 
 * Sinh, ArcCos and CubeRoot added to functions passed to Mathematica (if the --allowSF option is used).
 
-* an error message is now generated if the RCF procedure encounters an error leading to an error in MetiTarski (previously only the final
-broken pipe operating system error was reported).
+* an error message is now generated if the RCF procedure encounters an error leading to an error in MetiTarski (previously only the final broken pipe operating system error was reported).
 
-* various additional problem files have been added and minor bug fixes made.
+* the Makefile now has separate targets to 'make build' and 'make install' as alternatives to the existing 'make'.
 
-* the make file now has options to 'make build' and 'make install' separately as alternatives to the existing 'make'.
+* various additional problem files and minor bug fixes.
 
 MetiTarski release 2.1 2013-02-04
 
