@@ -373,7 +373,7 @@ end;
 (*LCP:  version numbering and date stamp*)
 val dateString = Date.fmt "%d %b %Y" (Date.fromTimeLocal (Time.now()));
 
-val versionString = "MetiTarski 2.2 (built "^ dateString ^")"^"\n";
+val versionString = "MetiTarski 2.3 (built "^ dateString ^")"^"\n";
 
 val programOptions =
     {name = PROGRAM,
@@ -1012,18 +1012,18 @@ fun warn_on_functions fx =
            end
        val unknown_list = remove_skos unknown_list []
        val warning_header = if ((List.length unknown_list) > 1) then
-                          "******** WARNING : Unrecognized Special Functions ********\n" 
+                          "******** WARNING : Unrecognized Special Functions ********\n"
                             else
-                           "******** WARNING : Unrecognized Special Function ********\n" 
+                           "******** WARNING : Unrecognized Special Function ********\n"
 
        fun warning_string [] "" = ""
         | warning_string [] s = warning_header ^ s
-        |  warning_string ((name,_)::rest) s = warning_string rest (name ^ "\n" ^ s) 
+        |  warning_string ((name,_)::rest) s = warning_string rest (name ^ "\n" ^ s)
     in
        print(warning_string unknown_list "")
     end;
 
- 
+
 (* ------------------------------------------- *)
 (* End of utility functions for axiom includes *)
 (* ------------------------------------------- *)
@@ -1103,7 +1103,7 @@ fun warn_on_functions fx =
                       fun f (vnames,vname) = vnames ^ "\n" ^ vname
                       val free_var_names = foldl f "" free_var_list
                       (* additional temporary code to write the file name to a list *)
-                      (* use this in conjunction with runmetit.pl... 
+                      (* use this in conjunction with runmetit.pl...
                       val log_file = TextIO.openAppend "Files_with_free_variables.txt"
                       val bat_file = TextIO.openAppend "Files_with_free_variables.bat"
                       val _ = TextIO.output (log_file,(filename ^ "\n"))
