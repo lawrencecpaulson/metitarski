@@ -1,8 +1,5 @@
 %---- Log Upper Bounds
 
-%Definition of the common logarithm (base 10)
-cnf(log_def,axiom, (log(X) = ln(X)/2.302585)).
-
 %---- Continued Fractions
 % Source: F. Backeljauw, A. Cuyt, A Continued Fractions Package for Special Functions
 
