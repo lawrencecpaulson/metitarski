@@ -1,0 +1,67 @@
+AC_INIT([Metit],[2.2],[lp15 AT cam DOT ac DOT uk],[metit])
+AM_INIT_AUTOMAKE
+AC_PREREQ(2.65)
+# libtoolize recommends this line.
+# commented out as the directory m4 doesn't always exist
+# so errors result
+#AC_CONFIG_MACRO_DIR([m4])
+
+AC_PROG_CXX
+AC_PROG_CC
+AC_PROG_MAKE_SET
+AC_PROG_CPP
+
+AC_ARG_VAR([POLY], [Path to poly executable])
+AC_ARG_VAR([METIT], [Path to existing metit binary])
+
+AC_PATH_PROG([POLY], [poly], [], [$POLYPATH:$PATH])
+AC_PATH_PROG([METIT], [metit])
+ 
+if test -z "$POLY"
+then AC_MSG_ERROR([Missing poly - PolyML available at http://www.polyml.org]);
+else
+read v_rev v_minor v_major <<EOF
+`poly -v|rev |tr "." " "|tr "-" "\n"`
+EOF
+if test $v_major -lt 5
+then AC_MSG_ERROR([PolyML version 5.4.2 or later required]);
+fi
+if test $v_major -eq 5
+then if test $v_minor -lt 4
+then AC_MSG_ERROR([PolyML version 5.4.2 or later required]);
+fi
+fi
+if test $v_major -eq 5
+then if test $v_minor -eq 4
+then if test $v_rev -lt 2
+then AC_MSG_ERROR([PolyML version 5.4.2 or later required]);
+fi
+fi
+fi
+fi
+
+if test -z "$METIT"
+then AC_MSG_NOTICE([no existing metit found]);
+fi
+
+#echo "'dirname $METIT'"
+#echo "${bindir}"
+#echo ${exec_prefix}
+
+
+AC_CHECK_LIB(gcc, main)
+AC_CHECK_LIB(gcc_s, main)
+AC_CHECK_LIB(stdc++, main)
+AC_CHECK_LIB([gmp], main)
+AC_CHECK_LIB([pthread], [pthread_create])
+AC_CHECK_LIB(dl, dlopen)
+AC_CHECK_LIB(m, floor)
+
+AC_CHECK_LIB([polyml], main, [],
+  [AC_MSG_ERROR([Could not find polyml library])])
+
+AC_CHECK_LIB([polymain], main, [],
+  [AC_MSG_ERROR([Could not find polymain library])])
+
+AC_CONFIG_FILES([Makefile])
+AC_OUTPUT
