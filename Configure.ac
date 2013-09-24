@@ -2,8 +2,6 @@ AC_INIT([Metit],[2.2],[lp15 AT cam DOT ac DOT uk],[metit])
 AM_INIT_AUTOMAKE
 # the following is commented out because Centos 6.4 is only on version 2.63
 # AC_PREREQ(2.65)
-# libtoolize recommends this line.
-AC_CONFIG_MACRO_DIR([m4])
 
 AC_PROG_CXX
 AC_PROG_CC
