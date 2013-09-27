@@ -52,3 +52,5 @@ CD = OS.FileSys.chDir
 metit.o: $(metit_SOURCES)
 	echo '$(CD)"src"; use"+ld.sml"; $(CD)".."; PolyML.export("metit",metis);' | $(POLY)
 
+install-exec-local: 
+	echo '"metit installed in "$(bindir)'
