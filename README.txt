@@ -1,5 +1,11 @@
 Welcome to MetiTarski! Suggestions and bug reports are welcomed.
 
+COMPILING AND INSTALLING METITARSKI
+
+Before compiling and installing MetiTarski, ensure that Poly/ML is installed
+and at least one decision procedure as outlined below.
+
+
 INSTALLING A DECISION PROCEDURE (EADM)
 
 To run, MetiTarski requires an external algebraic decision method (EADM).
@@ -36,10 +42,19 @@ BUILDING METITARSKI
 
 To build MetiTarski, first install Poly/ML version 5.5 (released September 2012) or later.
 
-The Makefile for MetiTarski may require modification to work on your system.
-(Tips on how to make the Makefile portable are requested!)
-  - The variable POLYDIR is used to locate Poly/ML and its libraries.
-    It can be left null if they have been installed in the standard main directories.
+To compile and install MetiTarski in its default location of /usr/local/bin enter the
+following three commands:
+
+./configure
+make
+sudo make install
+
+To install MetiTarski in a different directory use the --prefix option with the configure
+command, for example to install it in a bin subdirectory of your home directory use
+
+./configure --prefix=$HOME
+
+NB the prefix should NOT contain "bin" as this will be added automatically.
 
 AXIOM AND PROBLEM FILES
 
