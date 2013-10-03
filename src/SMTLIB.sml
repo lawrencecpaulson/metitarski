@@ -1117,9 +1117,8 @@ fun readTokensFromCharList [] token_list = token_list
             val _ = TextIO.output (out_stream,fun_str)
             fun ses_to_str [] s = s
              |  ses_to_str (se::ses) s =
-                   ses_to_str ses (s ^ (tokenListToString se)^" ")
-            val ses_str = ses_to_str ses "(assert "
-            val ses_str = ses_str^")\n"
+                   ses_to_str ses ("(assert "^ (tokenListToString se)^")\n" ^ s)
+            val ses_str = ses_to_str ses "\n"
             val _ = TextIO.output (out_stream,ses_str)
             val _ = TextIO.output (out_stream,"(check-sat)\n")
             val _ = TextIO.output (out_stream,"(exit)\n")
