@@ -17,7 +17,7 @@ cnf(tan_lower_bound_pos1,axiom,
      | ~ lgen(R, Y, (1/3)*(X^2-15)*X / (2*X^2-5))
      | lgen(R,Y,tan(X)) )).
 
-% the sixth approximant. Accurate to 2.3*10^-9 between 0 and 1, to .002 up to 1.56
+% the sixth approximant. Accurate to 2.3e-9 between 0 and 1, to .002 up to 1.56
 cnf(tan_lower_bound_pos2,axiom,
      ( ~ 0 <= X
      | ~ X <= 1.570795
