@@ -31,6 +31,11 @@ val PROGRAM = "metit";
 (* Program options.                                                          *)
 (* ------------------------------------------------------------------------- *)
 
+(* the following refers to the temporary file used for storing the tptp *)
+(* expressions after filtering of comment lines and redundant brackets  *)
+(* this is normally deleted but can be kept for debug purposes.         *)
+val KEEP_TEMP_FILE = ref false;
+
 val QUIET = ref false;
 
 val TEST = ref false;
@@ -208,6 +213,10 @@ in
      {switches = ["--writeSMTLIB"], arguments = [],
       description = "write an SMTLIB version of TPTP file",
       processor = beginOpt endOpt (fn _ => (writeSMTLIBfile := true))},
+
+     {switches = ["--keep_temp_file"], arguments = [],
+      description = "keep temporary working TPTP file",
+      processor = beginOpt endOpt (fn _ => (KEEP_TEMP_FILE := true))},
 
 
      {switches = ["--autoInclude"], arguments = [],
@@ -1044,8 +1053,21 @@ fun warn_on_functions fx =
          |  getExtension (c::cs) ext = getExtension cs (c::ext)
         val (ext,fname) = getExtension (rev(explode filename)) []
 
+
         val problem = case ext of "smt2" => SMTLIB.read filename
-                                | _ => MT_Tptp.read {filename = filename, mapping = mapping}
+                                | _ => 
+				  (* preprocess to remove comments and redundant brackets *)
+                                  let
+                                     val filename = SMTLIB.filter_tptp_file filename
+                                     val problem = MT_Tptp.read {filename = filename, mapping = mapping}
+				     val _ = if !KEEP_TEMP_FILE then
+                                               print ("Temporary file name is : \n"^filename^"\n")
+                                             else ()
+                                     val _ = if !KEEP_TEMP_FILE then () else OS.FileSys.remove filename
+                                  in
+                                     problem
+                                  end
+
 
         val Tptp.Problem {comments,includes,formulas} = problem
 
