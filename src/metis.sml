@@ -31,11 +31,6 @@ val PROGRAM = "metit";
 (* Program options.                                                          *)
 (* ------------------------------------------------------------------------- *)
 
-(* the following refers to the temporary file used for storing the tptp *)
-(* expressions after filtering of comment lines and redundant brackets  *)
-(* this is normally deleted but can be kept for debug purposes.         *)
-val KEEP_TEMP_FILE = ref false;
-
 val QUIET = ref false;
 
 val TEST = ref false;
@@ -52,6 +47,13 @@ val metis_display_time_step = 10;
 val RCF_display_time_step = 10;
 val next_metis_symbol_due = ref metis_display_time_step;
 val next_RCF_symbol_due = ref RCF_display_time_step;
+
+(* the following refers to the temporary file used for storing the tptp *)
+(* expressions after filtering of comment lines and redundant brackets  *)
+(* this is normally deleted but can be kept for debug purposes.         *)
+(* If KEEP_TEMP_FILE is set to true then the temporary file is kept and *)
+(* not deleted and the name is printed for the user.                    *)
+val KEEP_TEMP_FILE =  false;
 
 (* ---------------------------------------------------------- *)
 (* flags/options to be used with the auto-including of axioms *)
@@ -213,11 +215,6 @@ in
      {switches = ["--writeSMTLIB"], arguments = [],
       description = "write an SMTLIB version of TPTP file",
       processor = beginOpt endOpt (fn _ => (writeSMTLIBfile := true))},
-
-     {switches = ["--keep_temp_file"], arguments = [],
-      description = "keep temporary working TPTP file",
-      processor = beginOpt endOpt (fn _ => (KEEP_TEMP_FILE := true))},
-
 
      {switches = ["--autoInclude"], arguments = [],
       description = "Automatically select axiom files to include",
@@ -1060,10 +1057,10 @@ fun warn_on_functions fx =
                                   let
                                      val filename = SMTLIB.filter_tptp_file filename
                                      val problem = MT_Tptp.read {filename = filename, mapping = mapping}
-				     val _ = if !KEEP_TEMP_FILE then
+				     val _ = if KEEP_TEMP_FILE then
                                                print ("Temporary file name is : \n"^filename^"\n")
                                              else ()
-                                     val _ = if !KEEP_TEMP_FILE then () else OS.FileSys.remove filename
+                                     val _ = if KEEP_TEMP_FILE then () else OS.FileSys.remove filename
                                   in
                                      problem
                                   end

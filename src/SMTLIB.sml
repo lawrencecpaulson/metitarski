@@ -1213,6 +1213,8 @@ fun skipTPTPcomments in_stream char_stack =
              end
     end 
 
+open Useful (* only used for chat and chatting below *)
+
 fun filter_tptp_file fname =
 let
     (* create a backup of the original file *)
@@ -1220,7 +1222,10 @@ let
     val in_stream = TextIO.openIn fname
     val out_stream = TextIO.openOut new_fname
     val charList =  skipTPTPcomments in_stream [];
-    val outString = remove_redundant_brackets (implode charList)
+    val inString = implode charList
+    val _ = chatting 3 andalso chat ("filter_tptp_file input :\n"^inString^"\n")
+    val outString = remove_redundant_brackets inString
+    val _ = chatting 3 andalso chat ("filter_tptp_file output :\n"^outString^"\n")
     val _ = TextIO.output (out_stream,outString)
     val _ = TextIO.closeIn in_stream
     val _ = TextIO.closeOut out_stream
