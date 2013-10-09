@@ -17,6 +17,7 @@ struct
 
 exception Error of string (* normally contained in Useful but not using Useful *)
 
+
 (* Tokens - numerical values are stored as ints or ratio of ints - these are *)
 (* different from rats as they are not normalised which makes comparing with *)
 (* the original string easier but can easily be converted to rats.           *)
@@ -1126,7 +1127,124 @@ fun readTokensFromCharList [] token_list = token_list
             TextIO.closeOut out_stream
          end;
             
-           
+
+
+(* ------------------------------------------------------- *)
+(* generic code to remove redundant brackets from a string *)
+(* this is not specific to the SMTLIB code so may be moved *)
+(* to a separate file/structure.                           *)
+(* ------------------------------------------------------- *)
+fun remove_redundant_brackets str =
+    let
+	val chars = explode str
+        fun check_matching_numbers_of_brackets char_list =
+            let
+               fun check count [] = count = 0
+                |  check count (#"("::cs) = check (count+1) cs
+                |  check count (#")"::cs) = check (count-1) cs
+                |  check count (c::cs) = check count cs
+             in
+                check 0 char_list
+             end
+        fun remove_leading_blanks (#" "::cs) = remove_leading_blanks cs
+         |  remove_leading_blanks (#"\n"::cs) = remove_leading_blanks cs
+         |  remove_leading_blanks (#"\t"::cs) = remove_leading_blanks cs
+         |  remove_leading_blanks cs = cs
+	fun find_closing_bracket open_brackets (c::cs) enclosed =
+	    if c = #")" then
+		if open_brackets = 1 then  (* return the enclosed string without brackets *)
+                     ((remove_leading_blanks (rev (remove_leading_blanks enclosed))),cs)
+		else find_closing_bracket (open_brackets-1) cs (c::enclosed)
+	    else if c = #"(" then
+                find_closing_bracket (open_brackets+1) cs (c::enclosed)
+            else
+                find_closing_bracket open_brackets cs (c::enclosed)
+         | find_closing_bracket open_brackets [] enclosed =
+             if open_brackets = 0 then ((rev enclosed),[])
+             else raise Error "missing closing bracket"
+       fun strip_matching_enclosing_brackets (#"("::cs) =
+           let
+               val (enclosed,remainder) = find_closing_bracket 1 cs []
+           in
+               if (null remainder) then (strip_matching_enclosing_brackets enclosed)
+               else (#"("::cs)
+           end
+        |  strip_matching_enclosing_brackets cs = cs
+       fun process [] processed = rev processed
+        |  process (#"("::cs) processed = 
+              let
+                 val (enclosed,remainder) = find_closing_bracket 1 cs []
+                 val enclosed = strip_matching_enclosing_brackets enclosed
+                 val remainder = #")"::remainder
+              in
+                 process (enclosed @ remainder) (#"("::processed)
+              end
+        |  process (c::cs) processed = process cs (c::processed)
+     in
+        if (check_matching_numbers_of_brackets chars) then
+             implode (process chars [])
+        else
+             raise Error ("brackets don't match in string : "^(implode chars))
+     end
+
+(* Code to read a tptp file, remove redundant brackets, and comments and rewrite it *)
+fun skipTPTPcomments in_stream char_stack =
+    let
+       fun add_chars_to_stack [] stack = stack
+        |  add_chars_to_stack (c::cs) stack =
+               add_chars_to_stack cs (c::stack)
+       fun remove_leading_spaces (#" "::cs) = remove_leading_spaces cs
+        |  remove_leading_spaces cs = cs
+       fun add_line_to_stack line stack =
+           let
+              val (c::cs) = remove_leading_spaces (explode line)
+           in
+              if c = #"%" then stack
+              else add_chars_to_stack (c::cs) stack
+           end
+    in
+       case (TextIO.inputLine in_stream) of
+          NONE => rev char_stack
+        | SOME line =>
+             let
+                val char_stack = add_line_to_stack line char_stack
+             in
+                skipTPTPcomments in_stream char_stack
+             end
+    end 
+
+fun filter_tptp_file fname =
+let
+    (* create a backup of the original file *)
+    val new_fname = OS.FileSys.tmpName ()
+    val in_stream = TextIO.openIn fname
+    val out_stream = TextIO.openOut new_fname
+    val charList =  skipTPTPcomments in_stream [];
+    val outString = remove_redundant_brackets (implode charList)
+    val _ = TextIO.output (out_stream,outString)
+    val _ = TextIO.closeIn in_stream
+    val _ = TextIO.closeOut out_stream
+in
+    new_fname
+end    
+    
+    
+    
+
+              
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
