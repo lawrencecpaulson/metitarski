@@ -5,9 +5,9 @@
 % Source   :
 % Comments :
 %--------------------------------------------------------------------------
-fof('MUTANT_2_h', conjecture, ! [X] : ((0 <= X & X <= 8) => 36.4 - 5230*exp(-0.278*10^(-3)*X) + 8*10^(-10)*exp(-0.515*10^(-2)*X)*(5.65*10^13*cosh(0.512*10^(-2)*X) + 5.68*10^13*sinh(0.512*10^(-2)*X)) < 49963.5)).
+fof('MUTANT_2_h', conjecture, ! [X] : ((0 <= X & X <= 8) => 36.4 - 5230*exp(-0.278e-3*X) + 8e-10*exp(-0.515e-2*X)*(5.65e13*cosh(0.512e-2*X) + 5.68e13*sinh(0.512e-2*X)) < 49963.5)).
 
-% Source: 
+% Source:
 %   Benchmarks for Safety Verification of Hybrid Systems
 %   Stefan Ratschan and Zhikun She, http://hsolver.sourceforge.net/benchmarks/
 

@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- Log Upper Bound Problem
 
-fof(log_upper_bound_problem_25,conjecture, ! [X] : (0 < X => ln(X) <= 1.04*10^-5 + X/exp(1)) ).
+fof(log_upper_bound_problem_25,conjecture, ! [X] : (0 < X => ln(X) <= 1.04e-5 + X/exp(1)) ).
 
 % Reduced "padding" from 1/4 to 1/1200, 2008-09-12, then as above, 2011-11-01.
 

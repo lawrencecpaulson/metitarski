@@ -8,10 +8,10 @@
 %---- Analysis of an Inverted Pendulum that Meets its Requirements
 
 
-fof('Nichols_Plot_Inverted_Pendulum_Meets_2_4',conjecture, ! [X] : (X : (=57/128, 629/512=) => arctan((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) : (= -pi/4 - 0.22, 7*10^-4 =))).
+fof('Nichols_Plot_Inverted_Pendulum_Meets_2_4',conjecture, ! [X] : (X : (=57/128, 629/512=) => arctan((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) : (= -pi/4 - 0.22, 7e-4 =))).
 
 % This problem contains an error. The quantity above is supposed to lie between -pi/4 and 0.
-% Maple shows it exceeds its lower bound by 0.21 and its upper bound by 6.8*10^-4.
+% Maple shows it exceeds its lower bound by 0.21 and its upper bound by 6.8e-4.
 
 % Source 1: Applications of Real Number Theorem Proving in PVS
 % Author: H. Gottliebsen, R. Hardy, O. Lightfoot, and U. Martin

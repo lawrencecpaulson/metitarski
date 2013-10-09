@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- tan problem in two variables [simplified to one!]
 
-fof(tan_1_1v,conjecture, ! [X] : ((0 < X & X < 1.25) => tan(X)*tan(X) <= 1.75*10^-7 + tan(1)*tan(X*X)) ).
+fof(tan_1_1v,conjecture, ! [X] : ((0 < X & X < 1.25) => tan(X)*tan(X) <= 1.75e-7 + tan(1)*tan(X*X)) ).
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities, page 251.

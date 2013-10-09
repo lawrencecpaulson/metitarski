@@ -7,9 +7,9 @@
 %--------------------------------------------------------------------------
 %---- Analysis of a Disk Drive Reader that Meets its Requirements
 
-fof('Nichols_Plot_Disk_Drive_Meets_2_5', conjecture, ! [X] : (X = 9745/512 => (20/ln(10) * ln ((28*120)*10^10 / sqrt(9*X^10 + 3.09*10^8*X^8 + 1.03*10^16*X^6 + 10^22*X^4 + 4*10^24*X^2)) < ((12/pi)*(-pi - arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000)))) + 6)) ) ).
+fof('Nichols_Plot_Disk_Drive_Meets_2_5', conjecture, ! [X] : (X = 9745/512 => (20/ln(10) * ln ((28 * 120e10) / sqrt(9*X^10 + 3.09e8*X^8 + 1.03e16*X^6 + 10^22*X^4 + 4e24*X^2)) < ((12/pi)*(-pi - arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000)))) + 6)) ) ).
 
-% This problem formulation is difficult because the argument of sqrt is around 2.76*10^27
+% This problem formulation is difficult because the argument of sqrt is around 2.76e27
 %	 and our bounds become extremely inaccurate. It requires scaling.
 
 % Source: Formal Methods for Control Engineering: A Validated Decision Procedure for Nichols Plot Analysis
@@ -38,5 +38,5 @@ include('Axioms/pi.ax').
 
 cnf(sqrt_lower_bound_1_scaled,axiom,
     ( ~ 0 <= X
-    | ~ lgen(R, Y, 4*10^14*X*(X + 10^28) / (X^2 + 6*10^28*X + 10^56))
+    | ~ lgen(R, Y, 4e14*X*(X + 10^28) / (X^2 + 6e28*X + 10^56))
     | lgen(R,Y,sqrt(X)) )).

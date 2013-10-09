@@ -10,10 +10,10 @@
 fof('Nichols_Plot_Disk_Drive_Meets_2_4', conjecture,
  ! [X] : (X : (=9745/512, 63357/512=) =>
           arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000)))
-            : (= -pi/4 - 2.9*10^-5, 3.4*10^-6 =) )).
+            : (= -pi/4 - 2.9e-5, 3.4e-6 =) )).
 
 % This problem contains an error. The quantity above is supposed to lie between -pi/4 and 0.
-% Maple shows it exceeds its lower bound by 2.26*10^-5 and its upper bound by 3.36*10^-6.
+% Maple shows it exceeds its lower bound by 2.26e-5 and its upper bound by 3.36e-6.
 
 % Source: Formal Methods for Control Engineering: A Validated Decision Procedure for Nichols Plot Analysis
 % Author: R. Hardy (PhD. thesis, University of St. Andrews)

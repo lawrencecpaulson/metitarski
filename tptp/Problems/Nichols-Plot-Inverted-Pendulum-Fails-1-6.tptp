@@ -14,7 +14,7 @@ fof('Nichols_Plot_Inverted_Pendulum_Fails_1_6', conjecture,
          : (= (-12/pi)*(-pi - arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660))) - 18,
               (12/pi)*(-pi - arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660))) + 18 =) )).
 
-% The argument of sqrt is around 4.5*10^12, so we replace it by a variable.
+% The argument of sqrt is around 4.5e12, so we replace it by a variable.
 
 % THE ORIGINAL PROBLEM IS INCORRECT.
 % The expression (20/ln(10) * ln (4250*sqrt(...) / ...) is supposed to lie within
