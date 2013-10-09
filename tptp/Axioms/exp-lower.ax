@@ -24,7 +24,7 @@ cnf(exp_lower_taylor_5_cubed,axiom,
 
 %----  Exp Continued Fractions
 
-% Very close in the interval [0,1]: 4.8*10^(-13); for [0,3] it's 6.6*10^(-6)
+% Very close in the interval [0,1]: 4.8e-13; for [0,3] it's 6.6e-6
 cnf(exp_lower_bound_cf2,axiom,
     ( ~ 0 <= X
     | ~ lgen(R, Y, (X^2 + 6*X + 12) / (X^2 - 6*X + 12))

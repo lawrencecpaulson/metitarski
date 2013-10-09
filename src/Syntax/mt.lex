@@ -4,12 +4,6 @@
     Based on a specification of THF by Nik Sultana
     Computer Lab, Cambridge University
 
-todo:
-	[decide payload]
-	[complete definitions]
-	delete ununsed material
-	get rid of Unsafe
-
  Notes:
  * Got it working on Poly/ML thanks to Timothy Bourke's instructions:
    http://www.tbrk.org/software/poly_smlnj-lib.html
@@ -29,21 +23,23 @@ fun eof fileName = Tokens.EOF (0,0);
 %%
 %header (functor MTLexFun(structure Tokens: MT_TOKENS));
 
-numeric                   = [0-9];
-lower_alpha               = [a-z];
-upper_alpha               = [A-Z];
-alpha_numeric             = ({lower_alpha}|{upper_alpha}|{numeric}|_);
-ddollar                   = \$\$;
+numeric             = [0-9];
+sign                = [-+];
+lower_alpha         = [a-z];
+upper_alpha         = [A-Z];
+alpha_numeric       = ({lower_alpha}|{upper_alpha}|{numeric}|_);
+ddollar             = \$\$;
 
-integer          	  = {numeric}+;
-dot_decimal               = [.]{numeric}+;
-real                      = {integer}?{dot_decimal};
-upper_word                = {upper_alpha}{alpha_numeric}*;
+unsigned_int        = {numeric}+;
+dot_decimal         = [.]{numeric}+;
+exp_part            = [Ee]{sign}?{unsigned_int};
+real                = ({unsigned_int}?{dot_decimal}{exp_part}? | {unsigned_int}{exp_part});
+upper_word          = {upper_alpha}{alpha_numeric}*;
 
-sq_char                   = ([\040-\041\043-\126]|[\\]['\\]);
+sq_char             = ([\040-\041\043-\126]|[\\]['\\]);
 
-single_quote              = ['];
-single_quoted             = {single_quote}{sq_char}+{single_quote};
+single_quote        = ['];
+single_quoted       = {single_quote}{sq_char}+{single_quote};
 
 lower_word                = {lower_alpha}{alpha_numeric}*;
 system_comment_one        = [%][\ ]*{ddollar}[_]*;
@@ -103,7 +99,7 @@ eol                       = ("\013\010"|"\010"|"\013");
 "=)"            => (T.RPARENQ(yypos,yypos+size yytext));
 
 {real}		=> (T.REAL(yytext,yypos,yypos+size yytext));
-{integer}	=> (T.INTEGER(yytext,yypos,yypos+size yytext));
+{unsigned_int} => (T.INTEGER(yytext,yypos,yypos+size yytext));
 {single_quoted}	=> (T.SINGLE_QUOTED(yytext,yypos,yypos+size yytext));
 {upper_word}	=> (T.UPPER_WORD(yytext,yypos,yypos+size yytext));
 {lower_word}	=> (T.LOWER_WORD(yytext,yypos,yypos+size yytext));

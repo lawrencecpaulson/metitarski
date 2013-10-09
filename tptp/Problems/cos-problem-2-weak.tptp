@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- Cosine Problem
 
-fof(cos_problem_2,conjecture, ! [X] : ((1/2 + 2.5*10^-8 < X & X < 1 - 10^-8) => cos(pi*X) <= 1 - 2*X) ).
+fof(cos_problem_2,conjecture, ! [X] : ((1/2 + 2.5e-8 < X & X < 1 - 10^-8) => cos(pi*X) <= 1 - 2*X) ).
 
 % Slightly reducing the interval allows a short but SLOW prooF (72 secs in QEPCAD)
 

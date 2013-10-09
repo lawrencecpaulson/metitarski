@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- Cosine Problem
 
-fof(cos_problem_1,conjecture, ! [X] : ((0 < X & X < 1/2 - 2.1*10^-8) => cos(pi*X) > 1 - 2*X) ).
+fof(cos_problem_1,conjecture, ! [X] : ((0 < X & X < 1/2 - 2.1e-8) => cos(pi*X) > 1 - 2*X) ).
 
 % Limiting X to slightly below 1/2 makes it trivial.
 

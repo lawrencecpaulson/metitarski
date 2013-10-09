@@ -10,10 +10,10 @@
 fof('Nichols_Plot_Disk_Drive_Meets_1_4', conjecture,
  ! [X] : (X : (=15839/128, 354991/512=) =>
           arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000)))
-            : (= -2*10^-6, 1.5*10^-5 + pi/4 =) )).
+            : (= -2e-6, 1.5e-5 + pi/4 =) )).
 
 % The original problem is incorrect. The expression is supposed to range from 0 to pi/4.
-% Actually, it ranges from -1.63*10^-6 to pi/4 + 1.39*10^-6 !
+% Actually, it ranges from -1.63e-6 to pi/4 + 1.39e-6 !
 % (Our most accurate bounds are only good for five decimal places however.)
 
 % Source: Formal Methods for Control Engineering: A Validated Decision Procedure for Nichols Plot Analysis

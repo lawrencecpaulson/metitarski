@@ -36,7 +36,7 @@ include('Axioms/exp-lower.ax').
 % Maple is used to generate the closed form solutions over each mode of operation
 % This proof demonstrates that the BJT will remain out of reverse cutoff or saturation in mode 1
 
-fof('Colpitts', conjecture, ! [X] : ((0 <= X & X <= 1.66*10^-7) => -2.524 * exp(-1.93*10^6*X) +
- (2.875 * cos(1.71*10^6*X) +  3.161 * sin(1.71*10^6*X)) * exp(8.45*10^5*X) > 0.0001)).
+fof('Colpitts', conjecture, ! [X] : ((0 <= X & X <= 1.66e-7) => -2.524 * exp(-1.93e6*X) +
+ (2.875 * cos(1.71e6*X) +  3.161 * sin(1.71e6*X)) * exp(8.45e5*X) > 0.0001)).
 
 % 2011-09-02: simplified the formula

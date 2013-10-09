@@ -19,7 +19,7 @@ cnf(exp_upper_bound_case_3,axiom,
     | lgen(R,exp(X),Y) )).
 
 % Fourth power of reciprocal Taylor series up to term 3: expupper(x/4,3)^4. Exact at X=0.
-% Within [0,1], infnorm is 4.8*10^(-13); for [0,3] it's 6.63*10^(-6); it gets much worse!
+% Within [0,1], infnorm is 4.8e-13; for [0,3] it's 6.63e-6; it gets much worse!
 % Valid up to X<6, but restricting the axiom as shown improves performance for hard problems
 cnf(exp_upper_bound_case_5,axiom,
     ( ~ X <= 3

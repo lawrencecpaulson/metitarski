@@ -223,7 +223,7 @@ INPUT SYNTAX AND PROBLEM PREPARATION
 
 Problem syntax uses TPTP format extended with infix notation for arithmetic formulas.
 Decimal notation is accepted: a decimal such as .23 abbreviates the fraction 23/100.
-To express a floating point number, write an expression such as 1.8*10^-18.
+To express a floating point number, write an expression such as 1.8e-18 or 4E5.
 Parsing is done using ML-YACC. Please note some quirks of the grammar:
 
 1. A cnf line introduces a clause, which MUST be enclosed within a pair of parentheses

@@ -11,10 +11,10 @@
 fof('Nichols_Plot_Inverted_Pendulum_Fails_1_4', conjecture,
  ! [X] : (X : (=79/64, 517/128=) =>
           arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660))
-            : (=-1.1*10^-3, pi/4 + 5.5*10^-5=) )).
+            : (=-1.1e-3, pi/4 + 5.5e-5=) )).
 
 % This problem contains an error. The quantity above is supposed to lie between 0 and pi/4.
-% Maple shows it exceeds its lower bound by 1.04*10^-3 and its upper bound by 5*10^-5.
+% Maple shows it exceeds its lower bound by 1.04e-3 and its upper bound by 5e-5.
 
 % The denominator goes to zero when u = +/- 0.202... (and two imaginary roots).
 

@@ -11,15 +11,20 @@ fun fmOfAtom t =
   Formula.Atom (if goodAtom t then Term.destFn t  else ("Bad_Formula",[t]));
 
 fun termOfDecimal s =
-  let val [uns] = String.tokens (fn c => c = #"+" orelse c = #"-") s   (*remove sign*)
+  let val mant::rest = String.tokens (fn c => c = #"e" orelse c = #"E") s   (*remove exponent*)
+      val e = Option.valOf (IntInf.fromString (hd rest)) handle Empty => 0
+      val tenexp = Rat.exp (Rat.rat_of_intinf 10, Rat.rat_of_intinf e)
+      val [uns] = String.tokens (fn c => c = #"+" orelse c = #"-") mant   (*remove sign*)
       val a::ss = String.fields (fn c => c = #".") uns                 (*integer part*)
       val b = hd ss handle Empty => ""
       val n = String.size b
-      val i = Option.valOf (IntInf.fromString a) handle Option => 0
-      val j = Option.valOf (IntInf.fromString b) handle Option => 0
+      val i = (if a="" then 0 else Option.valOf (IntInf.fromString a))
+      val j = (if b="" then 0 else Option.valOf (IntInf.fromString b))
       val tenn = Useful.exp IntInf.* 10 n 1
-      val r = Rat.rat_of_quotient (i*tenn+j, tenn)
-  in  Term.Rat (if String.isPrefix "-" s then Rat.neg r else r)  end;
+      val r = Rat.mult (tenexp, Rat.rat_of_quotient (i*tenn+j, tenn))
+  in  Term.Rat (if String.isPrefix "-" s then Rat.neg r else r)  end
+  handle _ => (print ("Unable to translate numeric constant " ^ s ^ "\n");
+	  raise Parse.NoParse);
 
 fun litOfInterval (x, (il,lower,iu,upper)) =
   (true, ("interval",

@@ -7,10 +7,10 @@
 %--------------------------------------------------------------------------
 %---- Analysis of a Disk Drive Reader that Meets its Requirements
 
-fof('Nichols_Plot_Disk_Drive_Meets_3_1', conjecture, ! [X] : (9601/512 <= X => (28*130)*10^10 / sqrt(9*X^10 + 3.09*10^8*X^8 + 1.03*10^16*X^6 + 10^22*X^4 + 4*10^24*X^2) <= 0.71)).
+fof('Nichols_Plot_Disk_Drive_Meets_3_1', conjecture, ! [X] : (9601/512 <= X => (28 * 130e10) / sqrt(9*X^10 + 3.09e8*X^8 + 1.03e16*X^6 + 10^22*X^4 + 4e24*X^2) <= 0.71)).
 
-% This problem formulation is difficult because the argument of sqrt is around 2.64*10^27
-%	 and our bounds become extremely inaccurate. 
+% This problem formulation is difficult because the argument of sqrt is around 2.64e27
+%	 and our bounds become extremely inaccurate.
 % It becomes trivial with accurate scaling.
 
 % It also becomes trivial with sqrt-general.ax, which eliminates the sqrt function.
@@ -36,5 +36,5 @@ include('Axioms/general.ax').
 
 cnf(sqrt_lower_bound_1_scaled,axiom,
     ( ~ 0 <= X
-    | ~ lgen(R, Y, (2*10^14)*X*(X + 2.5*10^27) / (X^2 + (1.5*10^28)*X + 6.25*10^54))
+    | ~ lgen(R, Y, (2e14)*X*(X + 2.5e27) / (X^2 + (1.5e28)*X + 6.25e54))
     | lgen(R,Y,sqrt(X)) )).

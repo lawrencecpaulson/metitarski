@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- Cos Error Analysis
 
-fof(cos_error_analysis_2,conjecture, ! [X] : (abs(X) <= 1/32 => abs(cos (X) - 1 + 0.49999999942942 * X^2 - 0.04166477827 * X^4) <= 0.50*10^-13) ).
+fof(cos_error_analysis_2,conjecture, ! [X] : (abs(X) <= 1/32 => abs(cos (X) - 1 + 0.49999999942942 * X^2 - 0.04166477827 * X^4) <= 0.50e-13) ).
 
 % Source: Elementary Functions, Algorithms and Implementation, J-M. Muller, 1997.
 % Section 4.2.3 page 59, Table 4.8.
