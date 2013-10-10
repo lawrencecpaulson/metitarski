@@ -723,21 +723,13 @@ local
                 getFunctionSet ths fx
             end;
   fun getFunctionNames thmList =
-      let
-         val fx = getFunctionSet thmList (NameAritySet.empty)
-      in
-         NameAritySet.toList fx
-      end;
+        NameAritySet.toList (getFunctionSet thmList (NameAritySet.empty))
 
   fun printFunctionNames thmList =
       let
          fun printNameList [] output = print (output ^ "\n")
           |  printNameList (name::names) output =
-                  let
-                       val output = output ^ (NameArity.name name) ^ "\n"
-                  in
-                       printNameList names output
-                  end
+               printNameList names (output ^ (NameArity.name name) ^ "\n")
           fun printAll names = printNameList names "List of function names\n"
           val nameList = getFunctionNames thmList
       in
@@ -748,43 +740,17 @@ local
    fun addIncludes fx =
        let
           (* check for the presence of functions sometimes requiring extended axioms *)
-          val _ = if (NameAritySet.member ("sqrt",1) fx orelse
-                      NameAritySet.member ("arctan",1) fx orelse
-                      NameAritySet.member ("cos",1) fx orelse
-                      NameAritySet.member ("exp",1) fx orelse
-                      NameAritySet.member ("ln",1) fx orelse
-                      NameAritySet.member ("log",1) fx orelse
-                      NameAritySet.member ("pow",2) fx orelse
-                      NameAritySet.member ("sin",1) fx) then
-                                           extendedFuncs := true else
-                                           extendedFuncs := false
-          val _ = if (NameAritySet.member ("arctan",1) fx orelse
-                      NameAritySet.member ("cos",1) fx orelse
-                      NameAritySet.member ("sin",1) fx) then
-                                           superExtendedFuncs := true else
-                                           superExtendedFuncs := false
-          val _ = if (NameAritySet.member ("cos",1) fx orelse
-                      NameAritySet.member ("sin",1) fx) then
-                                           linearLimitsFuncs := true else
-                                           linearLimitsFuncs := false
-          val _ = constantLimitsFuncs := (!linearLimitsFuncs)
+          fun memList l = List.exists (fn z => NameAritySet.member z fx) l;
+          val _ = extendedFuncs := memList [("sqrt",1), ("arctan",1), ("cos",1),
+			       ("exp",1), ("ln",1), ("log",1), ("pow",2), ("sin",1)]
+
+          val _ = superExtendedFuncs := memList [("arctan",1), ("cos",1), ("sin",1)]
+          val _ = linearLimitsFuncs := memList [("cos",1), ("sin",1)]
+          val _ = constantLimitsFuncs := !linearLimitsFuncs
          (* only add the trans axioms if there are no special functions present *)
-          val add_trans = not (NameAritySet.member ("abs",1) fx orelse
-                               NameAritySet.member ("arccos",1) fx orelse
-                               NameAritySet.member ("arcsin",1) fx orelse
-                               NameAritySet.member ("arctan",1) fx orelse
-                               NameAritySet.member ("cbrt",1) fx orelse
-                               NameAritySet.member ("cos",1) fx orelse
-                               NameAritySet.member ("cosh",1) fx orelse
-                               NameAritySet.member ("exp",1) fx orelse
-                               NameAritySet.member ("ln",1) fx orelse
-                               NameAritySet.member ("log",1) fx orelse
-                               NameAritySet.member ("pow",2) fx orelse
-                               NameAritySet.member ("sin",1) fx orelse
-                               NameAritySet.member ("sinh",1) fx orelse
-                               NameAritySet.member ("sqrt",1) fx orelse
-                               NameAritySet.member ("tan",1) fx orelse
-                               NameAritySet.member ("tanh",1) fx)
+          val add_trans = not (memList [("abs",1),("arccos",1), ("arcsin",1), ("arctan",1),
+                 ("cbrt",1), ("cos",1), ("cosh",1), ("exp",1), ("ln",1), ("log",1),
+                 ("pow",2), ("sin",1), ("sinh",1), ("sqrt",1), ("tan",1), ("tanh",1)])
           val incs = if add_trans then ["Axioms/trans.ax"] else []
           val incs = incs @ ["Axioms/general.ax","Axioms/minmax.ax"]
           val incs = if (NameAritySet.member ("abs",1) fx) then
@@ -808,7 +774,7 @@ local
                                  "Axioms/sqrt-general.ax","Axioms/sqrt-lower.ax","Axioms/sqrt-upper.ax"]
                   else incs
           val incs = if (NameAritySet.member ("arctan",1) fx) then
-                         if(!extended) then
+                         if !extended then
                              incs @["Axioms/arctan-extended.ax"]
                          else if (!superExtended) then
                              incs @["Axioms/arctan-extended2.ax"]
@@ -816,63 +782,67 @@ local
                              incs @["Axioms/arctan-lower.ax","Axioms/arctan-upper.ax"]
                   else incs
           val incs = if (NameAritySet.member ("cbrt",1) fx) then
-                  incs @
-                       ["Axioms/cbrt-lower.ax","Axioms/cbrt-upper.ax"]
+                  incs @ ["Axioms/cbrt-lower.ax","Axioms/cbrt-upper.ax"]
                   else incs
           val incs = if (NameAritySet.member ("cos",1) fx) then
-                        if(!extended)then
+                        if !extended then
                             incs @ ["Axioms/cos-extended.ax"]
-                        else if(!superExtended) then
+                        else if !superExtended then
                             incs @ ["Axioms/cos-extended2.ax"]
-                        else if(!linearLimits) then
+                        else if !linearLimits then
                             incs @ ["Axioms/cos-linear.ax","Axioms/cos.ax"]
-                        else if(!constantLimits) then
+                        else if !constantLimits then
                             incs @ ["Axioms/cos-constant.ax","Axioms/cos.ax"]
                         else
                             incs @ ["Axioms/cos.ax"]
                    else incs
           val incs = if (NameAritySet.member ("cosh",1) fx) then
-                   incs @
-                       ["Axioms/cosh-lower.ax","Axioms/cosh-upper.ax"]
-                   else incs
+                     incs @ ["Axioms/cosh-lower.ax","Axioms/cosh-upper.ax"]
+                     else incs
           val incs = if (NameAritySet.member ("exp",1) fx) then
-                         if(!extended orelse !superExtended)then
-                              incs @ ["Axioms/exp-lower.ax","Axioms/exp-extended.ax","Axioms/exp-general.ax"]
+                         if !extended orelse !superExtended then
+                              incs @ ["Axioms/exp-lower.ax","Axioms/exp-extended.ax",
+                                      "Axioms/exp-general.ax"]
                          else
-                             incs @ ["Axioms/exp-general.ax","Axioms/exp-lower.ax","Axioms/exp-upper.ax"]
+                             incs @ ["Axioms/exp-general.ax","Axioms/exp-lower.ax",
+                                     "Axioms/exp-upper.ax"]
                    else incs
           val incs = if (NameAritySet.member ("ln",1) fx) then
-                         if(!extended orelse !superExtended)then
-                             incs @ ["Axioms/ln-lower.ax","Axioms/ln-extended.ax","Axioms/ln-general.ax"]
+                         if !extended orelse !superExtended then
+                             incs @ ["Axioms/ln-lower.ax","Axioms/ln-extended.ax",
+                                     "Axioms/ln-general.ax"]
                          else
-                             incs @ ["Axioms/ln-general.ax","Axioms/ln-lower.ax","Axioms/ln-upper.ax"]
+                             incs @ ["Axioms/ln-general.ax","Axioms/ln-lower.ax",
+                                     "Axioms/ln-upper.ax"]
                    else incs
           val incs = if (NameAritySet.member ("log",1) fx) then
-                         if(!extended orelse !superExtended)then
-                             incs @ ["Axioms/log.ax","Axioms/ln-lower.ax","Axioms/ln-extended.ax","Axioms/ln-general.ax"]
+                         if !extended orelse !superExtended then
+                             incs @ ["Axioms/log.ax","Axioms/ln-lower.ax",
+                                     "Axioms/ln-extended.ax","Axioms/ln-general.ax"]
                          else
-                             incs @ ["Axioms/log.ax","Axioms/ln-general.ax","Axioms/ln-lower.ax","Axioms/ln-upper.ax"]
+                             incs @ ["Axioms/log.ax","Axioms/ln-general.ax",
+                                     "Axioms/ln-lower.ax","Axioms/ln-upper.ax"]
                    else incs
-          val incs = if (NameAritySet.member ("pi",0) fx) then
-                   incs @
-                       ["Axioms/pi.ax"]
-                   else incs
+          val incs = if (NameAritySet.member ("pi",0) fx) then incs @ ["Axioms/pi.ax"]
+                     else incs
           val incs = if (NameAritySet.member ("pow",2) fx) then
                          if(!extended orelse !superExtended)then
-                             incs @ ["Axioms/pow.ax","Axioms/ln-lower.ax","Axioms/ln-extended.ax","Axioms/ln-general.ax",
+                             incs @ ["Axioms/pow.ax","Axioms/ln-lower.ax",
+                                     "Axioms/ln-extended.ax","Axioms/ln-general.ax",
                                      "Axioms/exp-lower.ax","Axioms/exp-extended.ax"]
                          else
-                             incs @ ["Axioms/pow.ax","Axioms/ln-general.ax","Axioms/ln-lower.ax",
-                                     "Axioms/ln-upper.ax","Axioms/exp-lower.ax","Axioms/exp-upper.ax"]
+                             incs @ ["Axioms/pow.ax","Axioms/ln-general.ax",
+                                     "Axioms/ln-lower.ax","Axioms/ln-upper.ax",
+                                     "Axioms/exp-lower.ax","Axioms/exp-upper.ax"]
                    else incs
           val incs = if (NameAritySet.member ("sin",1) fx) then
-                         if(!extended)then
+                         if !extended then
                                incs @ ["Axioms/sin-extended.ax"]
-                         else if(!superExtended)then
+                         else if !superExtended then
                                incs @ ["Axioms/sin-extended2.ax"]
-                         else if(!linearLimits)then
+                         else if !linearLimits then
                                incs @ ["Axioms/sin-linear.ax","Axioms/sin.ax"]
-                         else if(!constantLimits)then
+                         else if !constantLimits then
                                incs @ ["Axioms/sin-constant.ax","Axioms/sin.ax"]
                          else
                                incs @ ["Axioms/sin.ax"]
@@ -951,34 +921,18 @@ fun getCoveredFunctions includes = coveredFunctions includes (NameAritySet.empty
 fun warnOnMissingIncludes fx includes =
     let
         val (cfx,general) = getCoveredFunctions includes
-        val _ = if not general then print("Warning : Axioms/general.ax file not included\n") else ()
-        fun warn_on_main_function f =
+        val _ = if general then () else warn ("Axioms/general.ax file not included\n")       fun warn_on_main_function f =
                       if (NameAritySet.member f fx) andalso
-                         not (NameAritySet.member f cfx) then
-                      print("Warning : the function " ^ (NameArity.name f)
-                       ^ " has no corresponding axiom file included!\n")
+                         not (NameAritySet.member f cfx)
+                      then warn("function " ^ NameArity.name f
+                                ^ " has no corresponding axiom file included!\n")
                        else ()
-        fun warn_on_dependent_function fd fparent =
-                      if (NameAritySet.member fparent fx) andalso
-                          not (NameAritySet.member fd cfx) then
-                       print("Warning : the function " ^ (NameArity.name fd)
-                       ^ " which function " ^ (NameArity.name fparent)
-                       ^ " depends on, has no corresponding axiom file included!\n")
-                       else ()
-        fun warn_on_main_list [] = ()
-         |  warn_on_main_list (f::rest) =
-            let
-               val _ = warn_on_main_function f
-            in
-               warn_on_main_list rest
-            end
-        fun warn_on_dependent_list [] = ()
-          |  warn_on_dependent_list ((fp,fd)::rest) =
-             let
-                val _ = warn_on_dependent_function fd fp
-             in
-                warn_on_dependent_list rest
-             end
+        fun warn_on_dependent_function (fparent, fd) =
+              if NameAritySet.member fparent fx andalso not (NameAritySet.member fd cfx)
+              then warn ("function " ^ NameArity.name fd ^
+                         ", needed by " ^ NameArity.name fparent ^
+                         ", has no corresponding axiom file included!\n")
+              else ()
         val main_list = [("abs",1),("arccos",1),("arcsin",1),("arctan",1),
                          ("cosh",1),("sinh",1),("tanh",1),("cos",1),("sin",1),
                          ("tan",1),("cbrt",1),("exp",1),("ln",1),("log",1),
@@ -991,7 +945,8 @@ fun warnOnMissingIncludes fx includes =
                               (("pow",2),("ln",1)),
                               (("pow",2),("exp",1))]
     in
-       (warn_on_main_list main_list;warn_on_dependent_list dependent_list)
+       app warn_on_main_function main_list;
+       app warn_on_dependent_function dependent_list
     end;
 
 (* function to warn about function names that are not recognized *)
@@ -1007,26 +962,13 @@ fun warn_on_functions fx =
     let
        val all_functions = NameAritySet.union fx known_functions
        val unknown_functions = NameAritySet.difference all_functions known_functions
-       val unknown_list = NameAritySet.toList unknown_functions
-       (* filter out any functions beginning with sko as these are Skolem ones and assumed known *)
-       fun remove_skos [] l = l
-        |  remove_skos ((name,arity)::rest) l =
-	   let
-	       val l = if(String.isPrefix "sko" name) then l else ((name,arity)::l)
-           in
-               remove_skos rest l
-           end
-       val unknown_list = remove_skos unknown_list []
-       val warning_header = if ((List.length unknown_list) > 1) then
-                          "******** WARNING : Unrecognized Special Functions ********\n"
-                            else
-                           "******** WARNING : Unrecognized Special Function ********\n"
-
-       fun warning_string [] "" = ""
-        | warning_string [] s = warning_header ^ s
-        |  warning_string ((name,_)::rest) s = warning_string rest (name ^ "\n" ^ s)
+       (* filter out any Skolem functions [beginning with sko] *)
+       fun non_sko (name,_) = not (String.isPrefix "sko" name)
+       val unknown_list = List.filter non_sko (NameAritySet.toList unknown_functions)
     in
-       print(warning_string unknown_list "")
+       if null unknown_list then ()
+       else warn ("Unrecognized Special Functions: " ^
+                   String.concatWith ", " (map #1 unknown_list) ^ "\n")
     end;
 
 
@@ -1052,7 +994,7 @@ fun warn_on_functions fx =
 
 
         val problem = case ext of "smt2" => SMTLIB.read filename
-                                | _ => 
+                                | _ =>
 				  (* preprocess to remove comments and redundant brackets *)
                                   let
                                      val filename = SMTLIB.filter_tptp_file filename
@@ -1142,8 +1084,8 @@ fun warn_on_functions fx =
         val _ = printFunctionNames thmList *)
         val fx = getFunctionSet thmList (NameAritySet.empty)
         val generatedIncludes = addIncludes fx
-        val _ = if(!autoInclude) then print("Generated Include List\n") else ()
-        val _ = if(!autoInclude) then writeOutIncludes generatedIncludes else ()
+        val _ = if !autoInclude then print("Generated Include List\n") else ()
+        val _ = if !autoInclude then writeOutIncludes generatedIncludes else ()
         (* ------------------------------------------------------------------ *)
         (* if autoinclude is not set then check includes and warn if any seem *)
         (* to be missing.                                                     *)
