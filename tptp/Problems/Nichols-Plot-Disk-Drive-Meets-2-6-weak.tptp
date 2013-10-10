@@ -36,5 +36,6 @@ include('Axioms/arctan-lower.ax').
 include('Axioms/arctan-upper.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
+include('Axioms/log.ax').
 include('Axioms/pi.ax').
 

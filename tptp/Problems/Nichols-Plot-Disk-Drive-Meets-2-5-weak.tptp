@@ -28,13 +28,11 @@ fof('Nichols_Plot_Disk_Drive_Meets_2_5', conjecture, ! [X] : (X = 9745/512 => (1
 % The denominator goes to zero
 %      when u = +/- 1761.660660 and 0!
 
-
-
-
 include('Axioms/general.ax').
 include('Axioms/arctan-lower.ax').
 include('Axioms/arctan-upper.ax').
 include('Axioms/ln-lower.ax').
 include('Axioms/ln-upper.ax').
+include('Axioms/log.ax').
 include('Axioms/pi.ax').
 
