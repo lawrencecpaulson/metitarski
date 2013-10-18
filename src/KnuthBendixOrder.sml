@@ -35,6 +35,9 @@ type kbo =
 
 val uniformWeight : string -> int = K 1;
 
+(* function to recognize sko variables *)
+fun is_sko s = (String.isPrefix "sko" s);
+
 (*LCP: Metis-RCF requires high weights for some functions.
   No benefits seem to accrue from giving weights to lgen or <=. *)
 val non_uniformWeight_map =
@@ -55,12 +58,23 @@ val non_uniformWeight_map =
     ("sqrt", 2500),
     ("cbrt", 2500),
     ("abs", (*20000 *) 2000),  (*gives markedly better results for slowest abs problems*)
-    ("/", 175)];
+    ("/", 175),
+    ("*",5),
+    ("+",5),
+    ("-",5),
+    ("min",5),
+    ("max",5),
+    ("^",5),
+    (* need to account for top level predicates as well *)
+    ("<=",5),
+    ("lgen",5),
+    ("interval",5)];
 
 fun non_uniformWeight s =
+ (* if is_sko s then 5 else *)
   case StringMap.peek non_uniformWeight_map s of
       SOME n => n
-    | NONE   => 5;
+    | NONE   => ( (* print s; *) (* 5 changed to 5000 for user functions *)5000);
 
 
 (*LCP: Extended KBO has a subterm coefficient function. From
@@ -83,12 +97,25 @@ val subterm_coeff_map =
     ("cosh", 100),
     ("tanh", 100),
     ("sqrt", 100),
-    ("cbrt", 100)];
+    ("cbrt", 100),
+    ("/",1),
+    ("*",1),
+    ("+",1),
+    ("-",1),
+    ("abs",1),
+    ("min",1),
+    ("max",1),
+    ("^",1),
+    (* need to account for top level predicates as well *)
+    ("<=",1),
+    ("lgen",1),
+    ("interval",1)];
 
 fun subterm_coeff s =
+(*  if is_sko s then 1 else *)
   case StringMap.peek subterm_coeff_map s of
       SOME n => n
-    | NONE => 1;
+    | NONE => ((* print s; *)(* 1 changed to 100 for user functions *)100);
 
 (* Default precedence = by arity *)
 
@@ -129,6 +156,7 @@ fun compare {weight,subterm_coeff,precedence} =
 
       fun addWt (Term.Var _, w) = w+1
         | addWt (Term.Rat _, w) = w+1
+        | addWt (Term.Fn (f,[]), w) = w + 5 (* use lower default for constants *)
         | addWt (Term.Fn (f,ts), w) = w + weight f + (subterm_coeff f * foldl addWt 0 ts)
 
       fun wt t = addWt (t,0)
