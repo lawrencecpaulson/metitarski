@@ -752,11 +752,12 @@ local
                  ("cbrt",1), ("cos",1), ("cosh",1), ("exp",1), ("ln",1), ("log",1),
                  ("pow",2), ("sin",1), ("sinh",1), ("sqrt",1), ("tan",1), ("tanh",1)])
           val incs = if add_trans then ["Axioms/trans.ax"] else []
-          val incs = incs @ ["Axioms/general.ax","Axioms/minmax.ax"]
+          val incs = incs @ ["Axioms/general.ax"]
+          val incs = if (NameAritySet.member ("min",2) fx) orelse (NameAritySet.member ("max",2) fx)
+                     then incs @ ["Axioms/minmax.ax"] else incs
           val incs = if (NameAritySet.member ("abs",1) fx) then
-                  incs @
-                       ["Axioms/abs.ax"]
-                  else incs
+                     incs @ ["Axioms/abs.ax"]
+                     else incs
           val incs = if (NameAritySet.member ("arccos",1) fx) then
                          if(!extended orelse !superExtended)then
                             incs @ ["Axioms/arccos.ax","Axioms/arcsin-lower.ax","Axioms/arcsin-upper.ax",
@@ -881,32 +882,35 @@ local
 (* NB it is important to check for acos before cos and so on *)
 (* 2nd May 2013 the include files asin, acos and atan are changed to *)
 (* arcsin, arccos and arctan to match the functions that they contain *)
+(* 22nd October 2013 changed to return a list of functions as *)
+(* minmax.ax has two different functions in one axiom file    *)
 fun includeToFn inc =
-    if(String.isSubstring "pi" inc)then SOME ("pi",0) else
-    if(String.isSubstring "abs" inc)then SOME ("abs",1) else
-    if(String.isSubstring "arccos" inc)then SOME ("arccos",1) else
-    if(String.isSubstring "arcsin" inc)then SOME ("arcsin",1) else
-    if(String.isSubstring "arctan" inc)then SOME ("arctan",1) else
-    if(String.isSubstring "cosh" inc)then SOME ("cosh",1) else
-    if(String.isSubstring "sinh" inc)then SOME ("sinh",1) else
-    if(String.isSubstring "tanh" inc)then SOME ("tanh",1) else
-    if(String.isSubstring "cos" inc)then SOME ("cos",1) else
-    if(String.isSubstring "sin" inc)then SOME ("sin",1) else
-    if(String.isSubstring "tan" inc)then SOME ("tan",1) else
-    if(String.isSubstring "cbrt" inc)then SOME ("cbrt",1) else
-    if(String.isSubstring "exp" inc)then SOME ("exp",1) else
-    if(String.isSubstring "ln" inc)then SOME ("ln",1) else
-    if(String.isSubstring "log" inc)then SOME ("log",1) else
-    if(String.isSubstring "pow" inc)then SOME ("pow",2) else
-    if(String.isSubstring "sqrt" inc)then SOME ("sqrt",1) else
+    if(String.isSubstring "pi" inc)then SOME [("pi",0)] else
+    if(String.isSubstring "abs" inc)then SOME [("abs",1)] else
+    if(String.isSubstring "arccos" inc)then SOME [("arccos",1)] else
+    if(String.isSubstring "arcsin" inc)then SOME [("arcsin",1)] else
+    if(String.isSubstring "arctan" inc)then SOME [("arctan",1)] else
+    if(String.isSubstring "cosh" inc)then SOME [("cosh",1)] else
+    if(String.isSubstring "sinh" inc)then SOME [("sinh",1)] else
+    if(String.isSubstring "tanh" inc)then SOME [("tanh",1)] else
+    if(String.isSubstring "cos" inc)then SOME [("cos",1)] else
+    if(String.isSubstring "sin" inc)then SOME [("sin",1)] else
+    if(String.isSubstring "tan" inc)then SOME [("tan",1)] else
+    if(String.isSubstring "cbrt" inc)then SOME [("cbrt",1)] else
+    if(String.isSubstring "exp" inc)then SOME [("exp",1)] else
+    if(String.isSubstring "ln" inc)then SOME [("ln",1)] else
+    if(String.isSubstring "log" inc)then SOME [("log",1)] else
+    if(String.isSubstring "pow" inc)then SOME [("pow",2)] else
+    if(String.isSubstring "sqrt" inc)then SOME [("sqrt",1)] else
+    if(String.isSubstring "minmax" inc)then SOME [("min",2),("max",2)] else
     ((*print ("No function found in inc : " ^ inc ^ "\n");*)NONE);
 
 fun coveredFunctions [] cfx general = (cfx,general)
  |  coveredFunctions (inc::includes) cfx general =
     let
-        val fn_option = includeToFn inc
+        val fn_list_option = includeToFn inc
         val general = if general then general else String.isSubstring "general" inc
-        val cfx = case fn_option of SOME f => (NameAritySet.add cfx f)
+        val cfx = case fn_list_option of SOME f => (NameAritySet.addList cfx f)
                                  |  NONE => cfx
     in
         coveredFunctions includes cfx general
@@ -936,7 +940,7 @@ fun warnOnMissingIncludes fx includes =
         val main_list = [("abs",1),("arccos",1),("arcsin",1),("arctan",1),
                          ("cosh",1),("sinh",1),("tanh",1),("cos",1),("sin",1),
                          ("tan",1),("cbrt",1),("exp",1),("ln",1),("log",1),
-                         ("pow",2),("sqrt",1),("pi",0)]
+                         ("pow",2),("sqrt",1),("pi",0),("min",2),("max",2)]
         val dependent_list = [(("arccos",1),("arcsin",1)),
                               (("arccos",1),("pi",0)),
                               (("arccos",1),("sqrt",1)),
@@ -955,7 +959,7 @@ val known_list = [("abs",1),("arccos",1),("arcsin",1),("arctan",1),
                          ("cosh",1),("sinh",1),("tanh",1),("cos",1),("sin",1),
                          ("tan",1),("cbrt",1),("exp",1),("ln",1),("log",1),
                          ("pow",2),("sqrt",1),("pi",0),("+",2),("-",2),("-",1),
-                         ("*",2),("^",2),("/",2)];
+                         ("*",2),("^",2),("/",2),("min",2),("max",2)];
 val known_functions = NameAritySet.fromList known_list;
 
 fun warn_on_functions fx =
