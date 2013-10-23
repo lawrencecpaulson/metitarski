@@ -35,7 +35,7 @@ my $current_date = localtime;
 my ($sec,$min,$hour,$mday,$mon,$year) = localtime;
 my $yyyymmdd = sprintf "%4d-%02d-%02d", $year+1900, $mon+1, $mday;
 
-my $switches = "--verbose 0 $options --time $timelim";
+my $switches = "--verbose 0 $options";
 $proofs = 1 if ($options =~ /--tstp/);           #an implicit request for proofs
 $switches .= $proofs ? " --show proof" : "";
 
@@ -88,7 +88,7 @@ sub clean_up {
 }
 
 ## Limiting processor time (although MetiTarski has a time-limit option)
-my $limitcmd = "ulimit -S -t $timelim;";
+my $limitcmd = "gtimeout $timelim" . "s ";
 
 ##RUNNING THE PROOFS (IN PARALLEL)
 

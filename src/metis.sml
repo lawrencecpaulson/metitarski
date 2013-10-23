@@ -1410,17 +1410,17 @@ in
   (* appears to be more stable.                                                              *)
 
   fun monitor_cpu secs =
-    let val t = Time.fromSeconds secs and tw = Time.fromSeconds (2*secs)
+    let val t = Time.fromMilliseconds secs and tw = Time.fromMilliseconds (2*secs)
 	fun poll (cpuT,realT) =
 	  let val {usr, sys} = Timer.checkCPUTimer cpuT
 	      and wall       = Timer.checkRealTimer realT
               val RCFcpu_option = getRCFTime ()
-              val _ = if (!traceLevel = 1) andalso (usr > Time.fromSeconds (!next_metis_symbol_due)) then
+              val _ = if (!traceLevel = 1) andalso (usr > Time.fromMilliseconds (!next_metis_symbol_due)) then
                                (print(metis_symbol);next_metis_symbol_due :=
                                (!next_metis_symbol_due + metis_display_time_step))
                        else ()
               val _ = case RCFcpu_option of SOME RCFcpu =>
-                              if (!traceLevel = 1) andalso (RCFcpu > Time.fromSeconds (!next_RCF_symbol_due)) then
+                              if (!traceLevel = 1) andalso (RCFcpu > Time.fromMilliseconds (!next_RCF_symbol_due)) then
                                              (print(RCF_symbol);next_RCF_symbol_due :=
                                              (!next_RCF_symbol_due + RCF_display_time_step))
                               else ()
@@ -1432,14 +1432,14 @@ in
 	    if wall > tw orelse usr > t  orelse RCF_time_limit_exceeded (*or, usr+sys to include system kernel time*)
 	    then (if(!traceLevel = 1)then print("\n") else ();display_status (!filename_p) Tptp.TimeoutStatus;
 		  fail_cleanly "Processor time limit exceeded.\n")
-	    else sleeping (cpuT, realT, Time.fromSeconds 5)
+	    else sleeping (cpuT, realT, Time.fromMilliseconds 5)
 	  end
 	and sleeping (cpuT,realT,w) = (OS.Process.sleep w; poll (cpuT,realT))
     in
        (*The initial sleep is for the full t seconds, further ones are one second part.*)
        (* Thread.Thread.fork(fn () => sleeping(Timer.startCPUTimer(), Timer.startRealTimer(), t), []) *)
        (* Version to wake up after 5 secs to allow dots to be put out on the screen *)
-        Thread.Thread.fork(fn () => sleeping(Timer.startCPUTimer(),Timer.startRealTimer(),Time.fromSeconds 5),[])
+        Thread.Thread.fork(fn () => sleeping(Timer.startCPUTimer(),Timer.startRealTimer(),Time.fromMilliseconds 5),[])
     end;
 
 end;
