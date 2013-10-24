@@ -922,10 +922,10 @@ fun getCoveredFunctions includes = coveredFunctions includes (NameAritySet.empty
 (* some functions are expressed in terms of others so axiom *)
 (* files are required for dependent functions as well as    *)
 (* explicitly included ones.                                *)
-fun warnOnMissingIncludes fx includes =
+fun warnOnMissingIncludes fx includes filename =
     let
         val (cfx,general) = getCoveredFunctions includes
-        val _ = if general then () else warn ("Axioms/general.ax file not included")
+        val _ = if general then () else warn ("Axioms/general.ax not included in file "^filename^"; ")
         fun warn_on_main_function (f,flist) =
                       if (NameAritySet.member f fx) andalso
                          not (NameAritySet.member f cfx)
@@ -948,7 +948,7 @@ fun warnOnMissingIncludes fx includes =
                               (("pow",2),("exp",1))]
         val flist = foldl warn_on_main_function [] main_list
         val flist = foldl warn_on_dependent_function flist dependent_list
-        fun flist_to_string [] s = s
+        fun flist_to_string [] s = s^" in file "^filename^"."
          |  flist_to_string (f::fs) "" =  flist_to_string fs f
          |  flist_to_string (f::fs) s = flist_to_string fs (s ^ "," ^ f)
     in
@@ -965,7 +965,7 @@ val known_list = [("abs",1),("arccos",1),("arcsin",1),("arctan",1),
                          ("*",2),("^",2),("/",2),("min",2),("max",2)];
 val known_functions = NameAritySet.fromList known_list;
 
-fun warn_on_functions fx =
+fun warn_on_functions fx filename =
     let
        val all_functions = NameAritySet.union fx known_functions
        val unknown_functions = NameAritySet.difference all_functions known_functions
@@ -975,7 +975,7 @@ fun warn_on_functions fx =
     in
        if null unknown_list then ()
        else warn ("Unrecognized Special Functions: " ^
-                   String.concatWith ", " (map #1 unknown_list) ^ "\n")
+                   String.concatWith ", " (map #1 unknown_list) ^ "in file "^filename)
     end;
 
 
@@ -1097,7 +1097,7 @@ fun warn_on_functions fx =
         (* if autoinclude is not set then check includes and warn if any seem *)
         (* to be missing.                                                     *)
         (* ------------------------------------------------------------------ *)
-         val _ = if not (!autoInclude) then warnOnMissingIncludes fx includes else ()
+         val _ = if not (!autoInclude) then warnOnMissingIncludes fx includes filename else ()
         (* ---------------------------------------------------------------------- *)
         (* If autoInclude is set then add the generated includes to the existing  *)
         (* list of includes. This may lead to duplication but this doesn't matter *)
@@ -1111,7 +1111,7 @@ fun warn_on_functions fx =
         (* Issue warnings for unknown functions to try and catch errors such as *)
         (* using atan instead of arctan.                                        *)
         (* -------------------------------------------------------------------- *)
-        val _ = warn_on_functions fx
+        val _ = warn_on_functions fx filename
         (* -------------------------------------------------------------------- *)
       in
         if null includes then problem
