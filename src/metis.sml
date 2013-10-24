@@ -925,18 +925,16 @@ fun getCoveredFunctions includes = coveredFunctions includes (NameAritySet.empty
 fun warnOnMissingIncludes fx includes =
     let
         val (cfx,general) = getCoveredFunctions includes
-        val _ = if general then () else warn ("Axioms/general.ax file not included\n")       fun warn_on_main_function f =
+        val _ = if general then () else warn ("Axioms/general.ax file not included\n")
+        fun warn_on_main_function f flist =
                       if (NameAritySet.member f fx) andalso
                          not (NameAritySet.member f cfx)
-                      then warn("function " ^ NameArity.name f
-                                ^ " has no corresponding axiom file included!\n")
-                       else ()
-        fun warn_on_dependent_function (fparent, fd) =
+                      then ((NameArity.name f)::flist)
+                      else flist
+        fun warn_on_dependent_function (fparent, fd) dflist =
               if NameAritySet.member fparent fx andalso not (NameAritySet.member fd cfx)
-              then warn ("function " ^ NameArity.name fd ^
-                         ", needed by " ^ NameArity.name fparent ^
-                         ", has no corresponding axiom file included!\n")
-              else ()
+              then (((NameArity.name fd)^ " needed by " ^ NameArity.name fparent)::dflist)
+              else dflist
         val main_list = [("abs",1),("arccos",1),("arcsin",1),("arctan",1),
                          ("cosh",1),("sinh",1),("tanh",1),("cos",1),("sin",1),
                          ("tan",1),("cbrt",1),("exp",1),("ln",1),("log",1),
@@ -948,9 +946,14 @@ fun warnOnMissingIncludes fx includes =
                               (("log",1),("ln",1)),
                               (("pow",2),("ln",1)),
                               (("pow",2),("exp",1))]
+        val flist = foldl warn_on_main_function [] main_list
+        val flist = foldl warn_on_dependent_function flist dependent_list
+        fun flist_to_string [] s = s^"\n"
+         |  flist_to_string (f::fs) "" =  flist_to_string fs f
+         |  flist_to_string (f::fs) s = flist_to_string fs (s ^ "," ^ f)
     in
-       app warn_on_main_function main_list;
-       app warn_on_dependent_function dependent_list
+       if null flist then ()
+       else warn("Warning, no include files found for : "^(flist_to_string flist ""))
     end;
 
 (* function to warn about function names that are not recognized *)
