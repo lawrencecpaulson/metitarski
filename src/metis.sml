@@ -925,13 +925,13 @@ fun getCoveredFunctions includes = coveredFunctions includes (NameAritySet.empty
 fun warnOnMissingIncludes fx includes =
     let
         val (cfx,general) = getCoveredFunctions includes
-        val _ = if general then () else warn ("Axioms/general.ax file not included\n")
-        fun warn_on_main_function f flist =
+        val _ = if general then () else warn ("Axioms/general.ax file not included")
+        fun warn_on_main_function (f,flist) =
                       if (NameAritySet.member f fx) andalso
                          not (NameAritySet.member f cfx)
                       then ((NameArity.name f)::flist)
                       else flist
-        fun warn_on_dependent_function (fparent, fd) dflist =
+        fun warn_on_dependent_function ((fparent, fd),dflist) =
               if NameAritySet.member fparent fx andalso not (NameAritySet.member fd cfx)
               then (((NameArity.name fd)^ " needed by " ^ NameArity.name fparent)::dflist)
               else dflist
@@ -948,12 +948,12 @@ fun warnOnMissingIncludes fx includes =
                               (("pow",2),("exp",1))]
         val flist = foldl warn_on_main_function [] main_list
         val flist = foldl warn_on_dependent_function flist dependent_list
-        fun flist_to_string [] s = s^"\n"
+        fun flist_to_string [] s = s
          |  flist_to_string (f::fs) "" =  flist_to_string fs f
          |  flist_to_string (f::fs) s = flist_to_string fs (s ^ "," ^ f)
     in
        if null flist then ()
-       else warn("Warning, no include files found for : "^(flist_to_string flist ""))
+       else warn("no include files found for : "^(flist_to_string flist ""))
     end;
 
 (* function to warn about function names that are not recognized *)
