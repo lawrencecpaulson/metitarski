@@ -11,6 +11,6 @@
  
 % Proof for all S >= 0.45 (replacing the sine and cosine functions by variables)
 
-fof('Rob_Arthan_problem_2M', conjecture, ! [S,COSS,SINS] : ((0.45 <= S & SINS^2 + COSS^2 = 1) => (1+2*S+S^2+SINS/2) * ((1+S)*(2-SINS/2)+4+4*S+2*COSS/2) - (2*(1+S))*(2+2*S+COSS/2)^2 < 0)).
+fof(Rob_Arthan_problem_2M, conjecture, ! [S,COSS,SINS] : ((0.45 <= S & SINS^2 + COSS^2 = 1) => (1+2*S+S^2+SINS/2) * ((1+S)*(2-SINS/2)+4+4*S+2*COSS/2) - (2*(1+S))*(2+2*S+COSS/2)^2 < 0)).
 
 include('Axioms/general.ax').

@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- Analysis of an Inverted Pendulum that Meets its Requirements
 
-fof('Nichols_Plot_Inverted_Pendulum_Meets_1_4',conjecture, ! [X] : (X : (=157/128, 129/32=) => arctan((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) : (= -5e-4, pi/4 + 2e-4 =))).
+fof(Nichols_Plot_Inverted_Pendulum_Meets_1_4,conjecture, ! [X] : (X : (=157/128, 129/32=) => arctan((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) : (= -5e-4, pi/4 + 2e-4 =))).
 
 % This problem contains an error. The quantity above is supposed to lie between 0 and pi/4.
 % Maple shows it exceeds its lower bound by -4.18e-4 and its upper bound by 1.5e-4.

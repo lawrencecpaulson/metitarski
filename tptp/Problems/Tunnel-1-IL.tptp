@@ -19,7 +19,7 @@
 
 % This unsafety constraint should be provable for our model:  V<0 | V>0.90 | I<0 | I>0.08 over all modes.
 
-fof('Tunnel', conjecture, ! [X] : (0 <= X => 0.006 + 0.0012*exp(-2.57e8*X) + 0.00086*exp(-5.48e7*X) < 0.03 )).
+fof(Tunnel, conjecture, ! [X] : (0 <= X => 0.006 + 0.0012*exp(-2.57e8*X) + 0.00086*exp(-5.48e7*X) < 0.03 )).
 
 include('Axioms/general.ax').
 include('Axioms/exp-upper.ax').

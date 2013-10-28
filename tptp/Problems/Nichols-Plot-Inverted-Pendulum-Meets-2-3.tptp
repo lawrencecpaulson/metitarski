@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- Analysis of an Inverted Pendulum that Meets its Requirements
 
-fof('Nichols_Plot_Inverted_Pendulum_Meets_2_3', conjecture,
+fof(Nichols_Plot_Inverted_Pendulum_Meets_2_3, conjecture,
   ! [X] : ((0 <= X & X <= 0.198) => arctan((22*X^5 + 650*X^3 - 1029*X)/(81*X^4+2495*X^2-98)) <= 3*pi/4)).
 
 % Source 1: Applications of Real Number Theorem Proving in PVS

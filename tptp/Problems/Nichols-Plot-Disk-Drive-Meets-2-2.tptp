@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- Analysis of a Disk Drive Reader that Meets its Requirements
 
-fof('Nichols_Plot_Disk_Drive_Meets_2_2', conjecture,
+fof(Nichols_Plot_Disk_Drive_Meets_2_2, conjecture,
  ! [X] : (X : (=63357/512, 1761.6=) =>
           0 <= arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000)) ) )).
 

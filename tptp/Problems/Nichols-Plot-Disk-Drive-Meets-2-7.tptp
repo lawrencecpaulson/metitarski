@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- Analysis of a Disk Drive Reader that Meets its Requirements
 
-fof('Nichols_Plot_Disk_Drive_Meets_2_7', conjecture, ! [X] : (X = 9745/512 => (20/ln(10) * ln((28 * 130e10) / sqrt(9*X^10 + 3.09e8*X^8 + 1.03e16*X^6 + 10^22*X^4 + 4e24*X^2)) < ((12/pi)*(-pi - arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000)))) + 6)) ) ).
+fof(Nichols_Plot_Disk_Drive_Meets_2_7, conjecture, ! [X] : (X = 9745/512 => (20/ln(10) * ln((28 * 130e10) / sqrt(9*X^10 + 3.09e8*X^8 + 1.03e16*X^6 + 10^22*X^4 + 4e24*X^2)) < ((12/pi)*(-pi - arctan((1/1140)*(-130660000*X^2+3*X^4+2000000000000)/(X*(29*X^2-90000000)))) + 6)) ) ).
 
 % Simmilar to Nichols-Plot-Disk-Drive-Meets-2-5.
 

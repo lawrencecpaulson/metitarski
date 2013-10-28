@@ -7,7 +7,7 @@
 %--------------------------------------------------------------------------
 %---- Analysis of an Inverted Pendulum that Fails its Requirements
 
-fof('Nichols_Plot_Inverted_Pendulum_Fails_2_2', conjecture,
+fof(Nichols_Plot_Inverted_Pendulum_Fails_2_2, conjecture,
   ! [X] : ((0.21 <= X & X <= 231/512) => arctan((105247*X^3+3890*X^5-169932*X)/(14325*X^4+406627*X^2-16660)) <= -pi/4)).
 
 % The denominator goes to zero when u = +/- 0.202... (and two imaginary roots).

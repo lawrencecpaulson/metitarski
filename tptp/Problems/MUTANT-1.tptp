@@ -5,9 +5,9 @@
 % Source   :
 % Comments :
 %--------------------------------------------------------------------------
-fof('MUTANT', conjecture, ! [X] : (0 <= X => 17500*exp(-0.000278*X) < 27488)).
+fof(MUTANT, conjecture, ! [X] : (0 <= X => 17500*exp(-0.000278*X) < 27488)).
 
-% Source: 
+% Source:
 %   Benchmarks for Safety Verification of Hybrid Systems
 %   Stefan Ratschan and Zhikun She, http://hsolver.sourceforge.net/benchmarks/
 

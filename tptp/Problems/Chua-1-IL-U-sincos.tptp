@@ -8,7 +8,7 @@
 %Chua Circuit -- Example from W Denman et al., 
 %  Formal Verification of Analog Designs using MetiTarski. FMCAD (2009), 93–100.
 
-fof('Chua', conjecture, ! [X] : ((0 <= X & X <= 289) => 1.51 - 0.023*exp(-0.019*X) - 2.35*exp(0.00024*X)*cos(0.019*X) - 0.42*exp(0.00024*X)*sin(0.019*X) < 5)).
+fof(Chua, conjecture, ! [X] : ((0 <= X & X <= 289) => 1.51 - 0.023*exp(-0.019*X) - 2.35*exp(0.00024*X)*cos(0.019*X) - 0.42*exp(0.00024*X)*sin(0.019*X) < 5)).
 
 include('Axioms/general.ax').
 include('Axioms/exp-upper.ax').
