@@ -5,7 +5,7 @@
 % Source   :
 % Comments :
 %--------------------------------------------------------------------------
-fof(MUTANT_3_h, conjecture, ! [X] : ((0 <= X & X <= 10) => -2650*exp(-0.278 + 10^(-3)*X) + 0.152e-5*exp(-0.515e-2*X)*(5.02e9*cosh(0.512e-2*X) + 2.4e10*sinh(0.512e-2*X)) < 25000)).
+fof(MUTANT_3_h, conjecture, ! [X] : ((0 <= X & X <= 10) => -2650*exp(-0.278 + 10^-3*X) + 0.152e-5*exp(-0.515e-2*X)*(5.02e9*cosh(0.512e-2*X) + 2.4e10*sinh(0.512e-2*X)) < 25000)).
 
 % Source:
 %   Benchmarks for Safety Verification of Hybrid Systems
