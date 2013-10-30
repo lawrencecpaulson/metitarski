@@ -975,7 +975,7 @@ fun warn_on_functions fx filename =
     in
        if null unknown_list then ()
        else warn ("Unrecognized Special Functions: " ^
-                   String.concatWith ", " (map #1 unknown_list) ^ "in file "^filename)
+                   String.concatWith ", " (map #1 unknown_list) ^ " in file "^filename)
     end;
 
 
