@@ -74,7 +74,7 @@ fun non_uniformWeight s =
  (* if is_sko s then 5 else *)
   case StringMap.peek non_uniformWeight_map s of
       SOME n => n
-    | NONE   => ( (* print s; *) (* 5 changed to 5000 for user functions *)5000);
+    | NONE   => 5;
 
 
 (*LCP: Extended KBO has a subterm coefficient function. From
@@ -115,7 +115,7 @@ fun subterm_coeff s =
 (*  if is_sko s then 1 else *)
   case StringMap.peek subterm_coeff_map s of
       SOME n => n
-    | NONE => ((* print s; *)(* 1 changed to 100 for user functions *)100);
+    | NONE => ((* print s; *)(* 1 changed to 100 then 1000 for user functions *)1000);
 
 (* Default precedence = by arity *)
 

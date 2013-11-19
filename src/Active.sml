@@ -1525,35 +1525,12 @@ end
 fun factorOnly active cl =
       if Clause.isContradiction cl then (active,[cl]) else factor active [cl];
 
-
-(* The following should only be called for clauses that don't simplify. *)
-(*
-fun addAndFactor active cl =
-  let
-    val cls = check_for_splits cl []
-  in
-    if not (null cls) then
-        (active, List.mapPartial (total Clause.arith) cls)
-    else
-        let
-             val active = addClause active cl
-             val cl = Clause.freshVars cl
-             val cls = deduce active cl
-             val (active,cls) = factor active cls
-        in
-              (active, List.mapPartial (total Clause.arith) cls)
-        end
-  end
-*)
-
 fun addAndFactor active cl =
    let
-      val cl' = Clause.arith cl handle Error _ => cl
       val active = addClause active cl
       val cls = deduce active (Clause.freshVars cl)
       val (active,cls) = factor active cls
       val cls =  List.mapPartial (total Clause.arith) cls
-      val cls = if (Clause.equalThms cl' cl) then cls else (cl'::cls)
    in
        (active,cls)
    end
