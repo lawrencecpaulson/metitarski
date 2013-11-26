@@ -16,7 +16,8 @@ include('Axioms/ln-lower.ax').
 %include('Axioms/ln-upper.ax').
 % This problem is identical to exp-log-nest.tptp, only with fewer axioms.
 
-% 2011-10-25: omitting this axiom makes the proof much faster
+% 2011-10-25: omitting this axiom makes the proof much faster (1 sec)
+% 2013-11-26: If this axiom is included, the theorem is not proved in 600 seconds.
 cnf(log_upper_bound_cf3, axiom,
     (X <= 0 | ~ lgen(R, 1/2 * (X + 5) * (X - 1) / (2 * X + 1), Y) |
      lgen(R, ln(X), Y))).
