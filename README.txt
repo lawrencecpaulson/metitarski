@@ -126,8 +126,9 @@ Basic options:
 
 -p or --show proof
       A proof (if found) will be produced on the standard output.
---time <integer>
-      limits the processor time used in the proof attempt (default 600 seconds)
+--time <float>
+      limits the processor time used in the proof attempt (default 600 seconds);
+      decimals are allowed, e.g., 0.1 for 100 milliseconds
 --autoInclude, --autoIncludeExtended, --autoIncludeSuperExtended
       includes axiom files automatically
       (with extended or extra extended accuracy, respectively)
