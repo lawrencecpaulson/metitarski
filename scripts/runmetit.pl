@@ -26,10 +26,10 @@ my $decimals=1;   #number of decimal places for runtimes
 my $maxthreads = 2;
 my $options = "";
 my ($metitpath,$suffix, $tptp, $oldtmpfile);
-GetOptions ('time=i' => \$timelim, 'threads=i' => \$maxthreads, 'decimals=i' => \$decimals, 'tptp=s' => \$tptp,
+GetOptions ('time=f' => \$timelim, 'threads=i' => \$maxthreads, 'decimals=i' => \$decimals, 'tptp=s' => \$tptp,
             'options=s' => \$options, 'oldtmpfile=s' => \$oldtmpfile, 'stdout' => \$stdout,
             'proofs' => \$proofs, 'suffix=s' => \$suffix, 'metitpath=s' => \$metitpath)
-  or die "usage: [--time=i] [--threads=i] [--decimals=i] [--tptp=s] [--options=s] [--oldtmpfile=s] [--stdout] [--proofs] [--suffix=s] [--metitpath=s] <files>\n";
+  or die "usage: [--time=f] [--threads=i] [--decimals=i] [--tptp=s] [--options=s] [--oldtmpfile=s] [--stdout] [--proofs] [--suffix=s] [--metitpath=s] <files>\n";
 
 my $current_date = localtime;
 my ($sec,$min,$hour,$mday,$mon,$year) = localtime;
@@ -88,7 +88,8 @@ sub clean_up {
 }
 
 ## Limiting processor time (although MetiTarski has a time-limit option)
-my $limitcmd = "ulimit -S -t $timelim;";
+my $inttimelim = int($timelim + 1.5);
+my $limitcmd = "ulimit -S -t $inttimelim;";
 
 ##RUNNING THE PROOFS (IN PARALLEL)
 
