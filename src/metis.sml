@@ -37,7 +37,7 @@ val TEST = ref false;
 
 val TPTP : string option ref = ref NONE;
 
-val cpu_limit = ref 600;
+val cpu_limit = ref 600000;
 
 (* Display a "." for Metis every 10 cpu secs and a "+" for RCF every 10 cpu secs
    This happens only with --verbose 1, that is, when !traceLevel=1. *)
@@ -45,6 +45,7 @@ val metis_symbol = ".";
 val RCF_symbol = "+";
 val metis_display_time_step = 10;
 val RCF_display_time_step = 10;
+val display_time_in_millisecs = 10000; (* used to determine if display is to be used at all *)
 val next_metis_symbol_due = ref metis_display_time_step;
 val next_RCF_symbol_due = ref RCF_display_time_step;
 
@@ -268,9 +269,9 @@ in
      {switches = ["-p"], arguments = [],
       description = "show proof",
       processor = beginOpt endOpt (fn _ => show "proof")},
-     {switches = ["--time"], arguments = ["positive integer"],
+     {switches = ["--time"], arguments = ["positive real number"],
       description = "processor time limit (in seconds)",
-      processor = intOpt (SOME 0, NONE) endOpt (fn k => cpu_limit := k)},
+      processor = realOpt (SOME 0.0, NONE) endOpt (fn k => cpu_limit := Real.toInt IEEEReal.TO_NEAREST (1000.0*k))},
 
      {switches = ["--RCFtime"], arguments = ["positive integer"],
       description = "RCF decision time limit (in milliseconds) (Mathematica and Z3 only)",
@@ -1412,8 +1413,24 @@ in
   (* (not immediately but after running for some time) while increasing it to 5 or 10 secs   *)
   (* appears to be more stable.                                                              *)
 
-  fun monitor_cpu secs =
-    let val t = Time.fromSeconds secs and tw = Time.fromSeconds (2*secs)
+  fun monitor_cpu millisecs =
+    if millisecs < display_time_in_millisecs then (* for short runs remove the overhead of calling ps etc and use wall time *)
+	let val tw = Time.fromMilliseconds millisecs
+            fun poll (realT) =
+                let val wall = Timer.checkRealTimer realT
+                in
+                   if wall > tw then
+                     (display_status (!filename_p) Tptp.TimeoutStatus;
+                      fail_cleanly "Wall time limit exceeded.\n")
+                   else
+                      sleeping (realT, Time.fromMicroseconds 1)
+                end
+                and sleeping (realT,w) = (OS.Process.sleep w; poll (realT))
+        in
+            Thread.Thread.fork(fn () => sleeping(Timer.startRealTimer(),Time.fromMicroseconds 1),[])
+        end
+    else (* for times greater than 10 secs use cpu time and also ps to keep track of RCF time *)
+      let val t = Time.fromMilliseconds millisecs and tw = Time.fromSeconds (2*millisecs)
 	fun poll (cpuT,realT) =
 	  let val {usr, sys} = Timer.checkCPUTimer cpuT
 	      and wall       = Timer.checkRealTimer realT
@@ -1438,12 +1455,10 @@ in
 	    else sleeping (cpuT, realT, Time.fromSeconds 5)
 	  end
 	and sleeping (cpuT,realT,w) = (OS.Process.sleep w; poll (cpuT,realT))
-    in
-       (*The initial sleep is for the full t seconds, further ones are one second part.*)
-       (* Thread.Thread.fork(fn () => sleeping(Timer.startCPUTimer(), Timer.startRealTimer(), t), []) *)
+     in
        (* Version to wake up after 5 secs to allow dots to be put out on the screen *)
         Thread.Thread.fork(fn () => sleeping(Timer.startCPUTimer(),Timer.startRealTimer(),Time.fromSeconds 5),[])
-    end;
+     end;
 
 end;
 
