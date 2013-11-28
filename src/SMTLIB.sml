@@ -1021,6 +1021,14 @@ fun readTokensFromCharList [] token_list = token_list
    (* default values, e.g. name = empty, role = ConjectureRole, source = NoFormulaSource *)
    (* and so on.                                                                         *)
    (* ---------------------------------------------------------------------------------- *)
+
+   (* NB SMT format does not allow for formula names. Formulas therefore need to be given *)
+   (* an arbitrary name. Initially this was just the empty string but this then upsets    *)
+   (* the code that writes out the proof so instead an incremented value is used.         *)
+   val formula_name_count = ref 0;
+   fun formula_name () = (formula_name_count := (1 + !formula_name_count);"SMT_formula_"^(Int.toString (!formula_name_count)));
+
+
     fun read file_name =
         let
            val token_list = readTokens file_name
@@ -1041,7 +1049,7 @@ fun readTokensFromCharList [] token_list = token_list
                         in
                           (isConjecture,f,conjectureFound)
                         end
-                  val name = Tptp.FormulaName("")
+                  val name = Tptp.FormulaName(formula_name())
                   val role = if(isConjecture) then Tptp.ConjectureRole
                                               else Tptp.AxiomRole
                   val body = Tptp.FofFormulaBody(f)
