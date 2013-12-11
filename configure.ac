@@ -3,6 +3,12 @@ AM_INIT_AUTOMAKE
 # the following is commented out because Centos 6.4 is only on version 2.63
 # AC_PREREQ(2.65)
 
+# check if LDFLAGS exists, if not then set it to
+# LDFLAGS='-L/usr/local/lib'
+if test -z "$LDFLAGS"
+then LDFLAGS='-L/usr/local/lib'
+fi
+
 AC_PROG_CXX
 AC_PROG_CC
 AC_PROG_MAKE_SET
