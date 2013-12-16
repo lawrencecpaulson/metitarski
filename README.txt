@@ -41,15 +41,19 @@ for problems involving three or four variables.
 BUILDING METITARSKI
 
 To build MetiTarski, first install Poly/ML version 5.5 (released September 2012) or later.
+Building Poly/ML using GMP (from https://gmplib.org) improves performance, but is not
+required. To do this, first install GMP and then build Poly/ML including the line
+	./configure --with-gmp=yes
+You may need to set the variables LDFLAGS, CFLAGS and CXXFLAGS to locate gmp.
 
-To compile and install MetiTarski in its default location of /usr/local/bin enter the
+To compile and install MetiTarski in its default location of /usr/local/bin, enter the
 following three commands:
 
 ./configure
 make
 sudo make install
 
-To install MetiTarski in a different directory use the --prefix option with the configure
+To install MetiTarski in a different directory, use the --prefix option with the configure
 command, for example to install it in a bin subdirectory of your home directory use
 
 ./configure --prefix=$HOME
