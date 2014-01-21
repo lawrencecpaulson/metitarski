@@ -30,6 +30,12 @@ val model_history_float = ref [] : (string * real) list list ref;
 
 val use_model_history = ref true;
 
+(* Code to determine version of Z3 as there is a parameter name change *)
+(* between versions 4.3.1 and 4.3.2 !! - this affects the strings that *)
+(* MetiTarski must send to request models.                             *)
+val z3_4_3_2_or_newer = ref true;
+
+
 (* ------------------------------------------------------------------------- *)
 (* Printing of RCF formulas in SMT-Lib 2.0 format.                           *)
 (* ------------------------------------------------------------------------- *)
@@ -181,6 +187,10 @@ fun smt_writeln (s) =
 (* Z3 config string for creating models *)
 
 val z3_produce_models_str =
+    if (!z3_4_3_2_or_newer) then
+    "(set-option :produce-models true)(set-option :pp.decimal true)"
+    ^ "(set-option :pp.decimal-precision 20)"
+    else
     "(set-option :produce-models true)(set-option :pp-decimal true)"
     ^ "(set-option :pp-decimal-precision 20)";
 
