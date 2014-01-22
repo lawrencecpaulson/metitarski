@@ -35,6 +35,40 @@ val use_model_history = ref true;
 (* MetiTarski must send to request models.                             *)
 val z3_4_3_2_or_newer = ref true;
 
+fun z3_version_str () =
+    let
+	val temp_file_name = OS.FileSys.tmpName ()
+	val command_str = "$Z3_NONLIN -version >> " ^ temp_file_name ^ "\n"
+	val _ = OS.Process.system command_str
+        val in_strm = TextIO.openIn temp_file_name
+        val s_o = TextIO.inputLine in_strm
+        val _ = TextIO.closeIn in_strm
+        val _ = OS.FileSys.remove temp_file_name
+    in
+        case s_o of SOME s => s
+                  | NONE => ""
+    end;
+
+fun z3_version_numbers v_str =
+    let
+	val prefix = "Z3 version "
+        val _ = if String.isPrefix prefix v_str then () else
+                raise Error ("unrecognized Z3 version string : "^ v_str)
+        val lpf = String.size prefix
+        val ver_num_str = String.extract (v_str,lpf,NONE)
+        val vnum_list = String.fields (fn c => c = #".") ver_num_str
+        val (vs1::vs2::vs3::[]) = if List.length vnum_list = 3 then vnum_list else
+                raise Error ("couldn't interpret Z3 version number string : " ^ ver_num_str)
+        val v1 = case Int.fromString vs1 of SOME i => i | NONE => raise Error ("Z3 v1 is not int : " ^ vs1)
+        val v2 = case Int.fromString vs2 of SOME i => i | NONE => raise Error ("Z3 v2 is not int : " ^ vs2)
+        val v3 = case Int.fromString vs3 of SOME i => i | NONE => raise Error ("Z3 v3 is not int : " ^ vs3)
+    in
+        (v1,v2,v3)
+    end;
+  
+fun set_Z3_version_flag (v1,v2,v3) =
+    if v1 > 4 orelse (v1=4 andalso v2 > 3) orelse (v1=4 andalso v2=3 andalso v3 > 1)
+    then (z3_4_3_2_or_newer := true) else (z3_4_3_2_or_newer := false); 
 
 (* ------------------------------------------------------------------------- *)
 (* Printing of RCF formulas in SMT-Lib 2.0 format.                           *)
@@ -186,13 +220,13 @@ fun smt_writeln (s) =
 
 (* Z3 config string for creating models *)
 
-val z3_produce_models_str =
+fun z3_produce_models_str () =
     if (!z3_4_3_2_or_newer) then
-    "(set-option :produce-models true)(set-option :pp.decimal true)"
-    ^ "(set-option :pp.decimal-precision 20)"
+    ("(set-option :produce-models true)(set-option :pp.decimal true)"
+    ^ "(set-option :pp.decimal-precision 20)")
     else
-    "(set-option :produce-models true)(set-option :pp-decimal true)"
-    ^ "(set-option :pp-decimal-precision 20)";
+    ("(set-option :produce-models true)(set-option :pp-decimal true)"
+    ^ "(set-option :pp-decimal-precision 20)");
 
 (* Open an SMT process and setup the global smt_proc with I/O streams *)
 
@@ -205,10 +239,14 @@ fun smt_open() = case !smt_proc of
 			    | SOME s => s
 	val proc = Unix.execute(smt_bin_str, [(* "NLSAT=true", *)"-in", "-smt2"])
 	val (instr, outstr) = Unix.streamsOf proc
+        (* determine the version of z3 *)
+        val z3_vs = z3_version_str ()
+        val (v1,v2,v3) = z3_version_numbers z3_vs
+        val _ = set_Z3_version_flag (v1,v2,v3)
     in
 	smt_used := true;
       	smt_proc := SOME (proc, instr, outstr);
-	smt_writeln z3_produce_models_str;
+	smt_writeln (z3_produce_models_str ());
 	(proc, instr, outstr)
     end;
 
