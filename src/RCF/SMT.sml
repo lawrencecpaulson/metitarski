@@ -33,7 +33,7 @@ val use_model_history = ref true;
 (* Code to determine version of Z3 as there is a parameter name change *)
 (* between versions 4.3.1 and 4.3.2 !! - this affects the strings that *)
 (* MetiTarski must send to request models.                             *)
-val z3_4_3_2_or_newer = ref true;
+val z3_4_3_2_or_newer = ref false;
 
 fun z3_version_str () =
     let
@@ -66,9 +66,9 @@ fun z3_version_numbers v_str =
         (v1,v2,v3)
     end;
   
-fun set_Z3_version_flag (v1,v2,v3) =
+fun set_Z3_version_flag (v1,v2,v3) = 
     if v1 > 4 orelse (v1=4 andalso v2 > 3) orelse (v1=4 andalso v2=3 andalso v3 > 1)
-    then (z3_4_3_2_or_newer := true) else (z3_4_3_2_or_newer := false); 
+    then (z3_4_3_2_or_newer := true) else (z3_4_3_2_or_newer := false);
 
 (* ------------------------------------------------------------------------- *)
 (* Printing of RCF formulas in SMT-Lib 2.0 format.                           *)
@@ -410,9 +410,13 @@ val nlsat_str =
 (* String for invoking Z3's NLSAT tactic with requisite pre-processing,
    but with factorisation disabled. *)
 
-val nlsat_no_factor_str =
-    "(and-then simplify purify-arith propagate-values elim-term-ite"
-    ^ " solve-eqs tseitin-cnf simplify (using-params nlsat :factor false :algebraic-min-mag 256))";
+fun nlsat_no_factor_str () =
+    if (!z3_4_3_2_or_newer) then
+    ("(and-then simplify purify-arith propagate-values elim-term-ite"
+    ^ " solve-eqs tseitin-cnf simplify (using-params nlsat :factor false :algebraic.min-mag 256))")
+    else
+    ("(and-then simplify purify-arith propagate-values elim-term-ite"
+    ^ " solve-eqs tseitin-cnf simplify (using-params nlsat :factor false :algebraic-min-mag 256))");
 
 val nlsat_var_shuffle_str =
     "(check-sat-using (and-then simplify purify-arith propagate-values"
@@ -427,8 +431,9 @@ val nlsat_factor_before_str =
    algebraic number symbolic crossovers. We give two variants, one
    for univariate and one for multivariate. *)
 
-val nlsat_quick_check_univ_str 
-  = "(and-then "
+fun nlsat_quick_check_univ_str ()
+  = if(!z3_4_3_2_or_newer) then
+    ("(and-then "
     ^ "simplify "
     ^ "purify-arith "
     ^ "propagate-values "
@@ -436,10 +441,21 @@ val nlsat_quick_check_univ_str
     ^ "solve-eqs "
     ^ "tseitin-cnf "
     ^ "simplify "
-    ^ "(using-params nlsat :max-conflicts 3 :factor false :algebraic-min-mag 256))";
+    ^ "(using-params nlsat :max-conflicts 3 :factor false :algebraic.min-mag 256))")
+   else
+    ("(and-then "
+    ^ "simplify "
+    ^ "purify-arith "
+    ^ "propagate-values "
+    ^ "elim-term-ite "
+    ^ "solve-eqs "
+    ^ "tseitin-cnf "
+    ^ "simplify "
+    ^ "(using-params nlsat :max-conflicts 3 :factor false :algebraic-min-mag 256))");
 
-val nlsat_quick_check_multiv_str 
-  = "(and-then "
+fun nlsat_quick_check_multiv_str ()
+  = if(!z3_4_3_2_or_newer) then
+    ("(and-then "
     ^ "simplify "
     ^ "purify-arith "
     ^ "propagate-values "
@@ -447,7 +463,17 @@ val nlsat_quick_check_multiv_str
     ^ "solve-eqs "
     ^ "tseitin-cnf "
     ^ "simplify "
-    ^ "(using-params nlsat :max-conflicts 3 :factor true :algebraic-min-mag 256))";
+    ^ "(using-params nlsat :max-conflicts 3 :factor true :algebraic.min-mag 256))")
+    else
+    ("(and-then "
+    ^ "simplify "
+    ^ "purify-arith "
+    ^ "propagate-values "
+    ^ "elim-term-ite "
+    ^ "solve-eqs "
+    ^ "tseitin-cnf "
+    ^ "simplify "
+    ^ "(using-params nlsat :max-conflicts 3 :factor true :algebraic-min-mag 256))");
 
 (* ------------------------------------------------------------------------- *)
 (* SMT (Z3_nonlin) SAT/UNSAT decision function (only for Exists formulas),   *)
@@ -494,7 +520,7 @@ fun smt_unsat xvars Formula.False = true
      val _ = chatting 3 andalso chat ("----- Calling Z3 on\n" ^ fml_str ^ "\n-----")
      val (proc, from_smt, to_smt) = smt_open()
      val _ = smt_writeln fml_str
-     val check_str = if (length xvars = 1) then nlsat_no_factor_str else nlsat_factor_before_str
+     val check_str = if (length xvars = 1) then nlsat_no_factor_str () else nlsat_factor_before_str
      val _ = smt_writeln ("(check-sat-using " ^ check_str ^ 
                  (if !RCF_time_limit = 0 then ")" else (":timeout "^(Int.toString (!RCF_time_limit))^")")))
      val result = (strings_in_stream ["failed", "unsat","sat","unknown","error"] from_smt)
@@ -587,7 +613,7 @@ fun z3_nlsat xvars fm timelimit =
      xvars
      fm
      ""
-     ("(check-sat-using " ^ (if (length xvars = 1) then nlsat_no_factor_str else nlsat_factor_before_str)
+     ("(check-sat-using " ^ (if (length xvars = 1) then nlsat_no_factor_str () else nlsat_factor_before_str)
        ^ (if !RCF_time_limit = 0 then ")" else (" :timeout " ^ (Int.toString (!RCF_time_limit)) ^ ")")));
 
 (* Quick-check function for speculative RCF.  Note that this function
@@ -601,15 +627,15 @@ fun z3_nlsat_quick_check xvars fm =
      ""
      ("(check-sat-using " ^ 
       (if (length xvars = 1) then 
-	   nlsat_quick_check_univ_str 
-       else nlsat_quick_check_multiv_str) ^ ")");
+	   nlsat_quick_check_univ_str () 
+       else nlsat_quick_check_multiv_str ()) ^ ")");
 
 fun z3_nlsat_no_factor xvars fm timelimit =
  smt_unsat_with_strategy
      xvars
      fm
      ""
-     ("(check-sat-using " ^ nlsat_no_factor_str ^ " :timeout "
+     ("(check-sat-using " ^ (nlsat_no_factor_str ()) ^ " :timeout "
       ^ (Int.toString timelimit) ^ ")");
 
 fun z3_nl_arith xvars fm timelimit =
