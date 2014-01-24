@@ -178,6 +178,12 @@ fun check_appropriate_environment_variables () =
       | RCF.MATHEMATICA => check_MATH_KERNEL ()
       | RCF.SMT_Z3 => check_Z3_NONLIN ();
 
+fun check_RCF_version_numbers () =
+    (* at present this only applies to Z3 *)
+    case RCF.read_eadm () of
+        RCF.SMT_Z3 => SMT.determine_Z3_version ()
+      | _ => ();
+
 fun extend_algebraic_ops (allow_nesting) =
     case RCF.read_eadm () of
          RCF.MATHEMATICA => (Poly.allow_special_functions := true;Poly.allow_nested_special_functions := allow_nesting)
@@ -1477,7 +1483,7 @@ let
 
   (* check any needed environment variables have been setup ok *)
   val _ = check_appropriate_environment_variables ()
-
+  val _ = check_RCF_version_numbers () (* mainly to set the flag for the Z3 version *)
   (* Set the various case splitting options *)
   val _ = if !caseSplitting andalso !backTracking then
           let

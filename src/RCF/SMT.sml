@@ -30,10 +30,24 @@ val model_history_float = ref [] : (string * real) list list ref;
 
 val use_model_history = ref true;
 
+(* In-stream and Out-stream of smt_proc object *)
+val smt_proc = ref (NONE : ((TextIO.instream, TextIO.outstream) Unix.proc
+			    * TextIO.instream * TextIO.outstream) option);
+
+fun smt_is () =
+    case !smt_proc of
+	SOME (_, y, _) => SOME y
+      | NONE => NONE;
+
+fun smt_os () =
+    case !smt_proc of
+	SOME (_, _, z) => SOME z
+      | NONE => NONE;
+
 (* Code to determine version of Z3 as there is a parameter name change *)
 (* between versions 4.3.1 and 4.3.2 !! - this affects the strings that *)
 (* MetiTarski must send to request models.                             *)
-val z3_4_3_2_or_newer = ref false;
+val z3_4_3_2_or_newer = ref true;
 
 fun z3_version_str () =
     let
@@ -69,6 +83,74 @@ fun z3_version_numbers v_str =
 fun set_Z3_version_flag (v1,v2,v3) = 
     if v1 > 4 orelse (v1=4 andalso v2 > 3) orelse (v1=4 andalso v2=3 andalso v3 > 1)
     then (z3_4_3_2_or_newer := true) else (z3_4_3_2_or_newer := false);
+
+fun determine_Z3_version () =
+    let
+        (* determine the version of z3 *)
+        val z3_vs = z3_version_str ()
+        val _ = print z3_vs
+        val (v1,v2,v3) = z3_version_numbers z3_vs
+        val _ = set_Z3_version_flag (v1,v2,v3)
+        val _ = if !z3_4_3_2_or_newer then print "Z3 v4.3.2 or newer\n" else print "Z3 v4.3.1 or earlier\n"
+        (* Until bugs are resolved, don't allow v4.3.2 or newer *)
+        val _ = if !z3_4_3_2_or_newer then raise Error "There are unresolved issues with the interface to Z3 4.3.2 please revert to 4.3.1"
+                else ()
+    in
+        ()
+    end;
+
+
+(* Code to read Z3 return results *)
+datatype Z3_return = Z3_sat|Z3_unsat|Z3_unknown|Z3_model of string|Z3_error of string|Z3_failed;
+
+fun brackets_match str =
+    let
+	val chars = explode str
+        fun bracket_count [] n = n
+         |  bracket_count (#"("::cs) n = bracket_count cs (n+1)
+         |  bracket_count (#")"::cs) n = bracket_count cs (n-1)
+         |  bracket_count (_::cs) n = bracket_count cs n
+        val n = bracket_count chars 0
+    in
+      n = 0
+    end;
+
+(* the following uses bracket matching to read a single SMTLib result from *)
+(* Z3 which may be multi-line as in the case of (model .....               *)
+fun read_single_Z3_output ios str_so_far =
+    case (TextIO.inputLine ios) of NONE => raise Error "Z3 output terminated prematurely"
+     | SOME line => 
+         let
+             val str = str_so_far ^ line
+         in
+             if brackets_match str then str else read_single_Z3_output ios str
+         end;
+
+
+fun get_Z3_return () =
+    let
+       val ios = case smt_is() of SOME is => is |NONE => raise Error "No Z3 input stream"
+       val return_string = read_single_Z3_output ios ""
+       val _ = if brackets_match return_string then () else
+               raise Error ("Unmatched brackets in Z3 return : " ^ return_string) 
+       val return_value =
+           if String.isPrefix "sat" return_string then Z3_sat
+           else
+           if String.isPrefix "unsat" return_string then Z3_unsat
+           else
+           if String.isPrefix "unknown" return_string then Z3_unknown
+           else
+           if String.isPrefix "(model" return_string then Z3_model return_string
+           else
+           if String.isPrefix "(error" return_string then raise Error ("Z3 error : " ^ return_string)
+           else
+           if String.isPrefix "failed" return_string then Z3_failed
+           else
+           raise Error ("Unable to interpret Z3 return : " ^ return_string)
+     in
+           return_value
+     end;
+           
 
 (* ------------------------------------------------------------------------- *)
 (* Printing of RCF formulas in SMT-Lib 2.0 format.                           *)
@@ -139,8 +221,6 @@ fun smt_print_fml_with_consts_oneline xvars fml =
 (* SMT (Z3_nonlin) process I/O machinery                                     *)
 (* ------------------------------------------------------------------------- *)
 
-val smt_proc = ref (NONE : ((TextIO.instream, TextIO.outstream) Unix.proc
-			    * TextIO.instream * TextIO.outstream) option);
 
 fun string_of_signal s =
     if s = Posix.Signal.hup then "Hangup"
@@ -178,17 +258,6 @@ fun smt_close ignore_outcome =
 	end
       | NONE => ();
 
-(* In-stream and Out-stream of smt_proc object *)
-
-fun smt_is () =
-    case !smt_proc of
-	SOME (_, y, _) => SOME y
-      | NONE => NONE;
-
-fun smt_os () =
-    case !smt_proc of
-	SOME (_, _, z) => SOME z
-      | NONE => NONE;
 
 fun stream_strings_until_prompt is prompt_str acc =
     case smt_is() of
@@ -239,10 +308,6 @@ fun smt_open() = case !smt_proc of
 			    | SOME s => s
 	val proc = Unix.execute(smt_bin_str, [(* "NLSAT=true", *)"-in", "-smt2"])
 	val (instr, outstr) = Unix.streamsOf proc
-        (* determine the version of z3 *)
-        val z3_vs = z3_version_str ()
-        val (v1,v2,v3) = z3_version_numbers z3_vs
-        val _ = set_Z3_version_flag (v1,v2,v3)
     in
 	smt_used := true;
       	smt_proc := SOME (proc, instr, outstr);
@@ -368,7 +433,10 @@ fun z3_parse_model m_str =
 
 fun z3_get_model () =
     (smt_writeln "(get-model)";
-     let val model_str = String.concat (strings_in_stream_until_prefix ")\n")
+     let
+         fun wait_for_model () = case get_Z3_return () of Z3_model s => s
+                                  | _ => wait_for_model ();
+         val model_str = wait_for_model ()
 	 val model = z3_parse_model model_str
      in
          (* print ("\n\nModel! String: " ^ model_str ^ ".\n");
@@ -411,10 +479,10 @@ val nlsat_str =
    but with factorisation disabled. *)
 
 fun nlsat_no_factor_str () =
-    if (!z3_4_3_2_or_newer) then
+    if (!z3_4_3_2_or_newer) then 
     ("(and-then simplify purify-arith propagate-values elim-term-ite"
     ^ " solve-eqs tseitin-cnf simplify (using-params nlsat :factor false :algebraic.min-mag 256))")
-    else
+    else 
     ("(and-then simplify purify-arith propagate-values elim-term-ite"
     ^ " solve-eqs tseitin-cnf simplify (using-params nlsat :factor false :algebraic-min-mag 256))");
 
@@ -442,7 +510,7 @@ fun nlsat_quick_check_univ_str ()
     ^ "tseitin-cnf "
     ^ "simplify "
     ^ "(using-params nlsat :max-conflicts 3 :factor false :algebraic.min-mag 256))")
-   else
+   else 
     ("(and-then "
     ^ "simplify "
     ^ "purify-arith "
@@ -454,7 +522,7 @@ fun nlsat_quick_check_univ_str ()
     ^ "(using-params nlsat :max-conflicts 3 :factor false :algebraic-min-mag 256))");
 
 fun nlsat_quick_check_multiv_str ()
-  = if(!z3_4_3_2_or_newer) then
+  = if(!z3_4_3_2_or_newer) then 
     ("(and-then "
     ^ "simplify "
     ^ "purify-arith "
@@ -464,7 +532,7 @@ fun nlsat_quick_check_multiv_str ()
     ^ "tseitin-cnf "
     ^ "simplify "
     ^ "(using-params nlsat :max-conflicts 3 :factor true :algebraic.min-mag 256))")
-    else
+    else 
     ("(and-then "
     ^ "simplify "
     ^ "purify-arith "
@@ -486,21 +554,24 @@ fun smt_unsat_with_strategy xvars Formula.False _ _ = true
   | smt_unsat_with_strategy [] _ _ _ = false     (* no variables, so abandon *)
   | smt_unsat_with_strategy xvars fm init_str strategy_str =
    let
+     val (proc, from_smt, to_smt) = smt_open()
      val varlist = string_tuple xvars
      val fml_str = smt_print_fml_with_consts xvars fm
      val _ = chatting 3 andalso chat ("----- Calling Z3 on\n" ^ fml_str ^ "\n-----")
-     val (proc, from_smt, to_smt) = smt_open()
      val _ = if not(init_str = "") then smt_writeln init_str else ()
      val _ = smt_writeln fml_str
      val _ = smt_writeln strategy_str
-     val result = (strings_in_stream ["failed", "unsat","sat","unknown","error"] from_smt)
+     val result = case get_Z3_return () of Z3_sat => "sat"
+                                        |  Z3_unsat => "unsat"
+                                        |  Z3_unknown => "unknown" 
+                                        |  Z3_error s => raise Error s
+                                        |  _ => ""
      val _ = chatting 3 andalso chat ("----- Z3 result: " ^ result ^ "\n")
      val _ = if (result = "sat") then z3_process_model() else ();
      val _ = smt_writeln "(reset)"
    in
       let val res = (result = "unsat")
       in
-	  (* smt_close true; *)
 	  res
       end
    end;
@@ -515,15 +586,20 @@ fun smt_unsat xvars Formula.False = true
   | smt_unsat [] _ = false    (*no variables, so abandon*)
   | smt_unsat xvars fm =
    let
+     val _ = print "smt_unsat called\n"
+     val (proc, from_smt, to_smt) = smt_open()
      val varlist = string_tuple xvars
      val fml_str = smt_print_fml_with_consts xvars fm
      val _ = chatting 3 andalso chat ("----- Calling Z3 on\n" ^ fml_str ^ "\n-----")
-     val (proc, from_smt, to_smt) = smt_open()
      val _ = smt_writeln fml_str
      val check_str = if (length xvars = 1) then nlsat_no_factor_str () else nlsat_factor_before_str
      val _ = smt_writeln ("(check-sat-using " ^ check_str ^ 
                  (if !RCF_time_limit = 0 then ")" else (":timeout "^(Int.toString (!RCF_time_limit))^")")))
-     val result = (strings_in_stream ["failed", "unsat","sat","unknown","error"] from_smt)
+     val result = case get_Z3_return () of Z3_sat => "sat"
+                                        |  Z3_unsat => "unsat"
+                                        |  Z3_unknown => "unknown" 
+                                        |  Z3_error s => raise Error s
+                                        |  _ => ""
      val _ = chatting 3 andalso chat ("----- Z3 result: " ^ result ^ "\n")
      val _ = if (result = "sat") then z3_process_model() else ();
      val _ = smt_writeln "(reset)"
@@ -543,14 +619,18 @@ fun smt_judgment_with_strategy xvars Formula.False _ _ = Common.Unsat
   | smt_judgment_with_strategy [] _ _ _ = Common.Sat NONE     (* no variables, so abandon *)
   | smt_judgment_with_strategy xvars fm init_str strategy_str =
    let
+     val (proc, from_smt, to_smt) = smt_open()
      val varlist = string_tuple xvars
      val fml_str = smt_print_fml_with_consts xvars fm
      val _ = chatting 3 andalso chat ("----- Calling Z3 on\n" ^ fml_str ^ "\n-----")
-     val (proc, from_smt, to_smt) = smt_open()
      val _ = if not(init_str = "") then smt_writeln init_str else ()
      val _ = smt_writeln fml_str
      val _ = smt_writeln strategy_str
-     val result = (strings_in_stream ["failed", "unsat","sat","unknown","error"] from_smt)
+     val result = case get_Z3_return () of Z3_sat => "sat"
+                                        |  Z3_unsat => "unsat"
+                                        |  Z3_unknown => "unknown" 
+                                        |  Z3_error s => raise Error s
+                                        |  _ => ""
      val _ = chatting 3 andalso chat ("----- Z3 result: " ^ result ^ "\n")
      val _ = if (result = "sat") then z3_process_model() else ();
      val _ = smt_writeln "(reset)"
