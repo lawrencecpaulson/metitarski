@@ -91,10 +91,6 @@ fun determine_Z3_version () =
         val _ = print z3_vs
         val (v1,v2,v3) = z3_version_numbers z3_vs
         val _ = set_Z3_version_flag (v1,v2,v3)
-        val _ = if !z3_4_3_2_or_newer then print "Z3 v4.3.2 or newer\n" else print "Z3 v4.3.1 or earlier\n"
-        (* Until bugs are resolved, don't allow v4.3.2 or newer *)
-        val _ = if !z3_4_3_2_or_newer then raise Error "There are unresolved issues with the interface to Z3 4.3.2 please revert to 4.3.1"
-                else ()
     in
         ()
     end;
@@ -481,7 +477,7 @@ val nlsat_str =
 fun nlsat_no_factor_str () =
     if (!z3_4_3_2_or_newer) then 
     ("(and-then simplify purify-arith propagate-values elim-term-ite"
-    ^ " solve-eqs tseitin-cnf simplify (using-params nlsat :factor false :algebraic.min-mag 256))")
+    ^ " solve-eqs tseitin-cnf simplify (using-params nlsat :factor false :min-mag 256))")
     else 
     ("(and-then simplify purify-arith propagate-values elim-term-ite"
     ^ " solve-eqs tseitin-cnf simplify (using-params nlsat :factor false :algebraic-min-mag 256))");
@@ -509,7 +505,7 @@ fun nlsat_quick_check_univ_str ()
     ^ "solve-eqs "
     ^ "tseitin-cnf "
     ^ "simplify "
-    ^ "(using-params nlsat :max-conflicts 3 :factor false :algebraic.min-mag 256))")
+    ^ "(using-params nlsat :max-conflicts 3 :factor false :min-mag 256))")
    else 
     ("(and-then "
     ^ "simplify "
@@ -531,7 +527,7 @@ fun nlsat_quick_check_multiv_str ()
     ^ "solve-eqs "
     ^ "tseitin-cnf "
     ^ "simplify "
-    ^ "(using-params nlsat :max-conflicts 3 :factor true :algebraic.min-mag 256))")
+    ^ "(using-params nlsat :max-conflicts 3 :factor true :min-mag 256))")
     else 
     ("(and-then "
     ^ "simplify "
@@ -586,7 +582,6 @@ fun smt_unsat xvars Formula.False = true
   | smt_unsat [] _ = false    (*no variables, so abandon*)
   | smt_unsat xvars fm =
    let
-     val _ = print "smt_unsat called\n"
      val (proc, from_smt, to_smt) = smt_open()
      val varlist = string_tuple xvars
      val fml_str = smt_print_fml_with_consts xvars fm
