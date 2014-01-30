@@ -223,6 +223,11 @@ in
       description = "write an SMTLIB version of TPTP file",
       processor = beginOpt endOpt (fn _ => (writeSMTLIBfile := true))},
 
+     {switches = ["--writeRCFproblems"], arguments = [],
+      description = "write SMTLIB files for each RCF problem sent to Z3",
+      processor = beginOpt endOpt (fn _ => (SMT.Z3_write_rcf_problems_to_file := true))},
+
+
      {switches = ["--autoInclude"], arguments = [],
       description = "Automatically select axiom files to include",
       processor = beginOpt endOpt (fn _ => (autoInclude := true; extended := false; superExtended := false))},
@@ -1210,6 +1215,9 @@ in
 	fun sig_alrm_handler _ = fail_cleanly "Alarm signal received.\n";
         val () = display_sep ()
         val () = display_name filename
+        (* set the RCF output file name core based on filename *)
+        (* for the case where RCF files are to be written      *)
+        val _ = SMT.core_file_name := (filename ^ "_RCF_problem_")
         val tptp = read mapping filename
         val () = display_goal tptp
         val problems = Tptp.normalize tptp

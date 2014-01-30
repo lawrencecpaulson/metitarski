@@ -9,6 +9,8 @@ signature SMT =
 sig
 
 val determine_Z3_version : unit -> unit
+val Z3_write_rcf_problems_to_file : bool ref
+val core_file_name : string ref
 val smt_unsat : string list -> Formula.formula -> bool;
 val smt_judgment_with_strategy : string list -> Formula.formula -> string -> string -> Common.tv;
 val z3_linear_relax : string list -> Formula.formula -> int -> bool;

@@ -19,6 +19,39 @@ val smt_used = ref false;
 (* The value is in milliseconds.                               *)
 val RCF_time_limit = ref 0;
 
+(* ------------------------------------------------------------- *)
+(* code to create output files from RCF calls                    *)
+(* ------------------------------------------------------------- *)
+val Z3_write_rcf_problems_to_file = ref false;
+
+val core_file_name = ref "Z3_rcf_problem_";
+
+val Z3_rcf_problem_count = ref 0;
+
+fun Z3_rcf_problem_file_name () =
+    let
+       val i = (!Z3_rcf_problem_count) + 1;
+       val _ = Z3_rcf_problem_count := i;
+    in
+       (!core_file_name) ^ (Int.toString i) ^ ".smt2"
+    end;
+
+fun write_Z3_rcf_problem_file fml_str =
+    let
+       val fname = Z3_rcf_problem_file_name ()
+       val out_strm = TextIO.openOut fname
+       val _ = TextIO.output (out_strm,fml_str)
+       val _ = TextIO.output (out_strm,"\n")
+       val _ = TextIO.output (out_strm,"(check-sat)\n")
+       val _ = TextIO.output (out_strm,"(exit)\n")
+       val _ = TextIO.closeOut out_strm
+    in
+       ()
+    end;
+
+
+
+
 (* Z3 model history:
    We keep two, one for exact rational models, -and-
                 one for real algebraic numbers (we store float approx's). *)
@@ -209,6 +242,17 @@ end;
 fun smt_print_fml_with_consts xvars fml =
      (String.concatWith "\n" (map (fn v => "(declare-fun " ^ (clean_xvar v) ^ " () Real)") xvars))
      ^ "\n" ^ "(assert " ^ (smt_print_fml fml) ^ ")";
+
+(* addition to allow debug output that can be read back into MetiTarski *)
+fun smt_print_fml_as_conjecture_with_consts xvars fml =
+     let
+        val formula = smt_print_fml fml
+        val conjecture = if String.isPrefix "(not" formula then formula else ("(not (not " ^ formula ^ "))")
+     in
+     (String.concatWith "\n" (map (fn v => "(declare-fun " ^ (clean_xvar v) ^ " () Real)") xvars))
+     ^ "\n" ^ "(assert "  ^ conjecture ^ ")"
+     end;
+
 
 fun smt_print_fml_with_consts_oneline xvars fml =
     (String.concatWith " " (map (fn v => "(declare-fun " ^ (clean_xvar v) ^ " () Real)") xvars))
@@ -553,6 +597,8 @@ fun smt_unsat_with_strategy xvars Formula.False _ _ = true
      val (proc, from_smt, to_smt) = smt_open()
      val varlist = string_tuple xvars
      val fml_str = smt_print_fml_with_consts xvars fm
+     val conjecture_str = smt_print_fml_as_conjecture_with_consts xvars fm
+     val _ = if (!Z3_write_rcf_problems_to_file) then write_Z3_rcf_problem_file conjecture_str else ()
      val _ = chatting 3 andalso chat ("----- Calling Z3 on\n" ^ fml_str ^ "\n-----")
      val _ = if not(init_str = "") then smt_writeln init_str else ()
      val _ = smt_writeln fml_str
@@ -585,6 +631,8 @@ fun smt_unsat xvars Formula.False = true
      val (proc, from_smt, to_smt) = smt_open()
      val varlist = string_tuple xvars
      val fml_str = smt_print_fml_with_consts xvars fm
+     val conjecture_str = smt_print_fml_as_conjecture_with_consts xvars fm
+     val _ = if (!Z3_write_rcf_problems_to_file) then write_Z3_rcf_problem_file conjecture_str else ()
      val _ = chatting 3 andalso chat ("----- Calling Z3 on\n" ^ fml_str ^ "\n-----")
      val _ = smt_writeln fml_str
      val check_str = if (length xvars = 1) then nlsat_no_factor_str () else nlsat_factor_before_str
@@ -617,6 +665,8 @@ fun smt_judgment_with_strategy xvars Formula.False _ _ = Common.Unsat
      val (proc, from_smt, to_smt) = smt_open()
      val varlist = string_tuple xvars
      val fml_str = smt_print_fml_with_consts xvars fm
+     val conjecture_str = smt_print_fml_as_conjecture_with_consts xvars fm
+     val _ = if (!Z3_write_rcf_problems_to_file) then write_Z3_rcf_problem_file conjecture_str else ()
      val _ = chatting 3 andalso chat ("----- Calling Z3 on\n" ^ fml_str ^ "\n-----")
      val _ = if not(init_str = "") then smt_writeln init_str else ()
      val _ = smt_writeln fml_str
