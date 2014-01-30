@@ -19,6 +19,26 @@ val smt_used = ref false;
 (* The value is in milliseconds.                               *)
 val RCF_time_limit = ref 0;
 
+
+(* Code to create a log of all output sent to z3    *)
+(* this can be fed directly into Z3 as an SMT2 file *)
+val write_z3_log = false;
+val z3_log = ref (NONE : TextIO.outstream option);
+fun open_z3_log () = if write_z3_log then 
+                     (z3_log := (SOME (TextIO.openOut "Z3_log.smt2")) handle _ => z3_log := NONE)
+                     else z3_log := NONE;
+fun close_z3_log () = case (!z3_log) of SOME out_stream => (TextIO.output (out_stream,"\n(exit)\n");
+                                                            TextIO.closeOut out_stream)
+                                      | NONE => ();
+(* NB in the following could just use the case statement to not write output when there is no log file  *)
+(* but I thought an additional if would carry less overhead for the normal case when log is not written *)
+fun write_to_z3_log str = if write_z3_log then
+    case (!z3_log) of SOME out_stream => TextIO.output (out_stream,str)
+                    | NONE => ()
+    else ();
+
+
+
 (* ------------------------------------------------------------- *)
 (* code to create output files from RCF calls                    *)
 (* ------------------------------------------------------------- *)
@@ -289,6 +309,7 @@ fun smt_close ignore_outcome =
 	let
 	    val _ = Unix.kill (proc, Posix.Signal.kill)
 	    val status = Unix.fromStatus (Unix.reap proc)
+            val _ = close_z3_log ()
 	in
 	    (if ignore_outcome orelse Useful.mem status [Unix.W_EXITED, Unix.W_SIGNALED 9] then ()
 	     else if status = Unix.W_SIGNALED sigxcpu
@@ -323,7 +344,7 @@ fun stream_strings_until_prefix is prefix_str acc =
 
 fun smt_writeln (s) =
     case smt_os() of
-	SOME os => ((* print ("--\nTo SMT: " ^ s ^ "\n--\n"); *)
+	SOME os => ((* print ("--\nTo SMT: " ^ s ^ "\n--\n"); *) write_to_z3_log s;
 		    TextIO.output (os, (s ^ "\n")); TextIO.flushOut os)
       | NONE => raise Useful.Error "No SMT process.";
 
@@ -348,6 +369,7 @@ fun smt_open() = case !smt_proc of
 			    | SOME s => s
 	val proc = Unix.execute(smt_bin_str, [(* "NLSAT=true", *)"-in", "-smt2"])
 	val (instr, outstr) = Unix.streamsOf proc
+        val _ = open_z3_log ()
     in
 	smt_used := true;
       	smt_proc := SOME (proc, instr, outstr);
