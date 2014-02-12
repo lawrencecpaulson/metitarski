@@ -178,6 +178,12 @@ fun check_appropriate_environment_variables () =
       | RCF.MATHEMATICA => check_MATH_KERNEL ()
       | RCF.SMT_Z3 => check_Z3_NONLIN ();
 
+fun check_RCF_version_numbers () =
+    (* at present this only applies to Z3 *)
+    case RCF.read_eadm () of
+        RCF.SMT_Z3 => SMT.determine_Z3_version ()
+      | _ => ();
+
 fun extend_algebraic_ops (allow_nesting) =
     case RCF.read_eadm () of
          RCF.MATHEMATICA => (Poly.allow_special_functions := true;Poly.allow_nested_special_functions := allow_nesting)
@@ -216,6 +222,11 @@ in
      {switches = ["--writeSMTLIB"], arguments = [],
       description = "write an SMTLIB version of TPTP file",
       processor = beginOpt endOpt (fn _ => (writeSMTLIBfile := true))},
+
+     {switches = ["--writeRCFproblems"], arguments = [],
+      description = "write SMTLIB files for each RCF problem sent to Z3",
+      processor = beginOpt endOpt (fn _ => (SMT.Z3_write_rcf_problems_to_file := true))},
+
 
      {switches = ["--autoInclude"], arguments = [],
       description = "Automatically select axiom files to include",
@@ -1204,6 +1215,9 @@ in
 	fun sig_alrm_handler _ = fail_cleanly "Alarm signal received.\n";
         val () = display_sep ()
         val () = display_name filename
+        (* set the RCF output file name core based on filename *)
+        (* for the case where RCF files are to be written      *)
+        val _ = SMT.core_file_name := (filename ^ "_RCF_problem_")
         val tptp = read mapping filename
         val () = display_goal tptp
         val problems = Tptp.normalize tptp
@@ -1477,7 +1491,7 @@ let
 
   (* check any needed environment variables have been setup ok *)
   val _ = check_appropriate_environment_variables ()
-
+  val _ = check_RCF_version_numbers () (* mainly to set the flag for the Z3 version *)
   (* Set the various case splitting options *)
   val _ = if !caseSplitting andalso !backTracking then
           let
