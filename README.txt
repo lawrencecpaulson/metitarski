@@ -58,11 +58,11 @@ command, for example to install it in a bin subdirectory of your home directory 
 
 ./configure --prefix=$HOME
 
-NB the prefix should NOT contain "bin" as this will be added automatically.
+NB the prefix should NOT end with "bin", as this will be added automatically.
 
 AXIOM AND PROBLEM FILES
 
-Before preparing your own problems, please look at the many examples we supply.
+Before preparing your own problems, please look at our many examples.
 They will give you an impression of the sort of problem MetiTarski can solve.
 MetiTarski can include relevant axiom files automatically (using the
 option --autoInclude). Better results can be obtained if you select the axiom files
@@ -99,6 +99,18 @@ Version 1.4 introduced experimental, limited support for problems involving
 existential quantification. In the supplied set of problems, the existential
 ones have names beginning with the letter X. Suggestions for more interesting
 problems are welcome! These can only be solved using QEPCAD as the EADM.
+
+DEFINING YOUR OWN FUNCTIONS
+
+Non-recursive functions (effectively, abbreviations) can be defined using axioms
+such as the following:
+
+	cnf(f,axiom, (f(X) = 2*(X - X^3))).
+
+An example of using such functions is the problem ellipse-check-2-fun.tptp.
+More examples are available, in files with names of the form *-fun.tptp.
+Functions may refer to one another, but is the user's responsibility to avoid
+recursive definitions, which are NOT checked for termination.
 
 COMMAND LINE OPTIONS
 
@@ -303,4 +315,4 @@ MetiTarski can solve them or not.
 
 Lawrence C Paulson
 Computer Laboratory, University of Cambridge
-June 2013
+March 2014

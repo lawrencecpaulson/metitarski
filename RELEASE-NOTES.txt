@@ -1,3 +1,14 @@
+MetiTarski release 2.3 2014-03-03
+
+* User-defined functions (abbreviations introduced using axioms) should be expanded
+ 	properly now. This has been achieved via changes to the term ordering (KBO).
+
+* Autoconf is now used to automatically configure builds on a variety of UNIX environments.
+
+* The --time option, for setting the runtime limit, now accepts decimals, for example 0.1.
+
+* Improved treatment of errors and warnings.
+
 MetiTarski release 2.2 2013-06-17
 
 * Compatibility with latest version of Z3 - 'pi' renamed automatically in interactions with Z3 to prevent errors, also the removal of underscores from variable names is automatically done prior to passing problems to Mathematica or Z3.
