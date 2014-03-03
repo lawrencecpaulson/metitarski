@@ -131,7 +131,7 @@ To specify a different decision method, use one of the following options:
       Use MetiTarski's built-in decision method (combining ICP with a search for real
       nullstellensatz witnesses) before calling the external one.  One of the options
       --z3, --mathematica or --qepcad must be given.  A good combination: --nsatz_eadm -m
-      This is an implementation of Passmore's ICP-enhanced Tiwarii calculus,
+      This is an implementation of Passmore's ICP-enhanced Tiwari calculus,
       see Sec 6.3.3 of http://www.cl.cam.ac.uk/~gp351/passmore-phd-thesis.pdf
 
 Other command-line options control MetiTarski's operation and heuristics. The following
