@@ -118,7 +118,7 @@ MetiTarski release 1.8 2011-01-18
 
 * Constant folding, to ensure that 1.01, 1 + 10^-2 and 101/100 produce identical terms.
 
-* Experimental case-splitting (without backtracking). It is ON by default.
+* Experimental case-splitting Òwithout backtracking". It is ON by default.
 
 * Significant new heuristics, various small bugfixes and other refinements.
 
