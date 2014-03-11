@@ -20,4 +20,6 @@ val poly_of_atom : mt_var_vid_ht * Atom.atom -> Algebra.poly;
 
 val polys_of_fm : mt_var_vid_ht * Formula.formula -> Algebra.poly list;
 
+val eval_fm_at_sp : Formula.formula -> RealAlg.real_alg -> bool;
+
 end

@@ -1,7 +1,7 @@
 (* ======================================================================== *)
 (*             Basic Multivariate Polynomial Algebra over Q[\vec{x}]        *)
 (*                                                                          *)
-(* by G.O.Passmore, Cambridge Computer Laboratory and LFCS, Edinburgh, 2011 *)
+(*  by G.O.Passmore, LFCS, Univ. Edinburgh and Clare Hall, Univ. Cambridge  *)
 (* Contact: (e) grant.passmore@cl.cam.ac.uk   (w) www.cl.cam.ac.uk/~gp351/. *)
 (* ======================================================================== *)
 
@@ -92,12 +92,9 @@ fun m_deg_diff (m : mono, m' : mono) =
 (* Lexicographic ordering on monomials *)
 
 fun m_lt_lex (m : mono, m' : mono) =
-    let val (deg_m, deg_m') = (m_deg m, m_deg m') 
-    in
-	case m_deg_diff (m, m') of
-	    SOME (i, j) => i < j
-	  | NONE => false
-    end;
+    case m_deg_diff (m, m') of
+	SOME (i, j) => i < j
+      | NONE => false;
 
 (* Graded reverse lexicographic ordering on monomials *)
 
@@ -116,8 +113,18 @@ fun m_lt_degrevlex (m : mono, m' : mono) =
 (* DegRevLex.                                                   *)
 (*                                                              *)
 (* val m_lt = m_lt_degrevlex;                                   *)
-   val m_lt = m_lt_lex;
+(*                                                              *)
+(* Note that Lex should currently be used for real algebraic    *)
+(*   number computations.                                       *)
+
+val m_lt = m_lt_lex;                                       
+
 (* ************************************************************ *)
+
+(* Turn a rational into a monomial *)
+
+fun mono_of_rat (q : Rat.rat) =
+    (q, []) : mono;
 
 (* Turn a monomial into a polynomial *)
 
@@ -128,7 +135,7 @@ fun poly_of_mono (m : mono) =
 
 (* Turn a rational into a polynomial *)
 
-fun poly_of_rat (q : Rat.rat) = poly_of_mono (q, []);
+fun poly_of_rat (q : Rat.rat) = poly_of_mono (mono_of_rat q);
 
 (* Is a monomial's coefficent 0? *)
 
@@ -207,6 +214,14 @@ fun p_mult (p : poly, p' : poly) =
     if List.length(p) <= List.length(p') then
 	p_mult' (p, p', []) else p_mult' (p', p, []) : poly;
 
+(* Raise a polynomial to a given non-negative power *)
+
+fun p_pow (p : poly, n : int) =
+    if n < 0 then raise Useful.Error "Polynomial raised to negative power."
+    else if n = 0 then p_one
+    else if n = 1 then p
+    else p_mult(p, p_pow(p, n-1));
+
 (* Make a polynomial monic (used when it is implicitly = 0) *)
 
 fun p_monic (p : poly) =
@@ -280,6 +295,16 @@ fun p_hm (p : poly) : mono =
 
 fun p_hpp (p : poly) : pp = case p of [] => [] | (_, pp) :: _ => pp;
 
+(* Given a polynomial, return its multivariate total degree *)
+
+fun p_deg (p : poly) : int = m_deg (p_hm p);
+
+(* Given a polynomial, return its leading coefficient *)
+
+fun p_lc (p : poly) : Rat.rat = 
+    case (p_hm p) of
+	(c, _) => c;
+
 (* Are two monomials equal? *)
 
 fun m_eq (m, m') =
@@ -292,6 +317,91 @@ fun m_eq (m, m') =
 fun p_eq (p, p') =
     List.length p = List.length p'
     andalso ListPair.all m_eq (p, p');
+
+(* Given a var_id i, a rational value q, and a pp/mono/poly p,
+   evaluate p with var[i] specialized to q. *)
+
+fun pp_eval (pp : pp, (c', pp') : mono, i : var_id, q : Rat.rat) : mono =
+    case pp of 
+	[] => (c', List.rev pp')
+      | ((v, p) :: vps) => 
+	if (v = i) then 
+	    pp_eval (vps, 
+		     (Rat.mult(c', Rat.exp(q, Rat.rat_of_int p)), pp'), 
+		     i, 
+		     q)
+	else pp_eval (vps, (c', ((v, p) :: pp')), i, q);
+		     
+fun m_eval (m : mono, i : var_id, q : Rat.rat) =
+    case m of 
+	(c, pp) => pp_eval (pp, (mono_of_rat c), i, q);
+
+fun p_eval (p : poly, i : var_id, q : Rat.rat) =
+    List.foldl (fn (m, p) => p_sum(poly_of_mono(m_eval(m, i, q)), p)) p_zero p;
+
+(* Given a var_id i, a polynomial q, and a pp/mono/poly p, compute the
+   polynomial p[q/var(i)], i.e., the polynomial given by substituting
+   q for var(i) in the polynomial p. *)
+
+fun pp_subst (pp : pp, i : var_id, q : poly, new_poly : poly) =
+    case pp of
+	[] => new_poly
+      | ((v, pow) :: vps) => 
+	if (v = i) then 
+	    pp_subst(vps,
+		     i,
+		     q,
+		     (p_mult(p_pow(q, pow), new_poly)))
+	else let val new_factor = poly_of_mono(Rat.one, [(v, pow)])
+		 val new_poly' = p_mult(new_factor, new_poly)
+	     in 
+		 pp_subst(vps, i, q, new_poly')
+	     end;
+
+fun m_subst (m : mono, i: var_id, q : poly) =
+    case m of
+	(c, pp) => pp_subst(pp, i, q, (poly_of_rat c));
+
+fun p_subst (p : poly, i : var_id, q : poly) =
+    List.foldl (fn (m, p) => p_sum(m_subst(m, i, q), p)) p_zero p;
+
+(* Given a `univariate' polynomial encoded as a general polynomial,
+   p(x), compute p(-x). *)
+
+fun p_subst_neg_x p =
+    case p of [] => []
+	    | [(_, [])] => p
+	    | (c, [(var, pow)]) :: ps => 
+	      if (pow mod 2) = 0 then 
+		  (c, [(var, pow)]) :: (p_subst_neg_x ps)
+	      else (Rat.neg c, [(var, pow)]) :: (p_subst_neg_x ps)
+	    | _ => raise Useful.Error "Only univariate polynomials supported."
+
+(* Given a `univariate' polynomial encoded as general polynomial,
+   make it univariate in the given variable symbol. Note, we do
+   not check to see if the source polynomial is really univariate.
+   Rather, we just check to make sure that every monomial has
+   a powerproduct of length at most one. This is fine for all of
+   our uses of this function. *)
+
+fun mk_univ_in (p : poly, i : var_id) =
+    case p of
+	[] => p_zero
+      | [(c, [])] => (poly_of_rat c) 
+      | (c, [(_, p)]) :: ms => 
+	p_sum((poly_of_mono (c, [(i, p)])), mk_univ_in(ms, i))
+      | _ => raise Useful.Error ("mk_univ_in: Poly has pp of length > 1!"); 
+
+(* Compute the sum of the absolute values of all coefficients *)
+
+fun p_sum_abs_coeffs (p : poly) =
+    let fun rat_abs q = if (Rat.ge0 q) then q else (Rat.neg q)
+    in
+	foldl (fn ((c, _) : mono, q : Rat.rat) => 
+		  Rat.add(rat_abs c, q)) 
+	      Rat.zero
+	      p
+    end;
 
 (* Power-product to string *)
 
