@@ -1511,8 +1511,10 @@ let
     val (scl,subs) = simplifyActive maxSimplify active cl
 
     (* apply arith simplification to catch any oddities such as 0 = -10 *)
+    (* This change causes all our normal problems to be given up on!!!!
     val scl = case scl of NONE => NONE
                 |  SOME cl' => SOME (Clause.arith cl')
+    *)
 
     (* add the pair of scl and cl to the deleted clauses in subs - the labels should *)
     (* be correct because both units and rewrite call Thm.resolve.                   *)
