@@ -547,10 +547,9 @@ fun metis_poly_lit (pol, ("$real",[_]))    = ((pol, ("True",[])), [])
       else
       if Rat.eq (r, Rat.one) then metis_poly_lit (not pol, ("<=",[t,s]))
       else (* raise Bug ("metis_poly_lit: bad rational in lgen : " ^ Rat.toString r) *)
-      (* treat non 0 or 1 arguments for r as making lgen() true so that the containing clause is deleted *)
       (
-      chat("Warning - bad rational in lgen - clause set to true to induce deletion.");
-      ((pol, ("True",[])), [])
+      chat("Warning - bad rational in lgen : lgen(" ^ Rat.toString r ^ ",....)");
+      ((pol, ("lgen",[Rat r, s, t])),[])
       )
   | metis_poly_lit (pol, (a,ts)) =
       if not (!ground_only) orelse List.all isGround ts
