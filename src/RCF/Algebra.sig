@@ -1,7 +1,7 @@
 (* ======================================================================== *)
 (*             Basic Multivariate Polynomial Algebra over Q[\vec{x}]        *)
 (*                                                                          *)
-(* by G.O.Passmore, Cambridge Computer Laboratory and LFCS, Edinburgh, 2011 *)
+(*  by G.O.Passmore, LFCS, Univ. Edinburgh and Clare Hall, Univ. Cambridge  *)
 (* Contact: (e) grant.passmore@cl.cam.ac.uk   (w) www.cl.cam.ac.uk/~gp351/. *)
 (* ======================================================================== *)
 
@@ -27,6 +27,10 @@ type mono;
 (* Polynomial type *)
 
 type poly;
+
+(* Is a monomial zero? *)
+
+val m_zero : mono -> bool;
 
 (* Monomial multiplication *)
 
@@ -103,6 +107,39 @@ val p_mult : poly * poly -> poly;
 (* Are two polynomials equal? *)
 
 val p_eq : poly * poly -> bool;
+
+(* Polynomial multivariate total degree *)
+
+val p_deg : poly -> int;
+
+(* Polynomial leading coefficient *)
+
+val p_lc : poly -> Rat.rat;
+
+(* Evaluation of monomial w.r.t. a var_id specializaiton *)
+
+val m_eval : mono * var_id * Rat.rat -> mono;
+
+(* Evaluation of polynomial w.r.t. a var_id specializaiton *)
+
+val p_eval : poly * var_id * Rat.rat -> poly;
+
+(* Substitution of a polynomial into another polynomial,
+   w.r.t. a var_id substitution target. *)
+
+val p_subst : poly * var_id * poly -> poly;
+
+(* Given p(x), compute p(-x) *)
+
+val p_subst_neg_x : poly -> poly;
+
+(* Make a `univariate' poly univariate in a given variable *)
+
+val mk_univ_in : poly * var_id -> poly;
+
+(* Sum the absolute values of a polynomial's coefficeints *)
+
+val p_sum_abs_coeffs : poly -> Rat.rat;
 
 (* Power-product to string *)
 

@@ -95,5 +95,20 @@ val var_intervals_from_al : Atom.atom list -> ( (string * intvl) list ) option;
 
 val smt_rag_sat_on_fml : Formula.formula -> icp_sat_j;
 
+(* Floating point <-> Rat.rat rationals *)
+
+val rat_to_fp_lo : Rat.rat -> real;
+
+val rat_to_fp_hi : Rat.rat -> real;
+
+(* Manipulating floating point rounding mode *)
+
+(* Floating point rounding mode *)
+
+datatype fp_rm = LO | HI | NM;
+
+(* Set floating point rounding mode *)
+
+val set_rm : fp_rm -> unit;
 
 end;

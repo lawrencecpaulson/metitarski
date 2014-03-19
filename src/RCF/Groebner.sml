@@ -80,7 +80,7 @@ fun p_div f fs =
    This is useful if we use an array-based representation of a growing
     Groebner basis. *)
 
-(* *** idx_pairs is currently unused. ***
+(* *** idx_pairs is currently deprecated ***
 
 fun idx_pairs' i j b r =
     if j = b then r

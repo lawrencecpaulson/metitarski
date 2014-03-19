@@ -546,7 +546,11 @@ fun metis_poly_lit (pol, ("$real",[_]))    = ((pol, ("True",[])), [])
       if Rat.eq (r, Rat.zero) then metis_poly_lit (pol, ("<=",[s,t]))
       else
       if Rat.eq (r, Rat.one) then metis_poly_lit (not pol, ("<=",[t,s]))
-      else raise Bug ("metis_poly_lit: bad rational in lgen : " ^ Rat.toString r)
+      else (* raise Bug ("metis_poly_lit: bad rational in lgen : " ^ Rat.toString r) *)
+      (
+      chat("Warning - bad rational in lgen : lgen(" ^ Rat.toString r ^ ",....)");
+      ((pol, ("lgen",[Rat r, s, t])),[])
+      )
   | metis_poly_lit (pol, (a,ts)) =
       if not (!ground_only) orelse List.all isGround ts
       then affix_sign pol (metis_poly_lit_aux (a,ts))
