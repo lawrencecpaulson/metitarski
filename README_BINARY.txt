@@ -6,7 +6,7 @@ INSTALLING THE PRECOMPILED BINARY OF METITARSKI
 
 The tarball should contain the following files
 
-README_SETUP.txt - this file
+README_BINARY.txt - this file
 metit - the binary version of MetiTarski
 libpolyml.so.3 - the Poly/ML library needed to run metit
 libgmp.so.3 - GMP library needed to run metit
