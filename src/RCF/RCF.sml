@@ -415,7 +415,7 @@ fun call_eadm _ _ _ Formula.True = false
     else
 	let val result = case !eadm of
 			     QEPCAD => Qepcad.call_qepcad' opn xvars uvars fm
-			   | MATHEMATICA => if (uvars=[]) then Mathematica.mk_s_resolve xvars [] fm (!use_exact_pi) else false
+			   | MATHEMATICA => Mathematica.mk_s_resolve xvars uvars fm (!use_exact_pi)
 			   | SMT_Z3 => if (uvars=[]) then
 					   SMT.smt_unsat xvars fm
 					   (* SMT.z3_linear_relax xvars fm 1 *)

@@ -816,6 +816,7 @@ fun m_tm_of_mt_tm t exact_pi =
 	let val (p, q) = Rat.quotient_of_rat y
 	in if (q = 1) then Power (m_tm_of_mt_tm x exact_pi, p)
 	   else raise MATHEMATICA_PARSING "non-integral power" end
+      | Term.Var v => Var (Common.varname v)
       | Term.Var _ => raise MATHEMATICA_PARSING ("universal quantification not supported with MT+Mathematica.")
       | _ => raise MATHEMATICA_PARSING ("cannot convert mt_tm to m_tm: " ^ (Term.toString t) ^ ".");
 
@@ -1357,9 +1358,13 @@ fun mk_s_str xvars uvars fm exact_pi =
 		 else xvars
 (*	val _ = print ("\n exact_pi=" ^ Bool.toString(exact_pi) ^
 		       " vs=" ^ (String.concatWith "," vs) ^ ".\n") *)
+        val command_str = String.concat ["Exists[{",(String.concatWith "," xvars),"}, ","ForAll[{", (String.concatWith "," uvars), "}, ",
+		       (mk_qf_fm_str_compact fm exact_pi), "]]"]
+    (* debug added by JPB *)
+    val _ = print ("\ncommand_str : \n" ^ command_str ^ "\n")
+    (* end of debug code *)
     in
-	String.concat ["Exists[{", (String.concatWith "," vs), "}, ",
-		       (mk_qf_fm_str_compact fm exact_pi), "]"]
+	command_str
     end;
 
 (* Convert a MetiTarski RCF sentence into a Mathematica CAD call *)
@@ -1415,9 +1420,9 @@ fun mk_cpu_time() =
 
 fun mk_s_resolve _ _ Formula.False _ = true
   | mk_s_resolve _ _ Formula.True _ = false
-  | mk_s_resolve xvars [] fm exact_pi =
+  | mk_s_resolve xvars uvars fm exact_pi =
     let val result = ref false
-	val core_str = (mk_resolve_str xvars [] fm exact_pi)
+	val core_str = (mk_resolve_str xvars uvars fm exact_pi)
 	val _ = mk_open()
  	(* val _ = print ("\n\n*****\n\nSending to Mathematica: \n"
 			  ^ (mk_resolve_str xvars [] fm exact_pi) ^ "\n*****\n\n.") *)
@@ -1437,8 +1442,6 @@ fun mk_s_resolve _ _ Formula.False _ = true
 	     else (); *)
 	 !result)
     end
-  | mk_s_resolve _ uvars _ exact_pi =
-    raise Useful.Error "Universal quantifiers not yet supported with Mathematica Resolve";
 
 (* Given an RCF *sentence*, run Mathematica's RESOLVE function *with a
    given time-limit* upon it, returning true iff Mathematica says the
@@ -1551,7 +1554,7 @@ fun decision_to_str (Sat _) = "Sat"
 fun mk_s_resolve_ml _ _ Formula.False _ _ _ _ _ = true
   | mk_s_resolve_ml _ _ Formula.True _ _ _ _ _ = false
   | mk_s_resolve_ml [] [] _ _ _ _ _ _ = false (* No variables *)
-  | mk_s_resolve_ml xvars [] fm exact_pi qepcad_result qepcad_result_proj_ord qepcad_time qepcad_time_proj_ord =
+  | mk_s_resolve_ml xvars uvars fm exact_pi qepcad_result qepcad_result_proj_ord qepcad_time qepcad_time_proj_ord =
 
     (* Only do machine learning logging for problems which
        are sufficiently complicated. *)
@@ -1560,7 +1563,7 @@ fun mk_s_resolve_ml _ _ Formula.False _ _ _ _ _ = true
     else *)
 
     let val result = ref false
-	val core_str = (mk_resolve_str xvars [] fm exact_pi)
+	val core_str = (mk_resolve_str xvars uvars fm exact_pi)
 	val opts_id = ref 0
 	val _ = mk_open();
 	val refute_with_opts =
@@ -1630,8 +1633,6 @@ fun mk_s_resolve_ml _ _ Formula.False _ _ _ _ _ = true
 	      refuted)
 	 end)
     end
-  | mk_s_resolve_ml _ uvars _ exact_pi _ _ _ _ =
-    raise Useful.Error "Universal quantifiers not yet supported with Mathematica Resolve";
 
 (* Convert a top-level TPTP conjecture (list of clauses) to
    Mathematica formula suitable for Reduce[]. *)
