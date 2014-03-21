@@ -1361,7 +1361,7 @@ fun mk_s_str xvars uvars fm exact_pi =
         val command_str = String.concat ["Exists[{",(String.concatWith "," xvars),"}, ","ForAll[{", (String.concatWith "," uvars), "}, ",
 		       (mk_qf_fm_str_compact fm exact_pi), "]]"]
     (* debug added by JPB *)
-    val _ = print ("\ncommand_str : \n" ^ command_str ^ "\n")
+    (*val _ = print ("\ncommand_str : \n" ^ command_str ^ "\n") *)
     (* end of debug code *)
     in
 	command_str
