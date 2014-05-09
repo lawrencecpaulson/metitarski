@@ -127,7 +127,7 @@ cnf(j1_lower_bound_posX,axiom,
     | ~ lgen(R,Y,j_15_1(X)) | lgen(R,Y,j1(X)))).
 cnf(j1_upper_bound_negX,axiom,
     ( ~ X <= 0
-    | ~ lgen(R,j_15_1(X)) | lgen(R,j1(X),Y))).
+    | ~ lgen(R,j_15_1(X),Y) | lgen(R,j1(X),Y))).
 cnf(j1_lower_bound_negX,axiom,
     ( ~ X <= 0
     | ~ lgen(R,Y,j_14_1(X)) | lgen(R,Y,j1(X)))).
@@ -140,7 +140,7 @@ cnf(j3_lower_bound_posX,axiom,
     | ~ lgen(R,Y,j_15_3(X)) | lgen(R,Y,j3(X)))).
 cnf(j3_upper_bound_negX,axiom,
     ( ~ X <= 0
-    | ~ lgen(R,j_15_3(X)) | lgen(R,j3(X),Y))).
+    | ~ lgen(R,j_15_3(X),Y) | lgen(R,j3(X),Y))).
 cnf(j3_lower_bound_negX,axiom,
     ( ~ X <= 0
     | ~ lgen(R,Y,j_14_3(X)) | lgen(R,Y,j3(X)))).
@@ -153,7 +153,7 @@ cnf(j5_lower_bound_posX,axiom,
     | ~ lgen(R,Y,j_15_5(X)) | lgen(R,Y,j5(X)))).
 cnf(j5_upper_bound_negX,axiom,
     ( ~ X <= 0
-    | ~ lgen(R,j_15_5(X)) | lgen(R,j5(X),Y))).
+    | ~ lgen(R,j_15_5(X),Y) | lgen(R,j5(X),Y))).
 cnf(j5_lower_bound_negX,axiom,
     ( ~ X <= 0
     | ~ lgen(R,Y,j_14_5(X)) | lgen(R,Y,j5(X)))).
@@ -166,7 +166,7 @@ cnf(j7_lower_bound_posX,axiom,
     | ~ lgen(R,Y,j_15_7(X)) | lgen(R,Y,j7(X)))).
 cnf(j7_upper_bound_negX,axiom,
     ( ~ X <= 0
-    | ~ lgen(R,j_15_7(X)) | lgen(R,j7(X),Y))).
+    | ~ lgen(R,j_15_7(X),Y) | lgen(R,j7(X),Y))).
 cnf(j7_lower_bound_negX,axiom,
     ( ~ X <= 0
     | ~ lgen(R,Y,j_14_7(X)) | lgen(R,Y,j7(X)))).
@@ -179,7 +179,7 @@ cnf(j9_lower_bound_posX,axiom,
     | ~ lgen(R,Y,j_15_9(X)) | lgen(R,Y,j9(X)))).
 cnf(j9_upper_bound_negX,axiom,
     ( ~ X <= 0
-    | ~ lgen(R,j_15_9(X)) | lgen(R,j9(X),Y))).
+    | ~ lgen(R,j_15_9(X),Y) | lgen(R,j9(X),Y))).
 cnf(j9_lower_bound_negX,axiom,
     ( ~ X <= 0
     | ~ lgen(R,Y,j_14_9(X)) | lgen(R,Y,j9(X)))).
