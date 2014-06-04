@@ -210,7 +210,7 @@ fun first_substring [] line = NONE
 (*Return the first matched string in QEPCAD's output*)
 fun strings_in_stream ss is =
    case TextIO.inputLine is of
-       NONE => raise Error "QEPCAD has unexpectedly terminated"
+       NONE => raise Error "QEPCAD has unexpectedly terminated - NB this may be an OS timeout - "
      | SOME line =>
         (chatting 4 andalso chat ("QEPCAD: " ^ line);
          if String.isSubstring "Error" line

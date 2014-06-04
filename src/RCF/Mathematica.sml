@@ -1024,7 +1024,7 @@ fun mk_os () =
 fun stream_strings_until_prompt is prompt_str acc =
     case mk_is() of
 	SOME is => (case TextIO.inputLine is of
-			NONE => raise Useful.Error "Mathematica has unexpectedly terminated"
+			NONE => raise Useful.Error "Mathematica has unexpectedly terminated - NB this may be an OS timeout - "
 		      | SOME line =>
 			(Useful.chatting 4 andalso Useful.chat ("MathKernel: " ^ line);
 			 (* print ("MathKernel: " ^ line); *)

@@ -167,7 +167,7 @@ fun brackets_match str =
 (* the following uses bracket matching to read a single SMTLib result from *)
 (* Z3 which may be multi-line as in the case of (model .....               *)
 fun read_single_Z3_output ios str_so_far =
-    case (TextIO.inputLine ios) of NONE => raise Error "Z3 output terminated prematurely"
+    case (TextIO.inputLine ios) of NONE => raise Error "Z3 output terminated prematurely - NB this may be an OS timeout - "
      | SOME line => 
          let
              val str = str_so_far ^ line
@@ -323,7 +323,7 @@ fun smt_close ignore_outcome =
 fun stream_strings_until_prompt is prompt_str acc =
     case smt_is() of
 	SOME is => (case TextIO.inputLine is of
-			NONE => raise Useful.Error "SMT solver has unexpectedly terminated"
+			NONE => raise Useful.Error "SMT solver has unexpectedly terminated - NB this may be an OS timeout - "
 		      | SOME line =>
 			(Useful.chatting 4 andalso Useful.chat ("SMT: " ^ line);
 			 if String.isSubstring prompt_str line
@@ -334,7 +334,7 @@ fun stream_strings_until_prompt is prompt_str acc =
 fun stream_strings_until_prefix is prefix_str acc =
     case smt_is() of
 	SOME is => (case TextIO.inputLine is of
-			NONE => raise Useful.Error "SMT solver has unexpectedly terminated"
+			NONE => raise Useful.Error "SMT solver has unexpectedly terminated - NB this may be an OS timeout - "
 		      | SOME line =>
 			(Useful.chatting 4 andalso Useful.chat ("SMT: " ^ line);
 			 if String.isPrefix prefix_str line
@@ -384,7 +384,7 @@ fun first_substring [] line = NONE
 
 fun strings_in_stream ss is =
    case TextIO.inputLine is of
-       NONE => raise Error "SMT solver has unexpectedly terminated"
+       NONE => raise Error "SMT solver has unexpectedly terminated - NB this may be an OS timeout - "
      | SOME line =>
         (chatting 4 andalso chat ("SMT: " ^ line);
          if String.isSubstring "Error" line
@@ -395,7 +395,7 @@ fun strings_in_stream ss is =
 
 fun strings_in_stream_until_prefix' p ls is =
    case TextIO.inputLine is of
-       NONE => raise Error "SMT solver has unexpectedly terminated"
+       NONE => raise Error "SMT solver has unexpectedly terminated - NB this may be an OS timeout - "
      | SOME line =>
         (chatting 4 andalso chat ("SMT: " ^ line);
          case String.isPrefix p line of
