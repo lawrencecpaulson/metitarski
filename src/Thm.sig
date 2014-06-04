@@ -42,6 +42,8 @@ datatype inferenceType =
 
 type inference = inferenceType * thm list
 
+val filename : string ref (* used in Error reports *)
+
 val inSOS : thm -> bool
 
 val setSOS : thm -> thm

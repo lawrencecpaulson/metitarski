@@ -1215,6 +1215,8 @@ in
 	fun sig_alrm_handler _ = fail_cleanly "Alarm signal received.\n";
         val () = display_sep ()
         val () = display_name filename
+        (* write the filename to Thm.sml to allow better error reporting *)
+        val () = Thm.filename := filename
         (* set the RCF output file name core based on filename *)
         (* for the case where RCF files are to be written      *)
         val _ = SMT.core_file_name := (filename ^ "_RCF_problem_")

@@ -30,6 +30,10 @@ struct
 
 open Useful;
 
+(* File name for including in Errors - this needs to be set within Metis.sml *)
+val filename : string ref = ref "";
+
+
 (* ------------------------------------------------------------------------- *)
 (* An abstract type of first order logic theorems.                           *)
 (* ------------------------------------------------------------------------- *)
@@ -605,7 +609,7 @@ fun addLabels (th, lits) =
 
 fun decision cl ths =
   if RCF.call_rcf_conj cl (map clause ths)
-     handle Error e => (chat("Error : "^e^" in Thm.decision\n");raise Error "Thm.decision")
+     handle Error e => (chat("Error : "^e^" in Thm.decision called when analysing file : " ^ (!filename) ^" \n");raise Error "Thm.decision")
   then Thm (true, maxDistance ths,
             mergeTheoremListLabels ths,
             foldl addLabels cl ths,
