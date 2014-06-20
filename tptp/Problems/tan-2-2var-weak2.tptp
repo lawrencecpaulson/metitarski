@@ -13,6 +13,7 @@ fof(tan_2_2v,conjecture, ! [X,Y] : ((0 < X & X < 1 & 0 < Y & Y < 1) => tan(X)*ta
 % Not provable without padding: the tangent bounds are only exact at zero
 
 % SLOW. With backtracking 140-300s, needs --maxalg 75-150.
+% 2014-06-20: Can be proved using Z3 in 4s using --RCFtime 1000
 
 % Source: A Dictionary of Inequalities, P. S. Bullen, 1998.
 % Trigonometric Function Inequalities, page 251.
