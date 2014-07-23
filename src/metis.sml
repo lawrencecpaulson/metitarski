@@ -75,7 +75,7 @@ val constantLimitsFuncs = ref false; (* NB this currently is sin/cos same as lin
 (* off here.                                                  *)
 (* Set it to true if you want iterative deepening.            *)
 (* ---------------------------------------------------------- *)
-val allowIterativeDeepening = ref true;
+val allowIterativeDeepening = ref false;
 
 (* ------------------------------------------------------------------- *)
 (* flag to indicate that an smt2 version of the file should be written *)

@@ -1,0 +1,1 @@
+fof(checkTransition, conjecture, (![PY,VY,VX,PX,S,C] : (PX>pi/2 & PX<3*pi/2 & PY - 1<0 & VY>0 & VX>0 & 9.8*PY + 0.5*sqrt(VX^2 + VY^2) - 9.8=0 & -PY + S=0 & S^2+C^2=1 => (PY - 1 < 0 | PY - 1 = 0)))).
