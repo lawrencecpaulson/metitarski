@@ -1,0 +1,1 @@
+fof(checkTransition, conjecture, (![X1,X2] :(X1<3 & X1>-3 & X1>0 & X2<0 & 63.709*X2^2 - 127.418*cos(X1) + 103.9231<0 & -X2*cos(X1) + X2 + sin(X1)>0 & X2^2*sin(X1) + X2*cos(X1) - X2 - (-X2 - sin(X1))*cos(X1) - sin(X1)=0 => (127.418*X2*(-X2 - sin(X1)) + 127.418*X2*sin(X1) < 0 | 127.418*X2*(-X2 - sin(X1)) + 127.418*X2*sin(X1) = 0)))).
