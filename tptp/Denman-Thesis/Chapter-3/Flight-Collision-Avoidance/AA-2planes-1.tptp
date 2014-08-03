@@ -1,0 +1,17 @@
+fof(airplane_easy,conjecture,
+  (! [T] :
+    (
+      ( T>0 & T < 120
+      	=>
+	882 - 400*cos(0.02*T) - 1200*sin(0.01*T) > 4)))).
+
+% W1 = -0.01; W2 = 0.01;
+% DX0 = 0.1; EX0 = -0.1; 
+% DY0 = 0.1; EY0 = -0.1;
+% X10 = -9; Y10 = -1;
+% X20 = 10; Y20 = 10; n =.; T =.; W =.;
+
+% T < 300
+% ZS status Theorem for AA-2planes-1.tptp
+% Processor time: 0.085 = 0.039 (Metis) + 0.046 (RCF)
+% Maximum weight in proof search: 336

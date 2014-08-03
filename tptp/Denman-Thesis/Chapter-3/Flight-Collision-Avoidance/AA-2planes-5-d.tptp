@@ -1,0 +1,18 @@
+fof(airplane_easy,conjecture,
+  (! [T,X10,Y10,DY0,DX0] :
+    (
+      ( T>75 & T < 80 &
+      	X10 < -12 & X10 > -13 &
+	Y10 < -1 & Y10 > -2 &
+	DY0 > 0.1 & DY0 < 0.115 &
+	DX0 > 0.1 & DX0 < 0.115
+      	=>
+	(-20 + 100*DY0 + X10 + (10 - 100*DY0)*cos(0.01*T) + 
+        (10 + 100*DX0)*sin(0.01*T))^2 + 
+        (-100*DX0 + Y10 + (-10 + 100*DX0)*cos(0.01*T) + (10 + 100*DY0)*sin(0.01*T))^2   
+	> 2)))).
+
+%T > 10 - autoInclude - RCFtime 1000
+% SZS status Theorem for AA-2planes-5.tptp
+% Processor time: 2.386 = 0.406 (Metis) + 1.980 (RCF)
+% Maximum weight in proof search: 321

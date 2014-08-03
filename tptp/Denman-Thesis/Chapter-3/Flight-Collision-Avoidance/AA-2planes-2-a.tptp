@@ -1,0 +1,12 @@
+fof(airplane_easy,conjecture,
+  (! [T,X10] :
+    (
+      ( T>0 & T < 60 &
+      	X10 < -12 & X10 > -13
+      	=>
+	221 + (-20 + X10)*X10 + sin(0.01*T)*(-840 + 40*X10 + 800*sin(0.01*T))
+	 > 2)))).
+
+%SZS status Theorem for AA-2planes-3-a.tptp
+%Processor time: 0.121 = 0.026 (Metis) + 0.095 (RCF)
+%Maximum weight in proof search: 321
