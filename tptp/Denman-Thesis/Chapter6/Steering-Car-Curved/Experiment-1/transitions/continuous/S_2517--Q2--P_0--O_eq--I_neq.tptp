@@ -1,0 +1,1 @@
+fof(checkTransition, conjecture, (![X,TT,G] :(G<1.5 & G>-1.5 & TT>=0 & TT<6 & X + 2=0 & X - 2<0 & X - 0.2*cos(TT - 1.5) + 0.25>0 & X - 0.2*sin(TT) - 0.5=0 & G=0 & G - 0.5<0 => (-2*sin(G) > 0 | -2*sin(G) < 0)))).
