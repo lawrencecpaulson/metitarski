@@ -83,6 +83,20 @@ cnf(j_15_9,axiom,(j_15_9(X)=
 cnf(j_15_10,axiom,(j_15_10(X)=
 1/22302067016760114526842692230288257318912000000000*(6001808399761573892917718427893760000000+(-136404736358217588475402691543040000000+(1420882670398099879952111370240000000+(-9108222246141665897128919040000000+(40661706455989579897896960000000+(-135539021519965266326323200000+(352966201874909547724800000+(-741525634190986444800000+(1287370892692684800000+(-1882121188147200000+(2352651485184000+(-2546159616000+(2411136000+(-2016000+(-X^2+1500)*X^2)*X^2)*X^2)*X^2)*X^2)*X^2)*X^2)*X^2)*X^2)*X^2)*X^2)*X^2)*X^2)*X^2)*X^10)).
 
+% Axioms to convert two parameter Bessel functions to separate one parameter ones (depending on order)
+cnf(j_order_0,axiom,(besselJ(0,X)=j0(X))).
+cnf(j_order_1,axiom,(besselJ(1,X)=j1(X))).
+cnf(j_order_2,axiom,(besselJ(2,X)=j2(X))).
+cnf(j_order_3,axiom,(besselJ(3,X)=j3(X))).
+cnf(j_order_4,axiom,(besselJ(4,X)=j4(X))).
+cnf(j_order_5,axiom,(besselJ(5,X)=j5(X))).
+cnf(j_order_6,axiom,(besselJ(6,X)=j6(X))).
+cnf(j_order_7,axiom,(besselJ(7,X)=j7(X))).
+cnf(j_order_8,axiom,(besselJ(8,X)=j8(X))).
+cnf(j_order_9,axiom,(besselJ(9,X)=j9(X))).
+cnf(j_order_10,axiom,(besselJ(10,X)=j10(X))).
+
+
 % odd and even order Bessel functions require the limits in different
 % forms as they are odd or even functions so behave differently relative
 % to the approximants for negative x.
