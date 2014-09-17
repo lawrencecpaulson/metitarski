@@ -760,8 +760,8 @@ local
           val _ = linearLimitsFuncs := memList [("cos",1), ("sin",1)]
           val _ = constantLimitsFuncs := !linearLimitsFuncs
          (* only add the trans axioms if there are no special functions present *)
-          val add_trans = not (memList [("abs",1),("arccos",1), ("arcsin",1), ("arctan",1),
-                 ("cbrt",1), ("cos",1), ("cosh",1), ("exp",1), ("ln",1), ("log",1),
+          val add_trans = not (memList [("abs",1),("arccos",1), ("arcsin",1), ("arctan",1),("besselJ",2),
+                 ("cbrt",1), ("cos",1), ("cosh",1), ("exp",1), ("ln",1), ("log",1),("nthrt",2),
                  ("pow",2), ("sin",1), ("sinh",1), ("sqrt",1), ("tan",1), ("tanh",1)])
           val incs = if add_trans then ["Axioms/trans.ax"] else []
           val incs = incs @ ["Axioms/general.ax"]
@@ -879,6 +879,14 @@ local
                    incs @
                        ["Axioms/tanh-lower.ax","Axioms/tanh-upper.ax"]
                    else incs
+          val incs = if (NameAritySet.member ("besselJ",2) fx) then
+                   incs @
+                       ["Axioms/Bessel.ax"]
+                   else incs
+          val incs = if (NameAritySet.member ("nthrt",2) fx) then
+                   incs @
+                       ["Axioms/nthrt-lower.ax","Axioms/nthrt-upper.ax"]
+                   else incs
        in
           incs
        end;
@@ -915,6 +923,8 @@ fun includeToFn inc =
     if(String.isSubstring "pow" inc)then SOME [("pow",2)] else
     if(String.isSubstring "sqrt" inc)then SOME [("sqrt",1)] else
     if(String.isSubstring "minmax" inc)then SOME [("min",2),("max",2)] else
+    if(String.isSubstring "besselJ" inc) then SOME [("besselJ",2)] else
+    if(String.isSubstring "nthrt" inc) then SOME [("nthrt",2)] else
     ((*print ("No function found in inc : " ^ inc ^ "\n");*)NONE);
 
 fun coveredFunctions [] cfx general = (cfx,general)
@@ -974,7 +984,7 @@ val known_list = [("abs",1),("arccos",1),("arcsin",1),("arctan",1),
                          ("cosh",1),("sinh",1),("tanh",1),("cos",1),("sin",1),
                          ("tan",1),("cbrt",1),("exp",1),("ln",1),("log",1),
                          ("pow",2),("sqrt",1),("pi",0),("+",2),("-",2),("-",1),
-                         ("*",2),("^",2),("/",2),("min",2),("max",2)];
+                         ("*",2),("^",2),("/",2),("min",2),("max",2),("besselJ",2),("nthrt",2)];
 val known_functions = NameAritySet.fromList known_list;
 
 fun warn_on_functions fx filename =
