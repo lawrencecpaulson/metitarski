@@ -960,7 +960,7 @@ fun warnOnMissingIncludes fx includes filename =
         val main_list = [("abs",1),("arccos",1),("arcsin",1),("arctan",1),
                          ("cosh",1),("sinh",1),("tanh",1),("cos",1),("sin",1),
                          ("tan",1),("cbrt",1),("exp",1),("ln",1),("log",1),
-                         ("pow",2),("sqrt",1),("pi",0),("min",2),("max",2)]
+                         ("pow",2),("sqrt",1),("pi",0),("min",2),("max",2),("besselJ",2),("nthrt",2)]
         val dependent_list = [(("arccos",1),("arcsin",1)),
                               (("arccos",1),("pi",0)),
                               (("arccos",1),("sqrt",1)),
