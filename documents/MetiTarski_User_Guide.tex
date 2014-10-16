@@ -1,17 +1,14 @@
-\documentclass[11pt, oneside]{article}   	% use "amsart" instead of "article" for AMSLaTeX format
-\usepackage{cite}
-\usepackage{geometry}                		% See geometry.pdf to learn the layout options. There are lots.
-\geometry{a4paper}                   		% ... or a4paper or a5paper or ... 
-%\geometry{landscape}                		% Activate for for rotated page geometry
-%\usepackage[parfill]{parskip}    		% Activate to begin paragraphs with an empty line rather than an indent
-\usepackage{graphicx}				% Use pdf, png, jpg, or epsÂ§ with pdflatex; use eps in DVI mode
-								% TeX will automatically convert eps --> pdf in pdflatex		
+\documentclass[a4paper,11pt]{scrartcl}
 
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+
+\setromanfont{Sabon}
+\setsansfont{Optima}
+\usepackage{graphicx,url}	
 \usepackage{amssymb,amsmath}
 
 \title{MetiTarski User Guide}
-%\author{J Bridge}
-%\date{}							% Activate to display a given date or no date
 
 \begin{document}
 \maketitle
@@ -20,7 +17,7 @@
     fields. It is designed to prove theorems involving real-valued special functions such as log, exp, sin, cos and sqrt.   In particular, it is designed to prove universally quantified inequalities involving such  functions. This problem is undecidable, so MetiTarski is necessarily incomplete. Nevertheless, MetiTarski is remarkably powerful. Here are a few of the hundreds of theorems that it can prove, automatically and in seconds.
 
 % There are some substantial runtimes below, but with Mathematica they are much faster.
-% These runtimes are for QEPCAD. 
+% These runtimes are for QEPCAD.
 %%{\tt CONVOI2-sincos} 2.2 secs
 \begin{multline*}
 \forall\, t > 0, v > 0\\
@@ -28,163 +25,94 @@
 - (6.55 + 1.31\,v)\,e^{-0.318\,t} + v \,\geq\, {-10}
 \end{multline*}
 %%{\tt exp-problem-9} 3.3 seconds;    2.1 seconds (RCF)
-\[ \forall\, x > 0 \Longrightarrow \frac{1 - e^{-2\, x}}{2\,x\,(1 - e^{-x})^2} - \frac{1}{x^2} \leq \frac{1}{12} 
-\] 
+\[ \forall\, x > 0 \Longrightarrow \frac{1 - e^{-2\, x}}{2\,x\,(1 - e^{-x})^2} - \frac{1}{x^2} \leq \frac{1}{12}
+\]
 %%{\tt log-fun-ineq-e-weak} 227.3 seconds;  226.4 seconds (QEPCAD). 58.1 s;   57.6 s (M)
 \[\forall\, x\, y,\ x \in (0, 12)\Longrightarrow
       x y \leq \frac{1}{5} + x\,\ln(x) + e^{y-1}
-\] 
-%%{\tt max-sin-2} 49.5 seconds;   44.4 seconds (RCF), 
+\]
+%%{\tt max-sin-2} 49.5 seconds;   44.4 seconds (RCF),
 \[\forall\,x \in (-8,5)\Longrightarrow \max(\sin(x), \sin(x + 4), \cos(x)) > 0
-\] 
+\]
 %%{\tt sin-3425b} 115.4 seconds;  115.1 seconds (RCF)
 \[\forall x\, y ,\  (0<x < y \land y^2 < 6) \Longrightarrow \frac{\sin(y)}{\sin(x)} \leq 10^{-4} + \frac{y - \frac{1}{6}y^3 + \frac{1}{120}y^5}{x - \frac{1}{6}x^3 + \frac{1}{120}x^5}
-\] 
+\]
 %%{\tt sqrt-problem-13-sqrt3} 9.6 seconds;    7.0 seconds (RCF)
 \[\forall x \in (0, 1)\Longrightarrow 1.914 \frac{\sqrt{1+x} - \sqrt{1-x}}{4 + \sqrt{1+x} + \sqrt{1-x}} \leq 0.01 + \frac{x}{2+\sqrt{1-x^2}}
-\] 
+\]
 %%{\tt tan-1-1var-weak}  7.2 seconds;    5.2 seconds (RCF)
 \[\forall x \in (0, 1.25) \Longrightarrow \tan(x)^2 \leq 1.75\, 10^{-7} + \tan(1)\tan(x^2)
-\] 
+\]
 %%{\tt trig-squared3} 421.7 seconds;  419.1 seconds (RCF)
 \[\forall x \in (-1, 1), y \in (-1, 1) \Longrightarrow \cos(x)^2 - \cos(y)^2 \leq -\sin(x+y)\sin(x-y) + 0.25
-\] 
+\]
 %%{\tt trig-squared4} 484.2 seconds;  481.4 seconds (RCF)
 \[\forall x \in (-1, 1), y \in (-1, 1) \Longrightarrow \cos(x)^2 - \cos(y)^2 \geq -\sin(x+y)\sin(x-y) - 0.25
-\] 
+\]
 %%{\tt trigpoly-3514-2} 10.2 seconds;    9.3 seconds (RCF)
 \[\forall x \in (-\pi, \pi) \Longrightarrow 2\,|\sin(x)| + |\sin(2\,x)| \leq \frac{9}{\pi}
-\] 
+\]
 %
-    
-You can try out MetiTarski without installing it using System on TPTP. (However, this service does not support MetiTarski's infix notation.)
-    
-  
-MetiTarski is described in the following papers:
 
+Work on MetiTarski started in 2006, jointly with Behzad Akbarpour. The original manual experiments \cite{akbarpour-towards}
+were later automated with the help of a basic decision procedure~\cite{akbarpour-extending}.
+Crucial is the use of upper and lower bounds for the special functions of interest.
+By 2008, MetiTarski had a basic set of such bounds, largely based on Taylor expansions, and using QEPCAD as its decision procedure \cite{akbarpour2008}.
+The next major milestone was the introduction of upper and lower bounds based on continued fractions \cite{metitarski-jar}.
+Until this stage, MetiTarski's underlying proof engine was based on standard resolution. The introduction of case-splitting (originally in simulated form, later superseded by James Bridge's implementation of backtracking) provided decisive additional power for many problems \cite{bridge-case}.
+Other work, chiefly by Grant Passmore, extended the range of decision procedures to include Mathematica and Z3; later, Z3 with a specialised ``strategy~1'' became the default configuration~\cite{passmore-real}.
+Passmore implemented an interval constraint solver and many other refinements.
 
-(direct links to most of these papers can be found on the MetiTarski web page :
-http://www.cl.cam.ac.uk/\textasciitilde lp15/papers/Arith/index.html 
-)
+The development of MetiTarski went hand-in-hand with a variety of applications, chiefly at Concordia University (in MontrÃ©al) and Cambridge.
+These applications chiefly concerned hybrid systems \cite{akbarpour-hscc} and analogue circuits \cite{denman-analog,narayanan-formal}.
+William Denman has continued to explore applications mostly in the aerospace domain
+\cite{denman-quantum,denman-pvs,denman-flight}.
 
+For definitive and comprehensive about MetiTarski, consult the journal articles \cite{bridge-case,metitarski-jar}.
+For more casual overviews and speculations about future research, some of Paulson's invited lectures \cite{paulson-past,paulson-phase} are worth reading.
 
-\begin{enumerate}
-\item Behzad Akbarpour and L. C. Paulson.
-Towards automatic proofs of inequalities involving elementary functions. In : Byron Cook and Roberto Sebastiani (editors), 
-PDPAR 2006: Pragmatics of Decision Procedures in Automated Reasoning, 27-37
- 
- 
-\item Behzad Akbarpour and Lawrence C. Paulson.
-Extending a resolution prover for inequalities on elementary functions:
-Nachum Dershowitz and Andrei Voronkov (editors), Logic for Programming, Artificial Intelligence, and Reasoning LPAR 2007 (Springer LNCS 4790), 47-61. 
-  
-  
-\item Behzad Akbarpour and L. C. Paulson.
-MetiTarski: An automatic prover for the elementary functions:
-Serge Autexier et al. (editors), Intelligent Computer Mathematics(Springer LNCS 5144, 2008), 217-231. (Proceedings of Calculemus 2008.)  
-
-
-\item Behzad Akbarpour and L. C. Paulson.
-Applications of MetiTarski in the verification of control and hybrid systems:
-Rupak Majumdar and Paulo Tabuada (editors), Hybrid Systems: Computation and Control (Springer LNCS 5469, 2009)1-15. 
-
-
-\item Behzad Akbarpour and L. C. Paulson.
-MetiTarski: An automatic theorem prover for real-valued special functions J. Automated Reasoning 3 (2010), 175-205. 
-
-
-\item William Denman, Behzad Akbarpour, Sofiène Tahar, Mohamed H. Zaki and L. C. Paulson.
-Formal verification of analog designs using MetiTarski
-Armin Biere and Carl Pixley (editors), Formal Methods in Computer Aided Design (2009), 93-100. 
-
-
-\item Rajeev Narayanan, Behzad Akbarpour, Mohamed H. Zaki, Sofiène Tahar and L. C. Paulson.
-Formal verification of analog circuits in the presence of noise and process variation. DATE 2010: Design, Automation and Test in Europe, 1309-1312.
-
-
-\item James P. Bridge and Lawrence C. Paulson.
-Case Splitting in an automatic theorem prover for real-valued special functions.
-J. Automated Reasoning 501 (2013),  99-117. 
-
-
-\item Grant O. Passmore, Lawrence C. Paulson and Leonardo de Moura.
-Real algebraic strategies for MetiTarski proofs In: Johan Jeuring (editor), Conferences on Intelligent Computer Mathematics --- CICM 2012 (Springer LNCS 7362, 2012), 358?370. 
-
-
-\item MetiTarski: past and future.
-Interactive Theorem Proving --- ITP 2012
-Princeton, New Jersey, August 2012.
-
-\item MetiTarski's Menagerie of Cooperating Systems.
-Keynote Lecture for the FroCoS  and Tableaux conferences.
-Nancy, France, September 2013. 
-
-\end{enumerate}
-
-Research supported by the Engineering and Physical Sciences Research Council [grant numbers EP/C013409/1 and EP/I011005/1]. MetiTarski is a modified version of Joe Hurd's Metis prover.
+Direct links to most of these papers can be found on the MetiTarski web page, \url{www.cl.cam.ac.uk/~lp15/papers/Arith/}.
 
 \section{Compiling and installing MetiTarski}
 
-Before compiling and installing MetiTarski, ensure that Poly/ML (from http://polyml.org) is installed
+Before compiling and installing MetiTarski, first install Poly/ML (from \url{www.polyml.org}) 
 and at least one decision procedure as outlined below.
 
 
-\subsection{Installing a decision procedure (EADM)}
+\subsection{Installing a decision procedure}
 
 To run, MetiTarski requires an external algebraic decision method (EADM).
-MetiTarski supports three such tools:
+MetiTarski supports three such tools. For each, certain \textit{environment variables} must be set up to locate them.
+
 
 \begin{description}
 
-\item[- QEPCAD B version 1.69 (released 16-03-2012) or later]
-
-
-available at
-
-
-http://www.cs.usna.edu/\textasciitilde qepcad/B/QEPCAD.html
-
-
-Instructions for building QEPCAD are available from the website above.
-
-
-\item[ - Mathematica version 8.0 or later.] 
-
-
-This is a commercial product.
-
-
-\item[ - Z3 version 4.0 or later]
-
-
-which can be obtained from http://z3.codeplex.com/.
-
-\end{description}
-
-MetiTarski requires that certain environment variables be set up for these tools.
-
-\begin{description}
-
-\item[- For QEPCAD B:] Environment variable \emph{\$qe} must point to the qesource subdirectory
+\item[QEPCAD B version 1.69 (released 16-03-2012) or later]
+available with instructions at \url{www.cs.usna.edu/~qepcad/B/QEPCAD.html}
+ The environment variable \emph{\$qe} must point to the qesource subdirectory
      of the QEPCAD B installation, so that \emph{\$qe/bin/qepcad} is the QEPCAD B binary.
 
 
-\item[- For Mathematica:] Environment variable \emph{\$MATH\_KERNEL} must point to the binary for the
+
+\item[Mathematica version 8.0 or later.]
+This is a commercial product.
+The environment variable \emph{\$MATH\_KERNEL} must point to the binary for the
      console-mode Mathematica interface. This file is called
        \begin{description}
-     	\item[- MathKernel]      (on Mac OS X)
-     	\item[- MathKernel.exe]  (on Windows)
-     	\item[- math]            (on Linux)
+     	\item[MathKernel]      (on Mac OS X)
+     	\item[MathKernel.exe]  (on Windows)
+     	\item[math]            (on Linux)
      \end{description}
 
-\item[- For Z3:] Environment variable \emph{\$Z3\_NONLIN} must point to the Z3 binary.
+\item[Z3 version 4.0 or later]
+which can be obtained from \url{z3.codeplex.com/}.
+The environment variable \emph{\$Z3\_NONLIN} must point to the Z3 binary.
 \end{description}
 
 
 The default is Z3, which is available in binary form and is free to non-commercial users.
 QEPCAD is also free, but must be built from sources. QEPCAD is best for univariate
-problems, and it is the only decision method that works for existential problems.
-Mathematica is available in many institutions under a site license, and is very good
+problems. Mathematica is available in many institutions under a site license, and is very good
 for problems involving three or four variables.
 
 \subsection{Building MetiTarski}
@@ -192,26 +120,27 @@ for problems involving three or four variables.
 To build MetiTarski, first install Poly/ML version 5.5 (released September 2012) or later.
 Building Poly/ML using GMP (from https://gmplib.org) improves performance, but is not
 required. To do this, first install GMP and then build Poly/ML including the line
-\begin{description}
-\item[./configure --with-gmp=yes]
-\end{description}
+\begin{verbatim}
+./configure --with-gmp=yes
+\end{verbatim}
 
 You may need to set the variables LDFLAGS, CFLAGS and CXXFLAGS to locate gmp.
 
 To compile and install MetiTarski in its default location of /usr/local/bin, enter the
 following three commands:
-\begin{description}
-\item[./configure]
-\item[make]
-\item[sudo make install]
-\end{description}
+\begin{verbatim}
+./configure
+make
+sudo make install
+\end{verbatim}
 
 To install MetiTarski in a different directory, use the --prefix option with the configure
 command, for example to install it in a bin subdirectory of your home directory use
-\begin{description}
-\item[./configure --prefix= \$HOME]
-NB the prefix should NOT end with "bin", as this will be added automatically.
-\end{description}
+\begin{flushleft}\ttfamily
+./configure --prefix=\$HOME
+\end{flushleft}
+
+NB the prefix should NOT end with ``bin'', as this will be added automatically.
 
 \section{Axiom and problem files}
 
@@ -223,28 +152,30 @@ yourself, omitting those that aren't strictly necessary. But this requires
 some experience and skill.
 
 Directory tptp contains many axiom and problem files. The problem files use the
-"include" directive to insert axioms relevant to the functions mentioned in
+\texttt{include} directive to insert axioms relevant to the functions mentioned in
 those problems. Here is an example:
 
+\begin{verbatim}
 include('Axioms/general.ax').
+\end{verbatim}
 
 The pathname mentioned by such a directive is looked up relative
-to a base directory, which can be specified to MetiTarski using the --tptp
+to a base directory, which can be specified to MetiTarski using the \texttt{--tptp}
 command line option. If that option is not used, the base directory is obtained
 from the current setting of the TPTP environment variable.  However, if a
-pathname starts with the "/" character, then it is regarded as absolute and no
+pathname starts with the ``\texttt{/}'' character, then it is regarded as absolute and no
 base directory is used. If an included file is not found, then MetiTarski will
 terminate with an error message.
 
 To run MetiTarski on an individual problem, use the binary executable, metit.
 here is an example:
-\begin{description}
-\item[metit --verbose 0 --show proof --tptp .. atan-problem-15.tptp]
-\end{description}
+\begin{verbatim}
+metit --verbose 0 --show proof --tptp .. atan-problem-15.tptp
+\end{verbatim}
 
 Here we see three options being given. The first suppresses all prover output
 apart from the final result.  The second requests the prover to display the final proof.
-The default value of "verbose" is 1, whilst 2 and 3 present more detail. The third option
+The default verbosity is 1, whilst 2 and 3 present more detail. The third option
 specifies the TPTP directory.  The last item on the command line is the filename
 containing the problem; you may put a series of file names here and the problems
 will be attempted sequentially.
@@ -252,7 +183,7 @@ will be attempted sequentially.
 Version 1.4 introduced experimental, limited support for problems involving
 existential quantification. In the supplied set of problems, the existential
 ones have names beginning with the letter X. Suggestions for more interesting
-problems are welcome! These can only be solved using QEPCAD as the EADM.
+problems are welcome! These cannot be solved using Z3 as the EADM.
 
 
 \section{Defining your own functions}
@@ -260,37 +191,37 @@ problems are welcome! These can only be solved using QEPCAD as the EADM.
 
 Non-recursive functions (effectively, abbreviations) can be defined using axioms
 such as the following:
-\begin{description}
-\item[cnf(f,axiom, (f(X) = 2*(X - X$\wedge$3))).]
-\end{description}
+\begin{verbatim}
+cnf(f, axiom, (f(X) = 2*(X - X^3))).
+\end{verbatim}
 
-An example of using such functions is the problem ellipse-check-2-fun.tptp.
-More examples are available, in files with names of the form *-fun.tptp.
+An example of using such functions is the problem \texttt{ellipse-check-2-fun.tptp}.
+More examples are available, in files with names of the form \texttt{*-fun.tptp}.
 Functions may refer to one another, but it is the user's responsibility to avoid
-recursive definitions, which are NOT checked for termination.
+recursive definitions, which are \textit{not} checked for termination.
 
 \section{Command line options}
 
 \subsection{Options to specify the EADM}
 
-The default algebraic decision method is Z3 with "Strategy 1"
+The default algebraic decision method is Z3 with ``Strategy 1''
     (for a description, see http://www.cl.cam.ac.uk/\textasciitilde lp15/papers/Arith/cicm2012.pdf)
 
 To specify a different decision method, use one of the following options:
 \begin{description}
 
 \item[--z3]
-      Use plain Z3 (instead of the default "Strategy 1")
-      
-      
+      Use plain Z3 (instead of the default Strategy 1)
+
+
 \item[-m or --mathematica]
       Use Mathematica as the external algebraic decision method.
-      
-      
+
+
 \item[--qepcad]
       Use QEPCAD as the external algebraic decision method.
-      
-      
+
+
 \item[--nsatz\_eadm]
       Use MetiTarski's built-in decision method (combining ICP with a search for real
       nullstellensatz witnesses) before calling the external one.  One of the options
@@ -312,11 +243,11 @@ parameters below are only for advanced users.
 
 \item[-p or --show proof]
       A proof (if found) will be produced on the standard output.
-      
+
 \item[--time \textless float\textgreater]
       limits the processor time used in the proof attempt (default 600 seconds);
       decimals are allowed, e.g., 0.1 for 100 milliseconds
-      
+
 \item[--autoInclude, --autoIncludeExtended, --autoIncludeSuperExtended]
       includes axiom files automatically
       (with extended or extra extended accuracy, respectively)
@@ -324,7 +255,7 @@ parameters below are only for advanced users.
 \item[-t or --verbose \textless 0..4\textgreater]
       specifies the degree of verbosity for the proof search
       The default is 1, which displays information about CPU usage:
-      a "." for every 10 secs of Metis time; a "+" for every 10 secs of RCF time.
+      a full stop (\texttt{.}) for every 10 seconds of Metis time and a (\texttt{+}) for every 10 secs of RCF time.
 \end{description}
 
 \subsection{More advanced heuristic settings}
@@ -372,54 +303,44 @@ Directory scripts contains Perl scripts that are useful for generating and runni
 problem sets: runmetit and addaxioms.
 
 MetiTarski can be given a list of problem files on the command line, but the
-Perl script runmetit provides more flexibility.  It is especially useful when
-many problems are to be attempted, each for a limited time.  It delivers a
-logfile of results.  Here, we use runmetit to run MetiTarski on a directory of
-problems.
-\begin{description}
-\item[runmetit.pl --time 10 --proofs --tptp \$HOME/metit-1.2/tptp]
-\end{description}
+Perl script \texttt{runmetit.pl} provides more flexibility.  It is especially useful when
+many problems are to be attempted, each for a limited time.  
+A log file summarising the outcomes for all the problems will be stored in a file entitled
+\texttt{STATUS-Metit}-\textit{yyyy}-\textit{mm}-\textit{dd}.
+Here, we use runmetit to run MetiTarski on a directory of problems.
+\begin{verbatim}
+runmetit.pl --time 10 --proofs --tptp \$HOME/metit-1.2/tptp
+\end{verbatim}
 
-Here is a summary of the most common options. Others are documented in the script itself.
+Here is a summary of the main options. Others are documented in the script itself.
 
 \begin{description}
 
 \item[--time] limits the processor time in seconds. It is not especially accurate.
 
-
 \item[--proofs] produces proofs as new files, in a directory entitled Proofs-Metit-yyyy-mm-dd.
-
 
 \item[--threads (default 2)] specifies the maximum number of threads to be used in parallel.
   (Too many threads may crash your machine! Your Mathematica licence may forbid
    multiple threads.)
 
-
 \item[--options "..." ]passes the given option string to MetiTarski.
 
 \end{description}
 
-A log file summarising the outcomes for all the problems will be stored in a file entitled
-\begin{description}
-\item[STATUS-Metit-yyyy-mm-dd.]
-\end{description}
 
-The script runmetit.pl uses the command gtimeout (from the package GNU
-coreutils) to kill jobs that have not terminated after a reasonable amount of
-elapsed time. This only happens if gtimeout Is installed on your system.
-
-The addaxioms script expands "include" directives at the source level in a set
+The script \texttt{addaxioms.pl} expands \texttt{include} directives at the source level in a set
 of problem files, creating a directory of problem files in which each occurrence
-of "include" has been replaced by the corresponding axioms. It can be useful for
+of \texttt{include} has been replaced by the corresponding axioms. It can be useful for
 debugging, perhaps to eliminate axioms that you believe to be irrelevant in the
 hope of obtaining proof. The TPTP base directory is identified, as usual, by the
---tptp option if it is provided and otherwise by the TPTP environment variable.
+\texttt{--tptp} option if it is provided and otherwise by the TPTP environment variable.
 
 For example, one way to generate a directory of expanded problems is to visit
 the tptp directory and type the command
-\begin{description}
-\item[addaxioms.pl --in Problems --outdir TestDir --tptp .]
-\end{description}
+\begin{verbatim}
+addaxioms.pl --in Problems --outdir TestDir --tptp .
+\end{verbatim}
 
 You can add further axiom files to all problems by naming them in this command.
 
@@ -433,58 +354,51 @@ Parsing is done using ML-YACC. Please note some quirks of the grammar:
 \begin{enumerate}
 \item A cnf line introduces a clause, which MUST be enclosed within a pair of parentheses
    even if it consists of a single literal. Example:
-   \begin{description}
-   	\item[cnf(sqrt\_squared, axiom, (X $ < $ 0 $\vert$ sqrt(X)*sqrt(X) = X)).]
-   \end{description}
+   \begin{verbatim}
+   	cnf(sqrt\_squared, axiom, (X < 0  |  sqrt(X)*sqrt(X) = X)).
+   \end{verbatim}
 
 \item The syntax for formulas only allows parentheses around a non-trivial formula.
-    In particular, (p(x)) and ((x=y)) are forbidden by the parser. But to allow for computer generated
+    In particular, \texttt{(p(x))} and \texttt{((x=y))} are forbidden by the parser. But to allow for computer generated
     files in particular that have such redundant brackets, MetiTarski now has a preprocessor that
-    specifically removes them. It is still better to avoid creating such files in the first place though.
-
+    specifically removes them. It is still better to avoid creating such files in the first place.
 
 \item Free variables are forbidden in first-order formulas, that is, fof lines. All variables must be quantified.
 \end{enumerate}
 
 The natural logarithm is written as ln. In contrast, the common logarithm (base
-10) is written as log.  It is defined in the axiom file log.ax.
-Note that many problem files with "log" in their name refer to the natural logarithm.
+10) is written as log.  It is defined in the axiom file \texttt{log.ax}.
+Note that many problem files with \texttt{log} in their name refer to the natural logarithm.
 
 A special syntax for intervals is available.
-\begin{description}
-\item[t : (a,b)]
+\begin{verbatim}
+t : (a,b)
+\end{verbatim}
 
-This formula is logically equivalent to the conjunction a $<$ t \& t$ < $b. Here, t, a and b
+This formula is logically equivalent to the conjunction $a<t \wedge t<b$. Here, $t$, $a$ and $b$
 are all terms. Membership in a closed interval is written
 
-\item[t : (=a,b=)]
-\end{description}
+\begin{verbatim}
+t : (=a,b=)
+\end{verbatim}
 
-The brackets can also be mixed.
-
+The open and closed brackets can also be mixed.
 For example,
-\begin{description}
-
-\item[X : (=0,1)]
-
-means
-
-\item[0 $\leq$ X \& X $<$ 1.]
-
-\end{description}
+\begin{verbatim}
+X : (=0,1)
+\end{verbatim}
+means $0 \leq X \wedge X < 1$.
 
 The approximations for the sine and cosine functions become extremely inaccurate
 once their argument exceeds 6 in absolute value. Proofs concerning those
 functions outside of this range will almost certainly fail. For many
-applications, a proof can be obtained by generalising the problem to eliminate the
-sine and cosine functions in favour of new variables subject of the constraint
-\begin{description}
-\item[X$\wedge$2 + Y$\wedge$2 = 1.] Note that a separate pair of variables is necessary for each
-different argument of those functions. 
+applications, a proof can be obtained by generalising the problem to replace
+$\sin t$ and $\cos t$ by new variables $X$ and $Y$ subject to the constraint $X^2+Y^2=1$.
+Note that a separate pair of variables is necessary for each
+different argument, $t$.
 
-\end{description}
-We provide extended approximations as well,
-but the arguments of sin and cos must still be strictly limited. The comments in
+We provide extended approximations for sin and cos as well,
+but the arguments must still be strictly limited. The comments in
 the axiom files give specific information concerning accuracy.
 
 Unfortunately, the decision procedure is hyper-exponential in the number of
@@ -493,13 +407,13 @@ than five variables.  A few nine-variable theorems have been proved.
 
 MetiTarski can seldom prove equalities.  Inequalities can only be exact at the point
 around which the power series of the relevant function has been expanded, typically
-0 or 1.
+0 or~1.
 
-\section{Interpreting output}
+\section{Interpreting the output}
 
-By default, MetiTarski produces very little output, only a "ticker" indication
+By default, MetiTarski produces very little output, only a ticker indication
 of processor time used. You can suppress even this output, or produce traces
-in various levels of detail, using the --verbose option mentioned above.
+in various levels of detail, using the \texttt{--verbose} option mentioned above.
 Detailed traces are not easy to interpret, even by experts.
 
 When it terminates, MetiTarski prints a few statistics, including the processor
@@ -521,13 +435,16 @@ should not need more than three significant figures. (Note that a standard
 resistor is only accurate to 10\%.)
 
 You will naturally want to try MetiTarski on your own problems, after converting them
-to MetiTarski syntax and inserting the necessary "include" directives. Use the
+to MetiTarski syntax and inserting the necessary \texttt{include} directives. Use the
 supplied problems as examples. Please share any new problems, whether
 MetiTarski can solve them or not.
 
-%\bibliography{references}{}
-%\bibliographystyle{plain}
+\section*{Acknowledgements}
+
+Research supported by the Engineering and Physical Sciences Research Council [grant numbers EP/C013409/1 and EP/I011005/1]. MetiTarski is a modified version of Joe Hurd's Metis prover.
+
+\bibliographystyle{plain} 
+\bibliography{string,atp,general,isabelle,theory,crossref}
 
 
-
-\end{document}  
+\end{document}
