@@ -9,12 +9,12 @@
 \usepackage{amssymb,amsmath}
 
 \title{MetiTarski User Guide}
+\date{21 October 2014}
 
 \begin{document}
 \maketitle
 \section{Introduction}
-  MetiTarski is an automatic   theorem prover based on a combination of resolution and a decision procedure  for the theory of real closed
-    fields. It is designed to prove theorems involving real-valued special functions such as log, exp, sin, cos and sqrt.   In particular, it is designed to prove universally quantified inequalities involving such  functions. This problem is undecidable, so MetiTarski is necessarily incomplete. Nevertheless, MetiTarski is remarkably powerful. Here are a few of the hundreds of theorems that it can prove, automatically and in seconds.
+  MetiTarski is an automatic theorem prover based on a combination of resolution and a decision procedure  for the theory of real closed fields. It is designed to prove theorems involving real-valued special functions such as log, exp, sin, cos and sqrt.   In particular, it is designed to prove universally quantified inequalities involving such  functions. This problem is undecidable, so MetiTarski is necessarily incomplete. Nevertheless, MetiTarski is remarkably powerful. Here are a few of the hundreds of theorems that it can prove, automatically and in seconds.
 
 % There are some substantial runtimes below, but with Mathematica they are much faster.
 % These runtimes are for QEPCAD.
@@ -70,8 +70,7 @@ William Denman has continued to explore applications mostly in the aerospace dom
 
 For definitive and comprehensive about MetiTarski, consult the journal articles \cite{bridge-case,metitarski-jar}.
 For more casual overviews and speculations about future research, some of Paulson's invited lectures \cite{paulson-past,paulson-phase} are worth reading.
-
-Direct links to most of these papers can be found on the MetiTarski web page, \url{www.cl.cam.ac.uk/~lp15/papers/Arith/}.
+Links to most of these papers can be found on the MetiTarski web page, \url{www.cl.cam.ac.uk/~lp15/papers/Arith/}.
 
 \section{Compiling and installing MetiTarski}
 
@@ -81,32 +80,30 @@ and at least one decision procedure as outlined below.
 
 \subsection{Installing a decision procedure}
 
-To run, MetiTarski requires an external algebraic decision method (EADM).
+MetiTarski requires an external algebraic decision method (EADM).
 MetiTarski supports three such tools. For each, certain \textit{environment variables} must be set up to locate them.
 
 
 \begin{description}
+\sloppy
+\item[QEPCAD B version 1.69 or later]
+from \url{www.usna.edu/CS/~qepcad/B/QEPCAD.html},
+where it s available in source form.
+The environment variable \texttt{qe} must point to the qesource subdirectory of the QEPCAD B installation, so that \texttt{qe/bin/qepcad} is the compiled QEPCAD B binary.
 
-\item[QEPCAD B version 1.69 (released 16-03-2012) or later]
-available with instructions at \url{www.cs.usna.edu/~qepcad/B/QEPCAD.html}
- The environment variable \emph{\$qe} must point to the qesource subdirectory
-     of the QEPCAD B installation, so that \emph{\$qe/bin/qepcad} is the QEPCAD B binary.
 
-
-
-\item[Mathematica version 8.0 or later.]
-This is a commercial product.
-The environment variable \emph{\$MATH\_KERNEL} must point to the binary for the
-     console-mode Mathematica interface. This file is called
-       \begin{description}
-     	\item[MathKernel]      (on Mac OS X)
-     	\item[MathKernel.exe]  (on Windows)
-     	\item[math]            (on Linux)
-     \end{description}
+\item[Mathematica version 8.0 or later] 
+is a commercial product.
+The environment variable \verb|MATH_KERNEL| must point to the binary for the console-mode Mathematica interface. This file is called
+\texttt{math} on Linux and \texttt{MathKernel.exe} on Windows.
+On Mac OS X, it must point into the Mathematica application itself:
+\begin{verbatim}
+/Applications/Mathematica.app/Contents/MacOS/MathKernel
+\end{verbatim}
 
 \item[Z3 version 4.0 or later]
-which can be obtained from \url{z3.codeplex.com/}.
-The environment variable \emph{\$Z3\_NONLIN} must point to the Z3 binary.
+can be obtained from \url{z3.codeplex.com/}.
+The environment variable \verb|Z3_NONLIN| must point to the Z3 binary.
 \end{description}
 
 
@@ -117,16 +114,15 @@ for problems involving three or four variables.
 
 \subsection{Building MetiTarski}
 
-To build MetiTarski, first install Poly/ML version 5.5 (released September 2012) or later.
-Building Poly/ML using GMP (from https://gmplib.org) improves performance, but is not
-required. To do this, first install GMP and then build Poly/ML including the line
+To build MetiTarski, first install Poly/ML version 5.5 or later.
+For improved performance, you can build Poly/ML using the GMP multiple-precision arithmetic package: first install GMP (from \url{gmplib.org}) and then build Poly/ML including the line
 \begin{verbatim}
 ./configure --with-gmp=yes
 \end{verbatim}
+%
+You may need to set the variables \texttt{LDFLAGS}, \texttt{CFLAGS} and \texttt{CXXFLAGS} to locate \texttt{gmp}.
 
-You may need to set the variables LDFLAGS, CFLAGS and CXXFLAGS to locate gmp.
-
-To compile and install MetiTarski in its default location of /usr/local/bin, enter the
+To compile and install MetiTarski in its default location of \texttt{/usr/local/bin}, enter the
 following three commands:
 \begin{verbatim}
 ./configure
@@ -134,24 +130,24 @@ make
 sudo make install
 \end{verbatim}
 
-To install MetiTarski in a different directory, use the --prefix option with the configure
-command, for example to install it in a bin subdirectory of your home directory use
+To install MetiTarski in a different directory, use the \texttt{--prefix} option with the \texttt{configure}
+command. For example, to install it in subdirectory \texttt{bin} of your home directory, use
 \begin{flushleft}\ttfamily
 ./configure --prefix=\$HOME
 \end{flushleft}
-
-NB the prefix should NOT end with ``bin'', as this will be added automatically.
+%
+NB the prefix should \textit{not} end with ``\texttt{bin}'', as this will be added automatically.
 
 \section{Axiom and problem files}
 
 Before preparing your own problems, please look at our many examples.
 They will give you an impression of the sort of problem MetiTarski can solve.
 MetiTarski can include relevant axiom files automatically (using the
-option --autoInclude). Better results can be obtained if you select the axiom files
+option \texttt{--autoInclude}). Better results can be obtained if you select the axiom files
 yourself, omitting those that aren't strictly necessary. But this requires
 some experience and skill.
 
-Directory tptp contains many axiom and problem files. The problem files use the
+Directory \texttt{tptp} contains many axiom and problem files. The problem files use the
 \texttt{include} directive to insert axioms relevant to the functions mentioned in
 those problems. Here is an example:
 
@@ -162,7 +158,7 @@ include('Axioms/general.ax').
 The pathname mentioned by such a directive is looked up relative
 to a base directory, which can be specified to MetiTarski using the \texttt{--tptp}
 command line option. If that option is not used, the base directory is obtained
-from the current setting of the TPTP environment variable.  However, if a
+from the current setting of the \texttt{TPTP} environment variable.  However, if a
 pathname starts with the ``\texttt{/}'' character, then it is regarded as absolute and no
 base directory is used. If an included file is not found, then MetiTarski will
 terminate with an error message.
@@ -196,7 +192,7 @@ cnf(f, axiom, (f(X) = 2*(X - X^3))).
 \end{verbatim}
 
 An example of using such functions is the problem \texttt{ellipse-check-2-fun.tptp}.
-More examples are available, in files with names of the form \texttt{*-fun.tptp}.
+More examples are available, in files with names matching the pattern \texttt{*-fun.tptp}.
 Functions may refer to one another, but it is the user's responsibility to avoid
 recursive definitions, which are \textit{not} checked for termination.
 
@@ -205,35 +201,31 @@ recursive definitions, which are \textit{not} checked for termination.
 \subsection{Options to specify the EADM}
 
 The default algebraic decision method is Z3 with ``Strategy 1''
-    (for a description, see http://www.cl.cam.ac.uk/\textasciitilde lp15/papers/Arith/cicm2012.pdf)
+\cite{passmore-real}.
 
 To specify a different decision method, use one of the following options:
 \begin{description}
 
-\item[--z3]
+\item[\texttt{--z3}]
       Use plain Z3 (instead of the default Strategy 1)
 
-
-\item[-m or --mathematica]
+\item[\texttt{-m} or \texttt{--mathematica}]
       Use Mathematica as the external algebraic decision method.
 
-
-\item[--qepcad]
+\item[\texttt{--qepcad}]
       Use QEPCAD as the external algebraic decision method.
 
-
-\item[--nsatz\_eadm]
+\item[\texttt{--nsatz\_eadm}]
       Use MetiTarski's built-in decision method (combining ICP with a search for real
-      nullstellensatz witnesses) before calling the external one.  One of the options
-      --z3, --mathematica or --qepcad must be given.  A good combination: --nsatz\_eadm -m
-      This is an implementation of Passmore's ICP-enhanced Tiwari calculus,
-      see Sec 6.3.3 of http://www.cl.cam.ac.uk/\textasciitilde gp351/passmore-phd-thesis.pdf
-
+      nullstellensatz witnesses) before calling the external one.  
 \end{description}
+
+One of the options \texttt{--z3}, \texttt{--mathematica} or \texttt{--qepcad} must be given.  A good combination is \texttt{--nsatz\_eadm} \texttt{-m}.
+      This is an implementation of Passmore's ICP-enhanced Tiwari calculus \cite[\S6.3.3]{passmore-phd}
 
 Other command-line options control MetiTarski's operation and heuristics. The following
 options are the most important. The backtracking and case-splitting settings can
-make the difference between success and failure, and unfortunately there's no
+make the difference between success and failure, and unfortunately there is no
 obvious way to choose the best ones for a given problem. Most of the numerical
 parameters below are only for advanced users.
 
@@ -241,58 +233,60 @@ parameters below are only for advanced users.
 
 \begin{description}
 
-\item[-p or --show proof]
+\item[\texttt{-p} or \texttt{--show proof}]
       A proof (if found) will be produced on the standard output.
 
-\item[--time \textless float\textgreater]
+\item[\texttt{--time} $\langle float\rangle$]
       limits the processor time used in the proof attempt (default 600 seconds);
       decimals are allowed, e.g., 0.1 for 100 milliseconds
 
-\item[--autoInclude, --autoIncludeExtended, --autoIncludeSuperExtended]
+\item[\texttt{--autoInclude}, \texttt{--autoIncludeExtended}, \texttt{--autoIncludeSuperExtended}]
       includes axiom files automatically
       (with extended or extra extended accuracy, respectively)
 
-\item[-t or --verbose \textless 0..4\textgreater]
+\item[\texttt{-t} or \texttt{--verbose} $\langle 0\ldots 4\rangle$]
       specifies the degree of verbosity for the proof search
       The default is 1, which displays information about CPU usage:
-      a full stop (\texttt{.}) for every 10 seconds of Metis time and a (\texttt{+}) for every 10 secs of RCF time.
+      a full stop (\texttt{.})\ for every 10 seconds of Metis time and a (\texttt{+}) for every 10 secs of RCF time.
 \end{description}
 
 \subsection{More advanced heuristic settings}
+* Indicates the default alternative.
+
 \begin{description}
-\item[--backtracking off/on (default on)]
-      switches backtracking on (which is the default) or off.
-\item[--cases off]
+\item[\texttt{--backtracking} \texttt{off} / \texttt{on}*]
+       disables/enables backtracking.
+\item[-\texttt{-cases off}]
       switches off case splitting.
-\item[--cases m]
-      If backtracking is on, then m is the maximum size of the split stack (default 100);
-      if backtracking is off, then m is the maximum number of splits (default 3000).
-\item[--cases m+n]
-      m is as above, while n sets the weight factor for non-SOS clauses in tenths.
-      Thus a value of n of 10 is neutral (the factor is 1.0 and the weight is unchanged).
-\item[--proj\_ord off/on (default on)]
+\item[\texttt{--cases} $m$]
+      If backtracking is on, then $m$ is the maximum size of the split stack (default 100);
+      if backtracking is off, then $m$ is the maximum number of splits (default 3000).
+\item[\texttt{--cases} $m$\texttt{+}$n$]
+      $m$ is as above, while $n$ sets the weight factor for non-SOS clauses in tenths.
+      Thus a value of $n$ of 10 is neutral (the factor is 1.0 and the weight is unchanged).
+\item[\texttt{--proj\_ord} \texttt{off} / \texttt{on}*]
       enables/disables automatic selection of a projection ordering for QEPCAD, which
       can have a great impact on multivariate problems.
-\item[--maxalg \textless positive integer\textgreater]
-      sets the maximum size of an algebraic clause To be retained as part of the context
+\item[\texttt{--maxalg} $\langle n\rangle$]
+      sets the maximum size of an algebraic clause to be retained as part of the context
       in QEPCAD calls. A value of 50 or 75 may benefit some problems that have two or
       three variables, while a few problems require at least 500. The default is 100.
-\item[--rerun off/on (default on)]
+\item[\texttt{--rerun} \texttt{off} / \texttt{on}* ]
       controls whether to try again (with maxalg = 1001) after running out of clauses,
       instead of just giving up.
-\item[--paramodulation off/on (default on)]
+\item[\texttt{--paramodulation} \texttt{off} / \texttt{on}* ]
       disables/enables the paramodulation rule.
-\item[--maxweight \textless positive integer\textgreater]
+\item[\texttt{--maxweight} $\langle w\rangle$]
       sets the maximum weight of a retained clause, default 1000 * (.5 + .5 * SOS\_factor).
       Smaller values save memory but may cause MetiTarski to quit prematurely because
       it has run out of clauses. The maximum weight observed in any proof is 1007.
-\item[--tptp \textless dir\textgreater]
+\item[\texttt{--tptp} $\langle d\rangle$]
       specifies the TPTP installation directory
-\item[--tstp]
+\item[\texttt{--tstp}]
       generates standard TSTP proofs (no infixes, etc.), for use with TSTP analysis tools
-\item[--full]
+\item[\texttt{--full}]
       includes variable instantiations in proofs
-\item[-q or --quiet]
+\item[\texttt{-q} or \texttt{--quiet}]
       no output: indicates provability with return value
 
 \end{description}
@@ -308,23 +302,23 @@ many problems are to be attempted, each for a limited time.
 A log file summarising the outcomes for all the problems will be stored in a file entitled
 \texttt{STATUS-Metit}-\textit{yyyy}-\textit{mm}-\textit{dd}.
 Here, we use runmetit to run MetiTarski on a directory of problems.
-\begin{verbatim}
-runmetit.pl --time 10 --proofs --tptp \$HOME/metit-1.2/tptp
-\end{verbatim}
+\begin{flushleft}\ttfamily
+runmetit.pl --time 10 --proofs --tptp \$HOME/metit-2.4/tptp
+\end{flushleft}
 
 Here is a summary of the main options. Others are documented in the script itself.
 
 \begin{description}
 
-\item[--time] limits the processor time in seconds. It is not especially accurate.
+\item[\texttt{--time}] limits the processor time in seconds. It is not especially accurate.
 
-\item[--proofs] produces proofs as new files, in a directory entitled Proofs-Metit-yyyy-mm-dd.
+\item[\texttt{--proofs}] produces proofs as new files, in a directory entitled Proofs-Metit-yyyy-mm-dd.
 
-\item[--threads (default 2)] specifies the maximum number of threads to be used in parallel.
+\item[\texttt{--threads} (default 2)] specifies the maximum number of threads to be used in parallel.
   (Too many threads may crash your machine! Your Mathematica licence may forbid
    multiple threads.)
 
-\item[--options "..." ]passes the given option string to MetiTarski.
+\item[\texttt{--options "$opts$"}] passes the given option string $opts$ to MetiTarski.
 
 \end{description}
 
@@ -334,41 +328,39 @@ of problem files, creating a directory of problem files in which each occurrence
 of \texttt{include} has been replaced by the corresponding axioms. It can be useful for
 debugging, perhaps to eliminate axioms that you believe to be irrelevant in the
 hope of obtaining proof. The TPTP base directory is identified, as usual, by the
-\texttt{--tptp} option if it is provided and otherwise by the TPTP environment variable.
+\texttt{--tptp} option if it is provided and otherwise by the \texttt{TPTP} environment variable.
 
 For example, one way to generate a directory of expanded problems is to visit
 the tptp directory and type the command
 \begin{verbatim}
 addaxioms.pl --in Problems --outdir TestDir --tptp .
 \end{verbatim}
-
+%
 You can add further axiom files to all problems by naming them in this command.
 
 \section{Input syntax and problem preparation}
 
 Problem syntax uses TPTP format extended with infix notation for arithmetic formulas.
-Decimal notation is accepted: a decimal such as .23 abbreviates the fraction 23/100.
-To express a floating point number, write an expression such as 1.8e-18 or 4E5.
+Decimal notation is accepted: a decimal such as \texttt{.23} abbreviates the fraction 23/100.
+To express a floating point number, write an expression such as \texttt{1.04e-18} or \texttt{4E5}.
 Parsing is done using ML-YACC. Please note some quirks of the grammar:
 
 \begin{enumerate}
-\item A cnf line introduces a clause, which MUST be enclosed within a pair of parentheses
+\item A \texttt{cnf} line introduces a clause, which \textit{must} be enclosed within a pair of parentheses
    even if it consists of a single literal. Example:
-   \begin{verbatim}
-   	cnf(sqrt\_squared, axiom, (X < 0  |  sqrt(X)*sqrt(X) = X)).
-   \end{verbatim}
+\begin{verbatim}
+	cnf(sqrt_squared, axiom, (X < 0 | sqrt(X)*sqrt(X) = X)).
+\end{verbatim}
 
 \item The syntax for formulas only allows parentheses around a non-trivial formula.
     In particular, \texttt{(p(x))} and \texttt{((x=y))} are forbidden by the parser. But to allow for computer generated
     files in particular that have such redundant brackets, MetiTarski now has a preprocessor that
     specifically removes them. It is still better to avoid creating such files in the first place.
 
-\item Free variables are forbidden in first-order formulas, that is, fof lines. All variables must be quantified.
+\item Free variables are forbidden in first-order formulas, that is, \texttt{fof} lines. All variables must be quantified.
 \end{enumerate}
 
-The natural logarithm is written as ln. In contrast, the common logarithm (base
-10) is written as log.  It is defined in the axiom file \texttt{log.ax}.
-Note that many problem files with \texttt{log} in their name refer to the natural logarithm.
+\subsection{Interval syntax}
 
 A special syntax for intervals is available.
 \begin{verbatim}
@@ -381,13 +373,12 @@ are all terms. Membership in a closed interval is written
 \begin{verbatim}
 t : (=a,b=)
 \end{verbatim}
-
-The open and closed brackets can also be mixed.
-For example,
-\begin{verbatim}
-X : (=0,1)
-\end{verbatim}
+%
+The open and closed brackets can be mixed.
+Thus \texttt{X :\ (=0,1)}
 means $0 \leq X \wedge X < 1$.
+
+\subsection{The sine and cosine functions}
 
 The approximations for the sine and cosine functions become extremely inaccurate
 once their argument exceeds 6 in absolute value. Proofs concerning those
@@ -395,11 +386,17 @@ functions outside of this range will almost certainly fail. For many
 applications, a proof can be obtained by generalising the problem to replace
 $\sin t$ and $\cos t$ by new variables $X$ and $Y$ subject to the constraint $X^2+Y^2=1$.
 Note that a separate pair of variables is necessary for each
-different argument, $t$.
+different argument, $t$. The Chua problems are available both with and without this transformation.
 
 We provide extended approximations for sin and cos as well,
 but the arguments must still be strictly limited. The comments in
 the axiom files give specific information concerning accuracy.
+
+\subsection{Miscellaneous remarks}
+
+The natural logarithm is written as ln. In contrast, the common logarithm (base
+10) is written as log.  It is defined in the axiom file \texttt{log.ax}.
+Note that many problem files with \texttt{log} in their name refer to the natural logarithm.
 
 Unfortunately, the decision procedure is hyper-exponential in the number of
 variables, and MetiTarski is unlikely to be useful for problems containing more
@@ -441,6 +438,7 @@ MetiTarski can solve them or not.
 
 \section*{Acknowledgements}
 
+Other team members include Behzad Akbarpour, James Bridge and Grant Passmore.
 Research supported by the Engineering and Physical Sciences Research Council [grant numbers EP/C013409/1 and EP/I011005/1]. MetiTarski is a modified version of Joe Hurd's Metis prover.
 
 \bibliographystyle{plain} 
