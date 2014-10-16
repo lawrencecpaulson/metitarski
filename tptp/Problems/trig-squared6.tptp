@@ -9,6 +9,7 @@ fof(trig_squared,conjecture, ! [X,Y] : (((-1 < X & X < 1) & (-1 < Y & Y < 1)) =>
 
 %Should hold for all X and Y ...
 %SLOW, Processor time: 684 = 32 (Metis) + 652 (Mathematica). A 702-step proof.
+%  also  419 = 29 (Metis) + 390 (RCF) using Mathematica with nsatz_eadm.
 
 include('Axioms/general.ax').
 include('Axioms/sin.ax').
