@@ -10,6 +10,7 @@
 
 \title{MetiTarski User Guide}
 \date{21 October 2014}
+\author{Lawrence C Paulson \\ University of Cambridge}
 
 \begin{document}
 \maketitle
@@ -84,12 +85,10 @@ MetiTarski requires an external algebraic decision method (EADM).
 MetiTarski supports three such tools. For each, certain \textit{environment variables} must be set up to locate them.
 
 
-\begin{description}
-\sloppy
+\begin{description}\sloppy
 \item[QEPCAD B version 1.69 or later]
-from \url{www.usna.edu/CS/~qepcad/B/QEPCAD.html},
-where it s available in source form.
-The environment variable \texttt{qe} must point to the qesource subdirectory of the QEPCAD B installation, so that \texttt{qe/bin/qepcad} is the compiled QEPCAD B binary.
+is available from \url{www.usna.edu/CS/~qepcad/B/QEPCAD.html} in source form.
+The environment variable \texttt{qe} must point to the qesource subdirectory of the QEPCAD B installation, so that \texttt{\$qe/bin/qepcad} is the compiled QEPCAD B binary.
 
 
 \item[Mathematica version 8.0 or later] 
@@ -100,6 +99,18 @@ On Mac OS X, it must point into the Mathematica application itself:
 \begin{verbatim}
 /Applications/Mathematica.app/Contents/MacOS/MathKernel
 \end{verbatim}
+
+\begin{quote}
+  \textit{Remark}: we have recently encountered the following error message when attempting to use Mathematica under Mac OS X:
+
+\ \ \ \texttt{dlopen(\ldots/SystemFiles, 1): image not found}
+
+A workaround is to create the missing file as a symbolic link to
+
+\ \ \ \texttt{/Applications/Mathematica.app/SystemFiles} .
+\end{quote}
+
+
 
 \item[Z3 version 4.0 or later]
 can be obtained from \url{z3.codeplex.com/}.

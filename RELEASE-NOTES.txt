@@ -1,3 +1,15 @@
+MetiTarski release 2.4 2014-10-21
+
+* Greatly improved documentation.
+
+* The nth-root function, nthrt(N,X).
+
+* Experimental support for Bessel functions of the first kind.
+
+* Over 30,000 problems arising from William Denman's Ph.D. research.
+
+
+
 MetiTarski release 2.3 2014-03-03
 
 * User-defined functions (abbreviations introduced using axioms) should be expanded
