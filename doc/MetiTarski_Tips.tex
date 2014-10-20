@@ -1,4 +1,4 @@
-\documentclass[11pt, oneside]{article}   	% use "amsart" instead of "article" for AMSLaTeX format
+\documentclass[11pt]{article}   	% use "amsart" instead of "article" for AMSLaTeX format
 \usepackage{cite}
 \usepackage{geometry}                		% See geometry.pdf to learn the layout options. There are lots.
 \geometry{a4paper}                   		% ... or a4paper or a5paper or ... 
@@ -9,7 +9,7 @@
 \usepackage{amssymb}
 
 \title{MetiTarski Tips from the Field}
-\author{William Denman}
+\author{William Denman \\ \url{william.denman@gmail.com}}
 %\date{}							% Activate to display a given date or no date
 
 \begin{document}
@@ -27,13 +27,16 @@ my experiences using it extensively during both my master's and PhD degrees.
 The modified TPTP syntax that MetiTarski uses is definitely not easy on the
 eyes. My recommendation is to use Emacs along with a custom built mode
 (metit-mode) for syntax highlighting. It is available at
-\url{https://code.google.com/p/metitarski/wiki/MetiTarskiMode}. Emacs also does bracket identification and completion, which you will most surely need for complicated (and large) conjectures. \\
+\url{https://code.google.com/p/metitarski/wiki/MetiTarskiMode}. Emacs also does bracket identification and completion, which you will most surely need for complicated (and large) conjectures. 
 
-\noindent Use the \texttt{.tptp} extension for your MetiTarski files.\\
+\begin{itemize}
+  \item Use the \texttt{.tptp} extension for your MetiTarski files.
 
-\noindent Whitespace is ignored by the parser, use it to nicely format longer formulas.\\
+\item Whitespace is ignored by the parser, use it to nicely format longer formulas.
 
-\noindent MetiTarski variable names must be uppercase.
+\item MetiTarski variable names must be uppercase.
+\end{itemize}
+
 
 \subsection{High Variable/Dimensional Problems}
 
@@ -77,9 +80,6 @@ it with \texttt{autoInclude} and \texttt{RCFtime}, type
 \end{verbatim}
 
 Good luck! And please contact the team with tips of your own..
-
-\bibliography{references}{}
-\bibliographystyle{plain}
 
 
 
