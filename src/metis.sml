@@ -915,7 +915,7 @@ fun includeToFn inc =
     if(String.isSubstring "pow" inc)then SOME [("pow",2)] else
     if(String.isSubstring "sqrt" inc)then SOME [("sqrt",1)] else
     if(String.isSubstring "minmax" inc)then SOME [("min",2),("max",2)] else
-    if(String.isSubstring "besselJ" inc) then SOME [("besselJ",2)] else
+    if(String.isSubstring "Bessel" inc) then SOME [("besselJ",2)] else
     if(String.isSubstring "nthrt" inc) then SOME [("nthrt",2)] else
     ((*print ("No function found in inc : " ^ inc ^ "\n");*)NONE);
 
