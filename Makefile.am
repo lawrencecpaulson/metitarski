@@ -55,7 +55,6 @@ metit_SOURCES = src/Portable.sig  src/PortablePolyml.sml  src/PortableSmlNJ.sml 
        src/RCF/CADProjO.sig src/RCF/CADProjO.sml \
        src/RCF/Mathematica.sig src/RCF/Mathematica.sml  \
        src/RCF/Qepcad.sig src/RCF/Qepcad.sml  \
-       src/RCF/Calibrate.sig src/RCF/Calibrate.sml \
        src/RCF/Nullsatz.sig src/RCF/Nullsatz.sml   \
        src/RCF/CertRCFk.sig src/RCF/CertRCFk.sml  \
        src/RCF/CertRCFp.sig src/RCF/CertRCFp.sml  \
