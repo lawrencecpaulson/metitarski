@@ -78,522 +78,6 @@ val mk_default_options =
       Thread_Or = true,
       Zeng_Decision = false};
 
-(* Ten experimental Mathematica options. *)
-
-val mk_options_1 = mk_default_options;
-
-val mk_options_2 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = true,
-      CAD = true,
-      CAD_Combine_Cells = O_True,
-      CAD_Default_Precision = 30.103,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = true, (* change from n-1 *)
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = true,
-      Groebner_CAD = true,
-      Linear_Equations = true,
-      Linear_QE = O_False,
-      LW_Decision = true,
-      LW_Preprocessor = O_False,
-      Project_Algebraic = O_Automatic,
-      Prove_Multiplicities = O_Automatic,
-      Quadratic_QE = O_False,
-      QVS_Preprocessor = O_False,
-      Reduce_Powers = true,
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = false};
-
-val mk_options_2 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = true,
-      CAD = true,
-      CAD_Combine_Cells = O_False,
-      CAD_Default_Precision = 20.0,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = false,
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = true,
-      Groebner_CAD = true,
-      Linear_Equations = true,
-      Linear_QE = O_Automatic,
-      LW_Decision = true,
-      LW_Preprocessor = O_Automatic,
-      Project_Algebraic = O_Automatic,
-      Prove_Multiplicities = O_Automatic,
-      Quadratic_QE = O_Automatic,
-      QVS_Preprocessor = O_False,
-      Reduce_Powers = true,
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = false};
-
-val mk_options_3 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = true,
-      CAD = true,
-      CAD_Combine_Cells = O_True,
-      CAD_Default_Precision = 16.0,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = false,
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = false, (**)
-      Groebner_CAD = false, (**)
-      Linear_Equations = true,
-      Linear_QE = O_Automatic,
-      LW_Decision = true,
-      LW_Preprocessor = O_Automatic,
-      Project_Algebraic = O_Automatic,
-      Prove_Multiplicities = O_Automatic,
-      Quadratic_QE = O_Automatic,
-      QVS_Preprocessor = O_True, (**)
-      Reduce_Powers = false, (**)
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = false};
-
-val mk_options_4 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = true,
-      CAD = true,
-      CAD_Combine_Cells = O_True,
-      CAD_Default_Precision = 16.0,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = false, (* change from n-1 *)
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = true,
-      Groebner_CAD = true,
-      Linear_Equations = true,
-      Linear_QE = O_Automatic,
-      LW_Decision = true,
-      LW_Preprocessor = O_Automatic,
-      Project_Algebraic = O_Automatic,
-      Prove_Multiplicities = O_Automatic,
-      Quadratic_QE = O_Automatic,
-      QVS_Preprocessor = O_False,
-      Reduce_Powers = true,
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = false};
-
-val mk_options_5 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = true,
-      CAD = true,
-      CAD_Combine_Cells = O_Automatic,
-      CAD_Default_Precision = 30.103,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = true,
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = true,
-      Groebner_CAD = true,
-      Linear_Equations = true,
-      Linear_QE = O_Automatic,
-      LW_Decision = true,
-      LW_Preprocessor = O_Automatic,
-      Project_Algebraic = O_Automatic,
-      Prove_Multiplicities = O_Automatic,
-      Quadratic_QE = O_Automatic,
-      QVS_Preprocessor = O_True, (* change from n-2 *)
-      Reduce_Powers = true,
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = false};
-
-val mk_options_6 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = true,
-      CAD = true,
-      CAD_Combine_Cells = O_True,
-      CAD_Default_Precision = 30.103,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = true,
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = true,
-      Groebner_CAD = true,
-      Linear_Equations = true,
-      Linear_QE = O_Automatic,
-      LW_Decision = true,
-      LW_Preprocessor = O_Automatic,
-      Project_Algebraic = O_Automatic,
-      Prove_Multiplicities = O_Automatic,
-      Quadratic_QE = O_Automatic,
-      QVS_Preprocessor = O_True,
-      Reduce_Powers = true,
-      Root_Reduced = false,
-      Simplex = false,
-      Thread_Or = false,
-      Zeng_Decision = false};
-
-val mk_options_7 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = false,
-      CAD = true,
-      CAD_Combine_Cells = O_True,
-      CAD_Default_Precision = 30.103,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = true,
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = true,
-      Groebner_CAD = true,
-      Linear_Equations = true,
-      Linear_QE = O_Automatic,
-      LW_Decision = true,
-      LW_Preprocessor = O_Automatic,
-      Project_Algebraic = O_Automatic,
-      Prove_Multiplicities = O_Automatic,
-      Quadratic_QE = O_Automatic,
-      QVS_Preprocessor = O_False,
-      Reduce_Powers = true,
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = false};
-
-val mk_options_8 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = false,
-      CAD = true,
-      CAD_Combine_Cells = O_Automatic,
-      CAD_Default_Precision = 30.103,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = true,
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = false,
-      Groebner_CAD = true,
-      Linear_Equations = true,
-      Linear_QE = O_Automatic,
-      LW_Decision = true,
-      LW_Preprocessor = O_Automatic,
-      Project_Algebraic = O_Automatic,
-      Prove_Multiplicities = O_Automatic,
-      Quadratic_QE = O_Automatic,
-      QVS_Preprocessor = O_False,
-      Reduce_Powers = true,
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = false};
-
-val mk_options_9 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = false,
-      CAD = true,
-      CAD_Combine_Cells = O_False,
-      CAD_Default_Precision = 30.103,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = false,
-      Equational_Constraints_CAD = O_True,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_True,
-      Generic_CAD = true,
-      Groebner_CAD = true,
-      Linear_Equations = true,
-      Linear_QE = O_Automatic,
-      LW_Decision = false,
-      LW_Preprocessor = O_Automatic,
-      Project_Algebraic = O_Automatic,
-      Prove_Multiplicities = O_Automatic,
-      Quadratic_QE = O_False,
-      QVS_Preprocessor = O_False,
-      Reduce_Powers = true,
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = false};
-
-val mk_options_10 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = false,
-      CAD = true,
-      CAD_Combine_Cells = O_True,
-      CAD_Default_Precision = 20.0,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = true,
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = true,
-      Groebner_CAD = true,
-      Linear_Equations = true,
-      Linear_QE = O_Automatic,
-      LW_Decision = false,
-      LW_Preprocessor = O_Automatic,
-      Project_Algebraic = O_Automatic,
-      Prove_Multiplicities = O_Automatic,
-      Quadratic_QE = O_True,
-      QVS_Preprocessor = O_True,
-      Reduce_Powers = false,
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = false};
-
-val mk_options_11 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = false,
-      CAD = true,
-      CAD_Combine_Cells = O_Automatic,
-      CAD_Default_Precision = 25.0,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = true,
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = true,
-      Groebner_CAD = true,
-      Linear_Equations = true,
-      Linear_QE = O_Automatic,
-      LW_Decision = false,
-      LW_Preprocessor = O_False,
-      Project_Algebraic = O_True,
-      Prove_Multiplicities = O_Automatic,
-      Quadratic_QE = O_True,
-      QVS_Preprocessor = O_True,
-      Reduce_Powers = true,
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = false};
-
-val mk_options_12 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = true,
-      CAD = true,
-      CAD_Combine_Cells = O_True,
-      CAD_Default_Precision = 30.103,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = true,
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = true,
-      Groebner_CAD = true,
-      Linear_Equations = true,
-      Linear_QE = O_Automatic,
-      LW_Decision = true,
-      LW_Preprocessor = O_Automatic,
-      Project_Algebraic = O_Automatic,
-      Prove_Multiplicities = O_Automatic,
-      Quadratic_QE = O_Automatic,
-      QVS_Preprocessor = O_False,
-      Reduce_Powers = true,
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = true};
-
-val mk_options_13 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = true,
-      CAD = false,
-      CAD_Combine_Cells = O_True,
-      CAD_Default_Precision = 30.103,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = false, (* change from n-1 *)
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = true,
-      Groebner_CAD = true,
-      Linear_Equations = true,
-      Linear_QE = O_Automatic,
-      LW_Decision = true,
-      LW_Preprocessor = O_Automatic,
-      Project_Algebraic = O_Automatic,
-      Prove_Multiplicities = O_Automatic,
-      Quadratic_QE = O_Automatic,
-      QVS_Preprocessor = O_False,
-      Reduce_Powers = true,
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = true};
-
-val mk_options_14 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = true,
-      CAD = false,
-      CAD_Combine_Cells = O_True,
-      CAD_Default_Precision = 30.103,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = true,
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = true,
-      Groebner_CAD = true,
-      Linear_Equations = true,
-      Linear_QE = O_Automatic,
-      LW_Decision = true,
-      LW_Preprocessor = O_Automatic,
-      Project_Algebraic = O_Automatic,
-      Prove_Multiplicities = O_Automatic,
-      Quadratic_QE = O_True,
-      QVS_Preprocessor = O_False,
-      Reduce_Powers = true,
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = false};
-
-val mk_options_15 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = false,
-      CAD = false,
-      CAD_Combine_Cells = O_True,
-      CAD_Default_Precision = 30.103,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = true,
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = false,
-      Groebner_CAD = false,
-      Linear_Equations = true,
-      Linear_QE = O_Automatic,
-      LW_Decision = true,
-      LW_Preprocessor = O_False,
-      Project_Algebraic = O_False,
-      Prove_Multiplicities = O_False,
-      Quadratic_QE = O_True,
-      QVS_Preprocessor = O_True,
-      Reduce_Powers = true,
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = false};
-
-val mk_options_16 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = false,
-      CAD = false,
-      CAD_Combine_Cells = O_True,
-      CAD_Default_Precision = 30.103,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = true,
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = false,
-      Groebner_CAD = false,
-      Linear_Equations = true,
-      Linear_QE = O_False,
-      LW_Decision = true,
-      LW_Preprocessor = O_False,
-      Project_Algebraic = O_False,
-      Prove_Multiplicities = O_False,
-      Quadratic_QE = O_False,
-      QVS_Preprocessor = O_False,
-      Reduce_Powers = true,
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = true};
-
-val mk_options_17 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = false,
-      CAD = false,
-      CAD_Combine_Cells = O_True,
-      CAD_Default_Precision = 30.103,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = true,
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = false,
-      Groebner_CAD = false,
-      Linear_Equations = true,
-      Linear_QE = O_True,
-      LW_Decision = true,
-      LW_Preprocessor = O_False,
-      Project_Algebraic = O_False,
-      Prove_Multiplicities = O_False,
-      Quadratic_QE = O_False,
-      QVS_Preprocessor = O_False,
-      Reduce_Powers = true,
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = true};
-
-val mk_options_18 =
-    { Exact_Pi = false,
-      ARS_Decision = false,
-      Brown_Projection = true,
-      CAD = true,
-      CAD_Combine_Cells = O_True,
-      CAD_Default_Precision = 16.0,
-      CAD_Extra_Precision = 30.103,
-      CAD_Sort_Variables = true,
-      Equational_Constraints_CAD = O_Automatic,
-      FGLM_Basis_Conversion = false,
-      FGLM_Elimination = O_Automatic,
-      Generic_CAD = true,
-      Groebner_CAD = true,
-      Linear_Equations = true,
-      Linear_QE = O_Automatic,
-      LW_Decision = true,
-      LW_Preprocessor = O_Automatic,
-      Project_Algebraic = O_Automatic,
-      Prove_Multiplicities = O_Automatic,
-      Quadratic_QE = O_Automatic,
-      QVS_Preprocessor = O_Automatic,
-      Reduce_Powers = true,
-      Root_Reduced = false,
-      Simplex = true,
-      Thread_Or = true,
-      Zeng_Decision = false};
-
-(* [Options record] list for machine learning experiments *)
-
-val opts_lst = [mk_options_1, mk_options_2, (* mk_options_3, *)
-    mk_options_4, mk_options_5, mk_options_6, mk_options_7,
-    mk_options_8, mk_options_9, mk_options_10, mk_options_11,
-    mk_options_12, mk_options_13, mk_options_14, (* mk_options_15, *)
-    mk_options_16, mk_options_17, mk_options_18];
-
 (* Active Mathematica inequality decision method configuration *)
 
 val mk_active_options =
@@ -779,7 +263,7 @@ fun mt_tm_of_m_tm t =
    construct Mathematica terms in which every op is binary.
 
    Note: If exact_pi is true, then we treat Term.Fn ("pi",[]) as Pi,
-    the real Mathematica representation of pi. 
+    the real Mathematica representation of pi.
 
    31-May-2012: Added support for (unary) subtraction. - GP *)
 
@@ -795,7 +279,7 @@ fun m_tm_of_mt_tm t exact_pi =
       | Term.Fn ("/", [x, y]) => Times [(m_tm_of_mt_tm x exact_pi),
 					Power ((m_tm_of_mt_tm y exact_pi), ~1)]
       | Term.Fn ("-", [x, y]) => Plus [(m_tm_of_mt_tm x exact_pi),
-				       Times [(m_tm_of_mt_tm y exact_pi), 
+				       Times [(m_tm_of_mt_tm y exact_pi),
 					      Int ~1]]
       | Term.Fn ("-", [x]) => Times [(m_tm_of_mt_tm x exact_pi),
 				     Int ~1]
@@ -855,21 +339,21 @@ fun m_tm_to_str t =
     end;
 
 (* The analogue of the above Mathematica tm->str conversion but using
-   a more compact output format. 
+   a more compact output format.
 
    8-Nov-2012 (grant): Updated to not print unnecessary parentheses.
     Rule: Let t = Op1(Op2(a,b), Op3(c,d)).
           Let prec(Op_i) > prec(Op_j) iff Op_i has higher priority than Op_j.
-          Then, for associative operators, 
+          Then, for associative operators,
            - omit parens around Op2(a,b) iff prec(Op1) <= prec(Op2), and
            - omit parens around Op3(c,d) iff prec(Op1) <= prec(Op3).
-    
+
     Example: t = Times(Plus(x,y), z).
       prec(Times) > Prec(Plus), so:
         --> (x + y)*z.
     Example: t = Times(Plus(x,Plus(y,z)), w).
       prec(Times) > prec(Plus), so:
-        --> "(" pp(Plus(x,Plus(y,z))) ")" * pp(w) 
+        --> "(" pp(Plus(x,Plus(y,z))) ")" * pp(w)
         --> "(" pp(x) + pp(Plus(y,z)) ")" * pp(w)
         --> "(" x + y + z ")" * w.
 
@@ -879,14 +363,14 @@ fun m_tm_to_str t =
 fun m_tm_to_str_compact t =
     (* Precedence of operators *)
     let fun prec t =
-	    case t of 
+	    case t of
 		Plus _ => 1
 	      | Times _ => 2
 	      | Power _ => 3
 	      | _ => 4
 	fun paren t x y op_str =
 	    let val pp_x = if prec(t) <= prec(x) then
-			       m_tm_to_str_compact x 
+			       m_tm_to_str_compact x
 			   else "(" ^ m_tm_to_str_compact x ^ ")"
 		val pp_y = if prec(t) <= prec(y) then
 			       m_tm_to_str_compact y
@@ -1274,7 +758,7 @@ fun factor p =
 (* ... TODO *)
 
 (* Given an RCF *sentence*, construct a string representation suitable
-   for Mathematica transmission. 
+   for Mathematica transmission.
 
    Nov 9th: Updated (Grant) to not print nested Ands and Ors.
 *)
@@ -1310,12 +794,12 @@ fun mk_qf_fm_str_ fm exact_pi in_and in_or =
 fun mk_qf_fm_str fm exact_pi = mk_qf_fm_str_ fm exact_pi false
 
 (* A variant of the above _fm_str function producing a more compact
-   string.  
+   string.
 
    8-Nov-2012 (grant): Updated to not print unnecessary parentheses.
-   9-Nov-2012 (grant): Updated to print And[a,b,c] instead of And[And[a,b],c], 
+   9-Nov-2012 (grant): Updated to print And[a,b,c] instead of And[And[a,b],c],
                                          Or[a,b,c[ instead of Or[Or[a,b],c], etc.
-  
+
 *)
 
 fun mk_qf_fm_str_compact_ fm exact_pi in_and in_or =
@@ -1548,92 +1032,6 @@ fun decision_to_str (Sat _) = "Sat"
   | decision_to_str Unsat = "Unsat"
   | decision_to_str Unknown = "Unknown";
 
-(* ($$$) Note to Team: If you want to modify the tracing
-   output, modify the function mk_s_resolve_ml below. *)
-
-fun mk_s_resolve_ml _ _ Formula.False _ _ _ _ _ = true
-  | mk_s_resolve_ml _ _ Formula.True _ _ _ _ _ = false
-  | mk_s_resolve_ml [] [] _ _ _ _ _ _ = false (* No variables *)
-  | mk_s_resolve_ml xvars uvars fm exact_pi qepcad_result qepcad_result_proj_ord qepcad_time qepcad_time_proj_ord =
-
-    (* Only do machine learning logging for problems which
-       are sufficiently complicated. *)
-    (* if length(xvars) <= 3 andalso Formula.symbols fm < 200
-    then mk_s_resolve xvars [] fm exact_pi
-    else *)
-
-    let val result = ref false
-	val core_str = (mk_resolve_str xvars uvars fm exact_pi)
-	val opts_id = ref 0
-	val _ = mk_open();
-	val refute_with_opts =
-	    (fn opts =>
-		((* mk_close(true); *)
-		 mk_active_options := opts;
-		 let val {cutime, ...} = Posix.ProcEnv.times()
-		     val prev_cutime = cutime
-		     val _ = mk_open();
-		     val decision =
-			 case m_fm_of_mk_exec_str
-				  (if Time.>(!mk_decision_time_limit, Time.zeroTime) then
-				       ("TimeConstrained[FullForm[" ^ core_str ^ "],"
-					^ (Time.toString (!mk_decision_time_limit)) ^ "]")
-				   else ("FullForm[" ^ core_str ^ "]"))
-			  of
-			     SOME False => Unsat
-			   | SOME True => Sat NONE
-			   | _ => Unknown
-		     val _ = mk_close(true);
-		     val {cutime, ...} = Posix.ProcEnv.times()
-		  (* val time_spent = mk_cpu_time () *)
-		     val time_spent = cutime - prev_cutime
-		 in
-		     (decision, time_spent)
-		 end))
-	val do_it =
-	    (fn opts =>
-		let val _ = print "."
-		    val (decision, time_spent) = refute_with_opts opts
-		in (TextIO.output(open_qe_trace(),
-				  (" Mathematica Setting #" ^ (Int.toString (!opts_id + 1)) ^
-				   ": (Decision, Time_Spent) = ("
-				   ^ (decision_to_str decision)
-				   ^ ", " ^ (Time.toString time_spent) ^ ")\n"));
-		    opts_id := !opts_id + 1;
-		    case decision of
-			Unsat => true
-		      | _ => false)
-		end)
-	val (max_tdeg, num_ms) = fm_stats fm
-    in
-	(* Write trace file for machine learning data. *)
-
-	(TextIO.output(open_qe_trace(),
-		       (">>>[new problem record]--->>>\n"
-			^ "Problem: " ^ core_str ^ "\n"
-			^ "Features: \n"
-			^ " Dim: " ^ (Int.toString (length xvars)) ^ "\n"
-			^ " Symbols: " ^ (Int.toString (Formula.symbols fm)) ^ "\n"
-			^ " Atoms: " ^ (Int.toString (List.length (atoms fm))) ^ "\n"
-			^ " Monomials: " ^ (Int.toString num_ms) ^ "\n"
-			^ " Max MVTDeg: " ^ (Int.toString max_tdeg) ^ "\n"
-			^ "Results:\n"
-			^ " QepcadB: (Decision, Time_Spent) = ("
-			^ (decision_to_str qepcad_result)
-			^ ", " ^ (Time.toString qepcad_time) ^ ")\n"
-			^ " QepcadB with Proj_Ord: (Decision, Time_Spent) = ("
-			^ (decision_to_str qepcad_result_proj_ord)
-			^ ", " ^ (Time.toString qepcad_time_proj_ord) ^ ")\n"));
-	 print (" - Analysing Mathematica: ");
-	 let val refuted = List.hd (map do_it opts_lst)
-	 in
-	     (TextIO.output(open_qe_trace(),
-			    "<<<[end problem record]---<<<\n\n");
-	      print ("\n ----------------------------------------------------\n");
-	      refuted)
-	 end)
-    end
-
 (* Convert a top-level TPTP conjecture (list of clauses) to
    Mathematica formula suitable for Reduce[]. *)
 
@@ -1716,37 +1114,6 @@ fun sf_unsat _ Formula.False _ _ = Common.Unsat
 	  | SOME True => Common.Sat NONE
 	  | _ => Common.Unknown
     end;
-
-
-(* Calibrate Mathematica timing: Attempt to determine the average CPU time
-   taken by Mathematica initialisation. *)
-
-fun calibrate n =
-    let fun calibrate_once () =
-	    let val {cutime, ...} = Posix.ProcEnv.times()
-		val prev_cutime = cutime
-		val _ = mk_open();
-		val _ = mk_close(true)
-		val {cutime, ...} = Posix.ProcEnv.times()
-	    in (print "."; (cutime - prev_cutime)) end
-	fun time_list n l =
-	    if (n <= 0) then l
-	    else time_list (n - 1) ((calibrate_once()) :: l)
-	val l = time_list n []
-	val sum = foldl (Time.+) Time.zeroTime l
-	val ave = (Time.toReal sum) / (Real.fromInt n)
-	val l' = map (fn x =>
-			 let val y = Time.toReal x in
-			     ((ave - y) * (ave - y)) end) l
-	val sum' = foldl (op +) 0.0 l'
-	val var = (sum' / (Real.fromInt n))
-	val std = Math.sqrt var
-	(* Finally, bcd, which is std with Bessel's correction *)
-	val bcd = std * ( (Real.fromInt n) / (Real.fromInt (n - 1)) )
-    in
-	(Time.fromReal ave, Time.fromReal std, Time.fromReal bcd)
-    end;
-
 
 end;
 

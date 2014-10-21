@@ -42,7 +42,6 @@ use"RCF/MTAlgebra.sig"; use"RCF/MTAlgebra.sml";
 use"RCF/CADProjO.sig"; use"RCF/CADProjO.sml";
 use"RCF/Mathematica.sig"; use"RCF/Mathematica.sml";
 use"RCF/Qepcad.sig"; use"RCF/Qepcad.sml";
-use"RCF/Calibrate.sig"; use"RCF/Calibrate.sml";
 use"RCF/Nullsatz.sig"; use"RCF/Nullsatz.sml";
 use"RCF/CertRCFk.sig"; use"RCF/CertRCFk.sml";
 use"RCF/CertRCFp.sig"; use"RCF/CertRCFp.sml";

@@ -12,7 +12,7 @@ sig
 
 datatype mk_tfa = O_True | O_False | O_Automatic;
 
-type mk_opts = 
+type mk_opts =
      { Exact_Pi : bool,
        ARS_Decision : bool,
        Brown_Projection : bool,
@@ -40,7 +40,7 @@ type mk_opts =
        Thread_Or : bool,
        Zeng_Decision : bool};
 
-(* The active set of options used when opening a MathKernel connection. 
+(* The active set of options used when opening a MathKernel connection.
    See Mathematica.sml for the specifics of these default settings. *)
 
 val mk_active_options : mk_opts ref;
@@ -54,10 +54,6 @@ val mk_s_resolve : string list -> string list -> Formula.formula -> bool -> bool
 
 val mk_s_resolve_sat : Formula.formula -> bool;
 
-(* Version of mk_s_resolve for machine learning experiments. *)
-
-val mk_s_resolve_ml : string list -> string list -> Formula.formula -> bool -> Common.tv -> Common.tv -> Time.time -> Time.time -> bool;
-
 (* Check if an RCF formula is UNSAT using a time-limit *)
 
 val mk_unsat_timelimit : string list -> Formula.formula -> int -> bool;
@@ -66,7 +62,6 @@ val sf_unsat : string list -> Formula.formula -> bool -> Time.time -> Common.tv;
 val mk_decision_time_limit : Time.time ref;
 val mk_close : bool -> unit;
 val mk_cpu_time : unit -> Time.time;
-val calibrate : int -> Time.time * Time.time * Time.time;
 val mathematica_used : bool ref;
 
 (* Turn a Formula.formula into a Mathematica formula *)

@@ -377,15 +377,7 @@ in
       processor = beginOpt endOpt (fn _ => (traceLevel := 0; QUIET := true))},
      {switches = ["--test"], arguments = [],
       description = "Skip the proof search for the input problems",
-      processor = beginOpt endOpt (fn _ => TEST := true)}
-(* ----- Commenting out machine learning options as end-users shouldn't need them ----- *)
-(*     {switches = ["--ml_calibrate"], arguments = [],
-      description = "Calibrate EADM initialisation CPU time for machine learning",
-      processor = beginOpt endOpt (fn _ => (Calibrate.calibrate_eadms 50; TEST := true))},
-     {switches = ["--ml_trace"], arguments = [],
-      description = "Perform EADM strategy tracing for machine learning",
-      processor = beginOpt endOpt (fn _ => (RCF.trace_machine_learning := true))}
-*)];
+      processor = beginOpt endOpt (fn _ => TEST := true)} ];
 end;
 
 (*LCP:  version numbering and date stamp*)

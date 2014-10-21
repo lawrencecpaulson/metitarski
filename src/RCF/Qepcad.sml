@@ -345,36 +345,4 @@ fun call_qepcad'_ml _ xvars uvars Formula.False = Common.Unsat
 	  | _ => Common.Unknown)
    end;
 
-(* Calibrate QepcadB timing: Attempt to determine the average CPU time
-   taken by QepcadB initialisation. *)
-
-fun calibrate n =
-    let fun calibrate_once () =
-	    let val {cutime, ...} = Posix.ProcEnv.times()
-		val prev_cutime = cutime
-		val (proc,from_qep,to_qep) = open_qepcad();
-		val _ = await_string_in_stream "Enter" from_qep
-		val _ = close_qepcad(true)
-		val {cutime, ...} = Posix.ProcEnv.times()
-	    in (print "."; (cutime - prev_cutime)) end
-	fun time_list n l =
-	    if (n <= 0) then l
-	    else time_list (n - 1) ((calibrate_once()) :: l)
-	val l = time_list n []
-	val sum = foldl (Time.+) Time.zeroTime l
-	val ave = (Time.toReal sum) / (Real.fromInt n)
-	val l' = map (fn x =>
-			 let val y = Time.toReal x in
-			     ((ave - y) * (ave - y)) end) l
-	val sum' = foldl (+) 0.0 l'
-	val var = (sum' / (Real.fromInt n))
-	val std = Math.sqrt var
-	(* Finally, bcd, which is std with Bessel's correction *)
-	val bcd = std * ( (Real.fromInt n) / (Real.fromInt (n - 1)) )
-    in
-	(Time.fromReal ave, Time.fromReal std, Time.fromReal bcd)
-    end;
-
-
-
 end;

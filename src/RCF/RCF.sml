@@ -299,7 +299,7 @@ fun exec_strategy id opn xvars uvars fm =
 
    We return a Common.tv value. *)
 
-fun rcf_quick_decision xvars fm = 
+fun rcf_quick_decision xvars fm =
     if check_sat_by_model_history xvars fm
     then Common.Sat NONE
     else SMT.z3_nlsat_quick_check xvars fm;
@@ -392,27 +392,6 @@ fun log_rcf_to_file xvars fm =
 fun call_eadm _ _ _ Formula.True = false
   | call_eadm _ _ _ Formula.False = true
   | call_eadm opn xvars uvars fm =
-    if !trace_machine_learning then
-	let val _ = (print ("\n ----------------------------------------------------");
-		     print ("\n  Gathering machine learning data for an RCF problem\n");
-		     print (" ----------------------------------------------------\n");
-		     (* print (" F: " ^ (Formula.toString fm) ^ "\n"); *)
-		     print (" - Analysing QepcadB:     "))
-	    val {cutime, ...} = Posix.ProcEnv.times()
-	    val prev_cutime = cutime
-	    val q = Qepcad.call_qepcad'_ml opn xvars uvars fm
-	    val _ = Qepcad.close_qepcad true
-	    val {cutime, ...} = Posix.ProcEnv.times()
-	    val qtime = cutime - prev_cutime
-	    val _ = print (".")
-	    val prev_time' = cutime
-	    val q' = Qepcad.call_qepcad'_ml opn (CADProjO.proj_order_fm fm) uvars fm
-	    val _ = Qepcad.close_qepcad true
-	    val {cutime, ...} = Posix.ProcEnv.times()
-	    val qtime_proj_ord = cutime - prev_time'
-	    val _ = print (".\n")
-	in Mathematica.mk_s_resolve_ml xvars uvars fm (!use_exact_pi) q q' qtime qtime_proj_ord end
-    else
 	let val result = case !eadm of
 			     QEPCAD => Qepcad.call_qepcad' opn xvars uvars fm
 			   | MATHEMATICA => Mathematica.mk_s_resolve xvars uvars fm (!use_exact_pi)
@@ -537,7 +516,7 @@ fun cache_call_rcf (ncl,ths) doit =
 (* Variant of cache_call_rcf for quick-decision *)
 
 fun cache_call_rcf_quick_decision (ncl,ths) doit =
-  let val lits_ncl = LiteralSet.fromList ncl 
+  let val lits_ncl = LiteralSet.fromList ncl
   in
       case Polyhash.peek rcf_full_ht (lits_ncl::ths) of
       	  SOME b => (chatting 3 andalso
@@ -663,7 +642,7 @@ fun call_rcf_conj_quick_decision cl ths =
 	    b)
 	end
   in
-    if null uvars then 
+    if null uvars then
 	cache_call_rcf_quick_decision (ncl,ths) doit
     else Common.Unknown
   end;
