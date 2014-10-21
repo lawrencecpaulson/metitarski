@@ -4,7 +4,7 @@ bin_PROGRAMS = metit
 
 metit_SOURCES = src/Portable.sig  src/PortablePolyml.sml  src/PortableSmlNJ.sml  \
        src/Random.sig src/Random.sml    \
-       src/rat.aml                      \
+       src/rat.sml                      \
        src/Useful.sig src/Useful.sml    \
        src/Polyhash.sig src/Polyhash.sml        \
        src/Lazy.sig src/Lazy.sml        \
