@@ -145,7 +145,7 @@ fun trace_i x r s =
 (*  Begin primitive thm constructors                                        *)
 (* ======================================================================== *)
 
-(* Inference rule RA (`RCD Axiom') *)
+(* Inference rule RA (`RCF Axiom') *)
 
 fun ra (Fml fm) = 
     trace_i (Fml fm -|- Fml fm) 
@@ -200,7 +200,7 @@ fun rt (Fml fm -|- Disj (fm', sp::_)) =
 fun rf (Fml fm -|- Disj (_, [])) = 
     trace_i (Fml fm -|- False)
 	    "rf"
-	    "Refuted formula."
+	    "Refuted formula"
   | rf _ = raise Invalid_inference "rf";
 
 (* ======================================================================== *)

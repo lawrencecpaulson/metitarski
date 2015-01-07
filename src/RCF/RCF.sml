@@ -9,6 +9,11 @@ struct
 open Useful;
 open Common;
 
+(* Use only internal certifying RCF proof procedures.  Currently, we
+   only support univariate RCF (we are complete for this fragment). *)
+
+val cert_rcf_only = ref false;
+
 (* Glossary --
 
    ADM:  Algebraic Decision Method,
@@ -82,7 +87,8 @@ fun set_adm_coop_method (x) =
 	 case x of
 	     EADM_ONLY => chatting 2 andalso chat "Enabled EADM only (no ICP).\n"
 	   | ICP_THEN_EADM => chatting 2 andalso chat "Enabled ICP followed by EADM.\n"
-	   | ICP_ONLY => chatting 2 andalso chat "Enabled ICP only (no EADM).\n";
+	   | ICP_ONLY => (strategy_id := NONE;
+			  chatting 2 andalso chat "Enabled ICP only (no EADM).\n");
      adm_coop_setting := x);
 
 fun set_eadm QEPCAD = (chatting 3 andalso chat "EADM := QepcadB.\n";
@@ -396,7 +402,8 @@ fun call_eadm _ _ _ Formula.True = false
 			     QEPCAD => Qepcad.call_qepcad' opn xvars uvars fm
 			   | MATHEMATICA => Mathematica.mk_s_resolve xvars uvars fm (!use_exact_pi)
 			   | SMT_Z3 => if (uvars=[]) then
-					   SMT.smt_unsat xvars fm
+					   (print "call_eadm!";
+					    SMT.smt_unsat xvars fm)
 					   (* SMT.z3_linear_relax xvars fm 1 *)
 					   (* SMT.z3_nlsat xvars fm 100 *)
 					   (* SMT.z3_nl_arith xvars fm 10 *)
@@ -570,37 +577,48 @@ fun call_rcf_conj cl ths =
 	    val _ = spo andalso chatting 3 andalso xvars <> xvars' andalso
 		    chat ("Default CAD projection order: " ^ string_tuple(xvars) ^ ", \n"
 			  ^ "Revised CAD projection order: " ^ string_tuple(xvars') ^ ".\n")
-	    val sat_j = if !check_icp_sat (* andalso (length xvars') > 1 *) andalso uvars = []
-			andalso fms_vars = [] then
-			    let val (vs, b) = !last_witness in
-				if (vs = xvars') andalso IntvlsFP.eval_qf_fml fm b
-				then (IntvlsFP.J_Sat b) else IntvlsFP.icp_sat_on_fml fm
-			    end
-			else IntvlsFP.J_Unknown
+	    val sat_j = 
+		(* Only use internal certifying RCF procedures *)
+		if !cert_rcf_only then
+		    case CertRCFp.univ_refute fm of
+			true => IntvlsFP.J_Unsat
+		      | false => IntvlsFP.J_Unknown 
+		else
+		    (* Use other methods beyond internal certifying ones *)
+		    if !check_icp_sat (* andalso (length xvars') > 1 *) andalso uvars = []
+		       andalso fms_vars = [] then
+			let val (vs, b) = !last_witness in
+			    if (vs = xvars') andalso IntvlsFP.eval_qf_fml fm b
+			    then (IntvlsFP.J_Sat b) else IntvlsFP.icp_sat_on_fml fm
+			end
+		    else IntvlsFP.J_Unknown
 	    val sat_j' = case sat_j of
-			     IntvlsFP.J_Unknown => if !check_univ_rcf_sat andalso length xvars > 1
-						   andalso call_eadm_univ_sat fm then
+			     IntvlsFP.J_Unknown => if not(!cert_rcf_only) andalso !check_univ_rcf_sat 
+						      andalso length xvars > 1
+						      andalso call_eadm_univ_sat fm then
 						       IntvlsFP.J_Sat [] else IntvlsFP.J_Unknown
 			   | _ => sat_j
 	    val b = case sat_j' of
 			IntvlsFP.J_Sat b => (if not(null b) then last_witness := (xvars', b) else (); false)
 		      | IntvlsFP.J_Unsat => true
 		      | IntvlsFP.J_Unknown =>
-			if not(!strategy_id = NONE) then
+			if not(!strategy_id = NONE orelse !cert_rcf_only = true) then
 			    exec_strategy (case !strategy_id of SOME n => n | NONE => 0) opn xvars' uvars fm
-			else (if !eadm_on_univ andalso length xvars = 1 then
+			else (if !eadm_on_univ andalso length xvars = 1 andalso not(!cert_rcf_only) then
 			     ((* print "eadm_univ..."; *)
 			      let val r = call_eadm opn xvars' uvars fm
 			      in ((* print (if r then "success" else "failure"); *)
 				  r) end) else false)
 			orelse
 			(not(!eadm_on_univ andalso length xvars = 1)
+			 andalso not(!cert_rcf_only)
 			 andalso icp_enabled() andalso try_icp(fm)) orelse
 			(not(!eadm_on_univ andalso length xvars = 1)
+			 andalso not(!cert_rcf_only)
 			 andalso eadm_enabled() andalso call_eadm opn xvars' uvars fm)
 	in  Polyhash.insert rcf_full_ht (lits_ncl::ths, b);
 	    if b then Polyhash.insert rcf_fml_ht ([lits_ncl], ths) else ();
-	    b
+	     b
 	end
   in
     if null uvars then

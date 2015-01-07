@@ -329,12 +329,18 @@ in
       description = "turn backtracking off (default is on)",
       processor =
         beginOpt (enumOpt ["off","on"] endOpt) (fn _ => fn s => backTracking := (s="on"))},
+
+(* ----- This enables only internal certifying RCF procedures ----- *)
+     {switches = ["--univ_cert_rcf"], arguments = [],
+      description = "enable only certifying RCF procedures (univariate only)",
+      processor = beginOpt endOpt (fn _  => RCF.cert_rcf_only := true)},
+
 (* --------------- This enables projection ordering for CAD --------------- *)
      {switches = ["--proj_ord"], arguments = ["off/ON"],
       description = "switch CAD projection ordering off (default is on)",
       processor = beginOpt (enumOpt ["off","on"] endOpt)
                     (fn _ => fn s => RCF.set_proj_order (s="on"))},
-(* --------------- This enables polynomial ICP before EADM -------------- *)
+(* ----- This enables polynomial ICP and Nullstellensatz search before EADM ----- *)
      {switches = ["--nsatz_eadm"], arguments = [],
       description = "enable polynomial Nullstellensatz search before EADM",
       processor = beginOpt endOpt (fn _  => RCF.set_adm_coop_method(RCF.ICP_THEN_EADM))},
