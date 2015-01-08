@@ -5,7 +5,7 @@
 
 \setromanfont{Sabon}
 \setsansfont{Optima}
-\usepackage{graphicx,url}	
+\usepackage{graphicx,url}
 \usepackage{amssymb,amsmath}
 
 \title{MetiTarski User Guide}
@@ -75,7 +75,7 @@ Links to most of these papers can be found on the MetiTarski web page, \url{www.
 
 \section{Compiling and installing MetiTarski}
 
-Before compiling and installing MetiTarski, first install Poly/ML (from \url{www.polyml.org}) 
+Before compiling and installing MetiTarski, first install Poly/ML (from \url{www.polyml.org})
 and at least one decision procedure as outlined below.
 
 
@@ -87,11 +87,11 @@ MetiTarski supports three such tools. For each, certain \textit{environment vari
 
 \begin{description}\sloppy
 \item[QEPCAD B version 1.69 or later]
-is available from \url{www.usna.edu/CS/~qepcad/B/QEPCAD.html} in source form.
+is available from \url{http://www.usna.edu/CS/qepcadweb/B/QEPCAD.html} in source form.
 The environment variable \texttt{qe} must point to the qesource subdirectory of the QEPCAD B installation, so that \texttt{\$qe/bin/qepcad} is the compiled QEPCAD B binary.
 
 
-\item[Mathematica version 8.0 or later] 
+\item[Mathematica version 8.0 or later]
 is a commercial product.
 The environment variable \verb|MATH_KERNEL| must point to the binary for the console-mode Mathematica interface. This file is called
 \texttt{math} on Linux and \texttt{MathKernel.exe} on Windows.
@@ -228,7 +228,7 @@ To specify a different decision method, use one of the following options:
 
 \item[\texttt{--nsatz\_eadm}]
       Use MetiTarski's built-in decision method (combining ICP with a search for real
-      nullstellensatz witnesses) before calling the external one.  
+      nullstellensatz witnesses) before calling the external one.
 \end{description}
 
 One of the options \texttt{--z3}, \texttt{--mathematica} or \texttt{--qepcad} must be given.  A good combination is \texttt{--nsatz\_eadm} \texttt{-m}.
@@ -309,7 +309,7 @@ problem sets: runmetit and addaxioms.
 
 MetiTarski can be given a list of problem files on the command line, but the
 Perl script \texttt{runmetit.pl} provides more flexibility.  It is especially useful when
-many problems are to be attempted, each for a limited time.  
+many problems are to be attempted, each for a limited time.
 A log file summarising the outcomes for all the problems will be stored in a file entitled
 \texttt{STATUS-Metit}-\textit{yyyy}-\textit{mm}-\textit{dd}.
 Here, we use runmetit to run MetiTarski on a directory of problems.
@@ -452,7 +452,7 @@ MetiTarski can solve them or not.
 Other team members include Behzad Akbarpour, James Bridge and Grant Passmore.
 Research supported by the Engineering and Physical Sciences Research Council [grant numbers EP/C013409/1 and EP/I011005/1]. MetiTarski is a modified version of Joe Hurd's Metis prover.
 
-\bibliographystyle{plain} 
+\bibliographystyle{plain}
 \bibliography{string,atp,general,isabelle,theory,crossref}
 
 
