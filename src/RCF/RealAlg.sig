@@ -21,7 +21,8 @@ exception Non_unique of string;
    representation for a real algebraic number r s.t. p(r) = 0 and r is
    the unique root of p in the real interval [l, u]. *)
 
-val mk_real_alg : Algebra.poly -> Rat.rat -> Rat.rat -> real_alg;
+val mk_real_alg : 
+    Algebra.poly -> Rat.rat -> Rat.rat -> Rat.rat option -> real_alg;
 
 (* Given a rational, construct a real_alg representing it *)
 
@@ -49,7 +50,8 @@ val add : real_alg * real_alg -> real_alg;
 
 (* Compute an interval representation for a real algebraic number *)
 
-val intvl_rep : real_alg -> Algebra.poly * Rat.rat * Rat.rat;
+val intvl_rep : 
+    real_alg -> Algebra.poly * Rat.rat * Rat.rat * (Rat.rat option);
 
 (* Given a list of polynomials ps, compute a complete set of sample
    points from the CAD of R^1 induced by ps. *)

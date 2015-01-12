@@ -17,9 +17,11 @@ open Sturm;
 
 exception Non_unique of string;
 
-(* Interval representation of a real algebraic number *)
+(* Interval representation of a real algebraic number              *)
+(* Note: We now also tag it if it's known to be an exact rational. *)
+(*       This is the (Rat.rat option) component of the type.       *)
 
-type real_alg = Algebra.poly * Rat.rat * Rat.rat;
+type real_alg = Algebra.poly * Rat.rat * Rat.rat * (Rat.rat option);
 
 (* Polynomial `x' (actually, `x0') *)
 
@@ -27,7 +29,7 @@ val p_x = [(Rat.one, [(0, 1)])] : poly;
 
 (* A unique real_alg representation of zero: (x, 0, 0). *)
 
-val zero = (p_x, Rat.zero, Rat.zero) : real_alg; 
+val zero = (p_x, Rat.zero, Rat.zero, SOME Rat.zero) : real_alg; 
 
 (* Given a poly p in Q[x], and l, u in Q, construct a real algebraic
    number representation of the form (p, l, u). We normalize the
@@ -37,7 +39,7 @@ val zero = (p_x, Rat.zero, Rat.zero) : real_alg;
    RealAlg.zero, so that a constructed real_alg value r represents
    zero iff r = RealAlg.zero. *)
 
-fun mk_real_alg p l u =
+fun mk_real_alg p l u q =
     let val p = Sturm.square_free p
 	val p = Algebra.p_monic p
 	val k = Sturm.num_roots_in_cl_intvl p (l, u) in
@@ -78,10 +80,10 @@ fun mk_real_alg p l u =
 			in
 			    if n_l > n_e' then
 				(* negative root in [l, e'] *)
-				(p, l, e')
+				(p, l, e', q)
 			    else
 				(* positive root in [e, u] *)
-				(p, e, u)
+				(p, e, u, q)
 			end
 	    else
 		(* Since we're not representing 0, we'll ensure the
@@ -89,9 +91,9 @@ fun mk_real_alg p l u =
 		let val (fs, m) = Groebner.p_div p [p_x]
 		in 
 		    if m = p_zero then
-			(Array.sub(fs, 0), l, u)
+			(Array.sub(fs, 0), l, u, q)
 		    else
-			(p, l, u) : real_alg
+			(p, l, u, q) : real_alg
 		end
     end;
 
@@ -109,8 +111,8 @@ fun intvl_rep (r : real_alg) = r;
 
 fun refine_with_op (alpha, beta : real_alg, f : poly, intvl_op) =
     let val f = Sturm.square_free f
-	val (p1, l1, u1) = alpha
-	val (p2, l2, u2) = beta
+	val (p1, l1, u1, _) = alpha
+	val (p2, l2, u2, _) = beta
 	val cur_intvl = intvl_op((l1, u1), (l2, u2))
 	val k = Sturm.num_roots_in_cl_intvl f cur_intvl
     in 
@@ -118,8 +120,8 @@ fun refine_with_op (alpha, beta : real_alg, f : poly, intvl_op) =
 	    let val (l1', u1') = Sturm.refine_root p1 (l1, u1)
 		val (l2', u2') = Sturm.refine_root p2 (l2, u2)
 	    in
-		refine_with_op((p1, l1', u1'),
-			       (p2, l2', u2'),
+		refine_with_op((p1, l1', u1', NONE),
+			       (p2, l2', u2', NONE),
 			       f,
 			       intvl_op)
 	    end
@@ -133,9 +135,11 @@ fun refine_with_op (alpha, beta : real_alg, f : poly, intvl_op) =
 fun neg alpha =
     if alpha = zero then zero
     else
-	let val (p, l, u) = alpha
+	let val (p, l, u, q) = alpha
+	    val neg_q = case q of SOME q => SOME (Rat.neg q) 
+				| NONE => NONE 
 	in
-	    mk_real_alg (Algebra.p_subst_neg_x p) (Rat.neg u) (Rat.neg l)
+	    mk_real_alg (Algebra.p_subst_neg_x p) (Rat.neg u) (Rat.neg l) neg_q
 	end;
 
 (* Given interval representations for two real algebraic numbers alpha
@@ -145,8 +149,8 @@ fun add (alpha, beta) =
     if alpha = zero then beta 
     else if beta = zero then alpha
     else
-	let val (p1, _, _) = alpha
-	    val (p2, _, _) = beta
+	let val (p1, _, _, _) = alpha
+	    val (p2, _, _, _) = beta
 	    val x_minus_y = [(Rat.one, [(0, 1)]), 
 			     (Rat.neg Rat.one, [(1, 1)])] : poly
 	    val y = [(Rat.one, [(1, 1)])] : poly
@@ -166,7 +170,7 @@ fun add (alpha, beta) =
 				    (l2, u2)) => 
 				   (Rat.add(l1, l2),
 				    Rat.add(u1, u2)))) 
-	in mk_real_alg f l u end;
+	in mk_real_alg f l u NONE end;
 
 (* Given interval representations for two real algebraic numbers alpha
    and beta, compute an interval representation for (alpha * beta). *)
@@ -176,7 +180,7 @@ fun add (alpha, beta) =
    the sign of g(alpha). *)
 
 fun sign_at g alpha =
-    let val (p, l, u) = alpha
+    let val (p, l, u, q) = alpha
 	val p'g = Algebra.p_mult(Sturm.d_dx p, g)
 	val sc = Sturm.gen_sturm_chain p p'g
 	val f = (fn q => fn p => 
@@ -199,7 +203,7 @@ fun sign_at g alpha =
 fun sign alpha = 
     if alpha = zero then Sturm.ZERO
     else 
-	let val (_, l, _) = alpha in
+	let val (_, l, _, _) = alpha in
 	    if Rat.gt0 l then Sturm.POS
 	    else Sturm.NEG
 	end;
@@ -216,7 +220,7 @@ fun roots_of_polys ps =
 	      | (p::ps) => 
 		let val p' = Sturm.square_free p
 		    val roots = Sturm.isolate_roots p'
-		    val sps = map (fn (l, u) => mk_real_alg p' l u)
+		    val sps = map (fn (l, u) => mk_real_alg p' l u NONE)
 				  roots
 		in
 		    roots_of_polys' ps (sps @ rs)
@@ -233,7 +237,12 @@ fun rat_mid a b =
 
 fun real_alg_of_rat q =
     let val p = [(Rat.one, [(0, 1)]), (Rat.neg q, [])]
-    in mk_real_alg p (Rat.add(Rat.neg Rat.one, q)) (Rat.add(Rat.one, q)) end;
+    in mk_real_alg 
+	   p 
+	   (Rat.add(Rat.neg Rat.one, q)) 
+	   (Rat.add(Rat.one, q)) 
+	   (SOME q)
+    end;
 
 (* Construct a CAD of R^1 induced by polynomials ps *)
 
@@ -241,9 +250,9 @@ fun univ_cad_sample ps =
     let val P = foldl Algebra.p_mult p_one ps
 	val P' = Algebra.p_monic (Sturm.square_free P)
 	val roots = Sturm.isolate_roots P'
-	val sps = map (fn (l, u) => mk_real_alg P' l u)
+	val sps = map (fn (l, u) => mk_real_alg P' l u NONE)
 		      roots
-	fun cmp ((_, _, u1), (_, l2, _)) = Rat.compare (u1, l2)
+	fun cmp ((_, _, u1, _), (_, l2, _, _)) = Rat.compare (u1, l2)
 	val sps' = Useful.sort cmp sps
 	fun clean_multiple_zs sps z_found clean_sps =
 	    case sps of [] => clean_sps
@@ -258,17 +267,17 @@ fun univ_cad_sample ps =
     in
 	if sps' = [] then [zero] 
 	else
-	    let val (_, l, _) = (hd sps')
+	    let val (_, l, _, _) = (hd sps')
 		val c_sps = ref [real_alg_of_rat (Rat.add(l, Rat.neg Rat.one))]
 		fun sample_sectors alphas =
 		    case alphas of [] => ()
-				 | [(p, l, u)] => 
+				 | [(p, l, u, _)] => 
 				   (c_sps := (real_alg_of_rat (Rat.add(u, Rat.one))) :: (!c_sps);
-				    c_sps := (p, l, u) :: (!c_sps))			    
-				 | ((p1, l1, u1) :: (p2, l2, u2) :: rst) => 
-				   (c_sps := (p1, l1, u1) :: (!c_sps);
+				    c_sps := (p, l, u, NONE) :: (!c_sps))			    
+				 | ((p1, l1, u1, _) :: (p2, l2, u2, _) :: rst) => 
+				   (c_sps := (p1, l1, u1, NONE) :: (!c_sps);
 				    c_sps := (real_alg_of_rat (rat_mid u1 l2)) :: (!c_sps);
-				    (sample_sectors ((p2, l2, u2) :: rst)))
+				    (sample_sectors ((p2, l2, u2, NONE) :: rst)))
 	    in 
 		sample_sectors sps';
 		rev (clean_multiple_zs (!c_sps) false [])
@@ -279,17 +288,18 @@ fun univ_cad_sample ps =
 
 fun toString (r : real_alg) =
     case r of
-	(p, l, u) => ("RealRoot(" ^ (Algebra.p_toString p) ^
-		      ", [" ^ (Rat.toString l) ^ ", " ^
-		      (Rat.toString u) ^ "])");
+	(p, l, u, _) => ("RealRoot(" ^ (Algebra.p_toString p) ^
+			 ", [" ^ (Rat.toString l) ^ ", " ^
+			 (Rat.toString u) ^ "])");
 
 (* Isabelle/HOL style string representation *)
 
 fun toIsabelleString (r : real_alg) =
     case r of
-	(p, l, u) => ("Arep [: " ^ (Algebra.univ_p_toString p) ^
-		      " :] " ^ (Rat.toString l) ^ " " ^
-		      (Rat.toString u));
+	(p, l, u, SOME q) => ("Rat " ^ (Rat.toString q))
+      | (p, l, u, NONE) => ("Arep [: " ^ (Algebra.univ_p_toString p) ^
+			    " :] " ^ (Rat.toString l) ^ " " ^
+			    (Rat.toString u));
 
 
 (* Examples:
