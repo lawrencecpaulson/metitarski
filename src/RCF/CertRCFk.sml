@@ -179,7 +179,7 @@ fun re (Fml fm -|- Disj (fm', sp::sps)) =
 	trace_i (Fml fm -|- Disj (fm', sps))
 		"re"
 		("Eliminated real algebraic sample point " ^
-		 "(" ^ RealAlg.toString sp ^ ")")
+		 "(" ^ RealAlg.toIsabelleString sp ^ ")")
   | re _ = raise Invalid_inference "re";
 
 (* Inference rule RT (`RCF formula is True') using real algebraic
@@ -190,7 +190,7 @@ fun rt (Fml fm -|- Disj (fm', sp::_)) =
 	trace_i (Fml fm -|- True sp)
 		"rt"
 		("Satisfied formula with witness " ^
-		 "(" ^ RealAlg.toString sp ^ ")")
+		 "(" ^ RealAlg.toIsabelleString sp ^ ")")
     else
 	raise Invalid_inference "rt"
   | rt _ = raise Invalid_inference "rt";

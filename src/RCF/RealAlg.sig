@@ -60,4 +60,8 @@ val univ_cad_sample : Algebra.poly list -> real_alg list;
 
 val toString : real_alg -> string;
 
+(* Isabelle/HOL-style string representation of RAG *)
+
+val toIsabelleString : real_alg -> string;
+
 end

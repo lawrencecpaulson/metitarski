@@ -153,6 +153,10 @@ val m_toString : mono -> string;
 
 val p_toString : mono list -> string;
 
+(* Univariate polynomial to string (Isabelle/HOL style) *)
+
+val univ_p_toString : mono list -> string;
+
 (* Zero polynomial *)
 
 val p_zero : poly;

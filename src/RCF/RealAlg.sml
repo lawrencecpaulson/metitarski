@@ -283,6 +283,15 @@ fun toString (r : real_alg) =
 		      ", [" ^ (Rat.toString l) ^ ", " ^
 		      (Rat.toString u) ^ "])");
 
+(* Isabelle/HOL style string representation *)
+
+fun toIsabelleString (r : real_alg) =
+    case r of
+	(p, l, u) => ("Arep [: " ^ (Algebra.univ_p_toString p) ^
+		      " :] " ^ (Rat.toString l) ^ " " ^
+		      (Rat.toString u));
+
+
 (* Examples:
 
 val p = [(Rat.one, [(0, 2)]), (Rat.rat_of_int ~2, [])] : poly;

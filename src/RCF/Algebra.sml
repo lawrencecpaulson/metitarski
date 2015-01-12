@@ -411,7 +411,7 @@ fun pp_toString (pp : pp) =
       | ((v, p) :: s) => "x" ^ Int.toString(v)
 			 ^ (if not(p = 1) then ("^" ^ Int.toString(p)) else "")
 			 ^ (if null(s) then "" else (" " ^ pp_toString(s)));
-	
+
 (* Monomial to string *)
 
 fun m_toString (m : mono) =
@@ -430,5 +430,24 @@ fun p_toString (p : poly) =
 	[] => ""
       | (m :: s) => m_toString(m) ^ 
 		    (if null(s) then "" else (" + " ^ p_toString(s)));
+
+(* Univariate poly to string, using Isabelle/HOL notation.
+   E.g., (x*x - 2) --> "[:-2,0,1:]". *)
+
+fun univ_p_toString (p : poly) =
+    let val deg = p_deg p
+	fun f p d =
+	    if d > deg then [] else
+	    if p = [] then "0" :: (f p (d+1)) else
+	    let val ((c, pp) :: ms) = p
+		val mono_deg = pp_deg pp in
+		if mono_deg = d then 
+		    ((Rat.toString c) :: (f ms (d+1)))
+		else (* mono_deg > d *) 
+		    "0" :: (f p (d+1))
+	    end
+	val p' = List.rev p in
+	String.concatWith ", " (f p' 0)
+    end;
 
 end
