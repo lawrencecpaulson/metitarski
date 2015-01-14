@@ -17,6 +17,11 @@ type real_alg;
 
 exception Non_unique of string;
 
+(* Is a real_alg known to be a rational? Note, at any given time, it's
+   possible that a real_alg is rational but we don't `know' it yet. *)
+
+val known_rat : real_alg -> bool;
+
 (* Given a polynomial p and a pair of rationals l <= u, construct a
    representation for a real algebraic number r s.t. p(r) = 0 and r is
    the unique root of p in the real interval [l, u]. *)

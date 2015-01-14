@@ -1,3 +1,4 @@
+
 (* ======================================================================== *)
 (*                    Sturm Chains and Real Root Isolation                  *)
 (*                                                                          *)
@@ -17,6 +18,7 @@ val gen_sturm_chain : Algebra.poly -> Algebra.poly -> Algebra.poly list
 val sign_of_rat : Rat.rat -> sign
 val num_sign_changes : sign list -> int
 val isolate_roots : Algebra.poly -> (Rat.rat * Rat.rat) list
+val isolate_roots_no_overlap : Algebra.poly -> (Rat.rat * Rat.rat) list
 val refine_root : Algebra.poly -> (Rat.rat * Rat.rat) -> (Rat.rat * Rat.rat)
 val num_roots_in_cl_intvl : Algebra.poly -> (Rat.rat * Rat.rat) -> int
 

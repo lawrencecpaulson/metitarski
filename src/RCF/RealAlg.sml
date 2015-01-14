@@ -23,6 +23,14 @@ exception Non_unique of string;
 
 type real_alg = Algebra.poly * Rat.rat * Rat.rat * (Rat.rat option);
 
+(* Is a real_alg known to be a rational? Note, at any given time, it's
+   possible that a real_alg is rational but we don't `know' it yet. *)
+
+fun known_rat a =
+    case a of
+	(_, _, _, SOME _) => true
+      | _  => false;
+
 (* Polynomial `x' (actually, `x0') *)
 
 val p_x = [(Rat.one, [(0, 1)])] : poly;
@@ -40,6 +48,8 @@ val zero = (p_x, Rat.zero, Rat.zero, SOME Rat.zero) : real_alg;
    zero iff r = RealAlg.zero. *)
 
 fun mk_real_alg p l u q =
+    if l=u then (p, l, u, SOME l)
+    else
     let val p = Sturm.square_free p
 	val p = Algebra.p_monic p
 	val k = Sturm.num_roots_in_cl_intvl p (l, u) in
@@ -180,18 +190,22 @@ fun add (alpha, beta) =
    the sign of g(alpha). *)
 
 fun sign_at g alpha =
-    let val (p, l, u, q) = alpha
-	val p'g = Algebra.p_mult(Sturm.d_dx p, g)
-	val sc = Sturm.gen_sturm_chain p p'g
-	val f = (fn q => fn p => 
-		    Sturm.sign_of_rat(p_lc(p_eval(p, 0, q))))
-	val sc_l = map (f l) sc
-	val sc_u = map (f u) sc
-	val n = (Sturm.num_sign_changes sc_l) - (Sturm.num_sign_changes sc_u)
-    in
-	if n<0 then Sturm.NEG 
-	else if n=0 then Sturm.ZERO 
-	else Sturm.POS
+    let val (p, l, u, q) = alpha in
+	case q of
+	    SOME q => Sturm.sign_of_rat(p_lc(p_eval(g, 0, q)))
+	  | NONE => 
+	    let val p'g = Algebra.p_mult(Sturm.d_dx p, g)
+		val sc = Sturm.gen_sturm_chain p p'g
+		val f = (fn q => fn p => 
+			    Sturm.sign_of_rat(p_lc(p_eval(p, 0, q))))
+		val sc_l = map (f l) sc
+		val sc_u = map (f u) sc
+		val n = (Sturm.num_sign_changes sc_l) - (Sturm.num_sign_changes sc_u)
+	    in
+		if n<0 then Sturm.NEG 
+		else if n=0 then Sturm.ZERO 
+		else Sturm.POS
+	    end
     end;
 				      
 
@@ -208,6 +222,33 @@ fun sign alpha =
 	    else Sturm.NEG
 	end;
 
+(* Intersect two intervals *)
+
+fun intersect (l1,u1) (l2,u2) =
+    let fun q_max x y = 
+	    if Rat.le (y,x) then x else y
+	fun q_min x y =
+	    if Rat.le (x,y) then x else y
+    in
+	(q_max l1 l2,
+	 q_min u1 u2)
+    end;
+
+(* Are two different real_alg's actually equal? *)
+
+fun eq alpha beta =
+    let val (p1, l1, u1, _) = alpha
+	val (p2, l2, u2, _) = beta
+	val new_i = intersect (l1,u1) (l2,u2)
+    in
+	if Rat.lt (u1, l2) then false
+	else
+	    (* sign (add (alpha, (neg beta))) = Sturm.ZERO *)
+	    (Sturm.num_roots_in_cl_intvl p1 new_i) = 1
+	    andalso
+	    (Sturm.num_roots_in_cl_intvl p2 new_i) = 1
+    end;
+
 (* Given a list of polynomials, compute all of their roots and
    represent them as real algebraic numbers. Note, we do not attempt
    to make this list minimal: it may contain the same real algebraic
@@ -219,13 +260,29 @@ fun roots_of_polys ps =
 		[] => rs
 	      | (p::ps) => 
 		let val p' = Sturm.square_free p
-		    val roots = Sturm.isolate_roots p'
+		    val roots = Sturm.isolate_roots_no_overlap p'
 		    val sps = map (fn (l, u) => mk_real_alg p' l u NONE)
 				  roots
 		in
 		    roots_of_polys' ps (sps @ rs)
 		end
-    in roots_of_polys' ps [] end;
+	val rs = roots_of_polys' ps []
+	fun cmp ((_, _, u1, _), (_, l2, _, _)) = Rat.compare (u1, l2)
+	val rs' = Useful.sort cmp rs
+	fun remove_dups rs =
+	    case rs of 
+		[] => []
+	      | [r] => [r]
+	      | (r1 :: r2 :: rst) => 
+		if eq r1 r2 then remove_dups (r1 :: rst)
+		else r1 :: (remove_dups (r2 :: rst))
+    in
+	let val out = remove_dups rs' 
+	(* val _ = print "\n *** Done with roots_of_polys" *)
+	in
+	    out
+	end
+    end
 
 (* Midpoint of two rationals a, b *)
 
@@ -244,16 +301,45 @@ fun real_alg_of_rat q =
 	   (SOME q)
     end;
 
+(* String representation of a real algebraic number *)
+
+fun toString (r : real_alg) =
+    case r of
+       (p, l, u, NONE) => ("RealRoot(" ^ (Algebra.p_toString p) ^
+			 ", [" ^ (Rat.toString l) ^ ", " ^
+			 (Rat.toString u) ^ "])")
+     | (p, l, u, SOME q) => ("RealRoot(" ^ (Algebra.p_toString p) ^
+			     ", [" ^ (Rat.toString l) ^ ", " ^
+			     (Rat.toString u) ^ "]) = Rat " ^ (Rat.toString q));
+
+
+(* Isabelle/HOL style string representation *)
+
+fun toIsabelleString (r : real_alg) =
+    case r of
+	(p, l, u, SOME q) => ("Rat " ^ (Rat.toString q))
+      | (p, l, u, NONE) => ("Arep [: " ^ (Algebra.univ_p_toString p) ^
+			    " :] " ^ (Rat.toString l) ^ " " ^
+			    (Rat.toString u));
+
+(* Separate two roots of two different polynomials,
+   making sure their intervals have no overlap. *)
+
+fun separate_roots p1 (l1,u1) p2 (l2,u2) =
+    if not(u1=l2) then ((l1,u1),(l2,u2))
+    else let val a' = refine_root p1 (l1,u1)
+	     val b' = refine_root p2 (l2,u2)
+	 in separate_roots p1 a' p2 b' end;
+
 (* Construct a CAD of R^1 induced by polynomials ps *)
 
 fun univ_cad_sample ps = 
     let val P = foldl Algebra.p_mult p_one ps
 	val P' = Algebra.p_monic (Sturm.square_free P)
-	val roots = Sturm.isolate_roots P'
-	val sps = map (fn (l, u) => mk_real_alg P' l u NONE)
-		      roots
-	fun cmp ((_, _, u1, _), (_, l2, _, _)) = Rat.compare (u1, l2)
-	val sps' = Useful.sort cmp sps
+	(* val roots = Sturm.isolate_roots_no_overlap P' *)
+	(* val sps = map (fn (l, u) => mk_real_alg P' l u NONE)
+		      roots *)
+	val sps' = roots_of_polys ps
 	fun clean_multiple_zs sps z_found clean_sps =
 	    case sps of [] => clean_sps
 		      | alpha :: rst =>
@@ -271,38 +357,72 @@ fun univ_cad_sample ps =
 		val c_sps = ref [real_alg_of_rat (Rat.add(l, Rat.neg Rat.one))]
 		fun sample_sectors alphas =
 		    case alphas of [] => ()
-				 | [(p, l, u, _)] => 
-				   (c_sps := (real_alg_of_rat (Rat.add(u, Rat.one))) :: (!c_sps);
-				    c_sps := (p, l, u, NONE) :: (!c_sps))			    
-				 | ((p1, l1, u1, _) :: (p2, l2, u2, _) :: rst) => 
-				   (c_sps := (p1, l1, u1, NONE) :: (!c_sps);
-				    c_sps := (real_alg_of_rat (rat_mid u1 l2)) :: (!c_sps);
-				    (sample_sectors ((p2, l2, u2, NONE) :: rst)))
+				 | [(p, l, u, q)] => 
+				   (c_sps := (p, l, u, q) :: (!c_sps);
+				    c_sps := (real_alg_of_rat (Rat.add(u, Rat.one))) :: (!c_sps))
+				 | ((p1, l1, u1, q1) :: (p2, l2, u2, q2) :: rst) => 
+				   (* Make sure u1 < l2 *)
+				   let val ((l1',u1'), (l2',u2')) = 
+					   separate_roots p1 (l1,u1) p2 (l2,u2) 
+				       val a' = (p1, l1', u1', q1)
+				       val b' = (p2, l2', u2', q2)
+				   in
+				   (c_sps := a' :: (!c_sps);
+				    c_sps := (real_alg_of_rat (rat_mid u1' l2')) :: (!c_sps);
+				    (sample_sectors (b' :: rst)))
+				   end
 	    in 
 		sample_sectors sps';
-		rev (clean_multiple_zs (!c_sps) false [])
+		let val out = clean_multiple_zs (!c_sps) false [] in
+		    (print "\n -- [Begin univariate CAD sampling]\n     ";
+		     print (String.concatWith ",\n     " (List.map toIsabelleString out));
+		     print "\n -- [End univariate CAD sampling]\n\n";
+		     out)
+		end
 	    end
     end;
 
-(* String representation of a real algebraic number *)
 
-fun toString (r : real_alg) =
-    case r of
-	(p, l, u, _) => ("RealRoot(" ^ (Algebra.p_toString p) ^
-			 ", [" ^ (Rat.toString l) ^ ", " ^
-			 (Rat.toString u) ^ "])");
-
-(* Isabelle/HOL style string representation *)
-
-fun toIsabelleString (r : real_alg) =
-    case r of
-	(p, l, u, SOME q) => ("Rat " ^ (Rat.toString q))
-      | (p, l, u, NONE) => ("Arep [: " ^ (Algebra.univ_p_toString p) ^
-			    " :] " ^ (Rat.toString l) ^ " " ^
-			    (Rat.toString u));
 
 
 (* Examples:
+
+BUG?: 
+ SZS status Error for atan-vega-1-weak.tptp
+ Exception Non_unique raised by metit program.
+  file = atan-vega-1-weak.tptp
+  Non_unique "Poly (x0^11 + 41/3 x0^9 + 106/5 x0^7 + -106/5 x0^5 + -41/3 x0^3 + -1 x0) does not have exactly one root in the interval [5/16, 5/8]."
+
+ *Q: This exception is correct (there is no root in that interval) - But why are we looking for one?
+
+
+open Algebra;
+open RealAlg;
+
+(FIXED)BUG: sign_at(x0^2 + -2,RealRoot(x0 + -2, [2, 2])) = ZERO.
+
+Let's investigate...
+
+val p = [(Rat.one, [(0, 2)]), (Rat.rat_of_int ~2, [])] : poly;
+p_toString p;
+val it = "x0^2 + -2": string
+
+val q = [(Rat.one, [(0, 1)]), (Rat.rat_of_int ~2, [])] : poly;
+val alpha = mk_real_alg q (Rat.rat_of_int 2) (Rat.rat_of_int 2) NONE;
+sign_at p alpha; 
+ --> yields ZERO. I think this is because the endpoints are EQUAL.
+     Let's refine...
+val beta = mk_real_alg q (Rat.rat_of_int 1) (Rat.rat_of_int 2) NONE;
+sign_at p beta; 
+ --> yields POS. So, that's the point. We can't allow equal endpoints.
+ (* FIXED! We now recognize l=u in mk_real_alg! *)
+
+
+val alpha = mk_real_alg p Rat.zero (Rat.rat_of_int 5) NONE;
+val alpha =
+  ([(Rat (true, 1, 1), [(0, 2)]), (Rat (false, 2, 1), [])],
+   Rat (true, 0, 1), Rat (true, 5, 1)): real_alg
+
 
 val p = [(Rat.one, [(0, 2)]), (Rat.rat_of_int ~2, [])] : poly;
 p_toString p;

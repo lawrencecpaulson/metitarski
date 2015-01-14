@@ -150,8 +150,8 @@ fun trace_i x r s =
 fun ra (Fml fm) = 
     trace_i (Fml fm -|- Fml fm) 
 	    "ra"
-	    "Introduced trivial equivalence (Fml fm) -|- (Fml fm)"
-
+	    ("Introduced trivial equivalence (Fml fm) -|- (Fml fm)\n  where (Fml fm) = " 
+		 ^ (Formula.toString fm))
   | ra _ = raise Invalid_inference "ra";
 
 (* Inference rule RD (`RCF Disj') using algebraic decomposition *)
@@ -208,3 +208,7 @@ fun rf (Fml fm -|- Disj (_, [])) =
 (* ======================================================================== *)
 
 end
+
+(* Find all univariate MetiTarski problems in tptp/Problems:
+    grep "Dimension.*1" *.tptp | wc -l
+ *)

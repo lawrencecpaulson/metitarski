@@ -126,27 +126,20 @@ fun polys_of_fm (vh : mt_var_vid_ht, fm : Formula.formula) =
 fun eval_fm_at_sp (fm : Formula.formula) (alpha : RealAlg.real_alg) =
     let fun eval_atom_at_sp a alpha vh =
 	    let val p = poly_of_atom (vh, a)
-		val s = RealAlg.sign_at p alpha
-		(* Was the sign of p flipped by making p square-free? *)
-		val p' = Sturm.square_free p
-		val s_p = Sturm.sign_of_rat(p_lc(p))
-		val s_p' = Sturm.sign_of_rat(p_lc(p'))
-		val s' = if s_p = s_p' then 
-			     s
-			 else
-			     ((* print "-- Sign switched by square_free!\n"; *)
-			      (case s of
-				   Sturm.POS => Sturm.NEG
-				 | Sturm.ZERO => Sturm.ZERO
-				 | Sturm.NEG => Sturm.POS)  )
-		in case a of
-		       (">=", _) => s' = Sturm.POS orelse s' = Sturm.ZERO
-		     | (">", _) => s' = Sturm.POS
-		     | ("=", _) => s' = Sturm.ZERO
-		     | ("<", _) => s' = Sturm.NEG
-		     | ("<=", _) => s' = Sturm.NEG orelse s = Sturm.ZERO
-		     | _ => raise Useful.Error ("eval_atom_at_sp: Cannot evaluate atom: "
-						^ Atom.toString a) 
+		val s' = RealAlg.sign_at p alpha
+		val s'_str = case s' of 
+				 Sturm.NEG => "NEG"
+			       | Sturm.POS => "POS"
+			       | Sturm.ZERO => "ZERO"
+		val _ = print (" -- sign_at(" ^ (Algebra.p_toString p) ^ ", " ^ (RealAlg.toString alpha) ^ ") = " ^ s'_str ^ ".\n")
+	    in case a of
+		   (">=", _) => s' = Sturm.POS orelse s' = Sturm.ZERO
+		 | (">", _) => s' = Sturm.POS
+		 | ("=", _) => s' = Sturm.ZERO
+		 | ("<", _) => s' = Sturm.NEG
+		 | ("<=", _) => s' = Sturm.NEG orelse s' = Sturm.ZERO
+		 | _ => raise Useful.Error ("eval_atom_at_sp: Cannot evaluate atom: "
+					    ^ Atom.toString a)
 	    end
 	fun eval_fm_at_sp' fm alpha vh =
 	    case fm of
@@ -163,10 +156,11 @@ fun eval_fm_at_sp (fm : Formula.formula) (alpha : RealAlg.real_alg) =
 					 ^ Formula.toString fm)
 	val vh = mk_vv_ht 10 
 	val result = eval_fm_at_sp' fm alpha vh
-	(* val _ = (print ("[Evaluation of Formula.formula upon a RealAlg.real_alg]:\n"); *)
-	(* 	 print (" Formula: " ^ (Formula.toString fm) ^ "\n"); *)
-	(* 	 print (" alpha: " ^ (RealAlg.toString alpha) ^ "\n"); *)
-	(* 	 print (" Result: " ^ (Bool.toString result) ^ "\n")) *)
+	val _ = (print (" -- Evaluation of Formula.formula upon a RealAlg.real_alg:\n");
+		 print ("    Formula: " ^ (Formula.toString fm) ^ "\n");
+		 print ("      alpha: " ^ (RealAlg.toString alpha) ^ "\n");
+		 print ("        aka: " ^ (RealAlg.toIsabelleString alpha) ^ "\n");
+		 print ("     Result: " ^ (Bool.toString result) ^ "\n"))
     in result end;
 
 end

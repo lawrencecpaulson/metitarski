@@ -11,6 +11,20 @@ struct
 open Algebra;
 open Groebner;
 
+(* Sign datatype *)
+
+datatype sign = NEG | ZERO | POS;
+
+(* Compute sign of a rational *)
+
+fun sign_of_rat q = 
+    case Rat.compare(q, Rat.zero) of
+	General.GREATER => POS
+      | General.EQUAL => ZERO
+      | General.LESS => NEG;
+
+(* Univariate polynomial derivative *)
+
 fun d_dx [] = p_zero
   | d_dx [(_, [])] = p_zero 
   | d_dx ((c, [(v, p)]) :: ps) = 
@@ -34,7 +48,10 @@ fun square_free p =
     let val g = gcd p (d_dx p)
 	val (a, _) = Groebner.p_div p [g]
 	val q = Array.sub (a, 0)
-    in (* Algebra.p_monic *) q end;
+    (* Make sure we haven't flipped the sign *)
+	val p_sign = sign_of_rat (p_lc p)
+	val q_sign = sign_of_rat (p_lc q)
+    in if p_sign = q_sign then q else p_neg q end;
 
 (* Negated polynomial remainder sequence *)
 
@@ -57,8 +74,8 @@ fun sturm_chain p =
 
 fun gen_sturm_chain p q = 
     let val p_0 = square_free p
-	val p_0' = square_free q 
-    in neg_prs p_0 p_0' [p_0', p_0] end;
+	(* val p_0' = square_free q  -- Does not need to be square-free! *)
+    in neg_prs p_0 q [q, p_0] end;
 
 (* Knuth's upper-bound for positive roots of a polynomial.
 
@@ -117,18 +134,6 @@ fun root_bounds p =
     in (Rat.rat_of_int (l - 1), (* We widen by +- 1 *) 
 	Rat.rat_of_int (r + 1))
     end;
-
-(* Sign datatype *)
-
-datatype sign = NEG | ZERO | POS;
-
-(* Compute sign of a rational *)
-
-fun sign_of_rat q = 
-    case Rat.compare(q, Rat.zero) of
-	General.GREATER => POS
-      | General.EQUAL => ZERO
-      | General.LESS => NEG;
 
 (* Given a sequence of signs, compute the number of `sign changes'
    occurring in the sequence, ignoring ZEROes. *)
@@ -189,13 +194,19 @@ fun isolate_roots p =
 	    val (lb, ub) = root_bounds p
 	    fun isolate_roots' p lb ub =
 		let 
-		    (* val _ = print ("- Isolating roots of " ^ (p_toString p) ^  *)
-		    (* 		   " in [" ^ (Rat.toString lb) ^ ", "  *)
-		    (* 		   ^ (Rat.toString ub) ^ "].\n"); *)
+		    (* val _ = print ("- Isolating roots of " ^ (p_toString p) ^ *)
+		    (* 		   " in [" ^ (Rat.toString lb) ^ ", " *)
+		    (* 		   ^ (Rat.toString ub) ^ "].\n") *)
 		    val k = num_roots_in_cl_intvl p (lb, ub) 
 		in
-		    if k = 0 then []
-		    else if k = 1 then [(lb, ub)]
+		    if k = 0 then 
+			((* print ("   No roots in [" ^ (Rat.toString lb) ^ ", "
+		    		^ (Rat.toString ub) ^ "].\n"); *)
+			 [])
+		    else if k = 1 then 
+			((* print ("   Isolated root in [" ^ (Rat.toString lb) ^ ", "
+		    		^ (Rat.toString ub) ^ "].\n"); *)
+			 [(lb, ub)])
 		    else 
 			let val m = rat_mid lb ub
 			in (isolate_roots' p lb m) @ (isolate_roots' p m ub)
@@ -206,7 +217,8 @@ fun isolate_roots p =
 	end;
 
 (* Given a p lb, ub s.t. p has exactly one root in [lb,ub],
-   `refine' the interval (halving the size) if possible. *)
+   `refine' the interval (halving the size) if possible. 
+   *Note, we're relying on [lb,ub] being *closed*. *)
 
 fun refine_root p intvl =
     let val (lb, ub) = intvl in
@@ -214,12 +226,19 @@ fun refine_root p intvl =
 	let val m = rat_mid lb ub
 	in if p_eval(p, 0, m) = p_zero then
 	       (m, m)
-	   else if (num_roots_in_ho_intvl p lb m) > 0 then
+	   else if (num_roots_in_cl_intvl p (lb, m)) > 0 then
 	       (lb, m)
 	   else (m, ub)
 	end
     end;
 
+(* Given a polynomial p, isolate all its real roots, ensuring that
+   there is no overlap between any of the isolating intervals *)
+
+fun isolate_roots_no_overlap p =
+    let val rs = isolate_roots p in
+	map (fn i => refine_root p i) rs
+    end;
 
 (* Examples
 

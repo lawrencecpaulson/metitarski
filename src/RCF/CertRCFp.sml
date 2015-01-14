@@ -48,11 +48,15 @@ fun univ_prove (fm : Formula.formula) =
    sharing framework. *)
 
 fun univ_refute (fm : Formula.formula) =
-    case thm_r (univ_prove fm) of
-	True _ => false
-      | False => (print "-- CertRCFp.univ_refute succeeded!\n"; true)
-      | _ => raise Useful.Error 
-		   ("Univ_refute failed to decide its input formula. " ^
-		    "This shouldn't be possible."); 
+    case fm of
+	Formula.True => false (* We can't refute True! *)
+      | Formula.False => true (* Obviously ... *)
+      | _ =>  
+	case thm_r (univ_prove fm) of
+	    True _ => false
+	  | False => (print "-- CertRCFp.univ_refute succeeded!\n"; true)
+	  | _ => raise Useful.Error 
+		       ("Univ_refute failed to decide its input formula. " ^
+			"This shouldn't be possible."); 
 
 end
