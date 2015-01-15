@@ -165,4 +165,11 @@ val p_zero : poly;
 
 val p_one : poly;
 
+(* Hashing *)
+
+val hash_poly : poly -> word;
+
+val hash_polys : poly list -> word;
+
+
 end;

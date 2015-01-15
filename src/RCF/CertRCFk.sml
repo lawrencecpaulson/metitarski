@@ -150,7 +150,7 @@ fun trace_i x r s =
 fun ra (Fml fm) = 
     trace_i (Fml fm -|- Fml fm) 
 	    "ra"
-	    ("Introduced trivial equivalence (Fml fm) -|- (Fml fm)\n  where (Fml fm) = " 
+	    ("Introduced trivial equivalence (Fml fm) -|- (Fml fm)\n  where fm = " 
 		 ^ (Formula.toString fm))
   | ra _ = raise Invalid_inference "ra";
 
@@ -211,4 +211,6 @@ end
 
 (* Find all univariate MetiTarski problems in tptp/Problems:
     grep "Dimension.*1" *.tptp | wc -l
+
+    grep -l "Dimension.*1" ../tptp/Problems/*.tptp
  *)

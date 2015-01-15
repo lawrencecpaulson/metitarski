@@ -114,6 +114,27 @@ fun mk_real_alg p l u q =
 
 fun intvl_rep (r : real_alg) = r;
 
+(* String representation of a real algebraic number *)
+
+fun toString (r : real_alg) =
+    case r of
+       (p, l, u, NONE) => ("RealRoot(" ^ (Algebra.p_toString p) ^
+			 ", [" ^ (Rat.toString l) ^ ", " ^
+			 (Rat.toString u) ^ "])")
+     | (p, l, u, SOME q) => ("RealRoot(" ^ (Algebra.p_toString p) ^
+			     ", [" ^ (Rat.toString l) ^ ", " ^
+			     (Rat.toString u) ^ "]) = Rat " ^ (Rat.toString q));
+
+
+(* Isabelle/HOL style string representation *)
+
+fun toIsabelleString (r : real_alg) =
+    case r of
+	(p, l, u, SOME q) => ("Rat " ^ (Rat.toString q))
+      | (p, l, u, NONE) => ("Arep [: " ^ (Algebra.univ_p_toString p) ^
+			    " :] " ^ (Rat.toString l) ^ " " ^
+			    (Rat.toString u));
+
 (* Given two real algebraic numbers alpha, beta, a polynomial f, and
    an arithmetic operation on intervals intvl_op, continue refining
    the intervals for alpha and beta until f has precisely one root in
@@ -234,11 +255,17 @@ fun intersect (l1,u1) (l2,u2) =
 	 q_min u1 u2)
     end;
 
+(* Is an interval empty? *)
+
+fun empty (l,u) = Rat.lt (u, l);
+
 (* Are two different real_alg's actually equal? *)
 
 fun eq alpha beta =
     let val (p1, l1, u1, _) = alpha
 	val (p2, l2, u2, _) = beta
+	(* val _ = print ("Checking eq of " ^ (toString alpha) 
+                           ^ ", " ^ (toString beta) ^ ").\n") *)
 	val new_i = intersect (l1,u1) (l2,u2)
     in
 	if Rat.lt (u1, l2) then false
@@ -247,7 +274,19 @@ fun eq alpha beta =
 	    (Sturm.num_roots_in_cl_intvl p1 new_i) = 1
 	    andalso
 	    (Sturm.num_roots_in_cl_intvl p2 new_i) = 1
+	    andalso
+	    (* This is stupidly inefficient! I must think of a better way... *)
+	    (Sturm.num_roots_in_cl_intvl (p_mult (p1, p2)) new_i) = 1
     end;
+
+(* Separate two roots of two different polynomials,
+   making sure their intervals have no overlap. *)
+
+fun separate_roots p1 (l1,u1) p2 (l2,u2) =
+    if empty(intersect (l1,u1) (l2,u2)) then ((l1,u1),(l2,u2))
+    else let val a' = refine_root p1 (l1,u1)
+	     val b' = refine_root p2 (l2,u2)
+	 in separate_roots p1 a' p2 b' end;
 
 (* Given a list of polynomials, compute all of their roots and
    represent them as real algebraic numbers. Note, we do not attempt
@@ -274,10 +313,37 @@ fun roots_of_polys ps =
 		[] => []
 	      | [r] => [r]
 	      | (r1 :: r2 :: rst) => 
-		if eq r1 r2 then remove_dups (r1 :: rst)
+		if eq r1 r2 then 
+		    ((* print "removing duplicate root!\n"; *) 
+		      remove_dups (r1 :: rst))
 		else r1 :: (remove_dups (r2 :: rst))
+	fun separate_roots (p1,l1,u1,q1) (p2,l2,u2,q2) =
+	    if empty(intersect (l1,u1) (l2,u2)) then 
+		(if Rat.lt (u1,l2) then
+		     ((p1,l1,u1,q1),(p2,l2,u2,q2))
+		 else
+		     ((p2,l2,u2,q2),(p1,l1,u1,q1)))
+	    else let val (l_a,u_a) = refine_root p1 (l1,u1)
+		     val (l_b,u_b) = refine_root p2 (l2,u2)
+		 in separate_roots (p1,l_a,u_a,q1) (p2,l_b,u_b,q2) end
+	fun separate_in_sequence rs =
+	    case rs of [] => []
+		     | [r] => [r]
+		     | r1 :: r2 :: rst => 
+		       let val (r1', r2') = separate_roots r1 r2 in
+			   r1' :: (separate_in_sequence (r2' :: rst))
+		       end
+	fun separate_until_sorted rs =
+	    let val rs' = separate_in_sequence rs
+		val rs'' = Useful.sort cmp rs'
+	    in if rs'' = rs then rs 
+	       else (* Through separation, we've learned that our roots
+                       were not in the correct order! So, we must separate
+                       and try again. *)
+		   separate_until_sorted rs''
+	    end
     in
-	let val out = remove_dups rs' 
+	let val out = separate_until_sorted (remove_dups rs')
 	(* val _ = print "\n *** Done with roots_of_polys" *)
 	in
 	    out
@@ -301,44 +367,30 @@ fun real_alg_of_rat q =
 	   (SOME q)
     end;
 
-(* String representation of a real algebraic number *)
+(* Check to make sure all polys in a list are univariate in x0 *)
 
-fun toString (r : real_alg) =
-    case r of
-       (p, l, u, NONE) => ("RealRoot(" ^ (Algebra.p_toString p) ^
-			 ", [" ^ (Rat.toString l) ^ ", " ^
-			 (Rat.toString u) ^ "])")
-     | (p, l, u, SOME q) => ("RealRoot(" ^ (Algebra.p_toString p) ^
-			     ", [" ^ (Rat.toString l) ^ ", " ^
-			     (Rat.toString u) ^ "]) = Rat " ^ (Rat.toString q));
-
-
-(* Isabelle/HOL style string representation *)
-
-fun toIsabelleString (r : real_alg) =
-    case r of
-	(p, l, u, SOME q) => ("Rat " ^ (Rat.toString q))
-      | (p, l, u, NONE) => ("Arep [: " ^ (Algebra.univ_p_toString p) ^
-			    " :] " ^ (Rat.toString l) ^ " " ^
-			    (Rat.toString u));
-
-(* Separate two roots of two different polynomials,
-   making sure their intervals have no overlap. *)
-
-fun separate_roots p1 (l1,u1) p2 (l2,u2) =
-    if not(u1=l2) then ((l1,u1),(l2,u2))
-    else let val a' = refine_root p1 (l1,u1)
-	     val b' = refine_root p2 (l2,u2)
-	 in separate_roots p1 a' p2 b' end;
+fun check_univ ps =
+    let fun check_univ_m (m : mono) =
+	    case m of (_, pp) => List.all (fn (v,p) => v=0) pp
+	val check_univ_p = List.all check_univ_m
+	val ps_univ = List.all check_univ_p ps
+    in
+	if not(ps_univ) then 
+	    raise (Useful.Error 
+		       "Only univariate polynomials supported (CertRCF).\n")
+	else ()
+    end;
 
 (* Construct a CAD of R^1 induced by polynomials ps *)
 
 fun univ_cad_sample ps = 
-    let val P = foldl Algebra.p_mult p_one ps
-	val P' = Algebra.p_monic (Sturm.square_free P)
+    let (* val P = foldl Algebra.p_mult p_one ps
+	   val P' = Algebra.p_monic (Sturm.square_free P) *)
 	(* val roots = Sturm.isolate_roots_no_overlap P' *)
 	(* val sps = map (fn (l, u) => mk_real_alg P' l u NONE)
 		      roots *)
+	val _ = check_univ ps
+	val ps = Useful.setify ps
 	val sps' = roots_of_polys ps
 	fun clean_multiple_zs sps z_found clean_sps =
 	    case sps of [] => clean_sps
@@ -361,16 +413,9 @@ fun univ_cad_sample ps =
 				   (c_sps := (p, l, u, q) :: (!c_sps);
 				    c_sps := (real_alg_of_rat (Rat.add(u, Rat.one))) :: (!c_sps))
 				 | ((p1, l1, u1, q1) :: (p2, l2, u2, q2) :: rst) => 
-				   (* Make sure u1 < l2 *)
-				   let val ((l1',u1'), (l2',u2')) = 
-					   separate_roots p1 (l1,u1) p2 (l2,u2) 
-				       val a' = (p1, l1', u1', q1)
-				       val b' = (p2, l2', u2', q2)
-				   in
-				   (c_sps := a' :: (!c_sps);
-				    c_sps := (real_alg_of_rat (rat_mid u1' l2')) :: (!c_sps);
-				    (sample_sectors (b' :: rst)))
-				   end
+				   (c_sps := (p1,l1,u1,q1) :: (!c_sps);
+				    c_sps := (real_alg_of_rat (rat_mid u1 l2)) :: (!c_sps);
+				    (sample_sectors ((p2,l2,u2,q2) :: rst)))
 	    in 
 		sample_sectors sps';
 		let val out = clean_multiple_zs (!c_sps) false [] in
@@ -387,7 +432,7 @@ fun univ_cad_sample ps =
 
 (* Examples:
 
-BUG?: 
+(FIXED)BUG?: 
  SZS status Error for atan-vega-1-weak.tptp
  Exception Non_unique raised by metit program.
   file = atan-vega-1-weak.tptp

@@ -28,6 +28,19 @@ type mono = Rat.rat * pp;
 
 type poly = mono list;
 
+(* Hashing *)
+
+fun hash_vp (v, p) = Polyhash.hashw_int (v, Polyhash.hashw_int (p, 0w0));
+
+val hash_pp = foldl (fn ((v,p),w) => Word.xorb (hash_vp (v,p), w)) 0w0;
+
+fun hash_m ((c, pp) : mono) : word = 
+    Polyhash.hashw(Rat.hashw (c, 0w0), hash_pp pp);
+
+val hash_poly = foldl (fn (m,w) => Word.xorb (hash_m m, w)) 0w0;
+
+val hash_polys = foldl (fn (p,w) => Word.xorb (hash_poly p, w)) 0w0;
+
 (* Given two power-products in canonical form (ordered with their
    var_id's descending), return their product in canonical form. *)
 
