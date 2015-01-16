@@ -133,10 +133,10 @@ fun toString (r : real_alg) =
 
 fun toIsabelleString (r : real_alg) =
     case r of
-	(p, l, u, SOME q) => ("Rat " ^ (Rat.toString q))
+	(p, l, u, SOME q) => ("Rat (" ^ (Rat.toString q)^")")
       | (p, l, u, NONE) => ("Arep [: " ^ (Algebra.univ_p_toString p) ^
-			    " :] " ^ (Rat.toString l) ^ " " ^
-			    (Rat.toString u));
+			    " :] (" ^ (Rat.toString l) ^ ") (" ^
+			    (Rat.toString u) ^ ")") ;
 
 (* Given two real algebraic numbers alpha, beta, a polynomial f, and
    an arithmetic operation on intervals intvl_op, continue refining
