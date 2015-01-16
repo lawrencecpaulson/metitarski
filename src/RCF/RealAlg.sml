@@ -74,11 +74,14 @@ fun mk_real_alg p l u q =
                            bounds on non-zero roots. Note that we
                            could also do this iteratively via interval
                            refinement, avoiding the use of these root
-                           bounds. *)
+                           bounds. Note, we must make the polynomial
+                           integral first, else the bounds are
+                           nonsense. *)
 
-			let val d = Rat.add(Rat.one, Algebra.p_sum_abs_coeffs p)
-			    (* e = 1/(1 + Sum_{i=0}^n a_i) *)
-			    val e = Rat.mult(Rat.one, Rat.inv d)
+			let val p = Algebra.p_integral p
+			    val d = Rat.add(Rat.one, Algebra.p_max_abs_coeffs p)
+			    (* e = 1/(1 + (Max_{i=0}^n |a_i|)) *)
+			    val e = Rat.inv d
 			    val e' = Rat.neg e
 			    val f = (fn q => fn p => 
 					Sturm.sign_of_rat(p_lc(p_eval(p, 0, q))))
@@ -305,6 +308,7 @@ fun roots_of_polys ps =
 		in
 		    roots_of_polys' ps (sps @ rs)
 		end
+	(* val ps = Sturm.mk_coprime ps *)
 	val rs = roots_of_polys' ps []
 	fun cmp ((_, _, u1, _), (_, l2, _, _)) = Rat.compare (u1, l2)
 	val rs' = Useful.sort cmp rs
@@ -406,12 +410,15 @@ fun univ_cad_sample ps =
 	if sps' = [] then [zero] 
 	else
 	    let val (_, l, _, _) = (hd sps')
-		val c_sps = ref [real_alg_of_rat (Rat.add(l, Rat.neg Rat.one))]
+		val c_sps = ref [real_alg_of_rat 
+				     (Rat.rounddown(Rat.add(l, Rat.neg Rat.one)))]
 		fun sample_sectors alphas =
 		    case alphas of [] => ()
 				 | [(p, l, u, q)] => 
 				   (c_sps := (p, l, u, q) :: (!c_sps);
-				    c_sps := (real_alg_of_rat (Rat.add(u, Rat.one))) :: (!c_sps))
+				    c_sps := (real_alg_of_rat 
+						  (Rat.roundup(Rat.add(u, Rat.one)))) 
+					     :: (!c_sps))
 				 | ((p1, l1, u1, q1) :: (p2, l2, u2, q2) :: rst) => 
 				   (c_sps := (p1,l1,u1,q1) :: (!c_sps);
 				    c_sps := (real_alg_of_rat (rat_mid u1 l2)) :: (!c_sps);

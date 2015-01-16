@@ -141,6 +141,14 @@ val mk_univ_in : poly * var_id -> poly;
 
 val p_sum_abs_coeffs : poly -> Rat.rat;
 
+(* Compute the max of all absolute values in all coefficients *)
+
+val p_max_abs_coeffs : poly -> Rat.rat;
+
+(* Make a polynomial integral without modifying roots *)
+
+val p_integral : poly -> poly;
+
 (* Power-product to string *)
 
 val pp_toString : (int * int) list -> string;

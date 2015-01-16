@@ -76,6 +76,11 @@ fun square_free p =
 	val q_sign = sign_of_rat (p_lc q)
     in if p_sign = q_sign then q else p_neg q end;
 
+(* Are two univariate polynomials coprime? *)
+
+fun coprime f g = 
+    (gcd f g) = p_one;
+
 (* Negated polynomial remainder sequence *)
 
 fun neg_prs p q seq =

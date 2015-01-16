@@ -416,6 +416,40 @@ fun p_sum_abs_coeffs (p : poly) =
 	      p
     end;
 
+(* Compute the max of all absolute values in all coefficients *)
+
+fun p_max_abs_coeffs (p : poly) =
+    let fun rat_abs q = if (Rat.ge0 q) then q else (Rat.neg q)
+        fun rat_max a b = if Rat.le (b, a) then a else b
+    in
+        foldl (fn ((c, _) : mono, q : Rat.rat) =>
+                  rat_max (rat_abs c) q)
+              Rat.zero
+              p
+    end;
+
+(* Make a polynomial have integer coefficients while still retaining
+   its same set of real roots. We do this by multiplying through by
+   the denominators of each rational coefficient. *)
+
+fun p_integral p =
+    let fun big_c p u =
+	    case p of
+		[] => u
+	      | ((c, _) :: ms) => 
+		let val (a,b) = Rat.quotient_of_rat c
+		in if b <> 1 then 
+		       big_c ms (b*u)
+		   else big_c ms u
+		end
+	val c = big_c p 1
+    in
+	if c <> 1 then
+	    p_mult(poly_of_rat (Rat.rat_of_int c), p)
+	else
+	    p
+    end;					    
+
 (* Power-product to string *)
 
 fun pp_toString (pp : pp) =
