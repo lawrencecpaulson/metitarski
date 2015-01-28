@@ -173,7 +173,7 @@ fun rd (Fml fm -|- Fml fm') =
    algebraic number computation. *)
 
 fun re (Fml fm -|- Disj (fm', sp::sps)) =
-    if MTAlgebra.eval_fm_at_sp fm' sp then
+    if MTAlgebra.eval_fm_at_sp fm' sp true then
 	raise Witness sp
     else
 	trace_i (Fml fm -|- Disj (fm', sps))
@@ -186,7 +186,7 @@ fun re (Fml fm -|- Disj (fm', sp::sps)) =
    number computation. *)
 
 fun rt (Fml fm -|- Disj (fm', sp::_)) =
-    if MTAlgebra.eval_fm_at_sp fm' sp then
+    if MTAlgebra.eval_fm_at_sp fm' sp false then
 	trace_i (Fml fm -|- True sp)
 		"rt"
 		("Satisfied formula with witness " ^

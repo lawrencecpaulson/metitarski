@@ -123,7 +123,7 @@ fun polys_of_fm (vh : mt_var_vid_ht, fm : Formula.formula) =
 (* Given a quantifier-free univariate MetiTarski formula F and a real
    algebraic number alpha, decide the truth of F at alpha. *)
 
-fun eval_fm_at_sp (fm : Formula.formula) (alpha : RealAlg.real_alg) =
+fun eval_fm_at_sp (fm : Formula.formula) (alpha : RealAlg.real_alg) (print_log : bool) =
     let fun eval_atom_at_sp a alpha vh =
 	    let val p = poly_of_atom (vh, a)
 		val s' = RealAlg.sign_at p alpha
@@ -131,7 +131,9 @@ fun eval_fm_at_sp (fm : Formula.formula) (alpha : RealAlg.real_alg) =
 				 Sturm.NEG => "NEG"
 			       | Sturm.POS => "POS"
 			       | Sturm.ZERO => "ZERO"
-		val _ = print (" -- sign_at(" ^ (Algebra.p_toString p) ^ ", " ^ (RealAlg.toString alpha) ^ ") = " ^ s'_str ^ ".\n")
+		val _ = if print_log then 
+			    print (" -- sign_at(" ^ (Algebra.p_toString p) ^ ", " ^ (RealAlg.toString alpha) ^ ") = " ^ s'_str ^ ".\n")
+			else ()
 	    in case a of
 		   (">=", _) => s' = Sturm.POS orelse s' = Sturm.ZERO
 		 | (">", _) => s' = Sturm.POS
@@ -150,17 +152,21 @@ fun eval_fm_at_sp (fm : Formula.formula) (alpha : RealAlg.real_alg) =
 		(eval_fm_at_sp' fm1 alpha vh) andalso (eval_fm_at_sp' fm2 alpha vh)
 	      | (Formula.Or (fm1, fm2)) =>
 		(eval_fm_at_sp' fm1 alpha vh) orelse (eval_fm_at_sp' fm2 alpha vh)
+	      | (Formula.Imp (fm1, fm2)) => 
+		(eval_fm_at_sp' (Formula.Or (Formula.Not fm1, fm2)) alpha vh)
 	      | (Formula.Not fm1) =>
 		not (eval_fm_at_sp' fm1 alpha vh)
 	      | _ => raise Useful.Error ("eval_fm_at_sp: Cannot evaluate formula: "
 					 ^ Formula.toString fm)
 	val vh = mk_vv_ht 10 
 	val result = eval_fm_at_sp' fm alpha vh
-	val _ = (print (" -- Evaluation of Formula.formula upon a RealAlg.real_alg:\n");
-		 print ("    Formula: " ^ (Formula.toString fm) ^ "\n");
-		 print ("      alpha: " ^ (RealAlg.toString alpha) ^ "\n");
-		 print ("        aka: " ^ (RealAlg.toIsabelleString alpha) ^ "\n");
-		 print ("     Result: " ^ (Bool.toString result) ^ "\n"))
+	val _ = if print_log then 
+		    (print (" -- Evaluation of Formula.formula upon a RealAlg.real_alg:\n");
+		     print ("    Formula: " ^ (Formula.toString fm) ^ "\n");
+		     print ("      alpha: " ^ (RealAlg.toString alpha) ^ "\n");
+		     print ("        aka: " ^ (RealAlg.toIsabelleString alpha) ^ "\n");
+		     print ("     Result: " ^ (Bool.toString result) ^ "\n"))
+		else () 
     in result end;
 
 end
