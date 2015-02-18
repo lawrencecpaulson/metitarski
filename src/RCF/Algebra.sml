@@ -318,6 +318,15 @@ fun p_lc (p : poly) : Rat.rat =
     case (p_hm p) of
 	(c, _) => c;
 
+(* Given a polynomial, return its constant coefficient *)
+
+fun p_cc (p : poly) : Rat.rat = 
+    case p of
+	[] => Rat.zero
+      | _ => case (hd (rev p)) of
+		 (c, pp) =>
+		 if pp = [] then c else Rat.zero;
+
 (* Are two monomials equal? *)
 
 fun m_eq (m, m') =
@@ -459,6 +468,15 @@ fun pp_toString (pp : pp) =
 			 ^ (if not(p = 1) then ("^" ^ Int.toString(p)) else "")
 			 ^ (if null(s) then "" else (" " ^ pp_toString(s)));
 
+(* LaTeX printing for univariate polynomials *)
+
+fun pp_toStringLatex (pp : pp) =
+    case pp of
+	[] => ""
+      | ((v, p) :: s) => "x"
+			 ^ (if not(p = 1) then ("^" ^ Int.toString(p)) else "")
+			 ^ (if null(s) then "" else (" " ^ pp_toString(s)));
+
 (* Monomial to string *)
 
 fun m_toString (m : mono) =
@@ -470,6 +488,16 @@ fun m_toString (m : mono) =
 	    ^ pp_toString(pp)
 	end;
 
+fun m_toStringLatex (m : mono) =
+    case m of
+	(c, pp) => 
+	let val pp_null = null(pp) in
+	    (if Rat.eq(c, Rat.one) andalso not(pp_null) then "" 
+	     else (Rat.toString(c) ^ (if pp_null then "" else " ")))
+	    ^ pp_toStringLatex(pp)
+	end;
+
+
 (* Polynomial to string *)
 
 fun p_toString (p : poly) =
@@ -477,6 +505,19 @@ fun p_toString (p : poly) =
 	[] => ""
       | (m :: s) => m_toString(m) ^ 
 		    (if null(s) then "" else (" + " ^ p_toString(s)));
+
+fun p_toStringLatex (p : poly) =
+    case p of
+	[] => ""
+      | (m :: s) => m_toStringLatex(m) ^ 
+		    (case s of
+		         [] => ""
+		       | (c, pp) :: ms =>
+			 if Rat.lt (c, Rat.zero) then
+			     (" " ^ p_toString(s))
+			 else
+			     (" + " ^ p_toString(s)));
+						      
 
 (* Univariate poly to string, using Isabelle/HOL notation.
    E.g., (x*x - 2) --> "[:-2,0,1:]". *)

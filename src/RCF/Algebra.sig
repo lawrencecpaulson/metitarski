@@ -116,6 +116,10 @@ val p_deg : poly -> int;
 
 val p_lc : poly -> Rat.rat;
 
+(* Polynomial constant coefficient *)
+
+val p_cc : poly -> Rat.rat;
+
 (* Evaluation of monomial w.r.t. a var_id specializaiton *)
 
 val m_eval : mono * var_id * Rat.rat -> mono;
@@ -160,6 +164,10 @@ val m_toString : mono -> string;
 (* Polynomial to string *)
 
 val p_toString : mono list -> string;
+
+(* Polynomial to string, LaTeX friendly*)
+
+val p_toStringLatex : mono list -> string;
 
 (* Univariate polynomial to string (Isabelle/HOL style) *)
 
