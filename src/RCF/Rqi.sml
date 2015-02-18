@@ -671,6 +671,7 @@ saturate_and_check [RatPow 2, NotRatPow 1, RatPow 6];
 
 (* end; *)
 
+(*
 open Algebra;
 open RealAlg;
 
@@ -693,18 +694,7 @@ local open Algebra RealAlg in
 end;
 
 
-(* Problem 3: Exists x. (x^4 - 10x^2 + 1 = 0 /\ x > 1 /\ x \in Q). *)
-
-let val tm_x = Term.Fn("x", [])
-    val tm_two = Term.Rat (Rat.rat_of_int 2)
-    val tm_zero = Term.Rat Rat.zero
-    val tm_p = Term.Fn("-", [Term.Fn("^", [tm_x, tm_two]), tm_two])
-in
-    decide_exists (Formula.Atom ("=", [tm_p, tm_zero]),
-                   [RatPow 1])
-end;
-
-(* Problem 4: Exists x. (x^2 - 2 = 0 /\ (x^4 in Q)) *)
+(* Problem 3 *)
 
 let val tm_x = Term.Fn("x", [])
     val tm_two = Term.Rat (Rat.rat_of_int 2)
@@ -722,6 +712,22 @@ in
 					     tm_fifty]))),
 		   [NotRatPow 2, IntPow 3])
 end;
+
+
+(* Problem 4: Exists x. (x^4 - 10x^2 + 1 = 0 /\ x > 1 /\ x \in Q). *)
+
+let val tm_x = Term.Fn("x", [])
+    val tm_two = Term.Rat (Rat.rat_of_int 2)
+    val tm_zero = Term.Rat Rat.zero
+    val tm_p = Term.Fn("-", [Term.Fn("^", [tm_x, tm_two]), tm_two])
+in
+    decide_exists (Formula.Atom ("=", [tm_p, tm_zero]),
+                   [RatPow 1])
+end;
+
+
+*)
+
 
 (* Problem 5 *)
 
