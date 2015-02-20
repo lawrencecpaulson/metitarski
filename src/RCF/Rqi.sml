@@ -43,26 +43,37 @@ fun qi_pred_to_string_alpha p = qi_pred_to_string' p "\\alpha";
 fun qi_preds_to_string ps =
     String.concatWith " \\wedge " (List.map qi_pred_to_string ps);
 
-(* Comparison of qi_preds, used for sorting *)
+(* Comparison of qi_preds, used for sorting.
+
+   Note, as an optimization: 
+     
+     We want (x^n in Z) to come before (x^n in Q), and 
+             (x^n not in Q) to come before (x^n not in Z).
+
+   This is to minimize redundant work, and ultimately keep our proof
+     output minimal - e.g., if we prove (x^n in Z), then we know (x^n
+     in Q) and need not (re-)prove it!  *)
 
 fun cmp_preds (p1,p2) =
-    let val f = IntInf.compare in
+    let val f = IntInf.compare 
+	fun g n m v = if n=m then v else f (n,m)
+    in
         case (p1,p2) of
             (IntPow n, IntPow m) => f (n,m)
-          | (IntPow n, RatPow m) => f (n,m)
-          | (IntPow n, NotIntPow m) => f (n,m)
-          | (IntPow n, NotRatPow m) => f (n,m)
-          | (RatPow n, IntPow m) => f (n,m)
+          | (IntPow n, RatPow m) => g n m LESS
+          | (IntPow n, NotIntPow m) => g n m LESS
+          | (IntPow n, NotRatPow m) => g n m LESS
+          | (RatPow n, IntPow m) => g n m GREATER
           | (RatPow n, RatPow m) => f (n,m)
-          | (RatPow n, NotIntPow m) => f (n,m)
-          | (RatPow n, NotRatPow m) => f (n,m)
-          | (NotIntPow n, IntPow m) => f (n,m)
-          | (NotIntPow n, RatPow m) => f (n,m)
+          | (RatPow n, NotIntPow m) => g n m LESS
+          | (RatPow n, NotRatPow m) => g n m GREATER
+          | (NotIntPow n, IntPow m) => g n m GREATER
+          | (NotIntPow n, RatPow m) => g n m GREATER
           | (NotIntPow n, NotIntPow m) => f (n,m)
-          | (NotIntPow n, NotRatPow m) => f (n,m)
-          | (NotRatPow n, IntPow m) => f (n,m)
-          | (NotRatPow n, RatPow m) => f (n,m)
-          | (NotRatPow n, NotIntPow m) => f (n,m)
+          | (NotIntPow n, NotRatPow m) => g n m GREATER
+          | (NotRatPow n, IntPow m) => g n m LESS
+          | (NotRatPow n, RatPow m) => g n m LESS
+          | (NotRatPow n, NotIntPow m) => g n m LESS
           | (NotRatPow n, NotRatPow m) => f (n,m)
     end;
 
@@ -297,21 +308,32 @@ fun saturate_and_check ps =
 local open RealAlg
 in
 
-fun eval_p_over_alpha p alpha =
-    let val _ = print ("  \\item Evaluating $" ^ (qi_pred_to_string_alpha p)
+(* We now record any qi_pred other facts about alpha we've already
+   determined in this run. This keeps us from, e.g., (re-)proving 
+   (x^n in Q) after we've already proved (x^n in Z). *)
+
+fun eval_p_over_alpha p alpha known_facts =
+    let fun a_n_str n = ("\\alpha^" ^ (Int.toString n))
+	val _ = print ("  \\item Evaluating $" ^ (qi_pred_to_string_alpha p)
                        ^ "$ for $\\alpha=" ^ (RealAlg.toStringLatex alpha) ^ "$.\n")
 	fun pr a n = 
-	    if (n>1) then print ("   Observe $\\alpha^" ^ (Int.toString n) 
+	    if (n>1) then print ("   Observe $" ^ (a_n_str n)
 				 ^ " = " ^ (RealAlg.toStringLatex a) ^ "$.\n")
 	    else ()
     in
     case p of
         RatPow n =>
-	let val a = pow (alpha, n)
-	    val _ = pr a n
-	in
-            mem (num_type_of a n) [IsInt, IsRat]
-	end
+	if mem (IntPow n) known_facts then
+	    (print ("  But, we've already proven $(" ^ (a_n_str n)
+		    ^ " \\in \\mathbb{Z})$ above. Thus, $(" ^ (a_n_str n)
+		    ^ " \\in \\mathbb{Q})$.\n");
+	     true)
+	else 
+	    let val a = pow (alpha, n)
+		val _ = pr a n
+	    in
+		mem (num_type_of a n) [IsInt, IsRat]
+	    end
       | IntPow n =>
 	let val a = pow (alpha, n)
 	    val _ = pr a n
@@ -325,20 +347,33 @@ fun eval_p_over_alpha p alpha =
             (num_type_of a n) = IsReal
 	end
       | NotIntPow n =>
-	let val a = pow (alpha, n)
-	    val _ = pr a n
-	in
-            mem (num_type_of a n) [IsRat, IsReal]
-	end
+	if mem (NotRatPow n) known_facts then
+	    (print ("  But, we've already proven $(" ^ (a_n_str n)
+		    ^ " \\not\\in \\mathbb{Q})$ above. Thus, $(" ^ (a_n_str n)
+		    ^ " \\not\\in \\mathbb{Z})$.\n");
+	     true)
+	else
+	    let val a = pow (alpha, n)
+		val _ = pr a n
+	    in
+		mem (num_type_of a n) [IsRat, IsReal]
+	    end
     end
 end;
+
+fun ps_over_alpha_with_known_facts ps alpha known_facts =
+    case ps of
+	[] => true
+      | p :: ps => eval_p_over_alpha p alpha known_facts 
+		   andalso
+		   ps_over_alpha_with_known_facts ps alpha (p :: known_facts);
 
 (* Check SAT of a list of qi_preds over a real algebraic point,
    i.e., over the single point of a 0-cell *)
 
 fun gamma_over_zc ps alpha =
     let val _ = print " \\begin{enumerate}\n"
-	val v = List.all (fn p => eval_p_over_alpha p alpha) ps
+	val v = ps_over_alpha_with_known_facts ps alpha []
 	val _ = print " \\end{enumerate}\n"
     in v end;
 
@@ -404,49 +439,64 @@ fun gamma_over_oc gamma c =
         Inconsistent _ => false
       | Unknown _ => raise (Useful.Error "gamma_over_oc: unreachable 1")
       | Consistent (d, ps) =>
-
+	let val d_str = Int.toString d in
         (* If ps (Gamma) contains no positive integrality
                 constraints, then the consistency of
                 (saturate(Gamma))_Q guarantees ps is SAT over c. *)
 
-        if k3_of ps = 0 then
-            true
-        else
-            case c of
-                Alg_pt _ => raise (Useful.Error "gamma_over_oc: unreachable 2")
-              | LInf _ => true
-              | RInf _ => true
-              | OIntvl (alpha, beta) =>
-                let val d_str = Int.toString d 
-		    val _ = print ("   Call the boundaries of this r-cell $L$ and $U$.\n"
-				   ^ " As $\\Gamma$ contains a positive integrality constraint and"
-				   ^ " $d=" ^ d_str ^"$, any satisfying witness in this"
-				   ^ " r-cell must be of the form $\\sqrt[" ^ d_str ^ "]"
-				   ^ "{z}$ for z an integer in "
-				   ^ "$\\interval[open]{L^" ^ d_str ^ "}{U^" ^ d_str ^ "}$.\n")
-		    val alpha_pow_d = pow(alpha, d)
-                    val beta_pow_d = pow(beta, d)
-                    (* We need to check all integers in ]alpha^d, beta^d[ *)
-                    val zs = all_ints_between alpha_pow_d beta_pow_d
-		    val num_ints = Int.toString (length zs)
-		    val z_first = Int.toString (hd zs)
-		    val z_last = Int.toString (hd (rev zs))
-		    val _ = print (" The set of integers in question is "
-				   ^ "$Z=\\{ z \\in \\mathbb{Z} \\ | \\ " ^ z_first ^ " \\leq z \\leq " 
-				   ^ z_last ^ "\\}$, containing " 
-				   ^ num_ints ^ " members.\n") 
-		    val _ = print ("We shall examine $\\sqrt[" ^ d_str 
-				   ^ "]{z}$ for each $z \\in Z$ in turn.\n")
-                    (* Note: The use of abs here is sound by symmetry
+            if k3_of ps = 0 then
+		true
+            else
+		case c of
+                    Alg_pt _ => raise (Useful.Error "gamma_over_oc: unreachable 2")
+		  | LInf _ => (print (" Call this r-cell $c$. As $c$ is unbounded towards ${-\\infty}$," ^ 
+				      " there exist infinitely many primes $p$ s.t. $-p \\in c$ and $-\\sqrt[" ^ 
+				      d_str ^ "]{p} \\in c$. Let $p$ be such a prime. Then," ^
+				      " it follows by Eisenstein's criterion that $deg(\\sqrt[" ^ d_str ^
+				      "]{p})=" ^ d_str ^ "$. But then $c$ obviously satisfies $\\Gamma$.");
+			   true)
+		  | RInf _ => (print (" Call this r-cell $c$. As $c$ is unbounded towards ${+\\infty}$," ^ 
+				      " there exist infinitely many primes $p$ s.t. $p \\in c$ and $\\sqrt[" ^ 
+				      d_str ^ "]{p} \\in c$. Let $p$ be such a prime. Then," ^
+				      " it follows by Eisenstein's criterion that $deg(\\sqrt[" ^ d_str ^
+				      "]{p})=" ^ d_str ^ "$. But then $c$ obviously satisfies $\\Gamma$.");
+			       true)
+		  | OIntvl (alpha, beta) =>
+                    let val _ = print ("   Call the boundaries of this r-cell $L$ and $U$.\n"
+				       ^ " As $\\Gamma$ contains a positive integrality constraint and"
+				       ^ " $d=" ^ d_str ^"$, any satisfying witness in this"
+				       ^ " r-cell must be of the form $\\sqrt[" ^ d_str ^ "]"
+				       ^ "{z}$ for z an integer in "
+				       ^ "$\\interval[open]{L^" ^ d_str ^ "}{U^" ^ d_str ^ "}$.\n")
+			val alpha_pow_d = pow(alpha, d)
+			val beta_pow_d = pow(beta, d)
+			(* We need to check all integers in ]alpha^d, beta^d[ *)
+			val zs = all_ints_between alpha_pow_d beta_pow_d
+		    in if length zs = 0 then
+			   (print (" But, there are no integers in this range.\n");
+			    false)
+		       else 
+			   let val num_ints = Int.toString (length zs)
+			       val z_first = Int.toString (hd zs)
+			       val z_last = Int.toString (hd (rev zs))
+			       val _ = print (" The set of integers in question is "
+					      ^ "$Z=\\{ z \\in \\mathbb{Z} \\ | \\ " ^ z_first ^ " \\leq z \\leq " 
+					      ^ z_last ^ "\\}$, containing " 
+					      ^ num_ints ^ " members.\n") 
+			       val _ = print ("We shall examine $\\sqrt[" ^ d_str 
+					      ^ "]{z}$ for each $z \\in Z$ in turn.\n")
+			       (* Note: The use of abs here is sound by symmetry
                                  and the fact that r-cells don't contain zero *)
-                    val rs = List.map (fn x => nth_root d (abs x)) zs
-                    val w = List.find (gamma_over_zc ps) rs
-                in
-                    case w of
-                        SOME alpha => (print ("Witness found: $" ^ (toStringLatex alpha) ^ "$.\n");
-                                       true)
-                      | NONE => false
-                end
+			       val rs = List.map (fn x => nth_root d (abs x)) zs
+			       val w = List.find (gamma_over_zc ps) rs
+			   in
+			       case w of
+				   SOME alpha => (print ("Witness found: $" ^ (toStringLatex alpha) ^ "$.\n");
+						  true)
+				 | NONE => false
+			   end
+		    end
+	end
 end;
 
 (* Midpoint of two rationals a, b *)
@@ -712,6 +762,27 @@ in
 					     tm_fifty]))),
 		   [NotRatPow 2, IntPow 3])
 end;
+
+
+(* Problem 4: Exists x. (x>3 /\ x^2 + 2x - 1 >= 0 /\ (x^5 \not\in Q) /\ (x^6 \in \mathbb{Z}) *)
+
+
+let val tm_x = Term.Fn("x", [])
+    val tm_one = Term.Rat Rat.one
+    val tm_two = Term.Rat (Rat.rat_of_int 2)
+    val tm_three = Term.Rat (Rat.rat_of_int 3)
+    val tm_four = Term.Rat (Rat.rat_of_int 4)
+    val tm_zero = Term.Rat Rat.zero
+    val tm_p1 = Term.Fn("-", [Term.Fn("^", [tm_x, tm_two]), Term.Fn("*", [tm_two, tm_x])])                
+    val tm_p2 = Term.Fn("+", [Term.Fn("^", [tm_x, tm_four]), 
+                              tm_one])
+in
+    decide_exists (Formula.And (Formula.Atom (">", [tm_x, tm_three]),
+				(Formula.Atom (">=", [tm_p1,
+						      tm_zero]))),
+		   [NotRatPow 3, NotRatPow 5, IntPow 6])
+end;
+
 
 
 (* Problem 4: Exists x. (x^4 - 10x^2 + 1 = 0 /\ x > 1 /\ x \in Q). *)
