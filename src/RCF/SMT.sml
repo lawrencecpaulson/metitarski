@@ -141,7 +141,8 @@ fun determine_Z3_version () =
     let
         (* determine the version of z3 *)
         val z3_vs = z3_version_str ()
-        val _ = print z3_vs
+	(* I don't think we need to print the Z3 version anymore. -Grant *)
+        (* val _ = print z3_vs *) 
         val (v1,v2,v3) = z3_version_numbers z3_vs
         val _ = set_Z3_version_flag (v1,v2,v3)
     in

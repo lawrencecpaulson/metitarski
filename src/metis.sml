@@ -1004,8 +1004,8 @@ fun warn_on_functions fx filename =
 (* ------------------------------------------- *)
 
 
-  fun read mapping filename =
-      let
+fun read mapping filename =
+    let
         (* Temporary debug code to test SMTLIB *)
         (*
         val _ = SMTLIB.testTokenReading filename ("Tokens_from_"^filename)
@@ -1050,13 +1050,13 @@ fun warn_on_functions fx filename =
                          end
                          handle _ => false
                  in
-                    if exists then () else SMTLIB.write fname problem
-                 end
-                 else ()
+                     if exists then () else SMTLIB.write fname problem
+                end
+                else ()
         (* ------------------------------------------------------------------ *)
-
-
-
+			 
+			 
+			 
         (* Debug (for SMTLIB testing) *)
         (*
         val Tptp.Formula {body,...} = hd formulas
@@ -1064,7 +1064,7 @@ fun warn_on_functions fx filename =
         val _ = print("First formula : \n"^(Formula.toString formula)^"\n")
         *)
         (* End of debug *)
-
+			 
         (* ------------------------------------------------------------- *)
 	(* code to generate includes automatically from the forumalas    *)
         (* ignore formulas in existing includes - doing this is a design *)
@@ -1073,10 +1073,13 @@ fun warn_on_functions fx filename =
         (* ------------------------------------------------------------- *)
         (* Set the auto include flag if there are no user includes *)
         (* val _ = if not (!autoInclude) then autoInclude := (List.null includes) else () *)
-
+			 
         val problemMinusIncludes = Tptp.Problem
-                                   {comments = comments,
-                                    includes = [],formulas = formulas}
+                                       {comments = comments,
+					includes = [],formulas = formulas}
+	(* We grab the pre-CNF goal formula in case we want to give it
+      	   directly to the CertRCF module. *) 
+	val preCNFGoal = Tptp.goal problemMinusIncludes
         (* -------------------------------------------------------------- *)
         (* Check for free variables and flag an error if they are present *)
         (* change made 22nd April 2013                                    *)
@@ -1084,14 +1087,14 @@ fun warn_on_functions fx filename =
         val free_vars = Tptp.freeVarsFOFonly problemMinusIncludes
         val _ = if(NameSet.null free_vars) then ()
                 else
-                   let
-                      (* NB in the following can't use NameSet.toString as it just prints the number *)
-                      (* of free variables not their names.                                          *)
-                      val free_var_list = rev(NameSet.toList free_vars)
-                      fun f (vnames,vname) = vnames ^ "\n" ^ vname
-                      val free_var_names = foldl f "" free_var_list
-                      (* additional temporary code to write the file name to a list *)
-                      (* use this in conjunction with runmetit.pl...
+                    let
+			(* NB in the following can't use NameSet.toString as it just prints the number *)
+			(* of free variables not their names.                                          *)
+			val free_var_list = rev(NameSet.toList free_vars)
+			fun f (vnames,vname) = vnames ^ "\n" ^ vname
+			val free_var_names = foldl f "" free_var_list
+                    (* additional temporary code to write the file name to a list *)
+                    (* use this in conjunction with runmetit.pl...
                       val log_file = TextIO.openAppend "Files_with_free_variables.txt"
                       val bat_file = TextIO.openAppend "Files_with_free_variables.bat"
                       val _ = TextIO.output (log_file,(filename ^ "\n"))
@@ -1099,12 +1102,12 @@ fun warn_on_functions fx filename =
                       val _ = TextIO.closeOut log_file
                       val _ = TextIO.closeOut bat_file
                       .... end of temporary code *)
-                   in
-                      raise Error ("Conjecture contains the following free variables :\n"^free_var_names^
-                                 "Free variables are not allowed,\nplease explicitly quantify them.\n")
-                   end
+                    in
+			raise Error ("Conjecture contains the following free variables :\n"^free_var_names^
+                                     "Free variables are not allowed,\nplease explicitly quantify them.\n")
+                    end
         (*----------------------------------------------------------------*)
-
+			
         val probs = Tptp.normalize problemMinusIncludes
         val thmList = getThmList probs
         (* val _ = printThmList thmList
@@ -1117,7 +1120,7 @@ fun warn_on_functions fx filename =
         (* if autoinclude is not set then check includes and warn if any seem *)
         (* to be missing.                                                     *)
         (* ------------------------------------------------------------------ *)
-         val _ = if not (!autoInclude) then warnOnMissingIncludes fx includes filename else ()
+        val _ = if not (!autoInclude) then warnOnMissingIncludes fx includes filename else ()
         (* ---------------------------------------------------------------------- *)
         (* If autoInclude is set then add the generated includes to the existing  *)
         (* list of includes. This may lead to duplication but this doesn't matter *)
@@ -1133,24 +1136,25 @@ fun warn_on_functions fx filename =
         (* -------------------------------------------------------------------- *)
         val _ = warn_on_functions fx filename
         (* -------------------------------------------------------------------- *)
-      in
-        if null includes then problem
+    in
+        if null includes then (problem, preCNFGoal)
         else
-          let
-            val seen = StringSet.empty
-
-            val includes = rev includes
-
-            (* val _ = writeOutIncludes includes *)
-
-            val formulas = readIncludes mapping seen formulas includes
-          in
-            Tptp.Problem
-              {comments = comments,
-               includes = [],
-               formulas = formulas}
-          end
-      end;
+            let
+		val seen = StringSet.empty
+			       
+		val includes = rev includes
+				   
+		(* val _ = writeOutIncludes includes *)
+				   
+		val formulas = readIncludes mapping seen formulas includes
+            in
+		(Tptp.Problem
+		     {comments = comments,
+		      includes = [],
+		      formulas = formulas},
+		 preCNFGoal)
+            end
+    end;
 
   (*LCP: No resolutionParameters, no models....*)
 
@@ -1228,7 +1232,7 @@ in
         (* set the RCF output file name core based on filename *)
         (* for the case where RCF files are to be written      *)
         val _ = SMT.core_file_name := (filename ^ "_RCF_problem_")
-        val tptp = read mapping filename
+        val (tptp, preCNFGoal) = read mapping filename
         val () = display_goal tptp
         val problems = Tptp.normalize tptp
 	val _ = Signal.signal (Common.sigxcpu, Signal.SIG_HANDLE sig_xcpu_handler);
@@ -1247,7 +1251,51 @@ in
         (* extended includes - see below...                                   *)
         (* ------------------------------------------------------------------ *)
         val _ = filename_p := filename;
-        val result_of_run = refuteAll filename tptp problems []
+        (* ------------------------------------------------------------------ *)
+	(* Check to see if goal is purely algebraic. Currently, we only use   *)
+	(* this when --univ_cert_rcf (CertRCF) is enabled (cf. result_of_run).*)
+        (* ------------------------------------------------------------------ *)
+	fun is_purely_rcf g =
+	    let val g' = Tptp.Formula {name = Tptp.FormulaName "input goal",
+				       role = Tptp.ConjectureRole,
+				       source = Tptp.NoFormulaSource,
+				       body = Tptp.FofFormulaBody g}
+		val all_lits = LiteralSet.all
+		val alg_clause = all_lits (orf Literal.is_label (Poly.is_algebraic_literal false))
+		val ps = Tptp.normalize (Tptp.Problem
+					     {comments = [],
+					      includes = [],
+					      formulas = [g']})
+		val ps' = List.map (#problem) ps
+		fun prob_is_rcf p = List.all alg_clause (Problem.toClauses p)
+	    in
+		List.all prob_is_rcf ps'
+	    end
+        val result_of_run = 
+            (* --------------------------------------------------------------- *)
+	    (* If user has selected CertRCF and goal is purely algebraic, then *)
+            (* we use CertRCFp directly upon the goal, bypassing resolution.   *)
+            (* --------------------------------------------------------------- *)
+	    if !(RCF.cert_rcf_only) andalso is_purely_rcf preCNFGoal
+	    then
+		let val r = CertRCFp.univ_prove_q preCNFGoal
+		    val status = 
+			if !TEST then Tptp.UnknownStatus
+			else 
+			    if r then Tptp.TheoremStatus
+			    else 
+				if Formula.isForall preCNFGoal 
+				then Tptp.CounterSatisfiableStatus 
+				else 
+				    if Formula.isExists preCNFGoal
+				    then Tptp.UnsatisfiableStatus
+				    else 
+					Tptp.UnknownStatus
+		    val () = (print "\n"; display_status filename status)
+		in r end
+	    else
+		(* Else, we enter MetiTarski's main resolution loop *)
+		refuteAll filename tptp problems []
         (* -------------------------------------------------------------------------- *)
         (* If auto include is set - perhaps by the user or by there being no includes *)
         (* in the source file, and refuteAll has returned false to indicate it has    *)
@@ -1257,7 +1305,9 @@ in
                               not (!extended) andalso not (!superExtended)
         val _ = if have_another_go then print ("\nRepeating run with extended axioms\n") else ()
         val _ = if have_another_go then extended := true else ()
-        val tptp_extended = if have_another_go then read mapping filename else tptp
+        val tptp_extended = if have_another_go then 
+				#1 (read mapping filename)
+			    else tptp
         val _ = if have_another_go then extended := false else ()
         val problems_extended = if have_another_go then Tptp.normalize tptp_extended else problems
         val result_of_run = if have_another_go then refuteAll filename tptp_extended problems_extended [] else result_of_run
@@ -1265,7 +1315,9 @@ in
         val have_another_go = have_another_go andalso not result_of_run andalso !superExtendedFuncs
         val _ = if have_another_go then print ("\nRepeating a second time with super extended axioms\n") else ()
         val _ = if have_another_go then superExtended := true else ()
-        val tptp_extended = if have_another_go then read mapping filename else tptp
+        val tptp_extended = if have_another_go then 
+				#1 (read mapping filename)
+			    else tptp
         val _ = if have_another_go then superExtended := false else ()
         val problems_extended = if have_another_go then Tptp.normalize tptp_extended else problems
         val result_of_run = if have_another_go then refuteAll filename tptp_extended problems_extended [] else result_of_run
@@ -1293,7 +1345,9 @@ in
                               not (!extended) andalso not (!superExtended) andalso iterate_on_w
         val _ = if have_another_go then print ("\nRepeating run with extended axioms\n") else ()
         val _ = if have_another_go then extended := true else ()
-        val tptp_extended = if have_another_go then read mapping filename else tptp
+        val tptp_extended = if have_another_go then 
+				#1 (read mapping filename) 
+			    else tptp
         val _ = if have_another_go then extended := false else ()
         val problems_extended = if have_another_go then Tptp.normalize tptp_extended else problems
         val result_of_run = if have_another_go then refuteAll filename tptp_extended problems_extended [] else result_of_run
@@ -1301,7 +1355,9 @@ in
         val have_another_go = have_another_go andalso not result_of_run andalso !superExtendedFuncs
         val _ = if have_another_go then print ("\nRepeating a second time with super extended axioms\n") else ()
         val _ = if have_another_go then superExtended := true else ()
-        val tptp_extended = if have_another_go then read mapping filename else tptp
+        val tptp_extended = if have_another_go then 
+				#1 (read mapping filename) 
+			    else tptp
         val _ = if have_another_go then superExtended := false else ()
         val problems_extended = if have_another_go then Tptp.normalize tptp_extended else problems
         val result_of_run = if have_another_go then refuteAll filename tptp_extended problems_extended [] else result_of_run
@@ -1355,7 +1411,13 @@ in
 
   fun proveAll mapping filenames =
       List.all (prove mapping) filenames;
- (*WD "orelse true" will only effect result if using metit on multiple files on the command line and a SZS status GaveUp is received. Something I don't think we do or need to do. StatusGaveUp was returning a code 0 which is incorrect. It is not clear why the QUIET tag turned this behaviour off. It was implemented in revision 420 with no explanation*)
+
+ (*WD "orelse true" will only effect result if using metit on multiple
+ files on the command line and a SZS status GaveUp is
+ received. Something I don't think we do or need to do. StatusGaveUp
+ was returning a code 0 which is incorrect. It is not clear why the
+ QUIET tag turned this behaviour off. It was implemented in revision
+ 420 with no explanation*)
 
 (* function to get pids using a system call - to be used to get the cpu usage of Qepcad etc *)
   fun getProcs () =

@@ -150,8 +150,8 @@ fun trace_i x r s =
 fun ra (Fml fm) = 
     trace_i (Fml fm -|- Fml fm) 
 	    "ra"
-	    "Introduced trivial equivalence (Fml fm) -|- (Fml fm)"
-
+	    ("Introduced trivial equivalence (Fml fm) -|- (Fml fm)\n  where fm = " 
+		 ^ (Formula.toString fm))
   | ra _ = raise Invalid_inference "ra";
 
 (* Inference rule RD (`RCF Disj') using algebraic decomposition *)
@@ -173,24 +173,24 @@ fun rd (Fml fm -|- Fml fm') =
    algebraic number computation. *)
 
 fun re (Fml fm -|- Disj (fm', sp::sps)) =
-    if MTAlgebra.eval_fm_at_sp fm' sp then
+    if MTAlgebra.eval_fm_at_sp fm' sp true then
 	raise Witness sp
     else
 	trace_i (Fml fm -|- Disj (fm', sps))
 		"re"
 		("Eliminated real algebraic sample point " ^
-		 "(" ^ RealAlg.toString sp ^ ")")
+		 "(" ^ RealAlg.toIsabelleString sp ^ ")")
   | re _ = raise Invalid_inference "re";
 
 (* Inference rule RT (`RCF formula is True') using real algebraic
    number computation. *)
 
 fun rt (Fml fm -|- Disj (fm', sp::_)) =
-    if MTAlgebra.eval_fm_at_sp fm' sp then
+    if MTAlgebra.eval_fm_at_sp fm' sp false then
 	trace_i (Fml fm -|- True sp)
 		"rt"
 		("Satisfied formula with witness " ^
-		 "(" ^ RealAlg.toString sp ^ ")")
+		 "(" ^ RealAlg.toIsabelleString sp ^ ")")
     else
 	raise Invalid_inference "rt"
   | rt _ = raise Invalid_inference "rt";
@@ -208,3 +208,9 @@ fun rf (Fml fm -|- Disj (_, [])) =
 (* ======================================================================== *)
 
 end
+
+(* Find all univariate MetiTarski problems in tptp/Problems:
+    grep "Dimension.*1" *.tptp | wc -l
+
+    grep -l "Dimension.*1" ../tptp/Problems/*.tptp
+ *)

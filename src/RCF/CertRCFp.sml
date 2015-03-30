@@ -37,7 +37,7 @@ fun univ_prove (fm : Formula.formula) =
 	       (tk := rt (!tk);
 		wf := true);
 	(!tk)		
-  end;
+  end;	
 
 (* Attempt to refute an existential RCF formula, returning true if
    we're successful, false otherwise. This is the simplest interface
@@ -48,11 +48,27 @@ fun univ_prove (fm : Formula.formula) =
    sharing framework. *)
 
 fun univ_refute (fm : Formula.formula) =
-    case thm_r (univ_prove fm) of
-	True _ => false
-      | False => (print "-- CertRCFp.univ_refute succeeded!\n"; true)
-      | _ => raise Useful.Error 
-		   ("Univ_refute failed to decide its input formula. " ^
-		    "This shouldn't be possible."); 
+    case fm of
+	Formula.True => false (* We can't refute True! *)
+      | Formula.False => true (* Obviously ... *)
+      | _ =>  
+	case thm_r (univ_prove fm) of
+	    True _ => false
+	  | False => true
+	  | _ => raise Useful.Error 
+		       ("Univ_refute failed to decide its input formula. " ^
+			"This shouldn't be possible."); 
+
+(* Univ prove for an explicitly quantified formula *)
+
+fun univ_prove_q (fm : Formula.formula) =
+    let val _ = print("- CertRCF is working directly upon the input formula.\n") 
+    in
+    if Formula.isForall fm then
+	(print "- Input formula is universal. Searching for counterexample...\n\n";
+	 univ_refute (Formula.Not (#2 (Formula.destForall fm))))
+    else (print "- Input formula is existential. Searching for witness...\n\n";
+	  not (univ_refute (#2 (Formula.destExists fm))))
+    end
 
 end

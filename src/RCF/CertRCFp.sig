@@ -36,4 +36,8 @@ val univ_prove : Formula.formula -> CertRCFk.thm;
 
 val univ_refute : Formula.formula -> bool;
 
+(* A version of univ_prove supporting quantified formulas *)
+
+val univ_prove_q : Formula.formula -> bool
+
 end

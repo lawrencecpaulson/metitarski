@@ -11,6 +11,43 @@ struct
 open Algebra;
 open Groebner;
 
+(* Cache of computed Sturm sequences *)
+
+exception STURM_HASH;
+
+fun hash_poly_pair (p, q) =
+    Word.xorb (hash_poly p, hash_poly q);
+
+fun mk_sturm_cache (n) = 
+    Polyhash.mkTable (Word.toInt o hash_poly_pair, (op =))
+		     (n, STURM_HASH);
+
+val sturm_cache = mk_sturm_cache 1000;
+
+(* Cache of polynomial root isolation *)
+
+exception POLY_ROOTS_HASH;
+
+fun mk_roots_cache (n) = 
+    Polyhash.mkTable (Word.toInt o hash_poly, (op =))
+		     (n, POLY_ROOTS_HASH);
+
+val roots_cache = mk_roots_cache 100;
+
+(* Sign datatype *)
+
+datatype sign = NEG | ZERO | POS;
+
+(* Compute sign of a rational *)
+
+fun sign_of_rat q = 
+    case Rat.compare(q, Rat.zero) of
+	General.GREATER => POS
+      | General.EQUAL => ZERO
+      | General.LESS => NEG;
+
+(* Univariate polynomial derivative *)
+
 fun d_dx [] = p_zero
   | d_dx [(_, [])] = p_zero 
   | d_dx ((c, [(v, p)]) :: ps) = 
@@ -34,7 +71,15 @@ fun square_free p =
     let val g = gcd p (d_dx p)
 	val (a, _) = Groebner.p_div p [g]
 	val q = Array.sub (a, 0)
-    in (* Algebra.p_monic *) q end;
+    (* Make sure we haven't flipped the sign *)
+	val p_sign = sign_of_rat (p_lc p)
+	val q_sign = sign_of_rat (p_lc q)
+    in if p_sign = q_sign then q else p_neg q end;
+
+(* Are two univariate polynomials coprime? *)
+
+fun coprime f g = 
+    (gcd f g) = p_one;
 
 (* Negated polynomial remainder sequence *)
 
@@ -51,14 +96,32 @@ fun neg_prs p q seq =
 fun sturm_chain p =
     let val p_0 = square_free p
 	val p_0' = d_dx p_0
-    in neg_prs p_0 p_0' [p_0', p_0] end;
+    in 
+	case Polyhash.peek sturm_cache (p_0, p_0') of
+	    SOME sc => 
+	    let val _ = () (* print ("Found Sturm chain in sturm_cache!\n") *)
+	    in sc end
+	 |  NONE => 
+	    let val sc = neg_prs p_0 p_0' [p_0', p_0] 
+		val _ = Polyhash.insert sturm_cache ((p_0, p_0'), sc)
+	    in sc end
+    end
 
 (* General Sturm chain (between p and q) *)
 
 fun gen_sturm_chain p q = 
     let val p_0 = square_free p
-	val p_0' = square_free q 
-    in neg_prs p_0 p_0' [p_0', p_0] end;
+	(* val p_0' = square_free q  -- Does not need to be square-free! *)
+    in 
+	case Polyhash.peek sturm_cache (p_0, q) of
+	    SOME sc => 
+	    let val _ = () (* print ("Found Sturm chain in sturm_cache!\n") *)
+	    in sc end
+	 |  NONE => 
+	    let val sc = neg_prs p_0 q [q, p_0]
+		val _ = Polyhash.insert sturm_cache ((p_0, q), sc)
+	    in sc end
+    end;
 
 (* Knuth's upper-bound for positive roots of a polynomial.
 
@@ -118,18 +181,6 @@ fun root_bounds p =
 	Rat.rat_of_int (r + 1))
     end;
 
-(* Sign datatype *)
-
-datatype sign = NEG | ZERO | POS;
-
-(* Compute sign of a rational *)
-
-fun sign_of_rat q = 
-    case Rat.compare(q, Rat.zero) of
-	General.GREATER => POS
-      | General.EQUAL => ZERO
-      | General.LESS => NEG;
-
 (* Given a sequence of signs, compute the number of `sign changes'
    occurring in the sequence, ignoring ZEROes. *)
 
@@ -178,35 +229,50 @@ fun rat_mid a b =
 		       
 (* Given a polynomial p, isolate all of its real roots.
    Note that a root may be counted twice if it occurs
-   as a midpoint in the bisection. *)
+   as a midpoint in the bisection. Subsequent functions
+   will remove duplicates (e.g., RealAlg.remove_dups). *)
 
 fun isolate_roots p =
     if p_deg(p) = 0 then
 	if (p = p_zero) then [(Rat.zero, Rat.zero)] else []
     else
-	let val p = square_free p
-	    val p = Algebra.p_monic p
-	    val (lb, ub) = root_bounds p
-	    fun isolate_roots' p lb ub =
-		let 
-		    (* val _ = print ("- Isolating roots of " ^ (p_toString p) ^  *)
-		    (* 		   " in [" ^ (Rat.toString lb) ^ ", "  *)
-		    (* 		   ^ (Rat.toString ub) ^ "].\n"); *)
-		    val k = num_roots_in_cl_intvl p (lb, ub) 
-		in
-		    if k = 0 then []
-		    else if k = 1 then [(lb, ub)]
-		    else 
-			let val m = rat_mid lb ub
-			in (isolate_roots' p lb m) @ (isolate_roots' p m ub)
-			end
-		end
-	in 
-	    isolate_roots' p lb ub
-	end;
+	case Polyhash.peek roots_cache p of
+	    SOME rs => (* let val _ = print ("Found roots in roots_cache!\n") in *)
+			   rs
+		       (* end *)
+	  | NONE => 
+	    let val p = square_free p
+		val p = Algebra.p_monic p
+		val (lb, ub) = root_bounds p
+		fun isolate_roots' p lb ub =
+		    let 
+			(* val _ = print ("- Isolating roots of " ^ (p_toString p) ^ *)
+			(* 		   " in [" ^ (Rat.toString lb) ^ ", " *)
+			(* 		   ^ (Rat.toString ub) ^ "].\n") *)
+			val k = num_roots_in_cl_intvl p (lb, ub) 
+		    in
+			if k = 0 then 
+			    ((* print ("   No roots in [" ^ (Rat.toString lb) ^ ", "
+		    		^ (Rat.toString ub) ^ "].\n"); *)
+			      [])
+			else if k = 1 then 
+			    ((* print ("   Isolated root in [" ^ (Rat.toString lb) ^ ", "
+		    		^ (Rat.toString ub) ^ "].\n"); *)
+			      [(lb, ub)])
+			else 
+			    let val m = rat_mid lb ub
+			    in (isolate_roots' p lb m) @ (isolate_roots' p m ub)
+			    end
+		    end
+	    val rs = isolate_roots' p lb ub
+	    val _ = Polyhash.insert roots_cache (p, rs)
+	    in
+		rs
+	    end;
 
 (* Given a p lb, ub s.t. p has exactly one root in [lb,ub],
-   `refine' the interval (halving the size) if possible. *)
+   `refine' the interval (halving the size) if possible. 
+   *Note, we're relying on [lb,ub] being *closed*. *)
 
 fun refine_root p intvl =
     let val (lb, ub) = intvl in
@@ -214,12 +280,23 @@ fun refine_root p intvl =
 	let val m = rat_mid lb ub
 	in if p_eval(p, 0, m) = p_zero then
 	       (m, m)
-	   else if (num_roots_in_ho_intvl p lb m) > 0 then
+	   else if p_eval(p, 0, lb) = p_zero then
+	       (lb, lb)
+	   else if p_eval(p, 0, ub) = p_zero then
+	       (ub, ub)
+	   else if (num_roots_in_cl_intvl p (lb, m)) > 0 then
 	       (lb, m)
 	   else (m, ub)
 	end
     end;
 
+(* Given a polynomial p, isolate all its real roots, ensuring that
+   there is no overlap between any of the isolating intervals *)
+
+fun isolate_roots_no_overlap p =
+    let val rs = isolate_roots p in
+	map (fn i => refine_root p i) rs
+    end;
 
 (* Examples
 

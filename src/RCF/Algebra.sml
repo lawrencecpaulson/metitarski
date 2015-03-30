@@ -28,6 +28,19 @@ type mono = Rat.rat * pp;
 
 type poly = mono list;
 
+(* Hashing *)
+
+fun hash_vp (v, p) = Polyhash.hashw_int (v, Polyhash.hashw_int (p, 0w0));
+
+val hash_pp = foldl (fn ((v,p),w) => Word.xorb (hash_vp (v,p), w)) 0w0;
+
+fun hash_m ((c, pp) : mono) : word = 
+    Polyhash.hashw(Rat.hashw (c, 0w0), hash_pp pp);
+
+val hash_poly = foldl (fn (m,w) => Word.xorb (hash_m m, w)) 0w0;
+
+val hash_polys = foldl (fn (p,w) => Word.xorb (hash_poly p, w)) 0w0;
+
 (* Given two power-products in canonical form (ordered with their
    var_id's descending), return their product in canonical form. *)
 
@@ -305,6 +318,15 @@ fun p_lc (p : poly) : Rat.rat =
     case (p_hm p) of
 	(c, _) => c;
 
+(* Given a polynomial, return its constant coefficient *)
+
+fun p_cc (p : poly) : Rat.rat = 
+    case p of
+	[] => Rat.zero
+      | _ => case (hd (rev p)) of
+		 (c, pp) =>
+		 if pp = [] then c else Rat.zero;
+
 (* Are two monomials equal? *)
 
 fun m_eq (m, m') =
@@ -403,6 +425,40 @@ fun p_sum_abs_coeffs (p : poly) =
 	      p
     end;
 
+(* Compute the max of all absolute values in all coefficients *)
+
+fun p_max_abs_coeffs (p : poly) =
+    let fun rat_abs q = if (Rat.ge0 q) then q else (Rat.neg q)
+        fun rat_max a b = if Rat.le (b, a) then a else b
+    in
+        foldl (fn ((c, _) : mono, q : Rat.rat) =>
+                  rat_max (rat_abs c) q)
+              Rat.zero
+              p
+    end;
+
+(* Make a polynomial have integer coefficients while still retaining
+   its same set of real roots. We do this by multiplying through by
+   the denominators of each rational coefficient. *)
+
+fun p_integral p =
+    let fun big_c p u =
+	    case p of
+		[] => u
+	      | ((c, _) :: ms) => 
+		let val (a,b) = Rat.quotient_of_rat c
+		in if b <> 1 then 
+		       big_c ms (b*u)
+		   else big_c ms u
+		end
+	val c = big_c p 1
+    in
+	if c <> 1 then
+	    p_mult(poly_of_rat (Rat.rat_of_int c), p)
+	else
+	    p
+    end;					    
+
 (* Power-product to string *)
 
 fun pp_toString (pp : pp) =
@@ -411,7 +467,16 @@ fun pp_toString (pp : pp) =
       | ((v, p) :: s) => "x" ^ Int.toString(v)
 			 ^ (if not(p = 1) then ("^" ^ Int.toString(p)) else "")
 			 ^ (if null(s) then "" else (" " ^ pp_toString(s)));
-	
+
+(* LaTeX printing for univariate polynomials *)
+
+fun pp_toStringLatex (pp : pp) =
+    case pp of
+	[] => ""
+      | ((v, p) :: s) => "x"
+			 ^ (if not(p = 1) then ("^" ^ Int.toString(p)) else "")
+			 ^ (if null(s) then "" else (" " ^ pp_toString(s)));
+
 (* Monomial to string *)
 
 fun m_toString (m : mono) =
@@ -423,6 +488,16 @@ fun m_toString (m : mono) =
 	    ^ pp_toString(pp)
 	end;
 
+fun m_toStringLatex (m : mono) =
+    case m of
+	(c, pp) => 
+	let val pp_null = null(pp) in
+	    (if Rat.eq(c, Rat.one) andalso not(pp_null) then "" 
+	     else (Rat.toString(c) ^ (if pp_null then "" else " ")))
+	    ^ pp_toStringLatex(pp)
+	end;
+
+
 (* Polynomial to string *)
 
 fun p_toString (p : poly) =
@@ -430,5 +505,37 @@ fun p_toString (p : poly) =
 	[] => ""
       | (m :: s) => m_toString(m) ^ 
 		    (if null(s) then "" else (" + " ^ p_toString(s)));
+
+fun p_toStringLatex (p : poly) =
+    case p of
+	[] => ""
+      | (m :: s) => m_toStringLatex(m) ^ 
+		    (case s of
+		         [] => ""
+		       | (c, pp) :: ms =>
+			 if Rat.lt (c, Rat.zero) then
+			     (" " ^ p_toString(s))
+			 else
+			     (" + " ^ p_toString(s)));
+						      
+
+(* Univariate poly to string, using Isabelle/HOL notation.
+   E.g., (x*x - 2) --> "[:-2,0,1:]". *)
+
+fun univ_p_toString (p : poly) =
+    let val deg = p_deg p
+	fun f p d =
+	    if d > deg then [] else
+	    if p = [] then "0" :: (f p (d+1)) else
+	    let val ((c, pp) :: ms) = p
+		val mono_deg = pp_deg pp in
+		if mono_deg = d then 
+		    ((Rat.toString c) :: (f ms (d+1)))
+		else (* mono_deg > d *) 
+		    "0" :: (f p (d+1))
+	    end
+	val p' = List.rev p in
+	String.concatWith ", " (f p' 0)
+    end;
 
 end

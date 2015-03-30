@@ -116,6 +116,10 @@ val p_deg : poly -> int;
 
 val p_lc : poly -> Rat.rat;
 
+(* Polynomial constant coefficient *)
+
+val p_cc : poly -> Rat.rat;
+
 (* Evaluation of monomial w.r.t. a var_id specializaiton *)
 
 val m_eval : mono * var_id * Rat.rat -> mono;
@@ -141,6 +145,14 @@ val mk_univ_in : poly * var_id -> poly;
 
 val p_sum_abs_coeffs : poly -> Rat.rat;
 
+(* Compute the max of all absolute values in all coefficients *)
+
+val p_max_abs_coeffs : poly -> Rat.rat;
+
+(* Make a polynomial integral without modifying roots *)
+
+val p_integral : poly -> poly;
+
 (* Power-product to string *)
 
 val pp_toString : (int * int) list -> string;
@@ -153,6 +165,14 @@ val m_toString : mono -> string;
 
 val p_toString : mono list -> string;
 
+(* Polynomial to string, LaTeX friendly*)
+
+val p_toStringLatex : mono list -> string;
+
+(* Univariate polynomial to string (Isabelle/HOL style) *)
+
+val univ_p_toString : mono list -> string;
+
 (* Zero polynomial *)
 
 val p_zero : poly;
@@ -160,5 +180,12 @@ val p_zero : poly;
 (* One polynomial *)
 
 val p_one : poly;
+
+(* Hashing *)
+
+val hash_poly : poly -> word;
+
+val hash_polys : poly list -> word;
+
 
 end;
