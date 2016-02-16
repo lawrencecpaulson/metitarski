@@ -13,7 +13,6 @@ metit - the binary version of MetiTarski
 libpolyml.so.3 - the Poly/ML library needed to run metit
 libgmp.so.3 - GMP library needed to run metit
 z3 - a binary of z3 for non-commercial use (see README.txt)
-TreeLimitedRun - a binary file used my the runmetit.pl script (see README.txt)
 
 and two directories
 
@@ -30,7 +29,7 @@ For the libpolyml.so.3 and libgmp.so.3 files to be found the environment variabl
 
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$METITARSKI
 
-It is also useful to extend the PATH environment variable to point to where metit is (this will also be needed to locate TreeLimitedRun when running the perl script runmetit.pl) :
+It is also useful to extend the PATH environment variable to point to where metit is:
 
 export PATH=$PATH:$METITARSKI
 

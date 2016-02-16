@@ -369,6 +369,12 @@ Parsing is done using ML-YACC. Please note some quirks of the grammar:
     specifically removes them. It is still better to avoid creating such files in the first place.
 
 \item Free variables are forbidden in first-order formulas, that is, \texttt{fof} lines. All variables must be quantified.
+
+\item Support for existential problems is experimental and extremely limited. Only Mathematica and QEPCAD can be used with existential problems, and results are likely to be disappointing.  Problems more difficult than the following are unlikely to be proved:
+\begin{verbatim}
+fof(exists1,conjecture, ? [X] : exp(X) > 10^50).
+\end{verbatim}
+MetiTarski is best for proving universally quantified inequalities.
 \end{enumerate}
 
 \subsection{Interval syntax}
