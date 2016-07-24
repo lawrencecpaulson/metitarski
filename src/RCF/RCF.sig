@@ -6,6 +6,7 @@ signature RCF =
 sig
 
 val cert_rcf_only : bool ref;
+val m_root_iso_only : bool ref;
 val call_rcf_conj : LiteralSet.set -> LiteralSet.set list -> bool;
 val call_rcf_conj_quick_decision : LiteralSet.set -> LiteralSet.set list -> Common.tv;
 val close_with_time : bool -> unit;
