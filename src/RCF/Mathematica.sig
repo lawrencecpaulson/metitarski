@@ -70,4 +70,7 @@ val mk_s_str : string list -> string list -> Formula.formula -> bool -> string;
 (* Turn an existential Formula.formula into a Mathematica Resolve[] string *)
 val mk_resolve_str : string list -> string list -> Formula.formula -> bool -> string;
 
+(* Use Mathematica to isolate real roots of univariate system only *)
+val univ_m_root_iso : Formula.formula -> unit
+
 end;
