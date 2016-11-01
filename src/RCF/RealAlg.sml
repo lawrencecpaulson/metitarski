@@ -298,8 +298,8 @@ fun pow (alpha, n) =
         0 => real_alg_of_rat (Rat.one)
       | 1 => alpha
       | 2 => mult(alpha,alpha)
-      | _ => let val q = IntInf.quot(n,2)
-                 val r = IntInf.rem(n,2)
+      | _ => let val q = Int.quot(n,2)
+                 val r = Int.rem(n,2)
                  val m = pow(alpha,q)
              in
                  if r=0 then mult(m,m)
@@ -535,14 +535,14 @@ val all_r = [LInf zero, Alg_pt zero, RInf zero];
 
 fun itemize strs =
     if strs = [] then "(empty)"
-    else 
+    else
 	("\\begin{itemize}\n \\item "
 	 ^ (String.concatWith ", \n \\item " strs) ^
 	 ".\n\\end{itemize}\n\n");
 
 fun enumerate strs =
     if strs = [] then "(empty)"
-    else 
+    else
 	("\\begin{enumerate}\n \\item "
 	 ^ (String.concatWith ", \n \\item " strs) ^
 	 ".\n\\end{enumerate}\n\n");
@@ -556,7 +556,7 @@ fun r_cell_decomposition ps =
         val ps = Useful.setify (p_x :: ps)
         val sps = roots_of_polys ps
     in
-        if sps = [] then 
+        if sps = [] then
             (print "\n -- [Begin r-cell decomposition]\n     ";
              print (String.concatWith ",\n     " (List.map r_cell_to_string all_r));
              print "\n -- [End r-cell decomposition]\n\n";
@@ -574,7 +574,7 @@ fun r_cell_decomposition ps =
 						 (sign a = ZERO andalso sign b = POS)))
 					    then
 						cells := (OIntvl (a,b)) :: (!cells)
-					    else 
+					    else
 						(* In this case, we need to split (a,b) at 0 *)
 						(cells := (OIntvl (a, zero)) :: (!cells);
 						 cells := (Alg_pt zero) :: (!cells);
@@ -640,13 +640,13 @@ fun rat_is_root p q =
    printed. *)
 
 fun num_type_of ((p, l, u, q) : real_alg) (pow_to_print : int) =
-    let val a_str = if pow_to_print > 1 then 
+    let val a_str = if pow_to_print > 1 then
 			("\\alpha^" ^ (Int.toString pow_to_print))
 		    else "\\alpha"
-	val _ = print ("  We shall determine the numerical type of $" 
+	val _ = print ("  We shall determine the numerical type of $"
 		       ^ a_str ^ "$.\n")
 	val _ = print ("  Let $p(x) = " ^ (Algebra.p_toStringLatex p) ^ "$.\n")
-	val (t, v) = 
+	val (t, v) =
 	    case q of
 		(* Do we already know it's a rational? *)
 		SOME q => if Rat.is_integer q then (IsInt, SOME q)
@@ -657,10 +657,10 @@ fun num_type_of ((p, l, u, q) : real_alg) (pow_to_print : int) =
 		    val qs = possible_rat_roots p
 		    (* Filter out rationals outside of [l,u] *)
 		    val qs = List.filter (rat_in_intvl l u) qs
-		    val _ = print ("     By RRT and the root interval, we reduce the set" 
+		    val _ = print ("     By RRT and the root interval, we reduce the set"
 				       ^ " of possible rational values for $" ^ a_str ^ "$ to \n ")
-		    val _ = print ("     $\\{" ^ 
-				   (String.concatWith ", " (List.map Rat.toString qs)) 
+		    val _ = print ("     $\\{" ^
+				   (String.concatWith ", " (List.map Rat.toString qs))
 				   ^ "\\}$.\n")
 		    (* Filter out rationals that aren't roots *)
 		    val qs = List.filter (rat_is_root p) qs
@@ -675,11 +675,11 @@ fun num_type_of ((p, l, u, q) : real_alg) (pow_to_print : int) =
 		end
 	val _ = print ((case (t, v) of
 			    (IsReal, _) => "  Thus, $" ^ a_str ^ " \\in (\\mathbb{R}\\setminus\\mathbb{Q})"
-			  | (IsRat, SOME q) => "  Thus, we see $" ^ a_str ^ " =" ^ (Rat.toString q) ^ 
+			  | (IsRat, SOME q) => "  Thus, we see $" ^ a_str ^ " =" ^ (Rat.toString q) ^
 					       " \\in (\\mathbb{Q}\\setminus\\mathbb{Z})"
-			  | (IsInt, SOME q) => "  Thus, we see $" ^ a_str ^ " =" ^ (Rat.toString q) ^ 
+			  | (IsInt, SOME q) => "  Thus, we see $" ^ a_str ^ " =" ^ (Rat.toString q) ^
 					       " \\in \\mathbb{Z}"
-			  | _ => raise (Useful.Error "num_type_of: unreachable 2"))		      
+			  | _ => raise (Useful.Error "num_type_of: unreachable 2"))
 		       ^ "$.\n")
     in t end
 

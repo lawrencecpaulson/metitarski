@@ -37,7 +37,7 @@ datatype rat = Rat of bool * IntInf.int * IntInf.int;
 
 (* 13-Feb-2012: To take advantage of GMP's fast GCD and LCM,
    we now require PolyML 5.4.2 Testing or later which has
-   these functions in the structure PolyML.IntInf. 
+   these functions in the structure PolyML.IntInf.
 *)
 
 val gcd = PolyML.IntInf.gcd;
@@ -133,9 +133,9 @@ fun neg (r as Rat (_, 0, _)) = r
 fun inv (Rat (_, 0, _)) = zero
   | inv (Rat (a, p, q)) = Rat (a, q, p)
 
-(*Integer powers, positive or negative.*)
-fun exp (r, Rat (true, n, 1))  = Useful.exp mult r n one
-  | exp (r, Rat (false, n, 1)) = Useful.exp mult (inv r) n one
+(*[small] integer powers, positive or negative.*)
+fun exp (r, Rat (true, n, 1))  = Useful.exp mult r (IntInf.toInt n) one
+  | exp (r, Rat (false, n, 1)) = Useful.exp mult (inv r) (IntInf.toInt n) one
   | exp (r,s) = raise Useful.Error ("Rat.exp " ^ toString r ^ " " ^ toString s);
 
 fun ge0 (Rat (a, _, _)) = a;

@@ -4,7 +4,7 @@ sig
 val delFirstTerm : Term.term * Term.term list -> Term.term list
 
 val is_natural : Term.term -> bool
-val isInt : int -> Term.term -> bool
+val isInt : IntInf.int -> Term.term -> bool
 val zero : Term.term
 val one : Term.term
 val minusone : Term.term

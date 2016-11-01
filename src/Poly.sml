@@ -140,7 +140,7 @@ fun metis_poly_term tm =
       let val t' = eval_term t
       in
 	 case Rat.dest_integer (Term.destRat t') handle Error _ => NONE of
-	    SOME n => horner_pow (metis_poly_term s) n
+	    SOME n => horner_pow (metis_poly_term s) (IntInf.toInt n)
 	  | NONE => horner_atom (Fn("^",[s,t']))
       end
   | Fn("/",[s,t]) => horner_div (metis_poly_term s) (metis_poly_term t)
@@ -266,7 +266,7 @@ fun arith_simplify_term (Fn ("+",[s,t])) =
       if isInt 0 t' then one
       else Fn ("exp",[t'])
       end
-  
+
   | arith_simplify_term (Fn(f,args)) =  (*simplify function arguments*)
       Fn(f, map (arith_simplify_term o metis_poly_term) args)
   | arith_simplify_term t = t;  (*Var or Rat*)
@@ -404,9 +404,9 @@ fun is_algebraic gnd =
 	| algeb (Fn (_,[])) = true   (*Skolem var*)
 	| algeb (Fn ("^",[t,u])) = algeb t andalso is_natural u
 	| algeb (Fn (f,args)) = (mem f algebraic_ops andalso List.all algeb args) orelse
-                                ((!allow_special_functions) andalso mem f special_functions andalso 
+                                ((!allow_special_functions) andalso mem f special_functions andalso
                                  (((!allow_nested_special_functions) andalso List.all algeb args) orelse List.all strictly_algeb args))
-                                                               
+
   in algeb end;
 
 fun is_strictly_algebraic gnd =

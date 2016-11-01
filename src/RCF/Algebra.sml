@@ -30,11 +30,11 @@ type poly = mono list;
 
 (* Hashing *)
 
-fun hash_vp (v, p) = Polyhash.hashw_int (v, Polyhash.hashw_int (p, 0w0));
+fun hash_vp (v, p) = Polyhash.hashw (Word.fromInt v, Word.fromInt p);
 
 val hash_pp = foldl (fn ((v,p),w) => Word.xorb (hash_vp (v,p), w)) 0w0;
 
-fun hash_m ((c, pp) : mono) : word = 
+fun hash_m ((c, pp) : mono) : word =
     Polyhash.hashw(Rat.hashw (c, 0w0), hash_pp pp);
 
 val hash_poly = foldl (fn (m,w) => Word.xorb (hash_m m, w)) 0w0;
@@ -66,7 +66,7 @@ fun m_mult (m : mono, m' : mono) =
 
 (* Negate a monomial *)
 
-fun m_neg (m : mono) = 
+fun m_neg (m : mono) =
     case m of
 	(c, pp) => (Rat.neg c, pp);
 
@@ -95,7 +95,7 @@ fun m_deg_diff' (pp : pp, pp' : pp) =
 	if (v < v') then SOME (0, p') else
 	if not(p = p') then SOME (p, p') else
 	m_deg_diff' (s, s');
-	    
+
 fun m_deg_diff (m : mono, m' : mono) =
     case (m, m') of
 	((_, pp), (_, pp')) =>
@@ -112,10 +112,10 @@ fun m_lt_lex (m : mono, m' : mono) =
 (* Graded reverse lexicographic ordering on monomials *)
 
 fun m_lt_degrevlex (m : mono, m' : mono) =
-    let val (deg_m, deg_m') = (m_deg m, m_deg m') 
+    let val (deg_m, deg_m') = (m_deg m, m_deg m')
     in
 	(deg_m < deg_m') orelse
-	((deg_m = deg_m') andalso 
+	((deg_m = deg_m') andalso
 	 case m_deg_diff (m, m') of
 	     SOME (i, j) => i > j
 	   | NONE => false)
@@ -130,7 +130,7 @@ fun m_lt_degrevlex (m : mono, m' : mono) =
 (* Note that Lex should currently be used for real algebraic    *)
 (*   number computations.                                       *)
 
-val m_lt = m_lt_lex;                                       
+val m_lt = m_lt_lex;
 
 (* ************************************************************ *)
 
@@ -141,8 +141,8 @@ fun mono_of_rat (q : Rat.rat) =
 
 (* Turn a monomial into a polynomial *)
 
-fun poly_of_mono (m : mono) = 
-    case m of 
+fun poly_of_mono (m : mono) =
+    case m of
 	(c, _) =>
 	if c = Rat.zero then [] else [m];
 
@@ -189,9 +189,9 @@ fun p_sum' (p : poly, p' : poly, result : poly) =
 		    else p_sum' (s, s', (Rat.add(c, c'), pp) :: result)
 		end
 	    else if m_lt(m', m) then
-		p_sum' (s, p', if not(m_zero(m)) then m :: result else result) 
+		p_sum' (s, p', if not(m_zero(m)) then m :: result else result)
 	    else p_sum' (p, s', if not(m_zero(m')) then m' :: result else result)
-	    
+
 fun p_sum (p : poly, p' : poly) = p_sum' (p, p', [] : poly);
 
 (* Negate a polynomial in canonical form *)
@@ -244,13 +244,13 @@ fun p_monic (p : poly) =
 
 (* Compute the LCM of two power-products in canonical form *)
 
-fun pp_lcm' (pp : pp, pp' : pp, result : pp) : pp = 
+fun pp_lcm' (pp : pp, pp' : pp, result : pp) : pp =
     case (pp, pp') of
 	([], pp') => (List.rev result) @ pp'
       | (pp, []) => (List.rev result) @ pp
       | ((v, pow) :: r, (v', pow') :: r') =>
 	if (v > v') then
-	    pp_lcm' (r, pp', (v, pow) :: result) 
+	    pp_lcm' (r, pp', (v, pow) :: result)
 	else if (v < v') then
 	    pp_lcm' (pp, r', (v', pow') :: result)
 	else if (pow > pow') then
@@ -259,7 +259,7 @@ fun pp_lcm' (pp : pp, pp' : pp, result : pp) : pp =
 
 fun pp_lcm (pp : pp, pp' : pp) = pp_lcm' (pp, pp', []) : pp;
 
-(* Divide a pp by another, breaking if division would be unclean. 
+(* Divide a pp by another, breaking if division would be unclean.
    Again, we utilise the fact that the pps are in canonical form. *)
 
 fun pp_div' (pp : pp, pp' : pp, result : pp) : pp =
@@ -283,7 +283,7 @@ fun m_div (m : mono, m' : mono) =
     case (m, m') of
 	((c, pp), (c', pp')) =>
 	(Rat.mult (c, Rat.inv(c')),
-	 pp_div (pp, pp'));   
+	 pp_div (pp, pp'));
 
 (* Does one power-product, pp, divide another one, pp'? *)
 
@@ -293,15 +293,15 @@ fun pp_divides (pp : pp, pp' : pp) =
       | (_, []) => false
       | ((v, pow)::r, (v', pow')::r') =>
 	if (v > v') then false else
-	if (v = v') then 
-	    (pow <= pow' andalso pp_divides (r, r')) 
-	else pp_divides (pp, r');  
+	if (v = v') then
+	    (pow <= pow' andalso pp_divides (r, r'))
+	else pp_divides (pp, r');
 
 (* Given a polynomial, return its head monomial. *)
 
-fun p_hm (p : poly) : mono = 
-    case p of 
-	[] => (Rat.zero, []) 
+fun p_hm (p : poly) : mono =
+    case p of
+	[] => (Rat.zero, [])
       | (c, pp) :: _ => (c, pp);
 
 (* Given a polynomial, return its head power-product. *)
@@ -314,13 +314,13 @@ fun p_deg (p : poly) : int = m_deg (p_hm p);
 
 (* Given a polynomial, return its leading coefficient *)
 
-fun p_lc (p : poly) : Rat.rat = 
+fun p_lc (p : poly) : Rat.rat =
     case (p_hm p) of
 	(c, _) => c;
 
 (* Given a polynomial, return its constant coefficient *)
 
-fun p_cc (p : poly) : Rat.rat = 
+fun p_cc (p : poly) : Rat.rat =
     case p of
 	[] => Rat.zero
       | _ => case (hd (rev p)) of
@@ -344,18 +344,18 @@ fun p_eq (p, p') =
    evaluate p with var[i] specialized to q. *)
 
 fun pp_eval (pp : pp, (c', pp') : mono, i : var_id, q : Rat.rat) : mono =
-    case pp of 
+    case pp of
 	[] => (c', List.rev pp')
-      | ((v, p) :: vps) => 
-	if (v = i) then 
-	    pp_eval (vps, 
-		     (Rat.mult(c', Rat.exp(q, Rat.rat_of_int p)), pp'), 
-		     i, 
+      | ((v, p) :: vps) =>
+	if (v = i) then
+	    pp_eval (vps,
+		     (Rat.mult(c', Rat.exp(q, Rat.rat_of_int p)), pp'),
+		     i,
 		     q)
 	else pp_eval (vps, (c', ((v, p) :: pp')), i, q);
-		     
+
 fun m_eval (m : mono, i : var_id, q : Rat.rat) =
-    case m of 
+    case m of
 	(c, pp) => pp_eval (pp, (mono_of_rat c), i, q);
 
 fun p_eval (p : poly, i : var_id, q : Rat.rat) =
@@ -368,15 +368,15 @@ fun p_eval (p : poly, i : var_id, q : Rat.rat) =
 fun pp_subst (pp : pp, i : var_id, q : poly, new_poly : poly) =
     case pp of
 	[] => new_poly
-      | ((v, pow) :: vps) => 
-	if (v = i) then 
+      | ((v, pow) :: vps) =>
+	if (v = i) then
 	    pp_subst(vps,
 		     i,
 		     q,
 		     (p_mult(p_pow(q, pow), new_poly)))
 	else let val new_factor = poly_of_mono(Rat.one, [(v, pow)])
 		 val new_poly' = p_mult(new_factor, new_poly)
-	     in 
+	     in
 		 pp_subst(vps, i, q, new_poly')
 	     end;
 
@@ -393,8 +393,8 @@ fun p_subst (p : poly, i : var_id, q : poly) =
 fun p_subst_neg_x p =
     case p of [] => []
 	    | [(_, [])] => p
-	    | (c, [(var, pow)]) :: ps => 
-	      if (pow mod 2) = 0 then 
+	    | (c, [(var, pow)]) :: ps =>
+	      if (pow mod 2) = 0 then
 		  (c, [(var, pow)]) :: (p_subst_neg_x ps)
 	      else (Rat.neg c, [(var, pow)]) :: (p_subst_neg_x ps)
 	    | _ => raise Useful.Error "Only univariate polynomials supported."
@@ -409,18 +409,18 @@ fun p_subst_neg_x p =
 fun mk_univ_in (p : poly, i : var_id) =
     case p of
 	[] => p_zero
-      | [(c, [])] => (poly_of_rat c) 
-      | (c, [(_, p)]) :: ms => 
+      | [(c, [])] => (poly_of_rat c)
+      | (c, [(_, p)]) :: ms =>
 	p_sum((poly_of_mono (c, [(i, p)])), mk_univ_in(ms, i))
-      | _ => raise Useful.Error ("mk_univ_in: Poly has pp of length > 1!"); 
+      | _ => raise Useful.Error ("mk_univ_in: Poly has pp of length > 1!");
 
 (* Compute the sum of the absolute values of all coefficients *)
 
 fun p_sum_abs_coeffs (p : poly) =
     let fun rat_abs q = if (Rat.ge0 q) then q else (Rat.neg q)
     in
-	foldl (fn ((c, _) : mono, q : Rat.rat) => 
-		  Rat.add(rat_abs c, q)) 
+	foldl (fn ((c, _) : mono, q : Rat.rat) =>
+		  Rat.add(rat_abs c, q))
 	      Rat.zero
 	      p
     end;
@@ -445,19 +445,19 @@ fun p_integral p =
     let fun big_c p u =
 	    case p of
 		[] => u
-	      | ((c, _) :: ms) => 
+	      | ((c, _) :: ms) =>
 		let val (a,b) = Rat.quotient_of_rat c
-		in if b <> 1 then 
+		in if b <> 1 then
 		       big_c ms (b*u)
 		   else big_c ms u
 		end
 	val c = big_c p 1
     in
 	if c <> 1 then
-	    p_mult(poly_of_rat (Rat.rat_of_int c), p)
+	    p_mult(poly_of_rat (Rat.rat_of_intinf c), p)
 	else
 	    p
-    end;					    
+    end;
 
 (* Power-product to string *)
 
@@ -481,18 +481,18 @@ fun pp_toStringLatex (pp : pp) =
 
 fun m_toString (m : mono) =
     case m of
-	(c, pp) => 
+	(c, pp) =>
 	let val pp_null = null(pp) in
-	    (if Rat.eq(c, Rat.one) andalso not(pp_null) then "" 
+	    (if Rat.eq(c, Rat.one) andalso not(pp_null) then ""
 	     else (Rat.toString(c) ^ (if pp_null then "" else " ")))
 	    ^ pp_toString(pp)
 	end;
 
 fun m_toStringLatex (m : mono) =
     case m of
-	(c, pp) => 
+	(c, pp) =>
 	let val pp_null = null(pp) in
-	    (if Rat.eq(c, Rat.one) andalso not(pp_null) then "" 
+	    (if Rat.eq(c, Rat.one) andalso not(pp_null) then ""
 	     else (Rat.toString(c) ^ (if pp_null then "" else " ")))
 	    ^ pp_toStringLatex(pp)
 	end;
@@ -503,13 +503,13 @@ fun m_toStringLatex (m : mono) =
 fun p_toString (p : poly) =
     case p of
 	[] => ""
-      | (m :: s) => m_toString(m) ^ 
+      | (m :: s) => m_toString(m) ^
 		    (if null(s) then "" else (" + " ^ p_toString(s)));
 
 fun p_toStringLatex (p : poly) =
     case p of
 	[] => ""
-      | (m :: s) => m_toStringLatex(m) ^ 
+      | (m :: s) => m_toStringLatex(m) ^
 		    (case s of
 		         [] => ""
 		       | (c, pp) :: ms =>
@@ -517,7 +517,7 @@ fun p_toStringLatex (p : poly) =
 			     (" " ^ p_toString(s))
 			 else
 			     (" + " ^ p_toString(s)));
-						      
+
 
 (* Univariate poly to string, using Isabelle/HOL notation.
    E.g., (x*x - 2) --> "[:-2,0,1:]". *)
@@ -529,9 +529,9 @@ fun univ_p_toString (p : poly) =
 	    if p = [] then "0" :: (f p (d+1)) else
 	    let val ((c, pp) :: ms) = p
 		val mono_deg = pp_deg pp in
-		if mono_deg = d then 
+		if mono_deg = d then
 		    ((Rat.toString c) :: (f ms (d+1)))
-		else (* mono_deg > d *) 
+		else (* mono_deg > d *)
 		    "0" :: (f p (d+1))
 	    end
 	val p' = List.rev p in

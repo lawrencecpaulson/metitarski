@@ -129,12 +129,12 @@ val mk_decision_time_limit = ref (Time.fromSeconds 60);
 
 (* Datatype for Mathematica expressions we support *)
 
-datatype m_tm = Int of int
+datatype m_tm = Int of IntInf.int
 	      | Var of string
 	      | Plus of m_tm list
 	      | Times of m_tm list
 	      | Power of m_tm * int
-	      | Rational of int * int
+	      | Rational of IntInf.int * IntInf.int
 	      | Sin of m_tm
 	      | Cos of m_tm
               | Sinh of m_tm
@@ -185,7 +185,7 @@ and parse_m_tm' l =
 			end
       | "Power" :: r => let val (tm_lst, s) = parse_m_tm_lst r in
 			    case tm_lst of
-				[x, Int y] => (Power (x, y), s)
+				[x, Int y] => (Power (x, IntInf.toInt y), s)
 			      | _ => raise MATHEMATICA_PARSING "bad Power[_]"
 			end
       | "Rational" :: r => let val (tm_lst, s) = parse_m_tm_lst r in
@@ -194,11 +194,11 @@ and parse_m_tm' l =
 				 | _ => raise MATHEMATICA_PARSING "bad Rational[_]"
 			   end
       | "-" :: r =>
-	(case Int.fromString (hd r) of
+	(case IntInf.fromString (hd r) of
 	     SOME i => (Int (~ i), (tl r))
-	   | NONE => raise MATHEMATICA_PARSING "expected int")
+	   | NONE => raise MATHEMATICA_PARSING "expected integer")
       | x :: r =>
-	(case Int.fromString x of
+	(case IntInf.fromString x of
 	     SOME i => (Int i, r)
 	   | NONE =>
 	     if List.all alpha_num (explode x) then (Var x, r)
@@ -251,7 +251,7 @@ fun args_to_bin_op (f, args) =
 
 fun mt_tm_of_m_tm t =
     case t of
-	Int i => Term.Rat (Rat.rat_of_int i)
+	Int i => Term.Rat (Rat.rat_of_intinf i)
       | Var s => Term.Fn (s, []) (* Vars become Skolem constants *)
       | Plus tm_lst => args_to_bin_op ("+", List.map mt_tm_of_m_tm tm_lst)
       | Times tm_lst => args_to_bin_op ("*", List.map mt_tm_of_m_tm tm_lst)
@@ -298,7 +298,7 @@ fun m_tm_of_mt_tm t exact_pi =
       | Term.Fn ("exp", [x]) => Exp (m_tm_of_mt_tm x exact_pi)
       | Term.Fn ("^", [x, Term.Rat y]) =>
 	let val (p, q) = Rat.quotient_of_rat y
-	in if (q = 1) then Power (m_tm_of_mt_tm x exact_pi, p)
+	in if (q = 1) then Power (m_tm_of_mt_tm x exact_pi, IntInf.toInt p)
 	   else raise MATHEMATICA_PARSING "non-integral power" end
       | Term.Var v => Var (Common.varname v)
       | Term.Var _ => raise MATHEMATICA_PARSING ("universal quantification not supported with MT+Mathematica.")
@@ -310,13 +310,13 @@ fun m_tm_of_mt_tm t exact_pi =
    guaranteed by passing the Mathematica term through the composition
    (m_tm_of_mt_tm o mt_tm_of_m_tm). *)
 
-fun m_tm_to_str t =
-    let val int_to_str = (fn i => if i >= 0 then Int.toString i
-				 else "-" ^ Int.toString (~i))
-    in case t of
-	   Rational (p, 1) => int_to_str p
-	 | Rational (p, q) => "Rational[" ^ int_to_str p ^ "," ^ int_to_str q ^ "]"
-	 | Int i => int_to_str i
+fun intinf_to_str i = if i >= 0 then IntInf.toString i else "-" ^ IntInf.toString (~i);
+fun int_to_str i = if i >= 0 then Int.toString i else "-" ^ Int.toString (~i);
+
+fun m_tm_to_str t = case t of
+	   Rational (p, 1) => intinf_to_str p
+	 | Rational (p, q) => "Rational[" ^ intinf_to_str p ^ "," ^ intinf_to_str q ^ "]"
+	 | Int i => intinf_to_str i
 	 | Var s => s
 	 | Plus [x, y] => "Plus[" ^ m_tm_to_str x ^ "," ^ m_tm_to_str y ^ "]"
 	 | Times [x, y] => "Times[" ^ m_tm_to_str x ^ "," ^ m_tm_to_str y ^ "]"
@@ -335,8 +335,7 @@ fun m_tm_to_str t =
 	 | ArcSin x => "ArcSin[" ^ m_tm_to_str x ^ "]"
          | ArcCos x => "ArcCos[" ^ m_tm_to_str x ^ "]"
 	 | Exp x => "Exp[" ^ m_tm_to_str x ^ "]"
-	 | _ => raise MATHEMATICA_PARSING "cannot convert Mathematica tm to string"
-    end;
+	 | _ => raise MATHEMATICA_PARSING "cannot convert Mathematica tm to string";
 
 (* The analogue of the above Mathematica tm->str conversion but using
    a more compact output format.
@@ -376,12 +375,10 @@ fun m_tm_to_str_compact t =
 			       m_tm_to_str_compact y
 			   else "(" ^ m_tm_to_str_compact y ^ ")"
 	    in pp_x ^ op_str ^ pp_y end
-	val int_to_str = (fn i => if i >= 0 then Int.toString i
-				  else "-" ^ Int.toString (~i))
     in case t of
-	   Rational (p, 1) => int_to_str p
-	 | Rational (p, q) => "(" ^ int_to_str p ^ "/" ^ int_to_str q ^ ")"
-	 | Int i => int_to_str i
+	   Rational (p, 1) => intinf_to_str p
+	 | Rational (p, q) => "(" ^ intinf_to_str p ^ "/" ^ intinf_to_str q ^ ")"
+	 | Int i => intinf_to_str i
 	 | Var s => s
 	 | Plus [x, y] => paren t x y "+"
 	 | Times [x, y] => paren t x y "*"

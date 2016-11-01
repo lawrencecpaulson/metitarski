@@ -16,7 +16,6 @@ struct
 
 (* Open floating point control package *)
 
-open IEEEReal;
 open Common;
 
 (* Boundary type: Either left closed ('[') or right closed (']') *)
@@ -45,7 +44,7 @@ fun trace (i, s) =
 
 val traceb = ref (!trace_lvl > 0);
 
-fun set_icp_trace(i) = 
+fun set_icp_trace(i) =
     (trace_lvl := i;
      traceb := i > 0);
 
@@ -59,12 +58,12 @@ val ep_zero = Num(0.0);
 
 (* Negation of infinities *)
 
-fun inf_negate NEG_INFTY = POS_INFTY 
+fun inf_negate NEG_INFTY = POS_INFTY
   | inf_negate POS_INFTY = NEG_INFTY;
 
 (* Negation of endpoints *)
 
-fun ep_negate (e) = 
+fun ep_negate (e) =
     case e of Infty inf => Infty (inf_negate inf)
 	    | Num q => Num (~ q);
 
@@ -74,38 +73,38 @@ datatype fp_rm = LO | HI | NM;
 
 (* Set floating point rounding mode *)
 
-fun set_rm (LO) = setRoundingMode(TO_NEGINF)
-  | set_rm (HI) = setRoundingMode(TO_POSINF)
-  | set_rm (NM) = setRoundingMode(TO_NEAREST);
-    
+fun set_rm (LO) = IEEEReal.setRoundingMode(IEEEReal.TO_NEGINF)
+  | set_rm (HI) = IEEEReal.setRoundingMode(IEEEReal.TO_POSINF)
+  | set_rm (NM) = IEEEReal.setRoundingMode(IEEEReal.TO_NEAREST);
+
 (* Addition of interval endpoints *)
 
-fun ep_add (e1, e2, m) = 
-    let val prevRM = getRoundingMode() in
+fun ep_add (e1, e2, m) =
+    let val prevRM = IEEEReal.getRoundingMode() in
 	(set_rm(m);
-	 let val result = 
-		 case (e1, e2) of 
+	 let val result =
+		 case (e1, e2) of
 		     ((Num a), (Num b)) => Num (a + b)
 		   | ((Num _), (Infty b)) => Infty(b)
 		   | ((Infty a), (Num _)) => Infty(a)
 		   | ((Infty a), (Infty b)) =>
-		     if a = b then (Infty a) 
+		     if a = b then (Infty a)
 		     else raise EP_ARITH_UNDEF
 	 in
-	     (setRoundingMode(prevRM);
+	     (IEEEReal.setRoundingMode(prevRM);
 	      result)
 	 end)
     end;
 
 (* Negation of interval boundary types *)
 
-fun bt_neg LEFT_CLOSED = RIGHT_CLOSED 
+fun bt_neg LEFT_CLOSED = RIGHT_CLOSED
   | bt_neg RIGHT_CLOSED = LEFT_CLOSED;
 
 (* Subtraction of interval endpoints *)
 
 fun ep_sub (e1, e2, m) =
-    let val prevRM = getRoundingMode() in
+    let val prevRM = IEEEReal.getRoundingMode() in
 	(set_rm(m);
 	 let val result =
 		 case (e1, e2) of
@@ -116,7 +115,7 @@ fun ep_sub (e1, e2, m) =
 		   | ((Infty POS_INFTY), (Infty NEG_INFTY)) => Infty(POS_INFTY)
 		   | _ => raise EP_ARITH_UNDEF
 	 in
-	     (setRoundingMode(prevRM);
+	     (IEEEReal.setRoundingMode(prevRM);
 	      result)
 	 end)
     end;
@@ -124,11 +123,11 @@ fun ep_sub (e1, e2, m) =
 (* Multiplication of interval endpoints *)
 
 fun ep_mult (e1, e2, m) =
-    let val prevRM = getRoundingMode() in
+    let val prevRM = IEEEReal.getRoundingMode() in
 	(set_rm(m);
 	 let val result =
 		 case (e1, e2) of
-		     ((Num a), (Num b)) => Num(a * b) 
+		     ((Num a), (Num b)) => Num(a * b)
 		   | ((Infty a), (Num b)) =>
 		     if (b > 0.0) then Infty(a)
 		     else if (b < 0.0) then Infty(inf_negate(a))
@@ -140,7 +139,7 @@ fun ep_mult (e1, e2, m) =
 		   | ((Infty a), (Infty b)) =>
 		     if a = b then Infty(POS_INFTY) else Infty(NEG_INFTY)
 	 in
-	     (setRoundingMode(prevRM);
+	     (IEEEReal.setRoundingMode(prevRM);
 	      result)
 	 end)
     end;
@@ -148,17 +147,17 @@ fun ep_mult (e1, e2, m) =
 (* Division of interval endpoints *)
 
 fun ep_div (e1, e2, m) =
-    let val prevRM = getRoundingMode() in
+    let val prevRM = IEEEReal.getRoundingMode() in
 	(set_rm(m);
 	 let val result =
 		 case (e1, e2) of
-		     ((Num a), (Num b)) => 
+		     ((Num a), (Num b)) =>
 		     if Real.==(b, 0.0) then raise EP_ARITH_UNDEF
 		     else Num(a / b)
 		   | ((Infty _), (Infty _)) => raise EP_ARITH_UNDEF
 		   | ((Infty NEG_INFTY), (Num b)) =>
 		     if Real.==(b, 0.0) then raise EP_ARITH_UNDEF
-		     else if (b > 0.0) then (Infty NEG_INFTY) 
+		     else if (b > 0.0) then (Infty NEG_INFTY)
 		     else (Infty POS_INFTY) (* b < 0 *)
 		   | ((Infty POS_INFTY), (Num b)) =>
 		     if Real.==(b, 0.0) then raise EP_ARITH_UNDEF
@@ -166,13 +165,13 @@ fun ep_div (e1, e2, m) =
 		     else (Infty NEG_INFTY)
 		   | ((Num _), (Infty _)) => ep_zero
 	 in
-	     (setRoundingMode(prevRM);
+	     (IEEEReal.setRoundingMode(prevRM);
 	      result)
 	 end)
     end;
 
 (* Comparision relations {<=, <, =, >, >=} on interval endpoints *)
-	
+
 fun ep_leq ((Num e1), (Num e2)) = e1 <= e2
   | ep_leq ((Infty NEG_INFTY), _) = true
   | ep_leq (_, (Infty POS_INFTY)) = true
@@ -216,10 +215,10 @@ fun mk_intvl (bt1, l, r, bt2) =  (bt1, l, r, bt2) : intvl;
 
 (* A canonical empty interval: We use [1, 0]. *)
 
-val EMPTY_INTVL = 
-    mk_intvl (LEFT_CLOSED, 
-	      Num 1.0, 
-	      Num 0.0, 
+val EMPTY_INTVL =
+    mk_intvl (LEFT_CLOSED,
+	      Num 1.0,
+	      Num 0.0,
 	      RIGHT_CLOSED);
 
 (* Convert an interval to a string *)
@@ -238,13 +237,13 @@ fun ep_str (Infty POS_INFTY) = "+inf"
 
 fun intvl_toString (i : intvl) =
     if isEmpty(i) then "empty" else
-    case i of 
+    case i of
 	(bl, el, er, br) =>
 	bt_str(bl) ^ ep_str(el) ^ ", " ^ ep_str(er) ^ bt_str(br);
 
 (* Selector functions for boundary types *)
 
-fun sel_bt_l true = LEFT_CLOSED 
+fun sel_bt_l true = LEFT_CLOSED
   | sel_bt_l false = RIGHT_CLOSED;
 
 fun sel_bt_r true = RIGHT_CLOSED
@@ -253,16 +252,16 @@ fun sel_bt_r true = RIGHT_CLOSED
 (* Interval addition *)
 
 fun add ((i1, i2) : intvl * intvl) =
-    if (isEmpty(i1) orelse isEmpty(i2)) then EMPTY_INTVL else 
+    if (isEmpty(i1) orelse isEmpty(i2)) then EMPTY_INTVL else
     case (i1, i2) of
 	((b1l, l1, r1, b1r), (b2l, l2, r2, b2r)) =>
 	let val bl = sel_bt_l(b1l = LEFT_CLOSED andalso b2l = LEFT_CLOSED)
 	    val br = sel_bt_r(b1r = RIGHT_CLOSED andalso b2r = RIGHT_CLOSED)
-	in 
+	in
 	    mk_intvl (bl, ep_add(l1, l2, LO), ep_add(r1, r2, HI), br)
 	end;
 
-(* Interval subtraction *)    
+(* Interval subtraction *)
 
 fun sub ((i1, i2) : intvl * intvl) =
     if (isEmpty(i1) orelse isEmpty(i2)) then EMPTY_INTVL else
@@ -276,11 +275,11 @@ fun sub ((i1, i2) : intvl * intvl) =
 	    val r = case ep_sub(r1, l2, HI) of
 			(Num x) => (Num x)
 		      | _ => (Infty POS_INFTY)
-	in 
+	in
 	    mk_intvl (bl, l, r, br)
 	end;
 
-(* Interval multiplication: 
+(* Interval multiplication:
 
    This is a rather technically involved arithmetical operation, due
    to a combination of (i) the undefinedness of ((+/- inf) * 0), which
@@ -305,19 +304,19 @@ exception CLASSLESS_INTVL;
 fun m_classify (bl, l, r, br) : m_intvl_class =
     if (ep_lt(l, ep_zero) andalso ep_lt(ep_zero, r)) then M
     else if (ep_eq(l, ep_zero) andalso ep_eq(r, ep_zero)) then Z
-    else if (ep_leq(ep_zero, l) andalso ep_leq(l, r) 
+    else if (ep_leq(ep_zero, l) andalso ep_leq(l, r)
 	     andalso ep_gt(r, ep_zero)) then P
     else if (ep_leq(l, r) andalso ep_leq(r, ep_zero)
 	     andalso ep_lt(l, ep_zero)) then N
     else raise CLASSLESS_INTVL;
-    
+
 (* Determine left endpoint value of an interval product *)
 
 fun mult_left_ep ((i1, i2) : intvl * intvl) =
     case (i1, i2) of
 	((b1l, l1, r1, b1r), (b2l, l2, r2, b2r)) =>
 	case (m_classify(i1), m_classify(i2)) of
-	    (P, P) => ep_mult(l1, l2, LO) 
+	    (P, P) => ep_mult(l1, l2, LO)
 	  | (P, M) => ep_mult(r1, l2, LO)
 	  | (P, N) => ep_mult(r1, l2, LO)
 	  | (M, P) => ep_mult(l1, r2, LO)
@@ -330,11 +329,11 @@ fun mult_left_ep ((i1, i2) : intvl * intvl) =
 
 (* Determine right endpoint value of interval product *)
 
-fun mult_right_ep ((i1, i2) : intvl * intvl) = 
+fun mult_right_ep ((i1, i2) : intvl * intvl) =
     case (i1, i2) of
 	((b1l, l1, r1, b1r), (b2l, l2, r2, b2r)) =>
 	case (m_classify(i1), m_classify(i2)) of
-	    (P, P) => ep_mult(r1, r2, HI) 
+	    (P, P) => ep_mult(r1, r2, HI)
 	  | (P, M) => ep_mult(r1, r2, HI)
 	  | (P, N) => ep_mult(l1, r2, HI)
 	  | (M, P) => ep_mult(r1, r2, HI)
@@ -348,7 +347,7 @@ fun mult_right_ep ((i1, i2) : intvl * intvl) =
 (* Omega judgment for determing product closure *)
 
 fun omega ((el, er, alpha, gamma) : ep * ep * bool * bool) =
-    (alpha andalso gamma) orelse 
+    (alpha andalso gamma) orelse
     (alpha andalso ep_eq(el, ep_zero)) orelse
     (gamma andalso ep_eq(er, ep_zero));
 
@@ -360,7 +359,7 @@ fun is_bt_cr (bt) = (bt = RIGHT_CLOSED);
 
 (* Determine if interval product should be left closed *)
 
-fun mult_left_closed ((i1, i2) : intvl * intvl) = 
+fun mult_left_closed ((i1, i2) : intvl * intvl) =
     case (i1, i2) of
 	((b1l, l1, r1, b1r), (b2l, l2, r2, b2r)) =>
 	case (m_classify(i1), m_classify(i2)) of
@@ -374,7 +373,7 @@ fun mult_left_closed ((i1, i2) : intvl * intvl) =
 			  if ep_lt(prod_l1_r2, prod_r1_l2) then
 			      omega(l1, r2, is_bt_cl(b1l), is_bt_cr(b2r))
 			  else if ep_eq(prod_l1_r2, prod_r1_l2) then
-			      (omega(l1, r2, is_bt_cl(b1l), is_bt_cr(b2r)) 
+			      (omega(l1, r2, is_bt_cl(b1l), is_bt_cr(b2r))
 			       orelse
 			       omega(r1, l2, is_bt_cr(b1r), is_bt_cl(b2l)))
 			  else omega(r1, l2, is_bt_cr(b1r), is_bt_cl(b2l))
@@ -387,7 +386,7 @@ fun mult_left_closed ((i1, i2) : intvl * intvl) =
 
 (* Determine if interval product should be right closed *)
 
-fun mult_right_closed ((i1, i2) : intvl * intvl) = 
+fun mult_right_closed ((i1, i2) : intvl * intvl) =
     case (i1, i2) of
 	((b1l, l1, r1, b1r), (b2l, l2, r2, b2r)) =>
 	case (m_classify(i1), m_classify(i2)) of
@@ -402,7 +401,7 @@ fun mult_right_closed ((i1, i2) : intvl * intvl) =
 			      omega(r1, r2, is_bt_cr(b1r), is_bt_cr(b2r))
 			  else if ep_eq(prod_l1_l2, prod_r1_r2) then
 			      (omega(r1, r2, is_bt_cr(b1r), is_bt_cr(b2r))
-			       orelse 
+			       orelse
 			       omega(l1, l2, is_bt_cl(b1l), is_bt_cl(b2l)))
 			  else omega(l1, l2, is_bt_cl(b1l), is_bt_cl(b2l))
 		      end
@@ -416,7 +415,7 @@ fun mult_right_closed ((i1, i2) : intvl * intvl) =
 
 fun mult ((i1, i2) : intvl * intvl) : intvl =
     if (isEmpty(i1) orelse isEmpty(i2)) then EMPTY_INTVL else
-    mk_intvl (sel_bt_l(mult_left_closed(i1, i2)), 
+    mk_intvl (sel_bt_l(mult_left_closed(i1, i2)),
 	      mult_left_ep(i1, i2),
 	      mult_right_ep(i1, i2),
 	      sel_bt_r(mult_right_closed(i1, i2)));
@@ -427,7 +426,7 @@ fun mult ((i1, i2) : intvl * intvl) : intvl =
 datatype d_intvl_class = DM | DZ | DP0 | DP1 | DN0 | DN1;
 
 fun d_classify (i as (bl, l, r, br)) : d_intvl_class =
-    if isEmpty(i) then raise CLASSLESS_INTVL 
+    if isEmpty(i) then raise CLASSLESS_INTVL
     else if (ep_lt(l, ep_zero) andalso ep_lt(ep_zero, r)) then DM
     else if (ep_eq(l, ep_zero) andalso ep_eq(r, ep_zero)) then DZ
     else if (ep_eq(l, ep_zero) andalso ep_gt(r, ep_zero)) then DP0
@@ -449,13 +448,13 @@ fun d_classify (i as (bl, l, r, br)) : d_intvl_class =
 
 datatype d_lrc = CLSNG of bool | CLDBL of bool * bool;
 
-fun div_left_closed ((i1, i2) : intvl * intvl) : d_lrc = 
+fun div_left_closed ((i1, i2) : intvl * intvl) : d_lrc =
     case (i1, i2) of
 	((b1l, l1, r1, b1r), (b2l, l2, r2, b2r)) =>
 	case (m_classify(i1), d_classify(i2)) of
 	    (P, DP1) => CLSNG (omega(l1, r2, is_bt_cl(b1l), is_bt_cr(b2r)))
 	  | (P, DP0) => CLSNG (omega(l1, r2, is_bt_cl(b1l), is_bt_cr(b2r)))
-	  | (P, DM) => CLDBL (false, 
+	  | (P, DM) => CLDBL (false,
 			      omega(l1, r2, is_bt_cl(b1l), is_bt_cr(b2r)))
 	  | (P, DN0) => CLSNG (false)
 	  | (P, DN1) => CLSNG (omega(r1, r2, is_bt_cr(b1r), is_bt_cr(b2r)))
@@ -464,23 +463,23 @@ fun div_left_closed ((i1, i2) : intvl * intvl) : d_lrc =
 	  | (M, _) => CLSNG (false)
 	  | (N, DP1) => CLSNG (omega(l1, l2, is_bt_cl(b1l), is_bt_cl(b2l)))
 	  | (N, DP0) => CLSNG (false)
-	  | (N, DM) => CLDBL (false, 
+	  | (N, DM) => CLDBL (false,
 			      omega(r1, l2, is_bt_cl(b1l), is_bt_cl(b2l)))
 	  | (N, DN0) => CLSNG (omega(r1, l2, is_bt_cr(b1r), is_bt_cl(b2l)))
 	  | (N, DN1) => CLSNG (omega(r1, l2, is_bt_cr(b1r), is_bt_cl(b2l)))
 	  | (Z, _) => CLSNG (true)
-	  | _ => CLSNG (true) (* This will be ultimately ignored in division, 
+	  | _ => CLSNG (true) (* This will be ultimately ignored in division,
 			         as quotients of this class will be empty. *);
 
 (* Determine if interval division should be right closed *)
 
-fun div_right_closed ((i1, i2) : intvl * intvl) : d_lrc = 
+fun div_right_closed ((i1, i2) : intvl * intvl) : d_lrc =
     case (i1, i2) of
 	((b1l, l1, r1, b1r), (b2l, l2, r2, b2r)) =>
 	case (m_classify(i1), d_classify(i2)) of
 	    (P, DP1) => CLSNG (omega(r1, l2, is_bt_cr(b1r), is_bt_cl(b2l)))
 	  | (P, DP0) => CLSNG (false)
-	  | (P, DM) => CLDBL (omega(l1, l2, is_bt_cl(b1l), is_bt_cl(b2l)), 
+	  | (P, DM) => CLDBL (omega(l1, l2, is_bt_cl(b1l), is_bt_cl(b2l)),
 			      false)
 	  | (P, DN0) => CLSNG (omega(l1, l2, is_bt_cl(b1l), is_bt_cl(b2l)))
 	  | (P, DN1) => CLSNG (omega(l1, l2, is_bt_cl(b1l), is_bt_cl(b2l)))
@@ -494,11 +493,11 @@ fun div_right_closed ((i1, i2) : intvl * intvl) : d_lrc =
 	  | (N, DN0) => CLSNG (false)
 	  | (N, DN1) => CLSNG (omega(l1, r2, is_bt_cl(b1l), is_bt_cr(b2r)))
 	  | (Z, _) => CLSNG (true)
-	  | _ => CLSNG (true) (* This will be ultimately ignored in division, 
+	  | _ => CLSNG (true) (* This will be ultimately ignored in division,
 			         as quotients of this class will be empty. *);
 
 (* Type for interval endpoints resulting from interval divisions.
-   As with the division boundary types, we need to allow for division 
+   As with the division boundary types, we need to allow for division
    results consisting of a pair of disjoint connected components. *)
 
 datatype d_ep = EPSNG of ep | EPDBL of ep * ep;
@@ -506,7 +505,7 @@ datatype d_ep = EPSNG of ep | EPDBL of ep * ep;
 (* Determine left endpoint value of an interval quotient.  Note that
    the result may include two left endpoints, via EPDBL. *)
 
-fun div_left_ep ((i1, i2) : intvl * intvl) : d_ep = 
+fun div_left_ep ((i1, i2) : intvl * intvl) : d_ep =
     case (i1, i2) of
 	((b1l, l1, r1, b1r), (b2l, l2, r2, b2r)) =>
 	case (m_classify(i1), d_classify(i2)) of
@@ -530,7 +529,7 @@ fun div_left_ep ((i1, i2) : intvl * intvl) : d_ep =
 (* Determine right endpoint value of an interval quotient. Note that
    the result may include two left endpoints, via EPDBL. *)
 
-fun div_right_ep ((i1, i2) : intvl * intvl) : d_ep = 
+fun div_right_ep ((i1, i2) : intvl * intvl) : d_ep =
     case (i1, i2) of
 	((b1l, l1, r1, b1r), (b2l, l2, r2, b2r)) =>
 	case (m_classify(i1), d_classify(i2)) of
@@ -569,7 +568,7 @@ fun divide ((i1, i2) : intvl * intvl) : i_sd =
 	  div_right_ep(i1, i2),
 	  div_right_closed(i1, i2)) of
 	(CLSNG lc, EPSNG l, EPSNG r, CLSNG rc) =>
-	ISNG (mk_intvl (sel_bt_l(lc), 
+	ISNG (mk_intvl (sel_bt_l(lc),
 			l,
 			r,
 			sel_bt_r(rc)))
@@ -604,12 +603,12 @@ fun intsct_right_closed ((i1, i2) : intvl * intvl) =
 
 (* The entire real line: ]-inf, +inf[ *)
 
-val REAL_LINE_INTVL = 
-    mk_intvl (RIGHT_CLOSED, 
+val REAL_LINE_INTVL =
+    mk_intvl (RIGHT_CLOSED,
 	      Infty(NEG_INFTY),
 	      Infty(POS_INFTY),
 	      LEFT_CLOSED);
-    
+
 (* Interval intersection *)
 
 fun intsct ((i1, i2) : intvl * intvl) =
@@ -632,16 +631,16 @@ fun intsct ((i1, i2) : intvl * intvl) =
 fun union ((i1, i2) : intvl * intvl) =
 (*    if (i1 = REAL_LINE_INTVL orelse i2 = REAL_LINE_INTVL) then
 	REAL_LINE_INTVL else *)
-    if isEmpty(i1) then i2 
+    if isEmpty(i1) then i2
     else if isEmpty(i2) then i1 else
     case (i1, i2) of
 	((b1l, l1, r1, b1r), (b2l, l2, r2, b2r)) =>
 	case (* left data *)
-	    (if ep_lt(l1, l2) then (b1l, l1) else 
+	    (if ep_lt(l1, l2) then (b1l, l1) else
 	     if ep_gt(l1, l2) then (b2l, l2) else
 	     (sel_bt_l(is_bt_cl(b1l) orelse is_bt_cl(b2l)), l1),
 	     (* right data *)
-	     if ep_gt(r1, r2) then (b1r, r1) else 
+	     if ep_gt(r1, r2) then (b1r, r1) else
 	     if ep_lt(r1, r2) then (b2r, r2) else
 	     (sel_bt_r(is_bt_cr(b1r) orelse is_bt_cr(b2r)), r1))
 	 of ((btl, l), (btr, r)) => mk_intvl(btl, l, r, btr);
@@ -664,12 +663,12 @@ fun neg (i as (bl, l, r, br) : intvl) =
 (* Construct a closed interval [a, b] from (a, b, c, d) *)
 
 fun mk_closed_intvl (a, b) : intvl =
-    mk_intvl (LEFT_CLOSED, 
+    mk_intvl (LEFT_CLOSED,
 	      (Num a),
-	      (Num b), 
+	      (Num b),
 	      RIGHT_CLOSED);
 
-(* Type of primitive constraints of the form 
+(* Type of primitive constraints of the form
     ((V_1 op V_2) rl V_3)     -or-
      (V_1 rl V2). *)
 
@@ -697,30 +696,30 @@ fun pr_to_string (pr) =
 	   | GT => ">"
 	   | LEQ => "<="
 	   | LT => "<";
-		   
+
 (* Convert a PC to a string *)
 
-fun pc_to_string (pc) = 
+fun pc_to_string (pc) =
     case pc of
 	Sum (v1, v2, r, v3) =>
-	"v" ^ Int.toString(v1) ^ " + v" ^ Int.toString(v2) ^ " " 
+	"v" ^ Int.toString(v1) ^ " + v" ^ Int.toString(v2) ^ " "
 	^ pr_to_string(r) ^ " v" ^ Int.toString(v3)
       | Diff (v1, v2, r, v3) =>
-	"v" ^ Int.toString(v1) ^ " - v" ^ Int.toString(v2) ^ " " 
+	"v" ^ Int.toString(v1) ^ " - v" ^ Int.toString(v2) ^ " "
 	^ pr_to_string(r) ^ " v" ^ Int.toString(v3)
       | Prod (v1, v2, r, v3) =>
-	"v" ^ Int.toString(v1) ^ " * v" ^ Int.toString(v2) ^ " " 
+	"v" ^ Int.toString(v1) ^ " * v" ^ Int.toString(v2) ^ " "
 	^ pr_to_string(r) ^ " v" ^ Int.toString(v3)
       | Bin (v1, r, v2) =>
-	"v" ^ Int.toString(v1) ^ " " ^ pr_to_string(r) ^ " v" 
+	"v" ^ Int.toString(v1) ^ " " ^ pr_to_string(r) ^ " v"
 	^ Int.toString(v2)
       | BinConst(v1, r, q) =>
-	"v" ^ Int.toString(v1) ^ " " ^ pr_to_string(r) ^ " " 
+	"v" ^ Int.toString(v1) ^ " " ^ pr_to_string(r) ^ " "
 	^ Rat.toString(q);
 
-(* Exception for var_id |-> intvl Interval context hash table, 
-   raised by Polyhash.find if var_id is not found in the context. 
-   As it turns out, this exception will not be raised, as we use 
+(* Exception for var_id |-> intvl Interval context hash table,
+   raised by Polyhash.find if var_id is not found in the context.
+   As it turns out, this exception will not be raised, as we use
    Polyhash.peek instead of Polyhash.find.  Still, it is required
    when constructing the hash table. *)
 
@@ -732,16 +731,16 @@ type intvl_ctxt = (var_id, intvl) Polyhash.hash_table;
 
 (* Make an interval context hash table of size n (can grow later) *)
 
-fun mk_intvl_ctxt n : intvl_ctxt = 
+fun mk_intvl_ctxt n : intvl_ctxt =
     Polyhash.mkTable (fn x : var_id => x, fn (x : var_id, y : var_id) => x = y)
 		     (n, IC_VAR_NOT_FOUND);
 
 (* Given an IC and a variable id v, get v's bound from IC, returning
    ]-inf, +inf[ if no constraints upon it are known. *)
 
-fun get_i_from_ic (ic : intvl_ctxt, v : var_id) = 
+fun get_i_from_ic (ic : intvl_ctxt, v : var_id) =
     case Polyhash.peek ic v of
-	SOME b => b 
+	SOME b => b
       | NONE => REAL_LINE_INTVL;
 
 (* Exception signaling if the IC contains an empty interval *)
@@ -755,19 +754,19 @@ fun ic_lst (ic : intvl_ctxt) = Polyhash.listItems(ic);
 
 (* Print the contents of an IC *)
 
-fun print_ic (ic : intvl_ctxt) = 
-    (app (fn (v, i) => 
+fun print_ic (ic : intvl_ctxt) =
+    (app (fn (v, i) =>
 	     (if !traceb then trace(1, "\n v" ^ Int.toString(v) ^ " in " ^ intvl_toString(i) ^ ".")
 	      else ()))
 	 (ic_lst(ic));
      if !traceb then trace(1,"\n") else ());
 
-(* Given an IC, a variable id v and an interval I containing v, 
-   update v's bound in IC with the intersection of IC(v) and I. 
+(* Given an IC, a variable id v and an interval I containing v,
+   update v's bound in IC with the intersection of IC(v) and I.
    Note that we return true iff the IC was modified, i.e., the
    interval for v was narrowed. *)
-    
-fun update_ic (ic : intvl_ctxt, v : var_id, i : intvl) = 
+
+fun update_ic (ic : intvl_ctxt, v : var_id, i : intvl) =
     let val old_i = get_i_from_ic(ic, v) in
 	if not(eq(old_i, i)) then
 	    let val new_i = intsct(old_i, i) in
@@ -792,25 +791,25 @@ fun reset_ic (ic : intvl_ctxt, v : var_id) =
 
 fun narrow_eq (ic, v, i) = update_ic(ic, v, i);
 
-(* Narrow IC(V) given V >= X s.t. X in I; 
+(* Narrow IC(V) given V >= X s.t. X in I;
    Effectively rule GE-1 in my thesis. *)
 
-fun narrow_geq (ic, v, i as (b1q, lq, rq, b2q) : intvl) = 
-    update_ic(ic, v, mk_intvl(b1q, 
-			      lq, 
-			      Infty POS_INFTY, 
+fun narrow_geq (ic, v, i as (b1q, lq, rq, b2q) : intvl) =
+    update_ic(ic, v, mk_intvl(b1q,
+			      lq,
+			      Infty POS_INFTY,
 			      LEFT_CLOSED));
 
-(* Narrow IC given V_1 > X s.t. X in I; 
+(* Narrow IC given V_1 > X s.t. X in I;
    Effectively rule G-1 in my thesis. *)
 
-fun narrow_gt (ic, v, i as (b1q, lq, rq, b2q) : intvl) = 
-    update_ic(ic, v, mk_intvl(RIGHT_CLOSED, 
-			      lq, 
-			      Infty POS_INFTY, 
+fun narrow_gt (ic, v, i as (b1q, lq, rq, b2q) : intvl) =
+    update_ic(ic, v, mk_intvl(RIGHT_CLOSED,
+			      lq,
+			      Infty POS_INFTY,
 			      LEFT_CLOSED));
 
-(* Narrow IC given V_1 < X s.t. X in I; 
+(* Narrow IC given V_1 < X s.t. X in I;
    Effectively rule G-2 in my thesis. *)
 
 fun narrow_lt (ic, v, i as (b1p, lp, rp, b2p) : intvl) =
@@ -842,8 +841,8 @@ fun narrow_leq (ic, v, i as (b1p, lp, rp, b2p) : intvl) =
 type nf = intvl_ctxt * var_id * intvl -> bool;
 
 fun narrow_sum_generic (ic, pc, narrow_fun0 : nf, narrow_fun1 : nf) =
-    case pc of 
-	Sum (v1, v2, _, v3) => 
+    case pc of
+	Sum (v1, v2, _, v3) =>
 	let val old_i_v1 = get_i_from_ic(ic, v1)
 	    val old_i_v2 = get_i_from_ic(ic, v2)
 	    val old_i_v3 = get_i_from_ic(ic, v3)
@@ -866,12 +865,12 @@ fun sel_nf(r : prim_rl) =
 
 (* Narrow IC given a Sum primitive constraint *)
 
-fun narrow_sum (ic, pc) = 
-    case pc of 
+fun narrow_sum (ic, pc) =
+    case pc of
 	Sum (_, _, r, _) =>
 	let val (narrow_fun0, narrow_fun1) = sel_nf(r)
 	in narrow_sum_generic(ic, pc, narrow_fun0, narrow_fun1)
-	end 
+	end
       | _ => false;
 
 (* Generic Diff narrowing functional.
@@ -886,8 +885,8 @@ fun narrow_sum (ic, pc) =
    to the narrowing required for its opposite (narrow_fun1). *)
 
 fun narrow_diff_generic (ic, pc, narrow_fun0 : nf, narrow_fun1 : nf) =
-    case pc of 
-	Diff (v1, v2, _, v3) => 
+    case pc of
+	Diff (v1, v2, _, v3) =>
 	let val old_i_v1 = get_i_from_ic(ic, v1)
 	    val old_i_v2 = get_i_from_ic(ic, v2)
 	    val old_i_v3 = get_i_from_ic(ic, v3)
@@ -895,18 +894,18 @@ fun narrow_diff_generic (ic, pc, narrow_fun0 : nf, narrow_fun1 : nf) =
 	       val progress1 = narrow_fun0(ic, v2, neg(sub(old_i_v3, old_i_v1)))
 	       val progress2 = narrow_fun1(ic, v3, sub(old_i_v1, old_i_v2))
 	   in progress0 orelse progress1 orelse progress2
-	   end 
+	   end
 	end
       | _ => false;
 
 (* Narrow IC given a Diff primitive constraint *)
 
-fun narrow_diff (ic, pc) = 
-    case pc of 
+fun narrow_diff (ic, pc) =
+    case pc of
 	Diff (_, _, r, _) =>
 	let val (narrow_fun0, narrow_fun1) = sel_nf(r)
 	in narrow_diff_generic(ic, pc, narrow_fun0, narrow_fun1)
-	end 
+	end
       | _ => false;
 
 (* PSD interval *)
@@ -924,12 +923,12 @@ val NSD_INTVL = mk_intvl(RIGHT_CLOSED,
 (* Compute interval sqrt.  We compute the sqrt of the interval i, but
    we use the second interval b to determine whether or not we can
    narrow the result to be around one of the roots (either NEG or POS).
-   
-   For example, if b is [0, +inf[ and i is [-1, 2], then we can return
-    [outward<round(sqrt 2), outward>round(sqrt 2)], 
 
-   while if b is ]-inf, 0] then we can return 
-    [-outward>round(sqrt 2), -outward<round(sqrt 2)].  
+   For example, if b is [0, +inf[ and i is [-1, 2], then we can return
+    [outward<round(sqrt 2), outward>round(sqrt 2)],
+
+   while if b is ]-inf, 0] then we can return
+    [-outward>round(sqrt 2), -outward<round(sqrt 2)].
 
    But, if b is ]-inf, +inf[, then we will have to return an interval
    containing both the positive and negative sqrts of 2, i.e.,
@@ -938,16 +937,16 @@ val NSD_INTVL = mk_intvl(RIGHT_CLOSED,
 fun sqrt(i : intvl, b : intvl) =
     let val i' = intsct(i, PSD_INTVL) in
 	if isEmpty(i') then EMPTY_INTVL else
-	let val prevRM = getRoundingMode()
+	let val prevRM = IEEEReal.getRoundingMode()
 	in
 	    case i' of
-		(_, Num l, Num r, _) => 
+		(_, Num l, Num r, _) =>
 		let val sqrt_l = (set_rm(LO);
 				  Math.sqrt(l))
 		    val sqrt_r = (set_rm(HI);
 				  Math.sqrt(r))
 		in
-		    (setRoundingMode(prevRM);
+		    (IEEEReal.setRoundingMode(prevRM);
 		     case m_classify(b) of
 			 P => mk_closed_intvl(sqrt_l, sqrt_r)
 		       | N => mk_closed_intvl(~(sqrt_r), ~(sqrt_l))
@@ -957,11 +956,11 @@ fun sqrt(i : intvl, b : intvl) =
 		let val sqrt_l = (set_rm(LO);
 				  Math.sqrt(l))
 		in
-		    (setRoundingMode(prevRM);
+		    (IEEEReal.setRoundingMode(prevRM);
 		     case m_classify(b) of
-			 P => mk_intvl(lbt, 
-				       Num sqrt_l, 
-				       Infty POS_INFTY, 
+			 P => mk_intvl(lbt,
+				       Num sqrt_l,
+				       Infty POS_INFTY,
 				       LEFT_CLOSED)
 		       | N => mk_intvl(RIGHT_CLOSED,
 				       Infty NEG_INFTY,
@@ -974,14 +973,14 @@ fun sqrt(i : intvl, b : intvl) =
 	      | _ => REAL_LINE_INTVL
 	end
     end;
-		    
+
 (* Generic Prod narrowing functional.
-   
+
    Example: v1 * v2 >= v3, then, if v1 and v2 are PSD, we have
 
    v1 >= v3/v2,
    v2 >= v3/v1
-   v3 <= v1*v2. 
+   v3 <= v1*v2.
 
    with >=, <= corresponding to narrow_fun0, narrow_fun1.
 
@@ -989,16 +988,16 @@ fun sqrt(i : intvl, b : intvl) =
 
    v1 <= v2/v2,
    v2 >= v3/v1
-   v3 <= v1*v2   
+   v3 <= v1*v2
 
   * We add a simple optimisation for when the constraint
-    is of the form Prod(v1, v1 , _ , _).  In this case, we 
-    can intersect mult(IC(v1), IC(v1)) with [0, +inf[. 
+    is of the form Prod(v1, v1 , _ , _).  In this case, we
+    can intersect mult(IC(v1), IC(v1)) with [0, +inf[.
 
   If we have v1 * v2 = v3 and v1 = v2, then we can also compute (to
    intersect with I(v1) the interval sqrt of v3.  We do this.  We also
    optimise it to be an interval containing only a single sqrt if the
-   current sign assumptions warrant this. 
+   current sign assumptions warrant this.
 
   We also include now the following rules (11-July-2011):
 
@@ -1019,7 +1018,7 @@ fun sqrt(i : intvl, b : intvl) =
 
 fun narrow_prod_generic (ic, pc, narrow_fun0 : nf, narrow_fun1 : nf) =
     case pc of
-	Prod (v1, v2, _, v3) => 
+	Prod (v1, v2, _, v3) =>
 	let val old_i_v1 = get_i_from_ic(ic, v1)
 	    val old_i_v2 = get_i_from_ic(ic, v2)
 	    val old_i_v3 = get_i_from_ic(ic, v3)
@@ -1028,7 +1027,7 @@ fun narrow_prod_generic (ic, pc, narrow_fun0 : nf, narrow_fun1 : nf) =
 	    val progress2 = ref false
 	    val progress3 = ref false
 	    val progress4 = ref false
-	in 
+	in
 	    (case (m_classify(old_i_v1), m_classify(old_i_v2)) of
 		 (P, P) => (progress0 := narrow_fun0(ic, v1, u_div(old_i_v3, old_i_v2));
 			    progress1 := narrow_fun0(ic, v2, u_div(old_i_v3, old_i_v1)))
@@ -1041,14 +1040,14 @@ fun narrow_prod_generic (ic, pc, narrow_fun0 : nf, narrow_fun1 : nf) =
 	       | _ => ();
 	     (* Now, narrow v3 (we've only narrowed v1, v2 above). *)
 	     case (v1 = v2) of
-		 true => 
+		 true =>
 		 (progress2 := narrow_fun1(ic, v3, intsct(mult(old_i_v1, old_i_v1),
-							  mk_intvl(LEFT_CLOSED, 
+							  mk_intvl(LEFT_CLOSED,
 								   ep_zero,
 								   Infty POS_INFTY,
 								   LEFT_CLOSED)));
 		  case pc of Prod (_, _, EQ, _) =>
-			     let val new_i_v3 = get_i_from_ic(ic, v3) 
+			     let val new_i_v3 = get_i_from_ic(ic, v3)
 				 val new_i_v1 = get_i_from_ic(ic, v1) in
 				 case new_i_v3 of
 				     (_, Num _, _, _) =>
@@ -1079,7 +1078,7 @@ fun narrow_prod_generic (ic, pc, narrow_fun0 : nf, narrow_fun1 : nf) =
 fun narrow_prod (ic, pc) =
     case pc of
 	Prod (_, _, r, _) =>
-	let val (narrow_fun0, narrow_fun1) = sel_nf(r) 
+	let val (narrow_fun0, narrow_fun1) = sel_nf(r)
 	in narrow_prod_generic(ic, pc, narrow_fun0, narrow_fun1)
 	end
       | _ => false;
@@ -1093,14 +1092,14 @@ exception BAD_FP_ROUNDING_MODE of string;
 fun min_lst([], c : real) = c
   | min_lst(r :: rs, c) =
     if (r < c) then min_lst(rs, r) else
-    min_lst(rs, c);  
+    min_lst(rs, c);
 
 fun min (r :: rs) = min_lst (rs, r);
 
 fun max_lst([], c : real) = c
   | max_lst(r :: rs, c) =
     if (r > c) then max_lst(rs, r) else
-    max_lst(rs, c);  
+    max_lst(rs, c);
 
 fun max (r :: rs) = max_lst (rs, r);
 
@@ -1108,51 +1107,55 @@ fun max (r :: rs) = max_lst (rs, r);
    exact rational is negative iff its denominator is negative. *)
 
 fun rat_to_fp_lo (q) =
-    case Rat.quotient_of_rat(q) of
-	(num, den) =>
-	if (num = 0) then 0.0 else
-	if (num > 0) then
-	    let val num_lo = (set_rm(LO); real(num))
-		val den_hi = (set_rm(HI); real(den))
-	    in 
+  let val (num, den) = Rat.quotient_of_rat(q)
+  in
+    case IntInf.compare(num,0) of
+	EQUAL => 0.0
+      | GREATER =>
+	    let val num_lo = (set_rm(LO); Real.fromLargeInt(num))
+		val den_hi = (set_rm(HI); Real.fromLargeInt(den))
+	    in
 		(set_rm(LO); (num_lo / den_hi))
 	    end
-	else (* num < 0 *)
-	  let val num_hi = (set_rm(HI); real(~num))
-	      val den_lo = (set_rm(LO); real(den))
-	  in 
+      | LESS =>
+	  let val num_hi = (set_rm(HI); Real.fromLargeInt(~num))
+	      val den_lo = (set_rm(LO); Real.fromLargeInt(den))
+	  in
 	      (set_rm(HI);
 	       let val quot = (num_hi / den_lo) in
 		   (set_rm(LO); ~quot)
 	       end)
-	  end;
-    
+	  end
+  end;
+
 fun rat_to_fp_hi (q) =
-    case Rat.quotient_of_rat(q) of
-	(num, den) =>
-	if (num = 0) then 0.0 else
-	if (num > 0) then
-	    let val num_hi = (set_rm(HI); real(num))
-		val den_lo = (set_rm(LO); real(den))
-	    in 
+  let val (num, den) = Rat.quotient_of_rat(q)
+  in
+    case IntInf.compare(num,0) of
+	EQUAL => 0.0
+      | GREATER =>
+	    let val num_hi = (set_rm(HI); Real.fromLargeInt(num))
+		val den_lo = (set_rm(LO); Real.fromLargeInt(den))
+	    in
 		(set_rm(HI); (num_hi / den_lo))
 	    end
-	else (* num < 0 *)
-	  let val num_lo = (set_rm(LO); real(~num))
-	      val den_hi = (set_rm(HI); real(den))
-	  in 
+      | LESS =>
+	  let val num_lo = (set_rm(LO); Real.fromLargeInt(~num))
+	      val den_hi = (set_rm(HI); Real.fromLargeInt(den))
+	  in
 	      (set_rm(LO);
 	       let val quot = (num_lo / den_hi) in
 		   (set_rm(HI); ~quot)
 	       end)
-	  end;
+	  end
+  end;
 
 
 (* local open FPBound in *)
 
 fun mk_intvl_for_rat_const (q : Rat.rat) =
-    (let val prevRM = getRoundingMode()
-     in 
+    (let val prevRM = IEEEReal.getRoundingMode()
+     in
 	 let val (q_lo, q_hi) = (rat_to_fp_lo q,
 				 rat_to_fp_hi q)
 	 in
@@ -1163,11 +1166,11 @@ fun mk_intvl_for_rat_const (q : Rat.rat) =
 			 (* Still, we may have q = Q(q_lo) or q = Q(q_hi),
 			    so we use a closed interval for now to be safe. *)
 			 mk_closed_intvl(q_lo, q_hi)
-		     else if (q_lo > q_hi) then 
-			 raise BAD_FP_ROUNDING_MODE 
+		     else if (q_lo > q_hi) then
+			 raise BAD_FP_ROUNDING_MODE
 				   ("Bit-large rational: " ^ Rat.toString(q))
 		     else raise BAD_FP_ROUNDING_MODE "Incomparable?"
-	     in (setRoundingMode(prevRM);
+	     in (IEEEReal.setRoundingMode(prevRM);
 		 result)
 	     end
 	 end
@@ -1178,7 +1181,7 @@ fun mk_intvl_for_rat_const (q : Rat.rat) =
    Example: v1 >= v2.
    Then, we narrow via:
      v1 >= v2,
-     v2 <= v1. 
+     v2 <= v1.
 
    In this case, narrow_fun0 corresponds to >= and narrow_fun1 to <=. *)
 
@@ -1190,7 +1193,7 @@ fun narrow_bin_generic (ic, pc, narrow_fun0 : nf, narrow_fun1 : nf) =
 	in let val progress0 = narrow_fun0(ic, v1, old_i_v2)
 	       val progress1 = narrow_fun1(ic, v2, old_i_v1)
 	   in progress0 orelse progress1
-	   end 
+	   end
 	end
       | BinConst(v1, _, q) =>
 	let val old_i_v1 = get_i_from_ic(ic, v1)
@@ -1200,7 +1203,7 @@ fun narrow_bin_generic (ic, pc, narrow_fun0 : nf, narrow_fun1 : nf) =
 
 (* Narrow IC given a Bin primitive constraint *)
 
-fun narrow_bin (ic, pc) = 
+fun narrow_bin (ic, pc) =
     case pc of
 	Bin (_, r, _) =>
 	let val (narrow_fun0, narrow_fun1) = sel_nf(r)
@@ -1214,21 +1217,21 @@ fun narrow_bin (ic, pc) =
 
 (* Auxiliary function for icp_pcl below *)
 
-fun icp_pcl_prog(ic, pcl, as_only, progress_made) = 
+fun icp_pcl_prog(ic, pcl, as_only, progress_made) =
     case pcl of [] => progress_made
-	      | (pc::pcs) => 
-		let val progress = 
-			(case pc of 
+	      | (pc::pcs) =>
+		let val progress =
+			(case pc of
 			     Sum _ => narrow_sum(ic, pc)
 			   | Diff _ => narrow_diff(ic, pc)
 			   | Prod _ => if not as_only then narrow_prod(ic, pc) else false
 			   | Bin _ => narrow_bin(ic, pc)
 			   | BinConst _ => narrow_bin(ic, pc))
 			handle EMPTY_INTVL_IN_IC =>
-			       (if !traceb then trace(2, "-- IC narrowed via " ^ pc_to_string(pc) ^ ".") 
+			       (if !traceb then trace(2, "-- IC narrowed via " ^ pc_to_string(pc) ^ ".")
 				else ();
 				raise EMPTY_INTVL_IN_IC)
-		in (if progress then 
+		in (if progress then
 			(if !traceb then trace(2, "-- IC narrowed via " ^ pc_to_string(pc) ^ ".")
 			 else ();
 			 ())
@@ -1237,17 +1240,17 @@ fun icp_pcl_prog(ic, pcl, as_only, progress_made) =
 		end;
 
 (* Perform interval constraint propagation upon an IC w.r.t.
-   a list of primitive constraints. 
+   a list of primitive constraints.
 
    This is a ``single pass'' which returns true iff the pass
    narrowed an interval in IC.  We will later iterate icp_pcl
-   until a fixed point is reach, i.e., until the return value 
-   of icp_pcl is false. 
+   until a fixed point is reach, i.e., until the return value
+   of icp_pcl is false.
 
    The parameter as_only is used to determine if we should
    only contract on addition and substraction constraints. *)
 
-fun icp_pcl(ic, pcl : prim_con list, as_only) = 
+fun icp_pcl(ic, pcl : prim_con list, as_only) =
     icp_pcl_prog(ic, pcl, as_only, false);
 
 (* Auxiliary function for fixed_pt_icp_pcl below *)
@@ -1256,18 +1259,18 @@ fun fixed_pt_icp_pcl_prog(ic, pcl, clim, aslim, count, progress_made) =
     let val as_only = (count >= aslim)
 	val progress = icp_pcl(ic, pcl, as_only)
     in
-	if (progress andalso (count <= clim)) then 
+	if (progress andalso (count <= clim)) then
 	    (if !traceb then print_ic(ic) else ();
 	     fixed_pt_icp_pcl_prog(ic, pcl, clim, aslim, count+1, true))
 	else progress_made
     end;
 
 (* Given an IC and PCL, keep narrowing IC w.r.t. PCL until a
-   fixed point is reached, or a contraction limit is reached. 
+   fixed point is reached, or a contraction limit is reached.
 
    We return true iff any pass made progress. *)
 
-fun fixed_pt_icp_pcl(ic, pcl, clim, aslim) = 
+fun fixed_pt_icp_pcl(ic, pcl, clim, aslim) =
     fixed_pt_icp_pcl_prog(ic, pcl, clim, aslim, 0, false);
 
 (* Given an IC and a list of variable IDs SVS, return the member
@@ -1281,20 +1284,20 @@ fun sel_widest' (ic : intvl_ctxt, [], (c, d)) = c
     let val diff = case Polyhash.peek ic s of
 		       SOME (btl, l, r, btr) => ep_sub(r, l, HI)
 		     | NONE => Infty POS_INFTY
-    in 
+    in
 	if (ep_gt(diff, d)) then sel_widest'(ic, rst, (s, diff))
 	else sel_widest'(ic, rst, (c, d))
     end;
 
 fun sel_widest (ic, []) = NONE
-  | sel_widest (ic, s :: rst) = 
+  | sel_widest (ic, s :: rst) =
     case Polyhash.peek ic s of
-	SOME (btl, l, r, btr) => 
+	SOME (btl, l, r, btr) =>
 	SOME (sel_widest' (ic, rst, (s, (ep_sub(r, l, HI)))))
       | NONE => SOME (sel_widest' (ic, rst, (s, Infty POS_INFTY)));
 
 (* Given an IC and a list of variable IDs SVS, return the member
-   of SVS whose width is the smallest (non-zero).  If there is a tie, 
+   of SVS whose width is the smallest (non-zero).  If there is a tie,
    we just pick one based upon the order in SVS. *)
 
 fun sel_smallest' (ic : intvl_ctxt, [], (c, d)) = c
@@ -1302,22 +1305,22 @@ fun sel_smallest' (ic : intvl_ctxt, [], (c, d)) = c
     let val diff = case Polyhash.peek ic s of
 		       SOME (btl, l, r, btr) => ep_sub(r, l, HI)
 		     | NONE => Infty POS_INFTY
-    in 
-	if (not(ep_eq(diff, ep_zero)) andalso 
-	    (ep_lt(diff, d) orelse (ep_eq(d, ep_zero)))) 
+    in
+	if (not(ep_eq(diff, ep_zero)) andalso
+	    (ep_lt(diff, d) orelse (ep_eq(d, ep_zero))))
 	then sel_smallest'(ic, rst, (s, diff))
 	else sel_smallest'(ic, rst, (c, d))
     end;
 
 fun sel_smallest (ic, []) = NONE
-  | sel_smallest (ic, s :: rst) = 
+  | sel_smallest (ic, s :: rst) =
     case Polyhash.peek ic s of
-	SOME (btl, l, r, btr) => 
+	SOME (btl, l, r, btr) =>
 	SOME (sel_smallest' (ic, rst, (s, (ep_sub(r, l, HI)))))
       | NONE => SOME (sel_smallest' (ic, rst, (s, Infty POS_INFTY)));
 
 (* Given an IC and a var_id for splitting, return two new ICs obtained
-    by splitting IC at IC(var_id)'s midpoint. 
+    by splitting IC at IC(var_id)'s midpoint.
 
    Note that it may happen that in the process of setting up the new
     interval contexts arising through splitting, these new ICs may be
@@ -1345,12 +1348,12 @@ fun split_ic (ic, split_vid) =
 	val ic_2_empty = ref false
     in let val split_pt =
 	       case split_intvl of
-		   (btl, Num l, Num r, btr) => 
+		   (btl, Num l, Num r, btr) =>
 		   if (r>l) then ((l + r) / 2.0) else raise ONE_PT_NO_SPLIT
 		 | (btl, Infty NEG_INFTY, Num r, btr) => r - 1.0
 		 | (btl, Num l, Infty POS_INFTY, btr) => l + 1.0
 		 | (btl, Infty NEG_INFTY, Infty POS_INFTY, btr) => 0.0
-	     in (if !traceb then trace(1, " *** Splitting point(var_id=" ^ Int.toString(split_vid) ^ "): " 
+	     in (if !traceb then trace(1, " *** Splitting point(var_id=" ^ Int.toString(split_vid) ^ "): "
 					  ^ real_to_string(split_pt) ^ "  .\n")
 		 else ();
 		 update_ic(ic_1, split_vid, mk_intvl(RIGHT_CLOSED,
@@ -1376,11 +1379,11 @@ fun rotate [] = []
   | rotate (h :: t) = t @ [h];
 
 (* Given an IC and PCL, a limit and a list of variable ids for branch
-    and prune splitting, perform branch and prune ICP search. 
+    and prune splitting, perform branch and prune ICP search.
 
     CLimit: contract limit,
     SLimit: interval splitting limit,
-    ASLimit: restriction to addition and subtraction narrowing limit. 
+    ASLimit: restriction to addition and subtraction narrowing limit.
 
    We only do binary splits at the moment. It'd be interesting
     to non-binary splits in the future! *)
@@ -1396,9 +1399,9 @@ fun branch_and_prune(ic, pcl, svs, clim, slim, aslim) =
 	let val split_vid = case sel_smallest(ic, svs) of
 				SOME vid => vid
 			      | _ => raise BAD_VAR_SPLIT_LIST "in branch_and_prune"
-	    val _ = if !traceb then trace(1, "\n *** Splitting on v" ^ Int.toString(split_vid) 
-					     ^ " -- cur_slim = " ^ Int.toString(slim) ^ ".\n") 
-		    else (); 
+	    val _ = if !traceb then trace(1, "\n *** Splitting on v" ^ Int.toString(split_vid)
+					     ^ " -- cur_slim = " ^ Int.toString(slim) ^ ".\n")
+		    else ();
 	    val svs' = rotate svs
 	    val split_result = split_ic(ic, split_vid)
 		handle ONE_PT_NO_SPLIT => S_ONE ic
@@ -1427,13 +1430,13 @@ exception TM_NOT_FOUND_IN_TC;
 
 (* Make a tmv_ctxt hash table *)
 
-fun mk_tmv_ctxt n = Polyhash.mkTable(Word.toInt o (fn x => Term.hashw(x, 0w0)), 
+fun mk_tmv_ctxt n = Polyhash.mkTable(Word.toInt o (fn x => Term.hashw(x, 0w0)),
 				     (Useful.uncurry Term.equal))
 				    (n, TM_NOT_FOUND_IN_TC) : tmv_ctxt;
 
 (* Given an RCF term tm, associate tm with a var_id in tmv_ht, deriving
    additional primitive constraints between introduced new variables if
-   necessary.  
+   necessary.
 
    If tm is already in tmv_ht, we return its associated var_id and an
    empty list of additional primitive constraints.  If tm is not in
@@ -1444,8 +1447,8 @@ fun mk_tmv_ctxt n = Polyhash.mkTable(Word.toInt o (fn x => Term.hashw(x, 0w0)),
 exception BAD_TERM of string;
 
 fun tm_var_id_and_pcs(tc : tmv_ctxt, tm : Term.term) : var_id * prim_con list =
-    case (Polyhash.peek tc tm) of 
-	NONE => 
+    case (Polyhash.peek tc tm) of
+	NONE =>
 	(case tm of
 	     (* Note that our ``variables'' for ICP are Skolem constants *)
 	     (Term.Fn (f, [])) => let val new_var_id = Polyhash.numItems tc
@@ -1488,8 +1491,8 @@ fun tm_var_id_and_pcs(tc : tmv_ctxt, tm : Term.term) : var_id * prim_con list =
 					       new_var_id)]]))
 			| _ => raise BAD_TERM (Term.toString tm))
 		  end)
-	   | (Term.Fn ("-", [p])) => 
-	     let val (z_vid, z_pc) = 
+	   | (Term.Fn ("-", [p])) =>
+	     let val (z_vid, z_pc) =
 		     tm_var_id_and_pcs(tc, Term.Rat (Rat.rat_of_int 0))
 		 val (p_vid, p_pc) =
 		     tm_var_id_and_pcs(tc, p)
@@ -1497,7 +1500,7 @@ fun tm_var_id_and_pcs(tc : tmv_ctxt, tm : Term.term) : var_id * prim_con list =
 		 (Polyhash.insert tc (tm, new_var_id);
 		  (new_var_id,
 		   List.concat
-		   [z_pc, p_pc, 
+		   [z_pc, p_pc,
 		    [Diff(z_vid, p_vid, EQ, new_var_id)]]))
 	     end
 	   | _ => raise BAD_TERM (Term.toString tm))
@@ -1507,12 +1510,12 @@ fun tm_var_id_and_pcs(tc : tmv_ctxt, tm : Term.term) : var_id * prim_con list =
    We also update the given tmv_ctxt, tc, in place.  This is so that
    it can be re-used later, when we are processing a list of atoms. *)
 
-fun atom_to_pcl(tc : tmv_ctxt, a : Atom.atom) = 
-    case a of 
+fun atom_to_pcl(tc : tmv_ctxt, a : Atom.atom) =
+    case a of
 	(r, [p1, p2]) =>
 	(case (tm_var_id_and_pcs(tc, p1), (tm_var_id_and_pcs(tc, p2))) of
 	     ((p1_var_id, p1_new_pcs), (p2_var_id, p2_new_pcs))
-	     => let val new_a_pc = 
+	     => let val new_a_pc =
 			(case r of
 			     "=" => Bin (p1_var_id, EQ, p2_var_id)
 			   | ">=" => Bin (p1_var_id, GEQ, p2_var_id)
@@ -1521,7 +1524,7 @@ fun atom_to_pcl(tc : tmv_ctxt, a : Atom.atom) =
 			   | "<" => Bin (p1_var_id, LT, p2_var_id))
 		in List.concat [p1_new_pcs, p2_new_pcs, [new_a_pc]]
 		end);
-   
+
 (* Convert TC to a list *)
 
 fun tc_lst (tc : tmv_ctxt) = Polyhash.listItems(tc);
@@ -1545,9 +1548,9 @@ fun tc_rcf_svid_pairs (tc : tmv_ctxt) = tc_rcf_svid_pairs'(tc_lst tc);
 
 (* Print the contents of a TC *)
 
-fun print_tc (tc : tmv_ctxt) = 
+fun print_tc (tc : tmv_ctxt) =
     (trace(1,"Term hashing:");
-     app (fn (t, v) => 
+     app (fn (t, v) =>
 	     (trace(1, "\n " ^ Term.toString(t) ^ " |-> v" ^ Int.toString(v) ^ ".")))
 	 (tc_lst(tc));
      trace(1,"\n");
@@ -1571,13 +1574,13 @@ datatype icp_r = ICP_NO_PROGRESS | ICP_PROGRESS | ICP_EMPTY;
 (*
 (* Given a list of primitive constraints, run ICP upon them *)
 
-fun icp_on_pcl(pcl, limit) = 
+fun icp_on_pcl(pcl, limit) =
     let val ic = mk_intvl_ctxt 7000 in
-	(if fixed_pt_icp_pcl(ic, pcl, limit) 
+	(if fixed_pt_icp_pcl(ic, pcl, limit)
 	 then ICP_PROGRESS else ICP_NO_PROGRESS)
-	handle EMPTY_INTVL_IN_IC => 
-	       (if !traceb then 
-		    trace(1, "\n .:. Empty interval found. \n\n ICP result:\n") 
+	handle EMPTY_INTVL_IN_IC =>
+	       (if !traceb then
+		    trace(1, "\n .:. Empty interval found. \n\n ICP result:\n")
 		else ();
 		print_ic(ic);
 		ICP_EMPTY)
@@ -1585,7 +1588,7 @@ fun icp_on_pcl(pcl, limit) =
 
 (* Given a list of atoms, run ICP upon them *)
 
-fun icp_on_al(al, limit) = 
+fun icp_on_al(al, limit) =
     let val pcl = al_to_pcl(al) in
 	(if !traceb then trace(1, "\nAtoms:") else ();
 	 app (fn x => trace(1, " " ^ Atom.toString(x))) al;
@@ -1604,15 +1607,15 @@ fun bap_on_al(al, clim, slim, aslim) =
     let val ic = mk_intvl_ctxt 7000
 	val tc = mk_tmv_ctxt(List.length(al) * 100)
 	val pcl = List.concat (map (fn a => atom_to_pcl(tc, a)) al)
-    in (if !traceb then print_tc(tc) else ();  
+    in (if !traceb then print_tc(tc) else ();
 	let val result = branch_and_prune(ic, pcl, tc_rcf_vids(tc), clim, slim, aslim)
-	in if List.null(result) then 
-	       BAP_EMPTY else 
+	in if List.null(result) then
+	       BAP_EMPTY else
 	   BAP_RESULT result end)
     end;
 
 (* Given an RCF atom and a mapping of Skolem constants to rationals,
-   evaluate the truth of the atom under the substitution mapping. 
+   evaluate the truth of the atom under the substitution mapping.
    Note that we can use floating point numbers here, as a judgment
    of SAT will only cause MetiTarski to skip some inferences, and
    even if rounding caused an incorrect SAT judgment, no unsoundness
@@ -1624,8 +1627,8 @@ fun get_vr v vrs =
     case List.find (fn (v', _) => v' = v) vrs of
 	SOME (_, q) => q
       | NONE => raise Useful.Error ("var " ^ v ^ " not bound to rational; Binding list = "
-				    ^ (String.concatWith 
-					   "\n" 
+				    ^ (String.concatWith
+					   "\n"
 					   (map (fn (v, q) => (v ^ " => " ^ (Rat.toString q))) vrs)));
 
 fun eval_term (tm : Term.term) (vrs : vr_map) =
@@ -1642,8 +1645,8 @@ fun eval_term (tm : Term.term) (vrs : vr_map) =
        | _ => raise Useful.Error "Unsupported term evaluation.";
 
 fun eval_atom (a : Atom.atom) (vrs : vr_map) =
-    case a of	
-	(reln, [tm1, tm2]) => 
+    case a of
+	(reln, [tm1, tm2]) =>
 	let val e_tm1 = eval_term tm1 vrs
 	    val e_tm2 = eval_term tm2 vrs
 	in (case reln of
@@ -1683,19 +1686,19 @@ fun pts_in_intvl (i as (bl, l, r, br) : intvl) =
 			     | _ => false
 	val pts =
 	    case (bl, l, r, br) of
-		(RIGHT_CLOSED, Infty NEG_INFTY, Infty POS_INFTY, LEFT_CLOSED) 
+		(RIGHT_CLOSED, Infty NEG_INFTY, Infty POS_INFTY, LEFT_CLOSED)
 		=> map Rat.rat_of_int [0, 1, ~1, 10, ~10, 100, ~100]
 	      | (LEFT_CLOSED, Num l, Num r, RIGHT_CLOSED)
 		=> if Real.==(l, r) then [rat_of_float l]
-		   else [rat_of_float l, rat_of_float ((l + r)  / 2.0), 
+		   else [rat_of_float l, rat_of_float ((l + r)  / 2.0),
 			 rat_of_float r]
 	      | (_, Infty NEG_INFTY, Num r, RIGHT_CLOSED)
-		=> [rat_of_float (r - 10.0), rat_of_float (r - 1.0), 
+		=> [rat_of_float (r - 10.0), rat_of_float (r - 1.0),
 		    rat_of_float (r - 0.5), rat_of_float r]
 	      | (_, Infty NEG_INFTY, Num r, LEFT_CLOSED)
 		=> [rat_of_float (r - 10.0), rat_of_float (r - 1.0),
 		    rat_of_float (r - 0.5)]
-	      | (LEFT_CLOSED, Num l, Infty POS_INFTY, _) 
+	      | (LEFT_CLOSED, Num l, Infty POS_INFTY, _)
 		=> [rat_of_float l, rat_of_float (l + 0.5),
 		    rat_of_float (l + 10.0)]
 	      | (LEFT_CLOSED, Num l, Num r, LEFT_CLOSED)
@@ -1705,8 +1708,8 @@ fun pts_in_intvl (i as (bl, l, r, br) : intvl) =
 	      | (RIGHT_CLOSED, Num l, Num r, LEFT_CLOSED)
 		=> [rat_of_float ((l + r) / 2.0)]
 	      | _ => [Rat.zero, Rat.neg Rat.one, Rat.one]
-    in if prepend_zero andalso not(List.exists (fn x => Rat.eq(x, Rat.zero)) pts) 
-       then Rat.zero :: pts else pts 
+    in if prepend_zero andalso not(List.exists (fn x => Rat.eq(x, Rat.zero)) pts)
+       then Rat.zero :: pts else pts
     end
 end;
 
@@ -1734,7 +1737,7 @@ datatype icp_sat_j = J_Unsat | J_Sat of vr_map | J_Unknown;
 exception Q_Judgment of icp_sat_j;
 
 fun rcf_check_sat l bindings al =
-    case l of 
+    case l of
 	[] => if List.all (fn a => eval_atom a bindings) al
 	      then raise Q_Judgment (J_Sat bindings) else J_Unknown
       | ((str, pts) :: ls) =>
@@ -1758,11 +1761,11 @@ fun icp_sat al =
 	 (* print ("Atoms: \n"); *)
 	 (* List.app (fn x => print ("  " ^ (Atom.toString x) ^ "\n")) al; *)
 
-	 if !al_proved_unsat then 
+	 if !al_proved_unsat then
 	     ((* print "ICP_Sat refuted AL, so no witness search\n"; *)
 	      (* print "------------------------------------------------\n"; *)
 	      J_Unsat)
-	 else 
+	 else
 	     ((* print(":: Looking for SAT witness in contracted intervals ::\n"); *)
 	      let val str_pts_pairs = rcf_var_sample_pts ic tc
 	      in
@@ -1794,9 +1797,9 @@ fun var_intervals_from_al al =
 	val _ = fixed_pt_icp_pcl(ic, pcl, 5, 0)
 	    handle EMPTY_INTVL_IN_IC => (al_proved_unsat := true; false)
 	val result = ref J_Unknown
-    in if !al_proved_unsat then 
+    in if !al_proved_unsat then
 	   NONE
-       else 
+       else
            let val rcf_svid_pairs = tc_rcf_svid_pairs tc
 	       fun make_str_i_pair (str, vid) = (str, get_i_from_ic (ic, vid))
 	       val str_i_pairs = map make_str_i_pair rcf_svid_pairs
@@ -1814,9 +1817,9 @@ fun smt_rag_sat al =
 	val al_proved_unsat = ref false
 	val _ = fixed_pt_icp_pcl(ic, pcl, 5, 0)
 	    handle EMPTY_INTVL_IN_IC => (al_proved_unsat := true; false)
-    in if !al_proved_unsat then 
+    in if !al_proved_unsat then
 	   J_Unsat
-       else 
+       else
 	   let val rcf_svid_pairs = tc_rcf_svid_pairs tc
 	       fun make_str_i_pair (str, vid) = (str, get_i_from_ic (ic, vid))
 	       val str_i_pairs = map make_str_i_pair rcf_svid_pairs
@@ -1824,9 +1827,9 @@ fun smt_rag_sat al =
 	       fun make_fm_from_i_pair vstr i =
 		   let val atom_1 = ref NONE
 		       val atom_2 = ref NONE
-		   in 
+		   in
 		       case i of
-			   (bl, l, r, br) => 
+			   (bl, l, r, br) =>
 			   (case (bl, l) of
 				(LEFT_CLOSED, Num q)
 				=> atom_1 := SOME (">=", [Term.Fn (vstr, []), Term.Rat (rat_of_float q)])
@@ -1863,14 +1866,14 @@ fun smt_rag_sat al =
 	       val al_as_fml = map (fn a => Formula.Atom a) al
 	       val final_fm = if (!bounding_fm) = Formula.True then Formula.listMkConj al_as_fml
 			      else Formula.listMkConj ((!bounding_fm) :: al_as_fml)
-	   in 
+	   in
 	       case SMT.z3_no_conflicts_judgment vars final_fm of
 		   Common.Sat _ => ((* print "Z3_RAG_SAT proved SAT!"; *) J_Sat [])
 		 | Common.Unsat => ((* print "Z3_RAG_SAT proved UNSAT!"; *) J_Unsat)
-		 | _ => J_Unknown 
+		 | _ => J_Unknown
 	   end
     end;
-	     
+
 (* Convert input formula to DNF *)
 
 local open Formula in
@@ -1914,7 +1917,7 @@ fun elim_negs fm =
 	And(p, q) => And(elim_negs p, elim_negs q)
       | Or(p, q) => Or(elim_negs p, elim_negs q)
       | Not(Atom ("=", args)) => Or(Atom(">", args), Atom("<", args))
-      | Not(Atom (">=", args)) => Atom("<", args)		  
+      | Not(Atom (">=", args)) => Atom("<", args)
       | Not(Atom (">", args)) => Atom("<=", args)
       | Not(Atom ("<", args)) => Atom(">=", args)
       | Not(Atom ("<=", args)) => Atom(">", args)
@@ -1927,7 +1930,7 @@ fun itlist f l b =
 
 fun allpairs f l1 l2 =
     itlist (fn x => (Useful.curry (op @)) (map (f x) l2)) l1 [];
-    
+
 fun distrib s1 s2 = Useful.setify(allpairs Useful.union s1 s2);
 
 fun purednf fm =
@@ -1945,15 +1948,15 @@ fun psubset s1 s2 =
     Useful.subset s1 s2 andalso
     List.exists (fn x => not(Useful.mem x s1)) s2;
 
-fun dnf fm = 
+fun dnf fm =
     let val enf = elim_negs (psimplify (nnf fm))
 	val dnf' = purednf enf
 	(* val _ = print ("length of purednf: " ^ (Int.toString (length dnf')) ^ ".\n") *)
 	val l = List.length dnf'
     	val dnf'' = if (l = 1 orelse l >= 4096) then
-			dnf' 
-		    else List.filter 
-			(fn d => 
+			dnf'
+		    else List.filter
+			(fn d =>
 			    not(List.exists (fn d' => psubset d' d) dnf'))
 			dnf'
 	(* val _ = print ("!!!finished filtering.\n\n") *)
@@ -1971,22 +1974,22 @@ end;
    existential.  We return it as a list of lists of atoms, which
    corresponds to a DNF normalisation of the input formula. *)
 
-datatype fml_icp_fr = ICP_FRIENDLY of ((Atom.atom list) list) 
+datatype fml_icp_fr = ICP_FRIENDLY of ((Atom.atom list) list)
 		    | ICP_UNFRIENDLY;
 
 (* Is the quantifier-free matrix of a formula ICP friendly? *)
 
 local open Formula
 in
-fun icp_atom_lst l : Atom.atom list = 
+fun icp_atom_lst l : Atom.atom list =
     case l of
 	[] => []
-      | (h::t) => 
+      | (h::t) =>
 	 case h of
 	     Atom(r, a) => (r, a) :: icp_atom_lst t
 	   | True => icp_atom_lst t
 	   | False => [("=", [Term.Rat (Rat.rat_of_int 0), Term.Rat (Rat.rat_of_int 1)])]
-	   | _ => raise Useful.Error ("ICP formula not an Atom list: " 
+	   | _ => raise Useful.Error ("ICP formula not an Atom list: "
 				      ^ Formula.toString(h) ^ ".\n");
 
 (* Is the quantifier prefix of a formula ICP friendly?  This is true
@@ -2005,9 +2008,9 @@ end;
    the form ICP_FRIENDLY atom-lst.  If the formula isn't ICP friendly,
    then we return ICP_UNFRIENDLY. *)
 
-fun icp_friendly (f) = 
+fun icp_friendly (f) =
     case qfm f of
-	SOME q => 
+	SOME q =>
 	let val ex = ref false
 	    val qfm_dnf = dnf q
 		handle DNF_TOO_LARGE => (ex := true; [])
@@ -2020,8 +2023,8 @@ fun icp_friendly (f) =
 
 fun bap_on_cases (dnf_al, clim, slim, aslim) =
     case dnf_al of
-	[] => BAP_EMPTY 
-      | (al::als) => 
+	[] => BAP_EMPTY
+      | (al::als) =>
 	case bap_on_al (al, clim, slim, aslim) of
 	    BAP_EMPTY => bap_on_cases (als, clim, slim, aslim)
 	  | _ => BAP_RESULT [];
@@ -2040,7 +2043,7 @@ fun j_co x y =
 (* Convert a SAT witness to a string. *)
 
 fun witness_to_string w =
-    "[" ^ 
+    "[" ^
     (String.concatWith "," (map (fn (s, q) => s ^ "=" ^ (Rat.toString q)) w))
      ^ "]";
 
@@ -2052,8 +2055,8 @@ fun icp_sat_on_cases dnf_al =
 	[] => J_Unsat
       | (al::als) =>
 	let val r = icp_sat al
-	in 
-	    case r of J_Sat b => 
+	in
+	    case r of J_Sat b =>
 		      ((* print "sat! : ";
 			print ((witness_to_string b) ^ "\n"); *)
 		       J_Sat b)
@@ -2068,22 +2071,22 @@ fun smt_rag_sat_on_cases dnf_al =
 	[] => J_Unsat
       | (al::als) =>
 	let val r = smt_rag_sat al
-	in 
-	    case r of J_Sat b => 
+	in
+	    case r of J_Sat b =>
 		      ((* print "sat! : ";
 			print ((witness_to_string b) ^ "\n"); *)
 		       J_Sat b)
 		    | _ => j_co r (smt_rag_sat_on_cases als)
 	end;
-			   
+
 (* Run branch and prune ICP on ``ICP friendly'' formulas. *)
 
 fun bap_on_fml (f, clim, slim, aslim) =
     if (f = Formula.True) then BAP_NO_PROGRESS else
     if (f = Formula.False) then BAP_EMPTY else
     case icp_friendly f of
-	ICP_FRIENDLY dnf_al => 
-	(if !traceb then 
+	ICP_FRIENDLY dnf_al =>
+	(if !traceb then
 	     trace(1, ("\n BAP_ICP: # DNF cases = " ^ Int.toString(List.length dnf_al) ^ ".\n"))
 	 else ();
 	 let val result = bap_on_cases (dnf_al, clim, slim, aslim)
@@ -2096,7 +2099,7 @@ fun icp_sat_on_fml f =
     if (f = Formula.True) then J_Sat [] else
     if (f = Formula.False) then J_Unsat else
     case icp_friendly f of
-	ICP_FRIENDLY dnf_al => icp_sat_on_cases dnf_al	
+	ICP_FRIENDLY dnf_al => icp_sat_on_cases dnf_al
       | ICP_UNFRIENDLY => J_Unknown;
 
 (* Run ICP/SMT-based algebraic number model-finding technique on ``ICP
@@ -2106,22 +2109,22 @@ fun smt_rag_sat_on_fml f =
     if (f = Formula.True) then J_Sat [] else
     if (f = Formula.False) then J_Unsat else
     case icp_friendly f of
-	ICP_FRIENDLY dnf_al => smt_rag_sat_on_cases dnf_al	
+	ICP_FRIENDLY dnf_al => smt_rag_sat_on_cases dnf_al
       | ICP_UNFRIENDLY => J_Unknown;
 
 
 (* Check to make sure that Poly/ML is changing rounding mode. *)
 
 fun check_fp_rm_works () =
-    let val prevRM = getRoundingMode() in
-	(case prevRM of 
-	     TO_NEGINF => setRoundingMode(TO_POSINF)
-	   | TO_POSINF => setRoundingMode(TO_NEGINF)
-	   | TO_NEAREST => setRoundingMode(TO_POSINF)
-	   | TO_ZERO => setRoundingMode(TO_POSINF);
-	 let val newRM = getRoundingMode()
+    let val prevRM = IEEEReal.getRoundingMode() in
+	(case prevRM of
+	     IEEEReal.TO_NEGINF => IEEEReal.setRoundingMode(IEEEReal.TO_POSINF)
+	   | IEEEReal.TO_POSINF => IEEEReal.setRoundingMode(IEEEReal.TO_NEGINF)
+	   | IEEEReal.TO_NEAREST => IEEEReal.setRoundingMode(IEEEReal.TO_POSINF)
+	   | TO_ZERO => IEEEReal.setRoundingMode(IEEEReal.TO_POSINF);
+	 let val newRM = IEEEReal.getRoundingMode()
 	     val r = prevRM <> newRM in
-	     (if r then setRoundingMode(prevRM) else ();
+	     (if r then IEEEReal.setRoundingMode(prevRM) else ();
 	      r)
 	 end)
     end;
@@ -2137,7 +2140,7 @@ fun check_fp_rm_works () =
  val pc3 = Diff(0, 1, LEQ, 3);
  val pc4 = Prod(0, 3, GEQ, 2);
  val i0 = mk_closed_intvl(1,1,2,2);
- val i1 = mk_closed_intvl(3,1,4,1); 
+ val i1 = mk_closed_intvl(3,1,4,1);
  val i2 = mk_closed_intvl(~100,1,1,1);
  update_ic(base_ic, 0, i0);
  update_ic(base_ic, 3, i2);
@@ -2180,18 +2183,18 @@ fun check_fp_rm_works () =
 
  val al = [a0, a1, a2, a21, a3, a4, a5];
  val a6 = ("=", [Term.Fn("*", [Term.Fn("x", []), Term.Fn("x", [])]), Term.Rat (Rat.rat_of_int 2)]);
- al_to_pcl(al); 
- icp_on_al(al, 100); 
+ al_to_pcl(al);
+ icp_on_al(al, 100);
 
  val a6 = ("=", [Term.Fn("*", [Term.Fn("x", []), Term.Fn("x", [])]), Term.Rat (Rat.rat_of_int 2)]);
  val a7 = (">", [Term.Fn("x", []), Term.Rat(Rat.rat_of_int 1)]);
  val a8 = ("<", [Term.Fn("x", []), Term.Rat(Rat.rat_of_int 2)]);
  val a9 = ("=", [Term.Fn("y", []), Term.Fn("+", [Term.Fn("x",[]), Term.Rat(Rat.rat_of_int 5)])]);
  val a10 = ("=", [Term.Fn("*", [Term.Fn("x",[]), Term.Fn("y",[])]), Term.Rat(Rat.rat_of_int 0)]);
- val a11 = 
- icp_on_al([a6, a7, a8, a9, a10], 100); 
+ val a11 =
+ icp_on_al([a6, a7, a8, a9, a10], 100);
  bap_on_al([a7, a8, a9], 100, 10);
 *)
-		     
+
 
 end

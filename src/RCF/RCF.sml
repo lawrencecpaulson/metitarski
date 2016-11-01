@@ -475,7 +475,7 @@ exception HASH_RCF;
 
 (*Create a hash table for clauses, of the given size*)
 fun mk_rcf_table n =
-      Polyhash.mkTable (Word.toInt o hash_literal_set_list, equal_literal_set_list)
+      Polyhash.mkTable (Word.toIntX o hash_literal_set_list, equal_literal_set_list)
                        (n, HASH_RCF);
 
 val rcf_full_ht = mk_rcf_table 7000
@@ -577,12 +577,12 @@ fun call_rcf_conj cl ths =
 	    val _ = spo andalso chatting 3 andalso xvars <> xvars' andalso
 		    chat ("Default CAD projection order: " ^ string_tuple(xvars) ^ ", \n"
 			  ^ "Revised CAD projection order: " ^ string_tuple(xvars') ^ ".\n")
-	    val sat_j = 
+	    val sat_j =
 		(* Only use internal certifying RCF procedures *)
 		if !cert_rcf_only then
 		    case CertRCFp.univ_refute fm of
 			true => IntvlsFP.J_Unsat
-		      | false => IntvlsFP.J_Unknown 
+		      | false => IntvlsFP.J_Unknown
 		else
 		    (* Use other methods beyond internal certifying ones *)
 		    if !check_icp_sat (* andalso (length xvars') > 1 *) andalso uvars = []
@@ -593,7 +593,7 @@ fun call_rcf_conj cl ths =
 			end
 		    else IntvlsFP.J_Unknown
 	    val sat_j' = case sat_j of
-			     IntvlsFP.J_Unknown => if not(!cert_rcf_only) andalso !check_univ_rcf_sat 
+			     IntvlsFP.J_Unknown => if not(!cert_rcf_only) andalso !check_univ_rcf_sat
 						      andalso length xvars > 1
 						      andalso call_eadm_univ_sat fm then
 						       IntvlsFP.J_Sat [] else IntvlsFP.J_Unknown

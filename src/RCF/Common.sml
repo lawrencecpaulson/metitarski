@@ -44,9 +44,9 @@ fun matches class c =
 (* Some basic lexical classes: Note that '>' is a special white-space
     char for Mathematica's FullForm output mode. *)
 
-val white_space = matches " \t\n\r>"; 
+val white_space = matches " \t\n\r>";
 val num = matches "0123456789.";
-val alpha_num = 
+val alpha_num =
     matches "abcdefghijklmnopqrstuvwxyz_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
 (* Given a list of characters S, snag the longest leading subsequence
@@ -80,16 +80,18 @@ fun lex cl =
 (* Convert a floating point number to an exact rational.  We use the
    decimal representation provided by the Real structure as a basis
    for this conversion (does this result in an efficiency penalty?).
-   The auxiliary function make_num computes the numerator of our
+   The auxiliary function make_numerator computes the numerator of our
    rational representation. *)
 
-fun make_num digits =
-    let fun make_num' digits pow_of_ten result =
-	    case digits of 
+fun make_numerator digits =
+    let open IntInf
+        fun make_numerator' digits pow_of_ten result =
+	    case digits of
 		[] => result
-	      | (x :: xs) => 
-		make_num' xs (Int.*(pow_of_ten, 10)) (Int.+(result, Int.*(x, pow_of_ten)))
-    in make_num' (List.rev digits) 1 0 end;
+	      | (x :: xs) =>
+		make_numerator' xs (pow_of_ten * 10)
+		                (result + (Int.toLarge x * pow_of_ten))
+    in make_numerator' (List.rev digits) 1 0 end;
 
 fun rat_of_float r =
     let val {exp, sign, class, digits} = Real.toDecimal r
@@ -97,10 +99,10 @@ fun rat_of_float r =
 	    case (x,y) of (_, 0) => 1
 			| (0, _) => 0
 			| (a, 1) => a
-			| (a, b) => 
+			| (a, b) =>
 			  if b > 1 then a * (int_pow a (b-1))
 			  else raise Useful.Error "rat_of_float/int_pow: negative integer exponent"
-	val num = make_num digits
+	val num = make_numerator digits
 	val d =  (List.length digits) - exp
 	val num' = if d<0 then num * int_pow 10 (~d)
 		   else num

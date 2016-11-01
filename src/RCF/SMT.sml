@@ -24,7 +24,7 @@ val RCF_time_limit = ref 0;
 (* this can be fed directly into Z3 as an SMT2 file *)
 val write_z3_log = false;
 val z3_log = ref (NONE : TextIO.outstream option);
-fun open_z3_log () = if write_z3_log then 
+fun open_z3_log () = if write_z3_log then
                      (z3_log := (SOME (TextIO.openOut "Z3_log.smt2")) handle _ => z3_log := NONE)
                      else z3_log := NONE;
 fun close_z3_log () = case (!z3_log) of SOME out_stream => (TextIO.output (out_stream,"\n(exit)\n");
@@ -132,8 +132,8 @@ fun z3_version_numbers v_str =
     in
         (v1,v2,v3)
     end;
-  
-fun set_Z3_version_flag (v1,v2,v3) = 
+
+fun set_Z3_version_flag (v1,v2,v3) =
     if v1 > 4 orelse (v1=4 andalso v2 > 3) orelse (v1=4 andalso v2=3 andalso v3 > 1)
     then (z3_4_3_2_or_newer := true) else (z3_4_3_2_or_newer := false);
 
@@ -142,7 +142,7 @@ fun determine_Z3_version () =
         (* determine the version of z3 *)
         val z3_vs = z3_version_str ()
 	(* I don't think we need to print the Z3 version anymore. -Grant *)
-        (* val _ = print z3_vs *) 
+        (* val _ = print z3_vs *)
         val (v1,v2,v3) = z3_version_numbers z3_vs
         val _ = set_Z3_version_flag (v1,v2,v3)
     in
@@ -169,7 +169,7 @@ fun brackets_match str =
 (* Z3 which may be multi-line as in the case of (model .....               *)
 fun read_single_Z3_output ios str_so_far =
     case (TextIO.inputLine ios) of NONE => raise Error "Z3 output terminated prematurely - NB this may be an OS timeout - "
-     | SOME line => 
+     | SOME line =>
          let
              val str = str_so_far ^ line
          in
@@ -182,7 +182,7 @@ fun get_Z3_return () =
        val ios = case smt_is() of SOME is => is |NONE => raise Error "No Z3 input stream"
        val return_string = read_single_Z3_output ios ""
        val _ = if brackets_match return_string then () else
-               raise Error ("Unmatched brackets in Z3 return : " ^ return_string) 
+               raise Error ("Unmatched brackets in Z3 return : " ^ return_string)
        val return_value =
            if String.isPrefix "sat" return_string then Z3_sat
            else
@@ -200,7 +200,7 @@ fun get_Z3_return () =
      in
            return_value
      end;
-           
+
 
 (* ------------------------------------------------------------------------- *)
 (* Printing of RCF formulas in SMT-Lib 2.0 format.                           *)
@@ -209,17 +209,17 @@ fun get_Z3_return () =
 fun smt_print_rat (q : Rat.rat) =
     let fun smt_print_int i =
 	    if (i < 0) then
-		("(- " ^ (Int.toString (abs i)) ^ ".)")
-	    else ((Int.toString i) ^ ".") in
+		("(- " ^ (IntInf.toString (abs i)) ^ ".)")
+	    else ((IntInf.toString i) ^ ".") in
 	let val (a, b) = Rat.quotient_of_rat q in
-	    if (b = 1) then smt_print_int a else
+	    if b = 1 then smt_print_int a else
 	    ("(/ " ^ (smt_print_int a) ^ " " ^ (smt_print_int b) ^ ")")
 	end
     end;
 
 (* As of 16-April-2013, Z3 now has a built-in pi symbol, not accessible through NLSAT,
    but whose existence causes Z3 to raise an error if we try to declare a symbol called pi.
-   So, we change the name of our pi to avoid clashes. 
+   So, we change the name of our pi to avoid clashes.
    Note that we make a corresponding transformation metit_our_pi --> pi in the models
    we store in the model history. See the function z3_get_model for this.
    *)
@@ -505,7 +505,7 @@ fun z3_get_model () =
          (* print ("\n\nModel! String: " ^ model_str ^ ".\n");
 	 print ("Parsed model: ");
 	 map (fn (v, p, e) => (print (v ^ " |-> " ^ (Real.toString p) ^ "   exact: " ^ (Bool.toString e))))
-	     model;  
+	     model;
 	 *)
      	 (* Adjust metit_our_pi to be called pi -- 16-April-2013 *)
 	 map (fn (v, p, e) => (if (v = "metit_our_pi") then ("pi", p, e) else (v, p, e))) model
@@ -542,10 +542,10 @@ val nlsat_str =
    but with factorisation disabled. *)
 
 fun nlsat_no_factor_str () =
-    if (!z3_4_3_2_or_newer) then 
+    if (!z3_4_3_2_or_newer) then
     ("(and-then simplify purify-arith propagate-values elim-term-ite"
     ^ " solve-eqs tseitin-cnf simplify (using-params nlsat :factor false :min-mag 256))")
-    else 
+    else
     ("(and-then simplify purify-arith propagate-values elim-term-ite"
     ^ " solve-eqs tseitin-cnf simplify (using-params nlsat :factor false :algebraic-min-mag 256))");
 
@@ -573,7 +573,7 @@ fun nlsat_quick_check_univ_str ()
     ^ "tseitin-cnf "
     ^ "simplify "
     ^ "(using-params nlsat :max-conflicts 3 :factor false :min-mag 256))")
-   else 
+   else
     ("(and-then "
     ^ "simplify "
     ^ "purify-arith "
@@ -585,7 +585,7 @@ fun nlsat_quick_check_univ_str ()
     ^ "(using-params nlsat :max-conflicts 3 :factor false :algebraic-min-mag 256))");
 
 fun nlsat_quick_check_multiv_str ()
-  = if(!z3_4_3_2_or_newer) then 
+  = if(!z3_4_3_2_or_newer) then
     ("(and-then "
     ^ "simplify "
     ^ "purify-arith "
@@ -595,7 +595,7 @@ fun nlsat_quick_check_multiv_str ()
     ^ "tseitin-cnf "
     ^ "simplify "
     ^ "(using-params nlsat :max-conflicts 3 :factor true :min-mag 256))")
-    else 
+    else
     ("(and-then "
     ^ "simplify "
     ^ "purify-arith "
@@ -628,7 +628,7 @@ fun smt_unsat_with_strategy xvars Formula.False _ _ = true
      val _ = smt_writeln strategy_str
      val result = case get_Z3_return () of Z3_sat => "sat"
                                         |  Z3_unsat => "unsat"
-                                        |  Z3_unknown => "unknown" 
+                                        |  Z3_unknown => "unknown"
                                         |  Z3_error s => raise Error s
                                         |  _ => ""
      val _ = chatting 3 andalso chat ("----- Z3 result: " ^ result ^ "\n")
@@ -659,11 +659,11 @@ fun smt_unsat xvars Formula.False = true
      val _ = chatting 3 andalso chat ("----- Calling Z3 on\n" ^ fml_str ^ "\n-----")
      val _ = smt_writeln fml_str
      val check_str = if (length xvars = 1) then nlsat_no_factor_str () else nlsat_factor_before_str
-     val _ = smt_writeln ("(check-sat-using " ^ check_str ^ 
+     val _ = smt_writeln ("(check-sat-using " ^ check_str ^
                  (if !RCF_time_limit = 0 then ")" else (":timeout "^(Int.toString (!RCF_time_limit))^")")))
      val result = case get_Z3_return () of Z3_sat => "sat"
                                         |  Z3_unsat => "unsat"
-                                        |  Z3_unknown => "unknown" 
+                                        |  Z3_unknown => "unknown"
                                         |  Z3_error s => raise Error s
                                         |  _ => ""
      val _ = chatting 3 andalso chat ("----- Z3 result: " ^ result ^ "\n")
@@ -696,7 +696,7 @@ fun smt_judgment_with_strategy xvars Formula.False _ _ = Common.Unsat
      val _ = smt_writeln strategy_str
      val result = case get_Z3_return () of Z3_sat => "sat"
                                         |  Z3_unsat => "unsat"
-                                        |  Z3_unknown => "unknown" 
+                                        |  Z3_unknown => "unknown"
                                         |  Z3_error s => raise Error s
                                         |  _ => ""
      val _ = chatting 3 andalso chat ("----- Z3 result: " ^ result ^ "\n")
@@ -769,13 +769,13 @@ fun z3_nlsat xvars fm timelimit =
    `likely unsat.' *)
 
 fun z3_nlsat_quick_check xvars fm =
- smt_judgment_with_strategy 
+ smt_judgment_with_strategy
      xvars
      fm
      ""
-     ("(check-sat-using " ^ 
-      (if (length xvars = 1) then 
-	   nlsat_quick_check_univ_str () 
+     ("(check-sat-using " ^
+      (if (length xvars = 1) then
+	   nlsat_quick_check_univ_str ()
        else nlsat_quick_check_multiv_str ()) ^ ")");
 
 fun z3_nlsat_no_factor xvars fm timelimit =

@@ -286,8 +286,8 @@ in
 
      {switches = ["--RCFtime"], arguments = ["positive integer"],
       description = "RCF decision time limit (in milliseconds) (Mathematica and Z3 only)",
-      processor = intOpt (SOME 0, NONE) endOpt (fn k => (Mathematica.mk_decision_time_limit := (Time.fromMilliseconds k);
-                                                         SMT.RCF_time_limit := k))},
+      processor = intOpt (SOME 0, NONE) endOpt (fn k => (Mathematica.mk_decision_time_limit :=
+               (Time.fromMilliseconds (IntInf.fromInt k)); SMT.RCF_time_limit := k))},
 
      {switches = ["--maxweight","-w"], arguments = ["positive integer"],
       description = "maximum weight of a retained clause",
@@ -1054,9 +1054,9 @@ fun read mapping filename =
                 end
                 else ()
         (* ------------------------------------------------------------------ *)
-			 
-			 
-			 
+
+
+
         (* Debug (for SMTLIB testing) *)
         (*
         val Tptp.Formula {body,...} = hd formulas
@@ -1064,7 +1064,7 @@ fun read mapping filename =
         val _ = print("First formula : \n"^(Formula.toString formula)^"\n")
         *)
         (* End of debug *)
-			 
+
         (* ------------------------------------------------------------- *)
 	(* code to generate includes automatically from the forumalas    *)
         (* ignore formulas in existing includes - doing this is a design *)
@@ -1073,12 +1073,12 @@ fun read mapping filename =
         (* ------------------------------------------------------------- *)
         (* Set the auto include flag if there are no user includes *)
         (* val _ = if not (!autoInclude) then autoInclude := (List.null includes) else () *)
-			 
+
         val problemMinusIncludes = Tptp.Problem
                                        {comments = comments,
 					includes = [],formulas = formulas}
 	(* We grab the pre-CNF goal formula in case we want to give it
-      	   directly to the CertRCF module. *) 
+      	   directly to the CertRCF module. *)
 	val preCNFGoal = Tptp.goal problemMinusIncludes
         (* -------------------------------------------------------------- *)
         (* Check for free variables and flag an error if they are present *)
@@ -1107,7 +1107,7 @@ fun read mapping filename =
                                      "Free variables are not allowed,\nplease explicitly quantify them.\n")
                     end
         (*----------------------------------------------------------------*)
-			
+
         val probs = Tptp.normalize problemMinusIncludes
         val thmList = getThmList probs
         (* val _ = printThmList thmList
@@ -1141,11 +1141,11 @@ fun read mapping filename =
         else
             let
 		val seen = StringSet.empty
-			       
+
 		val includes = rev includes
-				   
+
 		(* val _ = writeOutIncludes includes *)
-				   
+
 		val formulas = readIncludes mapping seen formulas includes
             in
 		(Tptp.Problem
@@ -1271,7 +1271,7 @@ in
 	    in
 		List.all prob_is_rcf ps'
 	    end
-        val result_of_run = 
+        val result_of_run =
             (* --------------------------------------------------------------- *)
 	    (* If user has selected CertRCF and goal is purely algebraic, then *)
             (* we use CertRCFp directly upon the goal, bypassing resolution.   *)
@@ -1279,17 +1279,17 @@ in
 	    if !(RCF.cert_rcf_only) andalso is_purely_rcf preCNFGoal
 	    then
 		let val r = CertRCFp.univ_prove_q preCNFGoal
-		    val status = 
+		    val status =
 			if !TEST then Tptp.UnknownStatus
-			else 
+			else
 			    if r then Tptp.TheoremStatus
-			    else 
-				if Formula.isForall preCNFGoal 
-				then Tptp.CounterSatisfiableStatus 
-				else 
+			    else
+				if Formula.isForall preCNFGoal
+				then Tptp.CounterSatisfiableStatus
+				else
 				    if Formula.isExists preCNFGoal
 				    then Tptp.UnsatisfiableStatus
-				    else 
+				    else
 					Tptp.UnknownStatus
 		    val () = (print "\n"; display_status filename status)
 		in r end
@@ -1305,7 +1305,7 @@ in
                               not (!extended) andalso not (!superExtended)
         val _ = if have_another_go then print ("\nRepeating run with extended axioms\n") else ()
         val _ = if have_another_go then extended := true else ()
-        val tptp_extended = if have_another_go then 
+        val tptp_extended = if have_another_go then
 				#1 (read mapping filename)
 			    else tptp
         val _ = if have_another_go then extended := false else ()
@@ -1315,7 +1315,7 @@ in
         val have_another_go = have_another_go andalso not result_of_run andalso !superExtendedFuncs
         val _ = if have_another_go then print ("\nRepeating a second time with super extended axioms\n") else ()
         val _ = if have_another_go then superExtended := true else ()
-        val tptp_extended = if have_another_go then 
+        val tptp_extended = if have_another_go then
 				#1 (read mapping filename)
 			    else tptp
         val _ = if have_another_go then superExtended := false else ()
@@ -1345,8 +1345,8 @@ in
                               not (!extended) andalso not (!superExtended) andalso iterate_on_w
         val _ = if have_another_go then print ("\nRepeating run with extended axioms\n") else ()
         val _ = if have_another_go then extended := true else ()
-        val tptp_extended = if have_another_go then 
-				#1 (read mapping filename) 
+        val tptp_extended = if have_another_go then
+				#1 (read mapping filename)
 			    else tptp
         val _ = if have_another_go then extended := false else ()
         val problems_extended = if have_another_go then Tptp.normalize tptp_extended else problems
@@ -1355,8 +1355,8 @@ in
         val have_another_go = have_another_go andalso not result_of_run andalso !superExtendedFuncs
         val _ = if have_another_go then print ("\nRepeating a second time with super extended axioms\n") else ()
         val _ = if have_another_go then superExtended := true else ()
-        val tptp_extended = if have_another_go then 
-				#1 (read mapping filename) 
+        val tptp_extended = if have_another_go then
+				#1 (read mapping filename)
 			    else tptp
         val _ = if have_another_go then superExtended := false else ()
         val problems_extended = if have_another_go then Tptp.normalize tptp_extended else problems
@@ -1495,13 +1495,13 @@ in
     because sometimes QEPCAD gets stuck. Thanks to DCJM for help.*)
   (* Altered (by JPB) April 2012 to include output of symbols to indicate cpu usage and also *)
   (* to use ps etc to monitor RCF cpu usage as well as that of Metis.                        *)
-  (* NB I have found emperically that the thread dies if the sleep is set to 1 or 2 seconds  *)
+  (* NB I have found empirically that the thread dies if the sleep is set to 1 or 2 seconds  *)
   (* (not immediately but after running for some time) while increasing it to 5 or 10 secs   *)
   (* appears to be more stable.                                                              *)
 
   fun monitor_cpu millisecs =
     if millisecs < display_time_in_millisecs then (* for short runs remove the overhead of calling ps etc and use wall time *)
-	let val tw = Time.fromMilliseconds millisecs
+	let val tw = Time.fromMilliseconds (IntInf.fromInt millisecs)
             fun poll (realT) =
                 let val wall = Timer.checkRealTimer realT
                 in
@@ -1516,19 +1516,22 @@ in
             Thread.Thread.fork(fn () => sleeping(Timer.startRealTimer(),Time.fromMicroseconds 1),[])
         end
     else (* for times greater than 10 secs use cpu time and also ps to keep track of RCF time *)
-      let val t = Time.fromMilliseconds millisecs and tw = Time.fromSeconds (2*millisecs)
+      let val t = Time.fromMilliseconds (IntInf.fromInt millisecs)
+          and tw = Time.fromSeconds (IntInf.fromInt (2*millisecs))
 	fun poll (cpuT,realT) =
 	  let val {usr, sys} = Timer.checkCPUTimer cpuT
 	      and wall       = Timer.checkRealTimer realT
               val RCFcpu_option = getRCFTime ()
-              val _ = if (!traceLevel = 1) andalso (usr > Time.fromSeconds (!next_metis_symbol_due)) then
-                               (print(metis_symbol);next_metis_symbol_due :=
-                               (!next_metis_symbol_due + metis_display_time_step))
+              fun seconds i = Time.fromSeconds (IntInf.fromInt i)
+              val _ = if !traceLevel = 1 andalso usr > seconds(!next_metis_symbol_due)
+                      then (print(metis_symbol);
+                            next_metis_symbol_due := !next_metis_symbol_due + metis_display_time_step)
                        else ()
-              val _ = case RCFcpu_option of SOME RCFcpu =>
-                              if (!traceLevel = 1) andalso (RCFcpu > Time.fromSeconds (!next_RCF_symbol_due)) then
-                                             (print(RCF_symbol);next_RCF_symbol_due :=
-                                             (!next_RCF_symbol_due + RCF_display_time_step))
+              val _ = case RCFcpu_option of
+                          SOME RCFcpu =>
+                              if !traceLevel = 1 andalso RCFcpu > seconds (!next_RCF_symbol_due)
+                              then (print(RCF_symbol);
+                                    next_RCF_symbol_due := !next_RCF_symbol_due + RCF_display_time_step)
                               else ()
                         | NONE => ()
               val RCF_time_limit_exceeded = case RCFcpu_option of SOME RCFcpu =>
@@ -1536,7 +1539,8 @@ in
                                               |  NONE => false
 	  in
 	    if wall > tw orelse usr > t  orelse RCF_time_limit_exceeded (*or, usr+sys to include system kernel time*)
-	    then (if(!traceLevel = 1)then print("\n") else ();display_status (!filename_p) Tptp.TimeoutStatus;
+	    then (if !traceLevel = 1 then print("\n") else ();
+	          display_status (!filename_p) Tptp.TimeoutStatus;
 		  fail_cleanly "Processor time limit exceeded.\n")
 	    else sleeping (cpuT, realT, Time.fromSeconds 5)
 	  end
