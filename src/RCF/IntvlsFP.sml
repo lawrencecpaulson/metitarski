@@ -1430,7 +1430,7 @@ exception TM_NOT_FOUND_IN_TC;
 
 (* Make a tmv_ctxt hash table *)
 
-fun mk_tmv_ctxt n = Polyhash.mkTable(Word.toInt o (fn x => Term.hashw(x, 0w0)),
+fun mk_tmv_ctxt n = Polyhash.mkTable(Word.toIntX o (fn x => Term.hashw(x, 0w0)),
 				     (Useful.uncurry Term.equal))
 				    (n, TM_NOT_FOUND_IN_TC) : tmv_ctxt;
 

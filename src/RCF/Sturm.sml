@@ -19,7 +19,7 @@ fun hash_poly_pair (p, q) =
     Word.xorb (hash_poly p, hash_poly q);
 
 fun mk_sturm_cache (n) =
-    Polyhash.mkTable (Word.toInt o hash_poly_pair, (op =))
+    Polyhash.mkTable (Word.toIntX o hash_poly_pair, (op =))
 		     (n, STURM_HASH);
 
 val sturm_cache = mk_sturm_cache 1000;
@@ -29,7 +29,7 @@ val sturm_cache = mk_sturm_cache 1000;
 exception POLY_ROOTS_HASH;
 
 fun mk_roots_cache (n) =
-    Polyhash.mkTable (Word.toInt o hash_poly, (op =))
+    Polyhash.mkTable (Word.toIntX o hash_poly, (op =))
 		     (n, POLY_ROOTS_HASH);
 
 val roots_cache = mk_roots_cache 100;

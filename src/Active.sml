@@ -267,7 +267,7 @@ exception HASH;
 
 (*Create a hash table for literals, of the given size*)
 fun mk_lit_table n =
-      Polyhash.mkTable (Word.toInt o Literal.hash, uncurry Literal.equal)
+      Polyhash.mkTable (Word.toIntX o Literal.hash, uncurry Literal.equal)
                        (n, HASH);
 
 val cases_ht = mk_lit_table 500;

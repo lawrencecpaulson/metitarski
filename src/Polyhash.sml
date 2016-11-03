@@ -309,6 +309,6 @@ end;
 
    fun hashw_strings (ss, w) = List.foldl hashw_string w ss;
 
-   fun hash_string s = Word.toInt (hashw_string(s,0w0));
+   fun hash_string s = Word.toIntX (hashw_string(s,0w0));
 
 end
