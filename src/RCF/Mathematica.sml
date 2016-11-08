@@ -677,7 +677,7 @@ fun mk_open() = case !mk_proc of
                               ("Environment variable MATH_KERNEL must " ^
                                "point to Mathematica MathKernel binary")
                 | SOME s => s
-        val proc = Unix.execute(mk_bin_str, ["-noinit"]) : (TextIO.instream, TextIO.outstream) Unix.proc
+        val proc = Unix.execute("/bin/bash", ["-c", mk_bin_str ^ " -noinit"]) : (TextIO.instream, TextIO.outstream) Unix.proc
         val (instr, outstr) = Unix.streamsOf proc
         (* val (instr', outstr') = (TextIO.getInstream instr, TextIO.getOutstream outstr) *)
     in
