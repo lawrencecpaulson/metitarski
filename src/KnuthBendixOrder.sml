@@ -97,34 +97,34 @@ fun non_uniformWeight s =
   Springer LNCS 4790, pages 348Ð362.*)
 val subterm_coeff_map =
   StringMap.fromList
-   [("ln", 100),
-    ("log", 100),  (*Needed to match that of ln.*)
-    ("exp", 100),
+   [("ln", 150),
+    ("log", 150),  (*Needed to match that of ln.*)
+    ("exp", 150),
     ("pow", 10000),
-    ("sin", 100),
-    ("cos", 100),
-    ("tan", 100),
-    ("arcsin", 200),  (*The larger number allows for the coefficient of sqrt.*)
-    ("arccos", 200),
-    ("arctan", 100),
-    ("sinh", 100),
-    ("cosh", 100),
-    ("tanh", 100),
-    ("sqrt", 100),
-    ("cbrt", 100),
-    ("nthrt", 100),
+    ("sin", 150),
+    ("cos", 150),
+    ("tan", 150),
+    ("arcsin", 300),  (*The larger number allows for the coefficient of sqrt.*)
+    ("arccos", 300),
+    ("arctan", 150),
+    ("sinh", 150),
+    ("cosh", 150),
+    ("tanh", 150),
+    ("sqrt", 150),
+    ("cbrt", 150),
+    ("nthrt", 150),
     (* -------- Bessel Functions of First Kind and integer order ------- *)
-    ("j0", 100),
-    ("j1", 100),
-    ("j2", 100),
-    ("j3", 100),
-    ("j4", 100),
-    ("j5", 100),
-    ("j6", 100),
-    ("j7", 100),
-    ("j8", 100),
-    ("j9", 100),
-    ("j10", 100),
+    ("j0", 150),
+    ("j1", 150),
+    ("j2", 150),
+    ("j3", 150),
+    ("j4", 150),
+    ("j5", 150),
+    ("j6", 150),
+    ("j7", 150),
+    ("j8", 150),
+    ("j9", 150),
+    ("j10", 150),
     (* ----------------------------------------------------------------- *)
     ("/",1),
     ("*",1),
@@ -143,7 +143,7 @@ fun subterm_coeff s =
 (*  if is_sko s then 1 else *)
   case StringMap.peek subterm_coeff_map s of
       SOME n => n
-    | NONE => ((* print s; *)(* 1 changed to 100 then 1000 for user functions *)1000);
+    | NONE => ((* print s; *)(* 1 changed to 150 then 1000 for user functions *)1000);
 
 (* Default precedence = by arity *)
 
