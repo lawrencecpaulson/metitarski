@@ -363,6 +363,7 @@ local
           | "*"        => sz depth nTotal (n+12) vs  tms (args @ lower_level)
           | "^"        => sz depth nTotal (n+7) vs ((tl args) @ tms) ((hd args) :: lower_level)
           | "/"        => sz depth nTotal (n+25) vs (args @ tms) (lower_level)
+          | "floor"      => sz depth nTotal (n+250) vs (args @ tms) (lower_level)  (*A guess, needs to be determined by testing*)
           | "abs"      => sz depth nTotal (n+450) vs (args @ tms) (lower_level)
           | _          => sz depth nTotal (n+100*depth) vs (args @ tms) (lower_level)
 in

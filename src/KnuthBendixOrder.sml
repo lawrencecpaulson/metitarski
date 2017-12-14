@@ -59,6 +59,7 @@ val non_uniformWeight_map =
     ("cbrt", 2500),
     ("nthrt", 2500),
     ("abs", 20000),  (*gives markedly better results for slowest abs problems*)
+    ("floor", 2500),
     (* --------- Bessel Functions of First Kind and integer order --------- *)
     ("j0", 3500),
     ("j1", 3500),
@@ -131,6 +132,7 @@ val subterm_coeff_map =
     ("+",1),
     ("-",1),
     ("abs",1),
+    ("floor",1),
     ("min",1),
     ("max",1),
     ("^",1),

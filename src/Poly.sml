@@ -387,7 +387,7 @@ fun simplify_Atom (fname, args) =
 (* GOP: Modified to be a ref and allow extension. *)
 
 val algebraic_ops = ["*","+","-"];
-val special_functions = ["abs","arccos","arcsin","arctan","cosh","sinh","tanh",
+val special_functions = ["abs","floor","arccos","arcsin","arctan","cosh","sinh","tanh",
                             "cos","sin","tan","cbrt","exp","ln","log","pow","sqrt"];
 val allow_special_functions = ref false;
 val allow_nested_special_functions = ref true;

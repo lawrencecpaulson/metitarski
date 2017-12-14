@@ -762,9 +762,9 @@ local
           val _ = superExtendedFuncs := memList [("arctan",1), ("cos",1), ("sin",1)]
           val _ = linearLimitsFuncs := memList [("cos",1), ("sin",1)]
           val _ = constantLimitsFuncs := !linearLimitsFuncs
-         (* only add the trans axioms if there are no special functions present *)
+         (* only add the trans axioms if there are no special functions present  FIXME should refer to Poly/special_functions*)
           val add_trans = not (memList [("abs",1),("arccos",1), ("arcsin",1), ("arctan",1),("besselJ",2),
-                 ("cbrt",1), ("cos",1), ("cosh",1), ("exp",1), ("ln",1), ("log",1),("nthrt",2),
+                 ("cbrt",1), ("cos",1), ("cosh",1), ("exp",1), ("floor",1), ("ln",1), ("log",1),("nthrt",2),
                  ("pow",2), ("sin",1), ("sinh",1), ("sqrt",1), ("tan",1), ("tanh",1)])
           val incs = if add_trans then ["Axioms/trans.ax"] else []
           val incs = incs @ ["Axioms/general.ax"]
@@ -772,6 +772,9 @@ local
                      then incs @ ["Axioms/minmax.ax"] else incs
           val incs = if (NameAritySet.member ("abs",1) fx) then
                      incs @ ["Axioms/abs.ax"]
+                     else incs
+          val incs = if (NameAritySet.member ("floor",1) fx) then
+                     incs @ ["Axioms/floor.ax"]
                      else incs
           val incs = if (NameAritySet.member ("arccos",1) fx) then
                          if(!extended orelse !superExtended)then
@@ -910,6 +913,7 @@ local
 fun includeToFn inc =
     if(String.isSubstring "pi" inc)then SOME [("pi",0)] else
     if(String.isSubstring "abs" inc)then SOME [("abs",1)] else
+    if(String.isSubstring "floor" inc)then SOME [("floor",1)] else
     if(String.isSubstring "arccos" inc)then SOME [("arccos",1)] else
     if(String.isSubstring "arcsin" inc)then SOME [("arcsin",1)] else
     if(String.isSubstring "arctan" inc)then SOME [("arctan",1)] else
@@ -961,7 +965,7 @@ fun warnOnMissingIncludes fx includes filename =
               then (((NameArity.name fd)^ " needed by " ^ NameArity.name fparent)::dflist)
               else dflist
         val main_list = [("abs",1),("arccos",1),("arcsin",1),("arctan",1),
-                         ("cosh",1),("sinh",1),("tanh",1),("cos",1),("sin",1),
+                         ("cosh",1),("floor",1),("sinh",1),("tanh",1),("cos",1),("sin",1),
                          ("tan",1),("cbrt",1),("exp",1),("ln",1),("log",1),
                          ("pow",2),("sqrt",1),("pi",0),("min",2),("max",2),("besselJ",2),("nthrt",2)]
         val dependent_list = [(("arccos",1),("arcsin",1)),
@@ -982,9 +986,9 @@ fun warnOnMissingIncludes fx includes filename =
     end;
 
 (* function to warn about function names that are not recognized *)
-(* to try and catch such cases as using atan instead of arctan   *)
+(* to try and catch such cases as using atan instead of arctan  FIXME should use the list in Poly/special_functions *)
 val known_list = [("abs",1),("arccos",1),("arcsin",1),("arctan",1),
-                         ("cosh",1),("sinh",1),("tanh",1),("cos",1),("sin",1),
+                         ("cosh",1),("floor",1),("sinh",1),("tanh",1),("cos",1),("sin",1),
                          ("tan",1),("cbrt",1),("exp",1),("ln",1),("log",1),
                          ("pow",2),("sqrt",1),("pi",0),("+",2),("-",2),("-",1),
                          ("*",2),("^",2),("/",2),("min",2),("max",2),("besselJ",2),("nthrt",2)];
