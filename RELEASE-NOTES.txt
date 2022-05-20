@@ -1,3 +1,9 @@
+MetiTarski release 2.5 2022-05-19
+
+* The floor function (useful for floating-point), with X-1 ² floor(X) ² X as bounds.
+
+* Compatibility with Poly/ML 5.7 and later, where the default integers are fixed-precision.
+
 MetiTarski release 2.4 2014-10-21
 
 * Greatly improved documentation.
